@@ -7,12 +7,20 @@ export interface MenuItem {
     icon?: ReactNode;
     /** Shown on the right, as a reminder: `"Ctrl D"`. It doesn't bind the key. */
     shortcut?: string;
+    /** Something after the label, before the shortcut: a count, a badge. */
+    hint?: ReactNode;
     /** Destructive: shown in the danger color. */
     danger?: boolean;
     disabled?: boolean;
+    /** One choice of several (a mode): a check at the end marks the current one. */
+    checked?: boolean;
 }
-/** An item, or `"separator"` for a line between groups. */
-export type MenuEntry = MenuItem | "separator";
+/** A small heading over the items after it. */
+export interface MenuHeading {
+    heading: string;
+}
+/** An item, a heading, or `"separator"` for a line between groups. */
+export type MenuEntry = MenuItem | MenuHeading | "separator";
 /** The rows of a menu popup. Icons get a column only when some item has one, so labels line up. */
 export declare function MenuEntries({ items }: {
     items: MenuEntry[];

@@ -14,7 +14,7 @@ export interface ToastOptions {
         label: ReactNode;
         onClick: () => void;
     };
-    /** Milliseconds before it closes on its own; 0 keeps it until dismissed. Base UI's default is 5000. */
+    /** Milliseconds before it closes on its own (3800, errors 7000); 0 keeps it until dismissed. */
     timeout?: number;
 }
 export interface ToasterProps {

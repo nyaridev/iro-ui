@@ -7,7 +7,9 @@ export interface MeterProps {
     valueText?: string;
     /** Color the bar by how full it is (default true). */
     tone?: boolean;
+    /** The bar's width in px (default 112). */
+    width?: number;
     className?: string;
 }
 /** A labelled meter with a bar that warns as it fills. */
-export declare function Meter({ value, min, max, label, valueText, tone, className }: MeterProps): import("react").JSX.Element;
+export declare function Meter({ value, min, max, label, valueText, tone, width, className }: MeterProps): import("react").JSX.Element;

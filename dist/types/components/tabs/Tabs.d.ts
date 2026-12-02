@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { MenuEntry } from "../menu/MenuEntries";
 export interface TabItem<T extends string> {
     value: T;
@@ -18,6 +18,8 @@ export interface TabItem<T extends string> {
     menu?: MenuEntry[];
     /** The chevron's name (default "More"). */
     menuLabel?: string;
+    /** What stops this tab's job from running (a pass missing a setting): its tooltip, and chip tabs turn red. */
+    problem?: string;
 }
 export interface TabsProps<T extends string> {
     tabs: TabItem<T>[];

@@ -11,5 +11,7 @@ export declare const VolumeOffIcon: import("..").IconData;
 export declare const MicIcon: import("..").IconData;
 export declare const AudioBarsIcon: import("..").IconData;
 export declare const WaveIcon: import("..").IconData;
+/** A ring with its right half filled: contrast, or a mask shown on its own. */
+export declare const ContrastIcon: import("..").IconData;
 export declare const PaletteIcon: import("..").IconData;
 export declare const PixelIcon: import("..").IconData;

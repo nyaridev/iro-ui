@@ -14,7 +14,9 @@ export interface DropZoneProps {
     disabled?: boolean;
     /** Less padding, for a side panel. */
     compact?: boolean;
+    /** Only the icon tile, for a small well; the title becomes its name and tooltip (give it as text). */
+    iconOnly?: boolean;
     className?: string;
 }
 /** A drop target that's also a button opening the file picker. */
-export declare function DropZone({ onFiles, title, hint, icon, multiple, accept, disabled, compact, className, }: DropZoneProps): import("react").JSX.Element;
+export declare function DropZone({ onFiles, title, hint, icon, multiple, accept, disabled, compact, iconOnly, className, }: DropZoneProps): import("react").JSX.Element;

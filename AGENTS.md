@@ -8,7 +8,7 @@ rules load from the `CLAUDE.md` files above this folder; this file covers only w
 iro-ui is Nari's React component library with swappable styles. Apps pick a style with one attribute:
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
-M0–M45 are done; the latest release is `v1.7.0`, and later work waits under `## Unreleased`. No app uses it yet.
+M0–M45 are done; the latest release is `v1.8.0`, and later work waits under `## Unreleased`. No app uses it yet.
 
 ## Commands
 

@@ -6,6 +6,8 @@ export interface PaletteItem {
     /** The heading it's listed under: "Pages", "Files", "Actions". */
     group: string;
     icon?: ReactNode;
+    /** A small picture in place of the icon (a model's thumbnail). */
+    thumb?: string | null;
     /** Muted text after the label: a folder, "Settings page". */
     hint?: ReactNode;
     /** Its shortcut, shown at the end: `["Ctrl", "G"]`. */

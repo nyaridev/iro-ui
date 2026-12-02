@@ -5,10 +5,13 @@ export interface AvatarProps {
     src?: string | null;
     /** A palette color for the initials and the ring (default blue). */
     color?: AvatarColor;
-    /** Width and height in px (default 32). */
+    /** Width and height in px (default 32); as a card, only the initials' scale. */
     size?: number;
+    /** Circle it in its color (circles only). */
     ring?: boolean;
+    /** `card` fills the nearest positioned container edge to edge, square-cornered (its container rounds it). */
+    shape?: "circle" | "card";
     className?: string;
 }
 /** A round avatar with an initials fallback. */
-export declare function Avatar({ name, src, color, size, ring, className }: AvatarProps): import("react").JSX.Element;
+export declare function Avatar({ name, src, color, size, ring, shape, className }: AvatarProps): import("react").JSX.Element;

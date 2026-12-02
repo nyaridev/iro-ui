@@ -1,8 +1,11 @@
 import { type ReactNode } from "react";
 export interface SegmentedOption<T extends string> {
     value: T;
-    label: ReactNode;
+    /** Leave it out for an icon-only option, and give it a `title`. */
+    label?: ReactNode;
     icon?: ReactNode;
+    /** A tooltip; the option's name when it has no `label`. */
+    title?: string;
     disabled?: boolean;
 }
 export interface SegmentedProps<T extends string> {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.8.0 (2026-12-02)
+
 - New tokens (ADR-0022): `--iro-edge-hover`, `--iro-toggle-edge`, `--iro-field-focus-edge`, `--iro-field-focus-ring`,
   `--iro-field-invalid-edge`, `--iro-field-invalid-ring`, `--iro-field-valid-edge`, `--iro-field-valid-ring` (a ring
   is a whole `box-shadow`), `--iro-select-focus-ring`, `--iro-switch-edge-hover`, `--iro-thumb-focus-ring`, `--iro-scrub-focus-edge`,

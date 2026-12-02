@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode } from "react";
 export interface SheetProps {
-    title: ReactNode;
+    /** The heading, with `actions` and the × beside it. Leave it out for a bare panel and name it with `aria-label`. */
+    title?: ReactNode;
     children?: ReactNode;
     /** Buttons in the header, just before the × button: "Open in browser", "Refresh". */
     actions?: ReactNode;
@@ -15,10 +16,14 @@ export interface SheetProps {
     trigger?: ReactElement;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** No padding or scrolling of its own: the children fill the panel (a sidebar with its own header). */
+    bare?: boolean;
+    /** The panel's name when it has no `title`. */
+    "aria-label"?: string;
     /** Accessible name of the × button. */
     closeLabel?: string;
     /** Goes on the panel. */
     className?: string;
 }
 /** A modal side panel. */
-export declare function Sheet({ title, children, actions, side, resizable, defaultWidth, onWidthChange, trigger, open, onOpenChange, closeLabel, className, }: SheetProps): import("react").JSX.Element;
+export declare function Sheet({ title, children, actions, side, resizable, defaultWidth, onWidthChange, trigger, open, onOpenChange, bare, "aria-label": ariaLabel, closeLabel, className, }: SheetProps): import("react").JSX.Element;

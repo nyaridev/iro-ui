@@ -1,5 +1,12 @@
 import { type ReactNode } from "react";
-export interface SliderProps {
+/** What `SliderDefaults` sets for the sliders inside; a slider's own props still win. */
+export interface SliderLook {
+    /** `sm` and `lg` change the thumb and the area that takes the pointer; the track stays thin. */
+    size?: "sm" | "md" | "lg";
+    /** The value as a number box with steppers, in place of text. */
+    field?: boolean;
+}
+export interface SliderProps extends SliderLook {
     value?: number;
     defaultValue?: number;
     /** Every change while dragging or typing. */
@@ -19,10 +26,18 @@ export interface SliderProps {
     resetValue?: number;
     /** Small ticks on the track at these values. */
     marks?: number[];
+    /** After the value: "px", "%". */
+    unit?: string;
+    /** `action` fills the track in the main action's color (a setting of the main action itself). */
+    tone?: "accent" | "action";
     disabled?: boolean;
     className?: string;
     /** The accessible name when there's no `label`. */
     "aria-label"?: string;
 }
+/** Sets a size and the number box for every Slider inside (a panel of parameters). */
+export declare function SliderDefaults({ children, ...look }: SliderLook & {
+    children: ReactNode;
+}): import("react").JSX.Element;
 /** A one-thumb slider with an optional label row whose value can be typed. */
-export declare function Slider({ value, defaultValue, onValueChange, onValueCommit, min, max, step, largeStep, label, format, resetValue, marks, disabled, className, "aria-label": ariaLabel, }: SliderProps): import("react").JSX.Element;
+export declare function Slider({ value, defaultValue, onValueChange, onValueCommit, min, max, step, largeStep, label, format, resetValue, marks, unit, tone, size: ownSize, field: ownField, disabled, className, "aria-label": ariaLabel, }: SliderProps): import("react").JSX.Element;
