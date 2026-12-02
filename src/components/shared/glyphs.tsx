@@ -20,11 +20,12 @@ import {
   ChevronUpIcon,
 } from "../../icons/set/chevrons";
 import { EyeIcon, EyeOffIcon, SearchIcon } from "../../icons/set/controls";
-import { CopyIcon, TrashIcon } from "../../icons/set/editing";
+import { CopyIcon, LinkIcon, TrashIcon, UnlinkIcon } from "../../icons/set/editing";
 import { RefreshIcon } from "../../icons/set/history";
 import { LightbulbIcon, StarIcon } from "../../icons/set/marks";
 import { ImageIcon, MicIcon, PauseIcon, PlayIcon, StopIcon, VolumeIcon, VolumeOffIcon } from "../../icons/set/media";
-import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon } from "../../icons/set/status";
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, CloseCircleIcon, InfoIcon } from "../../icons/set/status";
+import { StackIcon } from "../../icons/set/structure";
 import { WrenchIcon } from "../../icons/set/tools";
 import { Icon } from "../icon/Icon";
 
@@ -46,6 +47,7 @@ export const TrashGlyph = glyph(TrashIcon);
 export const CloseGlyph = glyph(CloseIcon);
 export const InfoGlyph = glyph(InfoIcon);
 export const SuccessGlyph = glyph(CheckCircleIcon);
+export const CloseCircleGlyph = glyph(CloseCircleIcon);
 export const WarningGlyph = glyph(AlertTriangleIcon);
 export const DangerGlyph = glyph(AlertCircleIcon);
 export const UploadGlyph = glyph(UploadIcon);
@@ -62,7 +64,10 @@ export const EyeGlyph = glyph(EyeIcon);
 export const EyeOffGlyph = glyph(EyeOffIcon);
 export const RefreshGlyph = glyph(RefreshIcon);
 export const ImageGlyph = glyph(ImageIcon);
+export const LinkGlyph = glyph(LinkIcon);
+export const UnlinkGlyph = glyph(UnlinkIcon);
 export const MicGlyph = glyph(MicIcon);
+export const StackGlyph = glyph(StackIcon);
 export const PauseGlyph = glyph(PauseIcon);
 export const PlayGlyph = glyph(PlayIcon);
 export const StopGlyph = glyph(StopIcon);

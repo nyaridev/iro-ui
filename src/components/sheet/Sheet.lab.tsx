@@ -1,5 +1,5 @@
-// Lab page: Sheet from the right (with header actions, resizable, keeping its width between openings) and from the
-// left.
+// Lab page: bare sheets from either side (BlomboUI's narrow-screen sidebars), a sheet from the right (with header
+// actions, resizable, keeping its width between openings) and one from the left.
 
 import { useState } from "react";
 import { DownloadIcon, ExternalLinkIcon } from "../../icons/set/arrows";
@@ -11,8 +11,31 @@ import { Sheet } from "./Sheet";
 
 export default function SheetLab() {
   const [width, setWidth] = useState<number | null>(null);
+  const [side, setSide] = useState<"left" | "right">("left");
+  const [open, setOpen] = useState(false);
   return (
     <div className="lab-row">
+      {(["left", "right"] as const).map((from) => (
+        <Button
+          key={from}
+          onClick={() => {
+            setSide(from);
+            setOpen(true);
+          }}
+        >
+          Open from the {from}
+        </Button>
+      ))}
+      <Sheet open={open} onOpenChange={setOpen} side={side} bare aria-label="Example sheet">
+        <div
+          style={{ display: "flex", flex: 1, flexDirection: "column", gap: 8, padding: 16, color: "var(--iro-fg-2)" }}
+        >
+          A sidebar on narrow screens (libraries, details).
+          <Button style={{ marginTop: "auto" }} onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Sheet>
       <Sheet
         trigger={<Button data-lab-state="click">File details</Button>}
         title="annual-report.pdf"

@@ -4,6 +4,7 @@
 
 import { expect, test } from "@playwright/test";
 import { openLab, pickerOptions } from "../visual/lab";
+import { HELD_IN_MORE } from "./walk";
 
 const AA = 4.5;
 /** Chart marks against the surface. On light surfaces aqua, yellow and magenta sit between 2:1 and 3:1 by design;
@@ -15,6 +16,10 @@ const SURFACES = ["bg", "surface", "surface-2", "surface-3", "field", "field-hov
 /** The edge of fields and toggles against what they sit on (WCAG 1.4.11). */
 const EDGE = 3;
 const STATUS = ["success", "warning", "danger", "info", "accent-ink"];
+/** The prompt syntax's inks, on the editor's field and the surfaces SyntaxText sits on. */
+const SYNTAX = ["syntax-weight", "syntax-lora", "syntax-wildcard", "syntax-break", "syntax-escape"];
+/** What a held style keeps at normal contrast too: body text and labels. */
+const FIRM = new Set(["fg", "fg-2"]);
 
 /** Text-on-fill pairs, by token name without `--iro-`. */
 type Pair = [text: string, fill: string];
@@ -52,19 +57,26 @@ function measure(pairs: Pair[]): { pair: string; ratio: number }[] {
 // Each test opens the Lab once per look: dozens of loads, slower in WebKit than the default 30 seconds allow.
 test.describe.configure({ timeout: 120_000 });
 
-test("text reads on every surface, in every style and theme", async ({ page }) => {
+test("text reads on every surface, in every style and theme, and in high contrast", async ({ page }) => {
   const failures: string[] = [];
   await openLab(page, {});
   for (const style of await pickerOptions(page, 0)) {
     await openLab(page, { style });
     for (const theme of await pickerOptions(page, 1)) {
-      await openLab(page, { style, theme });
-      const pairs: Pair[] = [
-        ...TEXT.flatMap((text) => SURFACES.map((fill): Pair => [text, fill])),
-        ...STATUS.flatMap((text) => ["surface", "surface-2"].map((fill): Pair => [text, fill])),
-      ];
-      for (const { pair, ratio } of await page.evaluate(measure, pairs)) {
-        if (ratio < AA) failures.push(`${style} / ${theme}: ${pair} = ${ratio}`);
+      for (const contrast of ["", "more"]) {
+        await openLab(page, { style, theme, contrast });
+        const pairs: Pair[] = [
+          ...TEXT.flatMap((text) => SURFACES.map((fill): Pair => [text, fill])),
+          ...STATUS.flatMap((text) => ["surface", "surface-2"].map((fill): Pair => [text, fill])),
+          ...SYNTAX.flatMap((text) => ["field", "surface", "surface-2"].map((fill): Pair => [text, fill])),
+        ];
+        const held = contrast || !HELD_IN_MORE.has(style);
+        for (const { pair, ratio } of await page.evaluate(
+          measure,
+          held ? pairs : pairs.filter(([text]) => FIRM.has(text)),
+        )) {
+          if (ratio < AA) failures.push(`${style} / ${theme}${contrast ? " / more contrast" : ""}: ${pair} = ${ratio}`);
+        }
       }
     }
   }
@@ -73,14 +85,17 @@ test("text reads on every surface, in every style and theme", async ({ page }) =
 
 test("fields and toggles show their edge on every surface, in every style and theme", async ({ page }) => {
   const failures: string[] = [];
-  const pairs = ["bg", "surface", "surface-2", "surface-3", "sunken"].map((fill): Pair => ["edge", fill]);
+  const pairs = ["edge", "toggle-edge"].flatMap((edge) =>
+    ["bg", "surface", "surface-2", "surface-3", "sunken"].map((fill): Pair => [edge, fill]),
+  );
   await openLab(page, {});
   for (const style of await pickerOptions(page, 0)) {
     await openLab(page, { style });
     for (const theme of await pickerOptions(page, 1)) {
-      await openLab(page, { style, theme });
+      const contrast = HELD_IN_MORE.has(style) ? "more" : "";
+      await openLab(page, { style, theme, contrast });
       for (const { pair, ratio } of await page.evaluate(measure, pairs)) {
-        if (ratio < EDGE) failures.push(`${style} / ${theme}: ${pair} = ${ratio}`);
+        if (ratio < EDGE) failures.push(`${style} / ${theme}${contrast ? " / more contrast" : ""}: ${pair} = ${ratio}`);
       }
     }
   }

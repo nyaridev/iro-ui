@@ -1,4 +1,4 @@
-/* IconButton: a square, control-height button holding one icon. */
+/* IconButton: a square, control-height button holding one icon; two variants for pictures and dark backdrops. */
 
 /* ── Layout ────────────────────────────── */
 .iro-icon-button {
@@ -22,7 +22,20 @@
   height: 1.15em;
 }
 
+/* Only with a badge: other components place their icon buttons themselves (CodeBlock's copy button). */
+.iro-icon-button[data-badge] {
+  position: relative;
+}
+
 /* ── Variants ──────────────────────────── */
+/* The smallest target ADR-0014 allows, for dense rows. */
+.iro-icon-button[data-size="xs"] {
+  width: 24px;
+  height: 24px;
+  font-size: var(--iro-text-xs);
+  border-radius: var(--iro-radius-xs);
+}
+
 .iro-icon-button[data-size="sm"] {
   width: var(--iro-control-sm);
   height: var(--iro-control-sm);
@@ -36,7 +49,13 @@
   font-size: var(--iro-text-lg);
 }
 
-.iro-icon-button[data-variant="ghost"]:hover {
+/* As tall as its row: the side arrows of a strip. */
+.iro-icon-button[data-size="tall"] {
+  width: var(--iro-control-sm);
+  height: 100%;
+}
+
+.iro-icon-button[data-variant="ghost"]:hover:not(:disabled) {
   color: var(--iro-fg);
   background: var(--iro-field);
 }
@@ -45,10 +64,10 @@
   color: var(--iro-fg-2);
   background: var(--iro-field);
   border-color: var(--iro-line);
-  box-shadow: var(--iro-shadow-card);
+  box-shadow: var(--iro-shadow-control);
 }
 
-.iro-icon-button[data-variant="secondary"]:hover {
+.iro-icon-button[data-variant="secondary"]:hover:not(:disabled) {
   color: var(--iro-fg);
   border-color: var(--iro-line-strong);
 }
@@ -58,17 +77,39 @@
   background: var(--iro-accent);
 }
 
-.iro-icon-button[data-variant="primary"]:hover {
+.iro-icon-button[data-variant="primary"]:hover:not(:disabled) {
   filter: brightness(1.1);
 }
 
-.iro-icon-button[data-variant="danger"]:hover {
+.iro-icon-button[data-variant="danger"]:hover:not(:disabled) {
   color: var(--iro-danger);
   background: var(--iro-danger-soft);
 }
 
+/* Over a picture: a dark backing and a light icon in every theme, darker while pointed at or its menu is open. */
+.iro-icon-button[data-variant="overlay"] {
+  color: color-mix(in oklab, var(--iro-on-image) 85%, transparent);
+  background: color-mix(in oklab, var(--iro-image-scrim) 60%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.iro-icon-button[data-variant="overlay"]:is(:hover:not(:disabled), [aria-expanded="true"]) {
+  color: var(--iro-on-image);
+  background: color-mix(in oklab, var(--iro-image-scrim) 80%, transparent);
+}
+
+/* On a dark full-screen backdrop (a lightbox): no fill until pointed at. */
+.iro-icon-button[data-variant="scrim"] {
+  color: color-mix(in oklab, var(--iro-on-image) 70%, transparent);
+}
+
+.iro-icon-button[data-variant="scrim"]:hover:not(:disabled) {
+  color: var(--iro-on-image);
+  background: color-mix(in oklab, var(--iro-on-image) 10%, transparent);
+}
+
 /* ── States ────────────────────────────── */
-.iro-icon-button[aria-pressed="true"] {
+.iro-icon-button[aria-pressed="true"]:not([data-variant="overlay"], [data-variant="scrim"]) {
   color: var(--iro-accent-ink);
   background: var(--iro-field);
 }
@@ -76,6 +117,11 @@
 .iro-icon-button:focus-visible {
   outline: 2px solid var(--iro-focus);
   outline-offset: 2px;
+}
+
+/* The backdrop is dark in every theme, so the ring is light like the icon: a light theme's focus color would vanish. */
+.iro-icon-button[data-variant="scrim"]:focus-visible {
+  outline-color: var(--iro-on-image);
 }
 
 .iro-icon-button:active:not(:disabled) {
@@ -92,6 +138,11 @@
   background: var(--iro-disabled);
   border-color: transparent;
   box-shadow: none;
+}
+
+.iro-icon-button:disabled[data-variant="scrim"] {
+  color: color-mix(in oklab, var(--iro-on-image) 25%, transparent);
+  background: transparent;
 }
 
 /* ── Motion ────────────────────────────── */

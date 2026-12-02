@@ -14,13 +14,17 @@ What every component promises (ADR-0014) and how the checkers prove it (ADR-0015
 - Nothing is hover-only under `(pointer: coarse)`.
 - CSS features are Baseline "widely available", or behind `@supports` with a fallback.
 
+kon keeps the color promises (muted text, edges, focus rings) in high contrast only, since its normal look is
+BlomboUI's (ADR-0022). `HELD_IN_MORE` in `tests/ui/walk.ts` makes the contrast walk and the token test measure it
+there; an exception that only kon's normal look needs uses the look `kon normal`.
+
 ## Running them
 
 | Command | What |
 |---|---|
 | `pnpm check:css` | The static CSS rules (part of `pnpm check`) |
 | `pnpm check:ui` | Every Lab page and template, measured in Chromium (minutes) |
-| `UI_PAGE=TreeRow pnpm check:ui` | One page (several: `UI_PAGE=TreeRow,Chip`); `UI_STYLE=kon` for one style |
+| `UI_PAGE=TreeRow pnpm check:ui` | One page (several: `UI_PAGE=TreeRow,Chip`); `UI_STYLE=kon` for one style; `UI_CONTRAST=more` in high contrast |
 | `pnpm check:ui:browsers` | The same in Firefox and WebKit |
 | `pnpm exec playwright show-report` | The last run's findings, each with a cropped picture (also in `test-results/<test>/`: `findings.json` and `crops/`) |
 

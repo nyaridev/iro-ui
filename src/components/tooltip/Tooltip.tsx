@@ -31,7 +31,7 @@ export function Tooltip({ content, children, side = "top", delay = 500, disabled
     <BaseTooltip.Root disabled={disabled}>
       <BaseTooltip.Trigger delay={delay} render={children} />
       <BaseTooltip.Portal container={layer}>
-        <BaseTooltip.Positioner side={side} sideOffset={OFFSET} className="iro-positioner">
+        <BaseTooltip.Positioner side={side} sideOffset={OFFSET} className="iro-positioner iro-positioner-gap">
           <BaseTooltip.Popup className={cx("iro-popup", "iro-tooltip", className)}>{content}</BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

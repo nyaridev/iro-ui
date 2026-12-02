@@ -3,8 +3,19 @@
    and -height on the indicator. */
 
 /* ── Layout ────────────────────────────── */
+.iro-tabs {
+  --tab-pad: var(--iro-space-3);
+  --tab-bar-pad: 4px;
+  max-width: 100%;
+}
+
+/* A row too wide for its space scrolls sideways (chips wrap instead). The padding, taken back by the margin, keeps a
+   picked tab's shadow and a folder tab's overlap from being clipped. */
 .iro-tabs-bar {
   position: relative;
+  margin-block: calc(var(--tab-bar-pad) * -1);
+  padding-block: var(--tab-bar-pad);
+  overflow-x: auto;
 }
 
 .iro-tabs-list {
@@ -19,7 +30,7 @@
    included; only the extras show. */
 .iro-tabs-extras {
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--tab-bar-pad) 0 auto;
   visibility: hidden;
 }
 
@@ -29,11 +40,12 @@
   display: inline-flex;
   gap: var(--iro-space-2);
   align-items: center;
-  height: var(--iro-control-md);
-  padding: 0 var(--iro-space-3);
+  height: var(--iro-tab-height);
+  padding: 0 var(--tab-pad);
   color: var(--iro-fg-3);
   font: inherit;
   font-size: var(--iro-text-sm);
+  font-weight: var(--iro-tab-weight);
   white-space: nowrap;
   cursor: pointer;
   background: transparent;
@@ -43,8 +55,8 @@
 
 .iro-tab > svg,
 .iro-tab > .iro-glyph {
-  width: 1.1em;
-  height: 1.1em;
+  width: var(--iro-tab-icon);
+  height: var(--iro-tab-icon);
 }
 
 .iro-tabs-indicator {
@@ -63,18 +75,23 @@
   display: inline-flex;
 }
 
+/* The checkbox never sits past the tab's own padding (chip tabs are narrower). */
+.iro-tabs-bar {
+  --tab-check: min(var(--iro-tab-check-left), var(--tab-pad));
+}
+
 .iro-tab[data-checkable] {
-  padding-left: calc(var(--iro-space-2) + 24px);
+  padding-left: calc(var(--tab-check) + var(--iro-check-box) + var(--iro-tab-check-gap));
 }
 
 .iro-tab[data-menu] {
-  padding-right: calc(var(--iro-space-1) + 26px);
+  padding-right: calc(var(--iro-tab-menu-end) + 26px);
 }
 
 .iro-tab-check {
   position: absolute;
   top: 50%;
-  left: var(--iro-space-2);
+  left: var(--tab-check);
   z-index: 2;
   display: inline-flex;
   visibility: visible;
@@ -84,7 +101,7 @@
 .iro-tab-menu {
   position: absolute;
   top: 50%;
-  right: var(--iro-space-1);
+  right: var(--iro-tab-menu-end);
   z-index: 2;
   display: grid;
   place-items: center;
@@ -113,8 +130,10 @@
 
 .iro-tabs[data-variant="line"] .iro-tabs-indicator {
   bottom: -1px;
+  left: calc(var(--active-tab-left) + var(--iro-tab-line-inset));
+  width: calc(var(--active-tab-width) - var(--iro-tab-line-inset) * 2);
   height: 2px;
-  background: var(--iro-accent);
+  background: var(--iro-tab-line-ink);
   border-radius: 2px;
 }
 
@@ -145,13 +164,26 @@
   gap: 2px;
 }
 
+.iro-tabs:is([data-variant="nav"], [data-variant="chip"]) .iro-tab {
+  height: var(--iro-control-md);
+}
+
 .iro-tabs[data-variant="nav"] :is(.iro-tab, .iro-tabs-indicator) {
   border-radius: var(--iro-radius-md);
 }
 
+.iro-tabs[data-variant="chip"] {
+  --tab-pad: var(--iro-tab-chip-pad);
+  --tab-bar-pad: 0px;
+}
+
+.iro-tabs[data-variant="chip"] .iro-tabs-bar {
+  overflow-x: visible;
+}
+
 .iro-tabs[data-variant="chip"] .iro-tabs-list {
   flex-wrap: wrap;
-  gap: var(--iro-space-2);
+  gap: var(--iro-tab-chip-gap);
 }
 
 .iro-tabs[data-variant="chip"] .iro-tab {
@@ -180,7 +212,7 @@
 /* The picked folder tab is taller, in the panel's color, and covers the panel's top line under it. */
 .iro-tabs[data-variant="folder"] .iro-tab[data-active] {
   z-index: 2;
-  height: calc(var(--iro-control-md) + 4px);
+  height: calc(var(--iro-tab-height) + 4px);
   margin-bottom: -1px;
   background: var(--iro-surface);
 }
@@ -214,6 +246,29 @@
 .iro-tabs[data-variant="chip"] .iro-tab[data-active] {
   background: transparent;
   border-color: transparent;
+}
+
+/* A chip tab with a problem is red, picked or not. */
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem] {
+  color: var(--iro-danger);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem]:not([data-active]) {
+  background: color-mix(in oklab, var(--iro-danger) 12%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger) 45%, transparent);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem]:not([data-active]):hover {
+  border-color: color-mix(in oklab, var(--iro-danger) 70%, transparent);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem] > :is(svg, .iro-glyph) {
+  color: inherit;
+}
+
+.iro-tabs[data-variant="chip"][data-problem] .iro-tabs-indicator {
+  background: color-mix(in oklab, var(--iro-danger) 15%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger) 70%, transparent);
 }
 
 .iro-tabs[data-variant="folder"] .iro-tab:not([data-active]):hover {

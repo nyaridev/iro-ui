@@ -10,7 +10,7 @@
 }
 
 .iro-dialog {
-  --dialog-width: 32rem;
+  --dialog-width: var(--iro-dialog-width);
   position: fixed;
   top: 50%;
   left: 50%;
@@ -19,12 +19,12 @@
   flex-direction: column;
   box-sizing: border-box;
   width: min(calc(100vw - 2 * var(--iro-space-4)), var(--dialog-width));
-  max-height: calc(100dvh - 2 * var(--iro-space-6));
+  max-height: var(--iro-dialog-max-height);
   color: var(--iro-fg);
   font-family: var(--iro-font-ui);
   font-size: var(--iro-text-sm);
   line-height: var(--iro-leading);
-  background: var(--iro-surface);
+  background: var(--iro-dialog-fill);
   border: 1px solid var(--iro-line-strong);
   border-radius: var(--iro-radius-xl);
   outline: 0;
@@ -32,33 +32,49 @@
   transform: translate(-50%, -50%);
 }
 
+/* The title's row is as tall as the × beside it; the description runs under the title, or under both where the
+   style lets it. */
 .iro-dialog-header {
-  display: flex;
-  gap: var(--iro-space-2);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--iro-space-3) var(--iro-space-3) var(--iro-space-2) var(--iro-space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--iro-space-2);
+  align-items: start;
+  padding: var(--iro-dialog-head-pad);
+  border-bottom: var(--iro-dialog-head-rule) solid var(--iro-line);
 }
 
 .iro-dialog-title {
   margin: 0;
-  font-family: var(--iro-font-display);
-  font-size: var(--iro-text-lg);
+  font-family: var(--iro-dialog-title-font);
+  font-size: var(--iro-dialog-title-size);
   font-weight: 600;
-  line-height: var(--iro-leading-tight);
+  line-height: var(--iro-dialog-title-leading);
+}
+
+.iro-dialog-header .iro-dialog-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--iro-control-sm);
 }
 
 .iro-dialog-description {
-  margin: calc(var(--iro-space-1) * -1) 0 var(--iro-space-2);
-  padding: 0 var(--iro-space-5);
+  grid-column: var(--iro-dialog-desc-columns);
+  margin: var(--iro-dialog-desc-gap) 0 var(--iro-dialog-desc-end);
   color: var(--iro-fg-3);
 }
 
 .iro-dialog-body {
   flex: 1;
   min-height: 0;
-  padding: var(--iro-space-2) var(--iro-space-5) var(--iro-space-5);
+  padding: var(--iro-dialog-body-pad);
   overflow-y: auto;
+}
+
+.iro-dialog-body[data-bare] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
 }
 
 .iro-dialog-footer {
@@ -67,7 +83,7 @@
   gap: var(--iro-space-2);
   justify-content: flex-end;
   padding: var(--iro-space-3) var(--iro-space-5);
-  background: var(--iro-surface-2);
+  background: var(--iro-dialog-foot-fill);
   border-top: 1px solid var(--iro-line);
   border-radius: 0 0 var(--iro-radius-xl) var(--iro-radius-xl);
 }

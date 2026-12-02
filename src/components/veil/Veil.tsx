@@ -4,6 +4,7 @@
 // ── Dependencies ──────────────────────────
 import { type ReactNode, type SyntheticEvent, useState } from "react";
 import { cx } from "../shared/cx";
+import { EyeOffGlyph } from "../shared/glyphs";
 
 // ── Types ─────────────────────────────────
 export interface VeilProps {
@@ -48,7 +49,10 @@ export function Veil({ active, children, label = "NSFW", compact, onReveal, clas
           aria-label={compact ? `${label}: click to reveal` : undefined}
           onClick={reveal}
         >
-          <span className="iro-veil-tag">{label}</span>
+          <span className="iro-veil-tag">
+            <EyeOffGlyph />
+            {label}
+          </span>
           {compact ? null : <span className="iro-veil-hint"> Click to reveal</span>}
         </button>
       ) : null}

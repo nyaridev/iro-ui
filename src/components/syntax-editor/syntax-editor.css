@@ -1,0 +1,39 @@
+/* SyntaxEditor: TextArea's box around a CodeMirror editor that fills it, with the resize grip in the corner. The
+   token colors come from syntax-text.css; CodeMirror's own rules are overridden in the component's theme, because they
+   load outside the cascade layers. */
+
+/* ── Layout ────────────────────────────── */
+.iro-syntax-editor {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  background: var(--iro-field);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-syntax-editor-host {
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* ── States ────────────────────────────── */
+.iro-syntax-editor:hover {
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
+}
+
+.iro-syntax-editor:has(.cm-content:focus) {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-syntax-editor {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    box-shadow var(--iro-dur-fast) var(--iro-ease);
+}

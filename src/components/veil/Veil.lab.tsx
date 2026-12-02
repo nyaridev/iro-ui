@@ -1,7 +1,9 @@
-// Lab page: Veil over a colorful tile, full and compact; click to reveal, the button veils them again.
+// Lab page: Veil over placeholder art and colorful tiles, full, compact and off, then larger; click to reveal, the button veils them
+// again.
 
 import { useState } from "react";
 import { Button } from "../button/Button";
+import { PlaceholderArt } from "../placeholder-art/PlaceholderArt";
 import { Veil } from "./Veil";
 
 const TILE = {
@@ -21,6 +23,22 @@ export default function VeilLab() {
 
   return (
     <div className="lab-stack">
+      <div className="lab-row">
+        {[
+          { seed: "veil-a", compact: false },
+          { seed: "veil-b", compact: true },
+          { seed: "veil-c", off: true },
+        ].map((tile) => (
+          <div
+            key={tile.seed}
+            style={{ width: 112, height: 128, overflow: "hidden", borderRadius: "var(--iro-radius-md)" }}
+          >
+            <Veil active={active && !tile.off} compact={tile.compact}>
+              <PlaceholderArt seed={tile.seed} style={{ width: "100%", height: "100%" }} />
+            </Veil>
+          </div>
+        ))}
+      </div>
       <div className="lab-row">
         <div style={TILE}>
           <Veil active={active}>

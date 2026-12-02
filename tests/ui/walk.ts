@@ -23,6 +23,8 @@ export interface Look {
   theme: string;
   /** The Lab's motion mode; `off` unless the run is about motion. */
   motion: string;
+  /** `more` in high contrast; normal when left out. */
+  contrast?: string;
 }
 
 /** One Lab page: what the sidebar calls it, and its view. */
@@ -44,6 +46,9 @@ export interface Run {
 export type Measure = (page: Page) => Promise<RawFinding[]>;
 
 // ── Private helpers ───────────────────────
+/** `UI_CONTRAST=more` runs every look in high contrast. */
+const CONTRAST = process.env.UI_CONTRAST === "more" ? "more" : undefined;
+
 /** `UI_PAGE=TreeRow,Chip` and `UI_STYLE=kon`, lowercased; empty when unset. */
 const filter = (name: string) =>
   (process.env[name] ?? "")
@@ -136,28 +141,33 @@ async function close(page: Page) {
 }
 
 // ── Public API ────────────────────────────
+/** Styles whose normal look is another app's (kon is BlomboUI's, ADR-0022): their muted text and edges keep the
+ *  contrast promises in high contrast only, so the contrast checks walk them there. */
+export const HELD_IN_MORE = new Set(["kon"]);
+
 /** The runs for a check area: each look (`themes` picks a style's themes from its list) and width, times each chunk
  *  of pages. */
 export function runs(
   themes: (style: { base: string; themes: string[] }) => string[],
-  { motion = "off", widths = [1200] }: { motion?: string; widths?: number[] } = {},
+  { motion = "off", widths = [1200], held = false }: { motion?: string; widths?: number[]; held?: boolean } = {},
 ): Run[] {
   const all = stops();
   const chunks = Array.from({ length: Math.ceil(all.length / CHUNK) }, (_, index) =>
     all.slice(index * CHUNK, (index + 1) * CHUNK),
   );
-  return styles().flatMap((style) =>
-    themes(style).flatMap((theme) =>
+  return styles().flatMap((style) => {
+    const contrast = CONTRAST ?? (held && HELD_IN_MORE.has(style.name) ? "more" : undefined);
+    return themes(style).flatMap((theme) =>
       widths.flatMap((width) =>
         chunks.map((chunk) => ({
-          title: `${style.name} ${theme}${width === 1200 ? "" : ` at ${width} px`}: ${chunk[0].name} to ${chunk.at(-1)?.name}`,
-          look: { style: style.name, theme, motion },
+          title: `${style.name} ${theme}${contrast ? ", more contrast" : ""}${width === 1200 ? "" : ` at ${width} px`}: ${chunk[0].name} to ${chunk.at(-1)?.name}`,
+          look: { style: style.name, theme, motion, contrast },
           width,
           stops: chunk,
         })),
       ),
-    ),
-  );
+    );
+  });
 }
 
 /** Walks a run: every page in it, then each of its overlays opened in turn, measured and reported; `closed` measures

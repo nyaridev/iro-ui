@@ -13,3 +13,8 @@
 .iro-panel[data-padded] {
   padding: var(--iro-space-4);
 }
+
+.iro-panel[data-tone="info"] {
+  background: color-mix(in srgb, var(--iro-blue) 7%, var(--iro-surface));
+  border-color: color-mix(in srgb, var(--iro-blue) 32%, var(--iro-line));
+}

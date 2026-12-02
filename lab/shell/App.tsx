@@ -14,7 +14,17 @@ import { ColumnHead } from "./ColumnHead";
 import { pages, templates } from "./discover";
 import { componentSections, type NavSection, section } from "./groups";
 import { Header } from "./Header";
-import { DEFAULT_STYLE, type Look, looksFrom, MAX_COLUMNS, nextLook, queryOf, type View, viewFrom } from "./looks";
+import {
+  DEFAULT_STYLE,
+  FONTS,
+  type Look,
+  looksFrom,
+  MAX_COLUMNS,
+  nextLook,
+  queryOf,
+  type View,
+  viewFrom,
+} from "./looks";
 import { Sidebar } from "./Sidebar";
 import { useScheme } from "./scheme";
 
@@ -50,12 +60,15 @@ function navStartsOpen(): boolean {
   }
 }
 
-/** A column's IroRoot props, named as the pickers show them; `system` motion leaves the attribute out. */
-const rootOf = ({ style, theme, accent, motion }: Look) => ({
+/** A column's IroRoot props, named as the pickers show them; `system` motion, `normal` contrast and the `style` font
+ *  leave theirs out. */
+const rootOf = ({ style, theme, accent, motion, contrast, font }: Look) => ({
   styleName: style,
   theme,
   accent,
   motion: motion === "system" ? undefined : (motion as IroRootProps["motion"]),
+  contrast: contrast === "more" ? ("more" as const) : undefined,
+  font: FONTS[font],
 });
 
 // ── Public API ────────────────────────────

@@ -1,0 +1,70 @@
+/* StatStrip: four cells across with a hairline between them, two across in a narrow container (without the lines);
+   a small muted label with its icon, a large tight number, a muted line under it. */
+
+/* ── Layout ────────────────────────────── */
+.iro-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  container-type: inline-size;
+}
+
+.iro-stat-strip-cell {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--iro-space-1) * 1.5);
+  min-width: 0;
+  padding: calc(var(--iro-space-3) + 2px) var(--iro-space-4);
+}
+
+.iro-stat-strip-cell + .iro-stat-strip-cell {
+  border-left: 1px solid var(--iro-line);
+}
+
+.iro-stat-strip-label {
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  line-height: 1.4;
+}
+
+.iro-stat-strip-label > svg,
+.iro-stat-strip-label > .iro-glyph {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.iro-stat-strip-value,
+.iro-stat-strip-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iro-stat-strip-value {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.iro-stat-strip-sub {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  line-height: 1.4;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 30rem) {
+  .iro-stat-strip-cell {
+    grid-column: span 2;
+  }
+
+  .iro-stat-strip-cell + .iro-stat-strip-cell {
+    border-left: 0;
+  }
+}

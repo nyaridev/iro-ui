@@ -11,14 +11,10 @@
   --iro-sunken: #12161c;
   --iro-line: #2c3542;
   --iro-line-strong: #3a4554;
-  --iro-edge: #6a7687;
   --iro-fg: #e8eef4;
   --iro-fg-2: #c4ced6;
-  --iro-fg-3: #929fab;
-  /* The palette's red, purple and pink, a step lighter to read on slate's surfaces. */
-  --iro-red-ink: #ff7994;
-  --iro-purple-ink: #c18eff;
-  --iro-pink-ink: #ff6dcc;
+  --iro-fg-3: #8794a0;
+  --iro-fg-4: #6b7783;
 }
 
 [data-iro-style="kon"][data-iro-theme="midnight"] {
@@ -31,11 +27,10 @@
   --iro-sunken: #080d17;
   --iro-line: #223044;
   --iro-line-strong: #2e3f57;
-  --iro-edge: #5c6e89;
   --iro-fg: #e2eaf4;
   --iro-fg-2: #b8c8d8;
-  --iro-fg-3: #7e92a8;
-  --iro-purple-ink: #b480ff;
+  --iro-fg-3: #7a8ea4;
+  --iro-fg-4: #5c6e83;
 }
 
 [data-iro-style="kon"][data-iro-theme="ember"] {
@@ -48,12 +43,10 @@
   --iro-sunken: #120e0b;
   --iro-line: #3a3028;
   --iro-line-strong: #4a3e33;
-  --iro-edge: #796c60;
   --iro-fg: #f2eae2;
   --iro-fg-2: #d0c4b4;
-  --iro-fg-3: #9e9080;
-  --iro-red-ink: #ff6783;
-  --iro-purple-ink: #b581ff;
+  --iro-fg-3: #9a8c7c;
+  --iro-fg-4: #786b5d;
 }
 
 [data-iro-style="kon"][data-iro-theme="moss"] {
@@ -66,12 +59,10 @@
   --iro-sunken: #0b110d;
   --iro-line: #2a3830;
   --iro-line-strong: #37483d;
-  --iro-edge: #627468;
   --iro-fg: #e4eee8;
   --iro-fg-2: #b8ccc0;
-  --iro-fg-3: #81988b;
-  --iro-red-ink: #ff6884;
-  --iro-purple-ink: #b884ff;
+  --iro-fg-3: #7a9084;
+  --iro-fg-4: #5f7368;
 }
 
 /* ── Light ─────────────────────────────── */
@@ -86,19 +77,23 @@
   --iro-sunken: #e1e6eb;
   --iro-line: #c8d0d8;
   --iro-line-strong: #b8c2cc;
-  --iro-edge: #79828b;
   --iro-overlay: rgb(20 26 33 / 0.45);
+  --iro-action: #d06020;
+  --iro-action-hi: #f07228;
+  --iro-action-solid: #d06020;
+  --iro-action-ink: var(--iro-orange-ink);
   --iro-fg: #1c242c;
   --iro-fg-2: #3a4450;
-  --iro-fg-3: #5b6773;
-  --iro-red-ink: #ad0031;
-  --iro-orange-ink: #9d3400;
-  --iro-yellow-ink: #745300;
-  --iro-green-ink: #006631;
-  --iro-cyan-ink: #00626e;
+  --iro-fg-3: #5c6874;
+  --iro-fg-4: #7c8793;
+  --iro-red-ink: #c02040;
+  --iro-orange-ink: #b2480f;
+  --iro-yellow-ink: #866400;
+  --iro-green-ink: #0a7943;
+  --iro-cyan-ink: #087581;
   --iro-blue-ink: #2448c8;
   --iro-purple-ink: #6a2ad0;
-  --iro-pink-ink: #a8005d;
+  --iro-pink-ink: #c01a70;
   --iro-chart-1: #2a78d6;
   --iro-chart-2: #eb6834;
   --iro-chart-3: #1baf7a;
@@ -107,11 +102,105 @@
   --iro-chart-6: #008300;
   --iro-chart-7: #6250d6;
   --iro-chart-8: #e34948;
+  --iro-syntax-weight: #8a6100;
+  --iro-syntax-lora: #6a3fd0;
+  --iro-syntax-wildcard: #087581;
+  --iro-syntax-break: #b2480f;
+  --iro-syntax-invalid: #c02040;
+  --iro-syntax-escape: #5f6b76;
   /* dark text needs a bigger share to show on light */
   --iro-disabled: color-mix(in srgb, var(--iro-fg) 14%, var(--iro-bg));
+  /* a full-strength red mix turns loud on light */
+  --iro-disabled-danger: color-mix(in srgb, var(--iro-danger-fill) 22%, var(--iro-bg));
   --iro-on-disabled: color-mix(in srgb, var(--iro-fg) 50%, var(--iro-bg));
   --iro-track: color-mix(in srgb, var(--iro-fg-4) 45%, var(--iro-bg));
   --iro-shadow-card: none;
   --iro-shadow-pop: 0 8px 24px rgb(23 32 41 / 0.18);
-  --iro-shadow-thumb: 0 1px 3px rgb(23 32 41 / 0.3);
+  /* a dark glow reads as a shadow on light; the accent glows instead */
+  --iro-card-selected-glow:
+    0 0 7px color-mix(in srgb, var(--iro-accent) 40%, transparent), inset 0 0 0 1px var(--iro-accent),
+    inset 0 0 18px color-mix(in srgb, var(--iro-accent) 55%, transparent);
+  --iro-card-face-alt: var(--iro-sunken);
+}
+
+/* ── High contrast ─────────────────────── */
+/* `data-iro-contrast="more"` (IroRoot's `contrast`): kon's normal look is BlomboUI's, whose field edges and muted text
+   sit under ADR-0014's promises. High contrast keeps them (ADR-0022): 3:1 edges, muted text and hints at 4.5:1, a solid
+   focus ring, full-strength invalid and valid edges, and the palette inks, action fill and marks kon had lifted to
+   read at 4.5:1 or 3:1. */
+
+[data-iro-style="kon"][data-iro-contrast="more"] {
+  --iro-edge: #616d7c;
+  --iro-fg-3: #85919d;
+  --iro-fg-4: var(--iro-fg-3);
+  --iro-syntax-escape: var(--iro-fg-3);
+  --iro-edge-hover: var(--iro-fg-4);
+  --iro-toggle-edge: var(--iro-edge);
+  --iro-field-focus-edge: var(--iro-focus);
+  --iro-field-focus-ring: 0 0 0 1px var(--iro-focus);
+  --iro-select-focus-ring: var(--iro-field-focus-ring);
+  --iro-switch-edge-hover: var(--iro-fg-4);
+  --iro-field-invalid-edge: var(--iro-danger);
+  --iro-field-invalid-ring: 0 0 0 1px var(--iro-danger);
+  --iro-field-valid-edge: var(--iro-success);
+  --iro-field-valid-ring: 0 0 0 1px var(--iro-success);
+  --iro-action: #d44200;
+  --iro-thumb-focus-ring: var(--iro-focus);
+  --iro-scrub-focus-edge: var(--iro-field-focus-edge);
+  --iro-scrub-focus-ring: var(--iro-field-focus-ring);
+  --iro-scrub-focus-outline: none;
+  --iro-inline-focus-edge: var(--iro-focus);
+  --iro-chip-picked-count-ink: var(--iro-fg-2);
+  --iro-kbd-on-fill-tint: transparent;
+  --iro-star-scrim-empty: color-mix(in oklab, var(--iro-on-image) 40%, transparent);
+  --iro-tree-selected-meta-ink: var(--iro-fg-2);
+  --iro-crop-under-ink: var(--iro-bg);
+  --iro-card-heart-ink: color-mix(in oklab, var(--iro-pink) 70%, var(--iro-on-image));
+}
+
+[data-iro-style="kon"][data-iro-theme="slate"][data-iro-contrast="more"] {
+  --iro-edge: #6a7687;
+  --iro-fg-3: #929fab;
+  --iro-red-ink: #ff7994;
+  --iro-purple-ink: #c18eff;
+  --iro-pink-ink: #ff6dcc;
+}
+
+[data-iro-style="kon"][data-iro-theme="midnight"][data-iro-contrast="more"] {
+  --iro-edge: #5c6e89;
+  --iro-fg-3: #7e92a8;
+  --iro-purple-ink: #b480ff;
+}
+
+[data-iro-style="kon"][data-iro-theme="ember"][data-iro-contrast="more"] {
+  --iro-edge: #796c60;
+  --iro-fg-3: #9e9080;
+  --iro-red-ink: #ff6783;
+  --iro-purple-ink: #b581ff;
+}
+
+[data-iro-style="kon"][data-iro-theme="moss"][data-iro-contrast="more"] {
+  --iro-edge: #627468;
+  --iro-fg-3: #81988b;
+  --iro-red-ink: #ff6884;
+  --iro-purple-ink: #b884ff;
+}
+
+[data-iro-style="kon"][data-iro-theme="light"][data-iro-contrast="more"] {
+  --iro-edge: #79828b;
+  --iro-fg-3: #5b6773;
+  --iro-action: #c05418;
+  --iro-red-ink: #ad0031;
+  --iro-orange-ink: #9d3400;
+  --iro-yellow-ink: #745300;
+  --iro-green-ink: #006631;
+  --iro-cyan-ink: #00626e;
+  --iro-pink-ink: #a8005d;
+  --iro-syntax-weight: var(--iro-yellow-ink);
+  --iro-syntax-lora: var(--iro-purple-ink);
+  --iro-syntax-wildcard: var(--iro-cyan-ink);
+  --iro-lightbox-step-fill: color-mix(in oklab, var(--iro-surface) 80%, transparent);
+  --iro-lightbox-step-fill-hover: var(--iro-surface-2);
+  --iro-lightbox-step-ink: var(--iro-fg-2);
+  --iro-lightbox-step-ink-hover: var(--iro-fg);
 }

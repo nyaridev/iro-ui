@@ -1,6 +1,8 @@
-// Lab page: Field on top and as a settings row, with a hint, an error and disabled.
+// Lab page: Field on top and as a settings row (the style's label column, or one set with `labelWidth`), with a hint,
+// an error, an action beside the label, and disabled.
 
 import { useState } from "react";
+import { Button } from "../button/Button";
 import { NumberField } from "../number-field/NumberField";
 import { TextArea } from "../text-area/TextArea";
 import { TextField } from "../text-field/TextField";
@@ -25,6 +27,19 @@ export default function FieldLab() {
         <NumberField defaultValue={25} min={5} max={100} />
       </Field>
       <Field label="Export folder" layout="left">
+        <TextField defaultValue="Documents/Exports" />
+      </Field>
+      <Field label="Settings row" layout="left" labelWidth={120}>
+        <TextField placeholder="Left-aligned label layout" />
+      </Field>
+      <Field
+        label="Output folder"
+        action={
+          <Button variant="ghost" size="sm">
+            Reset
+          </Button>
+        }
+      >
         <TextField defaultValue="Documents/Exports" />
       </Field>
       <Field label="Locked" layout="left" disabled hint="Disabled fields dim their label.">

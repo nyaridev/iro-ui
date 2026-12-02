@@ -1,0 +1,306 @@
+/* MediaCard: the picture fills the card's button at its ratio, with a dark shade rising from the bottom under the title
+   and type (light in every theme, like everything over the picture). Tags, the mark and the corner buttons sit on a
+   dark backing; the selected glow or the mark's outline is drawn over the picture. */
+
+/* ── Layout ────────────────────────────── */
+.iro-media-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--iro-surface-2);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+.iro-media-card-main {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--card-ratio);
+  overflow: hidden;
+  padding: 0;
+  color: var(--iro-on-image);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.iro-media-card-picture,
+.iro-media-card-picture > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.iro-media-card-picture > img {
+  object-fit: cover;
+}
+
+.iro-media-card-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 66.667%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--iro-image-scrim) 85%, transparent),
+    color-mix(in oklab, var(--iro-image-scrim) 35%, transparent),
+    transparent
+  );
+}
+
+.iro-media-card-text {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: calc(var(--iro-space-1) * 2.5);
+}
+
+.iro-media-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--iro-text-sm);
+  font-weight: var(--iro-weight-strong);
+  line-height: var(--iro-leading-tight);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.iro-media-card-type {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  min-width: 0;
+  color: color-mix(in oklab, var(--iro-on-image) 60%, transparent);
+  font-size: var(--iro-text-2xs);
+}
+
+.iro-media-card-type > svg,
+.iro-media-card-mark > svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.iro-media-card-meta {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--iro-on-image) 55%, transparent);
+  font-family: var(--iro-font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Labels over the picture keep one size in every style, like the carousel's. */
+.iro-media-card-tag,
+.iro-media-card-mark {
+  position: absolute;
+  top: var(--iro-space-2);
+  font-size: 10px;
+  line-height: var(--iro-leading);
+  background: color-mix(in oklab, var(--iro-image-scrim) 75%, transparent);
+  border-radius: var(--iro-radius-xs);
+  backdrop-filter: blur(2px);
+}
+
+.iro-media-card-tag {
+  left: var(--iro-space-2);
+  padding: 2px calc(var(--iro-space-1) * 1.5);
+  color: color-mix(in oklab, var(--iro-on-image) 90%, transparent);
+  font-family: var(--iro-font-mono);
+  font-weight: 500;
+}
+
+.iro-media-card-mark {
+  right: var(--iro-space-2);
+  display: inline-flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  height: calc(var(--iro-space-1) * 5);
+  padding: 0 calc(var(--iro-space-1) * 1.5) 0 var(--iro-space-1);
+  font-weight: 600;
+}
+
+.iro-media-card-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.iro-media-card-reveal {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-veil-gap);
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--card-ratio);
+  padding: 0;
+  color: var(--iro-on-image);
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.iro-media-card-reveal-tag {
+  display: inline-flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  padding: var(--iro-veil-tag-pad);
+  font-size: var(--iro-text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--iro-veil-tag-spacing);
+  text-transform: uppercase;
+  background: var(--iro-veil-tag-fill);
+  border-radius: var(--iro-radius-xs);
+}
+
+.iro-media-card-reveal-tag .iro-glyph {
+  display: var(--iro-veil-tag-icon);
+  width: 12px;
+  height: 12px;
+}
+
+.iro-media-card-reveal-hint {
+  color: color-mix(in oklab, var(--iro-on-image) 75%, transparent);
+  font-size: var(--iro-text-2xs);
+}
+
+/* Above the veil's cover, so a veiled card's buttons still work (BlomboUI's sat under it). */
+.iro-media-card-corner {
+  position: absolute;
+  top: var(--iro-space-2);
+  right: var(--iro-space-2);
+  z-index: 11;
+  display: flex;
+  gap: var(--iro-space-1);
+}
+
+.iro-media-card-footer {
+  padding: var(--iro-space-2) calc(var(--iro-space-1) * 2.5);
+  border-top: 1px solid var(--iro-line);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-media-card[data-mark="success"] {
+  --mark: var(--iro-green);
+}
+
+.iro-media-card[data-mark="warning"] {
+  --mark: var(--iro-yellow);
+}
+
+.iro-media-card[data-mark="accent"] {
+  --mark: var(--iro-accent);
+}
+
+.iro-media-card[data-mark] .iro-media-card-mark > svg {
+  color: var(--mark);
+}
+
+.iro-media-card[data-mark]:not([data-selected]) {
+  border-color: var(--mark);
+}
+
+/* Under the mark's pill, which BlomboUI's buttons covered. */
+.iro-media-card[data-mark] .iro-media-card-corner {
+  top: calc(var(--iro-space-2) + var(--iro-space-1) * 6);
+}
+
+.iro-media-card[data-mark]:not([data-selected]) .iro-media-card-ring {
+  box-shadow:
+    inset 0 0 0 1px var(--mark),
+    inset 0 0 26px color-mix(in srgb, var(--mark) 70%, transparent);
+}
+
+/* ── States ────────────────────────────── */
+.iro-media-card:not([data-selected], [data-mark]):hover {
+  border-color: var(--iro-line-strong);
+}
+
+/* On the card for the glow outside its edge (the card clips the ring's), and on the ring over the picture. */
+.iro-media-card[data-selected],
+.iro-media-card[data-selected] .iro-media-card-ring {
+  box-shadow: var(--iro-card-selected-glow);
+}
+
+.iro-media-card[data-selected] {
+  border-color: transparent;
+}
+
+.iro-media-card-picture[data-veiled] {
+  filter: blur(24px) saturate(0.5);
+  scale: 1.1;
+}
+
+/* Inside the card's edge: the card clips anything outside it. */
+.iro-media-card :is(.iro-media-card-main, .iro-media-card-reveal):focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+/* Darker than an overlay button's 60 %, so the filled heart holds 3:1 over a white picture. */
+.iro-media-card-corner .iro-icon-button {
+  background: color-mix(in oklab, var(--iro-image-scrim) 75%, transparent);
+}
+
+.iro-media-card-corner .iro-icon-button:not([aria-pressed="true"]) {
+  opacity: 0;
+}
+
+.iro-media-card:is(:hover, :focus-within) .iro-media-card-corner .iro-icon-button {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .iro-media-card-corner .iro-icon-button:not([aria-pressed="true"]) {
+    opacity: 1;
+  }
+}
+
+.iro-media-card-heart[aria-pressed="true"] > svg {
+  color: var(--iro-card-heart-ink);
+}
+
+.iro-media-card-heart[aria-pressed="true"] .iro-icon-line {
+  fill: currentColor;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-media-card {
+  transition:
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    box-shadow var(--iro-dur-fast) var(--iro-ease);
+}
+
+.iro-media-card-picture {
+  transition:
+    filter var(--iro-dur-slow) var(--iro-ease),
+    scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+.iro-media-card-corner .iro-icon-button {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur-fast) var(--iro-ease-pop);
+}
+
+/* Something under way: a slow pulse with a fixed timing in every style (components.md → Motion). */
+.iro-media-card[data-mark="accent"]:not([data-selected]) .iro-media-card-ring {
+  animation: iro-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

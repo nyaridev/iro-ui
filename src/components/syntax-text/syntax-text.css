@@ -1,0 +1,82 @@
+/* SyntaxText: the prompt in the UI font, wrapping as typed. The `iro-syntax-*` token classes are shared with
+   SyntaxEditor's marks: weights and strengths in mono, LoRAs and wildcards on a tint, BREAK spaced out, errors with a
+   wavy underline. Mono parts are a step smaller, as BlomboUI draws them. */
+
+/* ── Layout ────────────────────────────── */
+.iro-syntax-text {
+  color: var(--iro-fg);
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-sm);
+  line-height: var(--iro-leading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-syntax-paren {
+  color: var(--iro-fg-3);
+  font-weight: 600;
+}
+
+.iro-syntax-d2 {
+  color: var(--iro-fg-2);
+}
+
+.iro-syntax-d3 {
+  color: var(--iro-syntax-weight);
+}
+
+.iro-syntax-bracket {
+  color: var(--iro-cyan-ink);
+  font-weight: 600;
+}
+
+.iro-syntax-weight,
+.iro-syntax-lora-strength {
+  color: var(--iro-syntax-weight);
+  font-family: var(--iro-font-mono);
+  font-size: 0.925em;
+}
+
+.iro-syntax-lora {
+  padding: 1px 0;
+  color: var(--iro-syntax-lora);
+  background: color-mix(in oklab, var(--iro-purple) 14%, transparent);
+  border-radius: var(--iro-radius-md);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--iro-purple-ink) 25%, transparent);
+}
+
+.iro-syntax-lora-name {
+  font-weight: 600;
+}
+
+.iro-syntax-wildcard {
+  padding: 1px 0;
+  color: var(--iro-syntax-wildcard);
+  background: color-mix(in oklab, var(--iro-cyan) 13%, transparent);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-syntax-choice {
+  color: var(--iro-syntax-wildcard);
+  font-weight: 700;
+}
+
+.iro-syntax-break {
+  color: var(--iro-syntax-break);
+  font-family: var(--iro-font-mono);
+  font-size: 0.89em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.iro-syntax-escape {
+  color: var(--iro-syntax-escape);
+}
+
+.iro-syntax-invalid {
+  background: color-mix(in oklab, var(--iro-red) 14%, transparent);
+  border-radius: var(--iro-radius-sm);
+  text-decoration: underline wavy var(--iro-syntax-invalid);
+  text-underline-offset: 3px;
+}

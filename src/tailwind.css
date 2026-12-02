@@ -15,6 +15,8 @@
   --color-edge: var(--iro-edge);
   --color-overlay: var(--iro-overlay);
   --color-thumb: var(--iro-thumb);
+  --color-image-scrim: var(--iro-image-scrim);
+  --color-on-image: var(--iro-on-image);
 
   --color-fg: var(--iro-fg);
   --color-fg-2: var(--iro-fg-2);
@@ -25,6 +27,11 @@
   --color-accent-ink: var(--iro-accent-ink);
   --color-on-accent: var(--iro-on-accent);
   --color-accent-soft: var(--iro-accent-soft);
+  --color-action: var(--iro-action);
+  --color-action-hi: var(--iro-action-hi);
+  --color-action-solid: var(--iro-action-solid);
+  --color-action-ink: var(--iro-action-ink);
+  --color-on-action: var(--iro-on-action);
   --color-focus: var(--iro-focus);
 
   --color-success: var(--iro-success);
@@ -35,7 +42,9 @@
   --color-warning-soft: var(--iro-warning-soft);
   --color-danger-soft: var(--iro-danger-soft);
   --color-info-soft: var(--iro-info-soft);
+  --color-danger-fill: var(--iro-danger-fill);
   --color-disabled: var(--iro-disabled);
+  --color-disabled-danger: var(--iro-disabled-danger);
   --color-on-disabled: var(--iro-on-disabled);
   --color-track: var(--iro-track);
 
@@ -64,6 +73,13 @@
   --color-chart-6: var(--iro-chart-6);
   --color-chart-7: var(--iro-chart-7);
   --color-chart-8: var(--iro-chart-8);
+
+  --color-syntax-weight: var(--iro-syntax-weight);
+  --color-syntax-lora: var(--iro-syntax-lora);
+  --color-syntax-wildcard: var(--iro-syntax-wildcard);
+  --color-syntax-break: var(--iro-syntax-break);
+  --color-syntax-escape: var(--iro-syntax-escape);
+  --color-syntax-invalid: var(--iro-syntax-invalid);
 }
 
 /* ── Type ──────────────────────────────── */
@@ -90,6 +106,7 @@
   --radius-xl: var(--iro-radius-xl);
   --radius-2xl: var(--iro-radius-2xl);
   --shadow-card: var(--iro-shadow-card);
+  --shadow-control: var(--iro-shadow-control);
   --shadow-pop: var(--iro-shadow-pop);
   --shadow-thumb: var(--iro-shadow-thumb);
   --ease-out: var(--iro-ease);

@@ -47,10 +47,8 @@
 
 /* ── States ────────────────────────────── */
 .iro-prompt-input:focus-within {
-  border-color: var(--iro-focus);
-  box-shadow:
-    0 0 0 1px var(--iro-focus),
-    var(--iro-shadow-card);
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring), var(--iro-shadow-card);
 }
 
 .iro-prompt-input[data-disabled] {

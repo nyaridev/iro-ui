@@ -10,7 +10,7 @@ import { useIroLayer } from "../../root/IroRoot";
 import { Kbd } from "../kbd/Kbd";
 import { matchesAllWords } from "../select/options";
 import { cx } from "../shared/cx";
-import { ChevronRightGlyph, SearchGlyph } from "../shared/glyphs";
+import { ArrowRightGlyph, ChevronRightGlyph, SearchGlyph } from "../shared/glyphs";
 
 // ── Constants ─────────────────────────────
 const PER_GROUP_EMPTY = 6;
@@ -24,6 +24,8 @@ export interface PaletteItem {
   /** The heading it's listed under: "Pages", "Files", "Actions". */
   group: string;
   icon?: ReactNode;
+  /** A small picture in place of the icon (a model's thumbnail). */
+  thumb?: string | null;
   /** Muted text after the label: a folder, "Settings page". */
   hint?: ReactNode;
   /** Its shortcut, shown at the end: `["Ctrl", "G"]`. */
@@ -133,13 +135,20 @@ export function CommandPalette({
                         className="iro-palette-item"
                         onClick={() => pick(item)}
                       >
-                        <span className="iro-palette-icon">{item.icon ?? <ChevronRightGlyph />}</span>
+                        {item.thumb ? (
+                          <img className="iro-palette-thumb" src={item.thumb} alt="" loading="lazy" />
+                        ) : (
+                          <span className="iro-palette-icon">{item.icon ?? <ChevronRightGlyph />}</span>
+                        )}
                         <span className="iro-palette-text">{item.label}</span>
                         {item.hint ? <span className="iro-palette-hint">{item.hint}</span> : null}
                         <span className="iro-palette-keys">
                           {item.keys?.map((key) => (
                             <Kbd key={key}>{key}</Kbd>
                           ))}
+                          <span className="iro-palette-go" aria-hidden="true">
+                            <ArrowRightGlyph />
+                          </span>
                         </span>
                       </Autocomplete.Item>
                     )}

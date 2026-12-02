@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(100vw, 22rem);
+  width: var(--iro-sheet-width);
   color: var(--iro-fg);
   font-family: var(--iro-font-ui);
   font-size: var(--iro-text-sm);
@@ -57,6 +57,14 @@
   scrollbar-gutter: stable;
 }
 
+.iro-sheet-body[data-bare] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
 /* ── Variants ──────────────────────────── */
 /* A resizable sheet keeps a usable width and never leaves the window; its grip runs the whole inner edge, just inside
    it (ResizeGrip's side puts it left or right), so it never pokes past a full-width sheet. */
@@ -74,12 +82,12 @@
 
 .iro-sheet[data-side="right"] {
   right: 0;
-  border-left: 1px solid var(--iro-line-strong);
+  border-left: 1px solid var(--iro-sheet-edge);
 }
 
 .iro-sheet[data-side="left"] {
   left: 0;
-  border-right: 1px solid var(--iro-line-strong);
+  border-right: 1px solid var(--iro-sheet-edge);
 }
 
 /* ── Motion ────────────────────────────── */

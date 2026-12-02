@@ -1,15 +1,16 @@
-/* Toasts: cards stacked in the bottom-right corner, the icon in the tone's color; they rise in and slide out. */
+/* Toasts: cards stacked in a bottom corner, the icon in the tone's color; they come in and slide out. The style picks
+   the corner, which end the newest one takes, and whether the action is a button beside the text or a link under it. */
 
 /* ── Layout ────────────────────────────── */
 .iro-toaster {
   position: fixed;
-  right: var(--iro-space-4);
+  inset-inline: var(--iro-toaster-inset);
   bottom: var(--iro-space-4);
   z-index: 60;
   display: flex;
-  flex-direction: column;
+  flex-direction: var(--iro-toaster-flow);
   gap: var(--iro-space-2);
-  width: min(calc(100vw - 2 * var(--iro-space-4)), 22rem);
+  width: min(calc(100vw - 2 * var(--iro-space-4)), var(--iro-toaster-width));
   outline: 0;
 }
 
@@ -28,9 +29,9 @@
 
 .iro-toast-content {
   display: flex;
-  gap: var(--iro-space-2);
+  gap: var(--iro-toast-gap);
   align-items: flex-start;
-  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-3);
+  padding: var(--iro-toast-pad);
 }
 
 .iro-toast-icon {
@@ -39,20 +40,50 @@
   color: var(--toast-ink);
 }
 
+.iro-toast-alert {
+  display: var(--iro-error-alert);
+}
+
+.iro-toast-cross {
+  display: var(--iro-error-cross);
+}
+
 .iro-toast-icon .iro-glyph {
-  width: 1.15em;
+  width: var(--iro-toast-icon);
   height: 1lh;
 }
 
 .iro-toast-text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
+  padding-block: var(--iro-toast-text-pad);
 }
 
 .iro-toast-title {
   margin: 0;
   font-size: var(--iro-text-sm);
-  font-weight: 600;
+  font-weight: var(--iro-toast-title-weight);
+}
+
+.iro-toast-button {
+  display: var(--iro-toast-action-side);
+}
+
+/* The action as a link under the message, its text lined up with the message's. */
+.iro-toast-link {
+  display: var(--iro-toast-action-below);
+  margin: calc(var(--iro-space-2) * 0.75) 0 0 calc(var(--iro-space-2) * -0.75);
+  padding: 2px calc(var(--iro-space-2) * 0.75);
+  color: var(--iro-accent-ink);
+  font: inherit;
+  font-weight: var(--iro-weight-strong);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
 }
 
 .iro-toast-description {
@@ -65,8 +96,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 1.6em;
-  height: 1.6em;
+  width: var(--iro-toast-close);
+  height: var(--iro-toast-close);
   padding: 0;
   color: var(--iro-fg-3);
   cursor: pointer;
@@ -94,6 +125,15 @@
 }
 
 /* ── States ────────────────────────────── */
+.iro-toast-link:hover {
+  background: var(--iro-field);
+}
+
+.iro-toast-link:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 1px;
+}
+
 .iro-toast-close:hover {
   color: var(--iro-fg);
   background: var(--iro-field-hover);
@@ -113,11 +153,14 @@
 
 .iro-toast[data-starting-style] {
   opacity: 0;
-  transform: translateY(calc(12px * var(--iro-travel)));
+  transform: translate(
+    calc(var(--iro-toast-enter-x) * var(--iro-travel)),
+    calc(var(--iro-toast-enter-y) * var(--iro-travel))
+  );
 }
 
 .iro-toast[data-ending-style] {
   opacity: 0;
-  transform: translateX(calc(24px * var(--iro-travel)));
+  transform: translateX(calc(var(--iro-toast-exit-x) * var(--iro-travel)));
   transition-duration: var(--iro-dur-fast);
 }

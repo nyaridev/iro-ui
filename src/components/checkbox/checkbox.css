@@ -6,13 +6,13 @@
   flex: none;
   place-items: center;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: var(--iro-check-box);
+  height: var(--iro-check-box);
   padding: 0;
   color: var(--iro-on-accent);
   cursor: pointer;
   background: var(--iro-sunken);
-  border: 1px solid var(--iro-edge);
+  border: 1px solid var(--iro-toggle-edge);
   border-radius: var(--iro-radius-xs);
 }
 
@@ -22,14 +22,14 @@
 }
 
 .iro-checkbox-indicator .iro-glyph {
-  width: 12px;
-  height: 12px;
+  width: var(--iro-check-mark);
+  height: var(--iro-check-mark);
   --icon-stroke: 3;
 }
 
 .iro-checkbox-label {
   display: inline-flex;
-  gap: var(--iro-space-2);
+  gap: var(--iro-check-gap);
   align-items: flex-start;
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);

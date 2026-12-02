@@ -19,7 +19,7 @@
   flex: 1;
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
   text-align: center;
 }
 
@@ -33,7 +33,7 @@
   padding-bottom: var(--iro-space-1);
   color: var(--iro-fg-3);
   font-size: var(--iro-text-2xs);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
   text-align: center;
 }
 
@@ -107,7 +107,7 @@
 
 .iro-calendar-day[data-edge] {
   color: var(--iro-on-accent);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
   background: var(--iro-accent);
 }
 

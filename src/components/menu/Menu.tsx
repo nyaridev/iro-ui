@@ -3,7 +3,7 @@
 
 // ── Dependencies ──────────────────────────
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIroLayer } from "../../root/IroRoot";
 import { cx } from "../shared/cx";
 import { MenuEntries, type MenuEntry } from "./MenuEntries";
@@ -16,6 +16,10 @@ export interface MenuProps {
   /** The element that opens it. */
   trigger: ReactElement;
   items: MenuEntry[];
+  /** Above the items: who's signed in, a search box. */
+  header?: ReactNode;
+  /** The popup's width (px or any CSS length); the style's menu width when left out. */
+  width?: number | string;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   /** Goes on the popup. */
@@ -24,14 +28,20 @@ export interface MenuProps {
 
 // ── Public API ────────────────────────────
 /** A dropdown menu of actions. */
-export function Menu({ trigger, items, side = "bottom", align = "start", className }: MenuProps) {
+export function Menu({ trigger, items, header, width, side = "bottom", align = "start", className }: MenuProps) {
   const layer = useIroLayer();
   return (
     <BaseMenu.Root>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal container={layer}>
-        <BaseMenu.Positioner side={side} align={align} sideOffset={OFFSET} className="iro-positioner">
-          <BaseMenu.Popup className={cx("iro-popup", "iro-popup-list", className)}>
+        <BaseMenu.Positioner
+          side={side}
+          align={align}
+          sideOffset={OFFSET}
+          className="iro-positioner iro-positioner-gap"
+        >
+          <BaseMenu.Popup className={cx("iro-popup", "iro-popup-list", "iro-menu", className)} style={{ width }}>
+            {header}
             <MenuEntries items={items} />
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

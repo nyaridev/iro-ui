@@ -43,7 +43,12 @@ export function Popover({
     <BasePopover.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal container={layer}>
-        <BasePopover.Positioner side={side} align={align} sideOffset={OFFSET} className="iro-positioner">
+        <BasePopover.Positioner
+          side={side}
+          align={align}
+          sideOffset={OFFSET}
+          className="iro-positioner iro-positioner-gap"
+        >
           <BasePopover.Popup className={cx("iro-popup", "iro-popover", className)}>
             {title ? <BasePopover.Title className="iro-popover-title">{title}</BasePopover.Title> : null}
             {children}

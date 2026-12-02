@@ -10,8 +10,8 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(var(--iro-control-md) * 2.5);
-  padding: var(--iro-space-2) var(--iro-space-3);
+  min-height: var(--iro-text-area-min);
+  padding: var(--iro-space-2) var(--iro-field-pad);
   color: var(--iro-fg);
   font: inherit;
   font-size: var(--iro-text-sm);
@@ -40,27 +40,29 @@
 
 /* ── States ────────────────────────────── */
 .iro-text-area:hover {
-  background: var(--iro-field-hover);
-  border-color: var(--iro-fg-4);
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
 }
 
 .iro-text-area:focus-visible {
-  border-color: var(--iro-focus);
-  box-shadow: 0 0 0 1px var(--iro-focus);
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
 }
 
 .iro-text-area[data-invalid] {
-  border-color: var(--iro-danger);
+  border-color: var(--iro-field-invalid-edge);
 }
 
 .iro-text-area[data-invalid]:focus-visible {
-  box-shadow: 0 0 0 1px var(--iro-danger);
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-field-invalid-ring);
 }
 
 .iro-text-area:disabled {
-  color: var(--iro-fg-4);
-  background: var(--iro-sunken);
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
   cursor: not-allowed;
+  opacity: var(--iro-disabled-opacity);
 }
 
 /* ── Motion ────────────────────────────── */

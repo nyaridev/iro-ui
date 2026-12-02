@@ -38,6 +38,14 @@
 }
 
 /* ── Variants ──────────────────────────── */
+.iro-avatar[data-shape="card"] {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
 .iro-avatar[data-ring] {
   overflow: visible;
   box-shadow:

@@ -8,6 +8,30 @@ export default function ToasterLab() {
   return (
     <div className="lab-row">
       <Toaster />
+      <Button size="sm" onClick={() => toast({ title: "Workflow saved", tone: "success" })}>
+        Success
+      </Button>
+      <Button size="sm" onClick={() => toast({ title: "Fetching thumbnails…" })}>
+        Info
+      </Button>
+      <Button
+        size="sm"
+        onClick={() => toast({ title: "The server restarts to load the new models folder", tone: "warning" })}
+      >
+        Warning
+      </Button>
+      <Button
+        size="sm"
+        onClick={() =>
+          toast({
+            title: "Missing custom node: ImpactPack",
+            tone: "error",
+            action: { label: "Install", onClick: () => {} },
+          })
+        }
+      >
+        Error + action
+      </Button>
       <Button onClick={() => toast({ title: "Project saved" })}>Info</Button>
       <Button
         onClick={() => toast({ title: "File uploaded", description: "report.pdf, 2.4 MB", tone: "success" })}

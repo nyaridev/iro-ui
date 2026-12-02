@@ -1,0 +1,175 @@
+/* Template: Batch. A column as wide as BlomboUI's stage: the square box (the batch's bar on top, the file's name at
+   the bottom), the strip of files, then two columns of tiles, the wide ones across both. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-2);
+  max-width: 28rem;
+  padding: var(--iro-space-4);
+}
+
+.tpl-batch-box {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-batch-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--iro-fg-4);
+}
+
+.tpl-batch-bars {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-batch-name {
+  position: absolute;
+  bottom: var(--iro-space-3);
+  left: var(--iro-space-3);
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  max-width: calc(100% - var(--iro-space-3) * 2);
+  padding: var(--iro-space-1) var(--iro-space-2);
+  color: color-mix(in oklab, var(--iro-on-image) 85%, transparent);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+  pointer-events: none;
+  /* 60 % like the carousel's labels: BlomboUI's 55 % leaves its text at 4.45:1 over a light box */
+  background: color-mix(in oklab, var(--iro-image-scrim) 60%, transparent);
+  border-radius: var(--iro-radius-md);
+  backdrop-filter: blur(2px);
+}
+
+.tpl-batch-name-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tpl-batch-dot {
+  color: color-mix(in oklab, var(--iro-on-image) 40%, transparent);
+}
+
+.tpl-batch-place {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-batch-running {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--iro-on-image);
+  background: color-mix(in oklab, var(--iro-image-scrim) 40%, transparent);
+}
+
+.tpl-batch-running .iro-spinner {
+  width: 16px;
+  height: 16px;
+}
+
+.tpl-batch-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--iro-fg-3);
+  background: var(--iro-surface-3);
+  border-radius: 50%;
+}
+
+.tpl-batch-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--iro-space-2);
+}
+
+.tpl-batch-wide,
+.tpl-batch-tile[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.tpl-batch-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-1);
+  min-width: 0;
+  padding: calc(var(--iro-space-1) * 2.5);
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-batch-tile[data-raised] {
+  background: var(--iro-surface-3);
+}
+
+.tpl-batch-tile-label {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-batch-tile-value {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.tpl-batch-mono {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-batch-caption {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: flex-start;
+}
+
+.tpl-batch-caption > .tpl-batch-mono {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.tpl-batch-state {
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-batch-queued {
+  opacity: 0.45;
+}
+
+:is(.tpl-batch-badge, .tpl-batch-state)[data-tone="accent"] {
+  color: var(--iro-accent-ink);
+}
+
+:is(.tpl-batch-badge, .tpl-batch-state)[data-tone="success"] {
+  color: var(--iro-success);
+}
+
+:is(.tpl-batch-badge, .tpl-batch-state)[data-tone="danger"] {
+  color: var(--iro-danger);
+}

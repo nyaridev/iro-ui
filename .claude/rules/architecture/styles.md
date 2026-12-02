@@ -25,6 +25,10 @@ paths:
   `data-iro-theme` too (no block matches it, so the defaults show), so no `themes.css` block may use it. The Lab
   lists it first.
 - `accents.css` lists the default accent first, with the same values as the defaults, so it has a name too.
+- `themes.css` ends with the high-contrast blocks (ADR-0020): `[data-iro-contrast="more"]` on the style for its
+  default brightness, and with the other brightness's theme name for the rest, mixed from the theme's tokens. Copy
+  kami's. kon is the exception (ADR-0022): one block of the promise-keeping values, then one per theme for its edge
+  and muted text.
 - `chart-1` to `chart-8` keep their hue order (blue, orange, aqua, yellow, magenta, green, violet, red) in every
   style (ADR-0011). A theme of the other light or dark sets that mode's steps. Changing a value means checking the
   eight again for color-blind separation and contrast on the style's surfaces.

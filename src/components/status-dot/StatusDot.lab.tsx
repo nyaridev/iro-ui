@@ -8,6 +8,11 @@ export default function StatusDotLab() {
   return (
     <div className="lab-stack">
       <div className="lab-row">
+        <StatusDot tone="success" />
+        <StatusDot tone="warning" pulse="steady" />
+        <StatusDot tone="danger" />
+      </div>
+      <div className="lab-row">
         {TONES.map((tone) => (
           <span key={tone} className="lab-row" style={{ gap: 6 }}>
             <StatusDot tone={tone} /> {tone}

@@ -22,6 +22,8 @@ export interface DropZoneProps {
   disabled?: boolean;
   /** Less padding, for a side panel. */
   compact?: boolean;
+  /** Only the icon tile, for a small well; the title becomes its name and tooltip (give it as text). */
+  iconOnly?: boolean;
   className?: string;
 }
 
@@ -42,8 +44,10 @@ export function DropZone({
   accept,
   disabled,
   compact,
+  iconOnly,
   className,
 }: DropZoneProps) {
+  const name = iconOnly && typeof title === "string" ? title : undefined;
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const take = (list: FileList | null | undefined) => {
@@ -57,6 +61,9 @@ export function DropZone({
       disabled={disabled}
       data-over={over || undefined}
       data-compact={compact || undefined}
+      data-icon-only={iconOnly || undefined}
+      aria-label={name}
+      title={name}
       className={cx("iro-drop-zone", className)}
       onClick={() => input.current?.click()}
       onDragOver={(event) => {
@@ -88,8 +95,8 @@ export function DropZone({
         }}
       />
       <span className="iro-drop-zone-icon">{icon}</span>
-      <span className="iro-drop-zone-title">{title}</span>
-      {hint ? <span className="iro-drop-zone-hint">{hint}</span> : null}
+      {iconOnly ? null : <span className="iro-drop-zone-title">{title}</span>}
+      {hint && !iconOnly ? <span className="iro-drop-zone-hint">{hint}</span> : null}
     </button>
   );
 }

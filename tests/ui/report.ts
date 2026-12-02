@@ -122,7 +122,11 @@ export class Report {
     const look = exception.looks;
     return (
       (exception.check === this.area || exception.check.startsWith(`${this.area}.`)) &&
-      (!look || look.includes(this.run.look.style) || look.includes(this.look)) &&
+      (!look ||
+        look.includes(this.run.look.style) ||
+        look.includes(this.look) ||
+        look.includes(`${this.run.look.style} ${this.run.look.contrast ?? "normal"}`) ||
+        look.includes(`${this.look} ${this.run.look.contrast ?? "normal"}`)) &&
       (!exception.browsers || exception.browsers.includes(this.browser))
     );
   }

@@ -1,11 +1,13 @@
-// Select: pick one option from a list you can type into. Typing keeps the options whose label has every word typed;
-// ↑ ↓ move, Enter picks, Esc closes. Options can sit under group headings.
+// Select: pick one option from a list you can type into. Opening empties the field (the pick stays as its
+// placeholder) so typing starts a search: it keeps the options whose label has every word typed and marks the first,
+// so Enter picks it. ↑ ↓ move, Esc closes, a click on the field opens or closes it. Options can sit under groups.
 
 // ── Dependencies ──────────────────────────
 import { Combobox } from "@base-ui/react/combobox";
+import { type MouseEvent, useRef, useState } from "react";
 import { useIroLayer } from "../../root/IroRoot";
 import { cx } from "../shared/cx";
-import { CheckGlyph, ChevronDownGlyph } from "../shared/glyphs";
+import { CheckGlyph, ChevronDownGlyph, SearchGlyph } from "../shared/glyphs";
 import { groupOptions, matchesAllWords, type OptionGroup, type SelectOption } from "./options";
 
 // ── Constants ─────────────────────────────
@@ -67,6 +69,20 @@ export function Select<T extends string>({
   const layer = useIroLayer();
   const groups = groupOptions(options);
   const picked = options.find((option) => option.value === value) ?? null;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const show = (next: boolean) => {
+    setOpen(next);
+    setQuery("");
+  };
+  // The arrow button toggles on its own; anywhere else on the field toggles here, keeping focus in the input.
+  const toggle = (event: MouseEvent) => {
+    if (disabled || event.button !== 0 || (event.target as Element).closest(".iro-select-icon")) return;
+    if (event.target !== input.current) event.preventDefault();
+    input.current?.focus();
+    show(!open);
+  };
 
   return (
     <Combobox.Root
@@ -79,12 +95,34 @@ export function Select<T extends string>({
       // The first match is marked while typing, so Enter picks it.
       autoHighlight
       disabled={disabled}
+      open={open}
+      // Emptying the search keeps the list open, showing every option again.
+      onOpenChange={(next, details) => details.reason !== "input-clear" && show(next)}
+      openOnInputClick={false}
+      inputValue={open ? query : (picked?.label ?? "")}
+      onInputValueChange={(next, details) => {
+        if (details.reason === "input-clear") setQuery("");
+        if (details.reason !== "input-change") return;
+        setQuery(next);
+        setOpen(true);
+      }}
     >
-      <Combobox.InputGroup className={cx("iro-select", className)} data-size={size} data-invalid={invalid || undefined}>
+      <Combobox.InputGroup
+        className={cx("iro-select", className)}
+        data-size={size}
+        data-invalid={invalid || undefined}
+        onMouseDown={toggle}
+      >
         {picked?.icon ? <span className="iro-select-lead">{picked.icon}</span> : null}
+        {open ? (
+          <span className="iro-select-search">
+            <SearchGlyph />
+          </span>
+        ) : null}
         <Combobox.Input
+          ref={input}
           className="iro-select-input"
-          placeholder={placeholder}
+          placeholder={open ? (picked?.label ?? placeholder) : placeholder}
           id={id}
           aria-label={ariaLabel}
           aria-invalid={invalid || undefined}
@@ -102,7 +140,7 @@ export function Select<T extends string>({
             <Combobox.List className="iro-popup-list">
               {groups
                 ? (group: OptionGroup<T>) => (
-                    <Combobox.Group key={group.value} items={group.items}>
+                    <Combobox.Group key={group.value} items={group.items} className="iro-popup-group">
                       {group.value ? (
                         <Combobox.GroupLabel className="iro-popup-label">{group.value}</Combobox.GroupLabel>
                       ) : null}

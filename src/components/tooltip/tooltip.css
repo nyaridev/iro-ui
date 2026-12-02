@@ -8,5 +8,6 @@
   max-width: 18rem;
   padding: var(--iro-space-1) var(--iro-space-2);
   font-size: var(--iro-text-xs);
-  border-radius: var(--iro-radius-md);
+  font-weight: var(--iro-tooltip-weight);
+  border-radius: var(--iro-tooltip-radius);
 }

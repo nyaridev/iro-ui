@@ -6,7 +6,7 @@ import { cx } from "../shared/cx";
 
 // ── Types ─────────────────────────────────
 export interface BadgeProps extends ComponentProps<"span"> {
-  tone?: "neutral" | "accent" | "success" | "warning" | "danger" | "info";
+  tone?: "neutral" | "accent" | "success" | "warning" | "danger" | "info" | "action";
   icon?: ReactNode;
 }
 

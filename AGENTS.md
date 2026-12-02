@@ -8,7 +8,7 @@ rules load from the `CLAUDE.md` files above this folder; this file covers only w
 iro-ui is Nari's React component library with swappable styles. Apps pick a style with one attribute:
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
-M0–M30 are done and `v1.0.0` is released (2026-11-10); no app uses it yet.
+M0–M45 are done; the latest release is `v1.7.0`, and later work waits under `## Unreleased`. No app uses it yet.
 
 ## Commands
 
@@ -32,12 +32,13 @@ M0–M30 are done and `v1.0.0` is released (2026-11-10); no app uses it yet.
 | `src/styles/<style>/` | One style's values, themes, accents, fonts (`kami/`, `sumi/`, `kon/`) |
 | `src/styles/contract.ts` | Every `--iro-*` token name, with what it's for |
 | `src/root/IroRoot.tsx` | Sets style, theme, accent and motion on a subtree; `useIroLayer()` for popups |
-| `src/components/<name>/` | One component with its CSS and Lab page (124) |
+| `src/components/<name>/` | One component with its CSS and Lab page (142) |
 | `src/components/shared/` | Internal helpers: `cx()`, the small glyphs, `popup.css` |
 | `src/components/chart/` | The charts' shared parts: tick math, paths, frame, legend, readout, data table (ADR-0011); never exported |
 | `src/components.css` | Imports every component's CSS; each style imports it |
 | `src/base.css`, `src/motion.css`, `src/animations.css` | Scrollbars, selection and focus ring; motion modes; shared animations (ADR-0007) |
 | `src/icons/` | `iro-ui/icons` (ADR-0009): `icon.ts` (the builder: one geometry, two drawings), `set/` (one file per category), `all.ts` (the categories in order, `allIcons`) |
+| `src/editor/` | `iro-ui/editor` (ADR-0021): the entry for `SyntaxEditor`, on CodeMirror (an optional peer dependency); never re-exported from `src/index.ts` |
 | `src/effects/` | `iro-ui/effects` (ADR-0008, ADR-0016): `index.ts` (the second entry); `backdrop/` (the backdrop, `shader.ts` that runs every shader, liquid, `layers.ts` that joins the layers into one shader and applies their settings, `pointer.ts`, `glsl/` with one file per layer: its GLSL, settings and colors); `window/` (each window effect as a `closeX`/`openX` pair, `state.ts` with the state and `transition()` they share, `stage.ts` for the copies shatter and fold draw on); `feedback/` (shake, pulse, flash, success, bounce, wiggle, heartbeat, tap, burst, and `animate.ts` they share); `options.ts` (the option types), `color.ts`, `motion.ts` (`motionOf`), `effects.css` |
 | `src/tailwind.css` | Tailwind 4 names for the tokens |
 | `lab/` | The Design Lab (ADR-0010): `shell/` the kami frame (header, sidebar, columns, discovery), `pages/` its own pages (Tokens, Base, Motion, Effects, Icons), `templates/` example screens, `kit.css` helpers for pages; `lab.css` only imports |

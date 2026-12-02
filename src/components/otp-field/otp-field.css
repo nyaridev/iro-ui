@@ -34,16 +34,16 @@
 /* ── States ────────────────────────────── */
 .iro-otp-field-box:hover {
   background: var(--iro-field-hover);
-  border-color: var(--iro-fg-4);
+  border-color: var(--iro-edge-hover);
 }
 
 .iro-otp-field-box:focus {
-  border-color: var(--iro-focus);
-  box-shadow: 0 0 0 1px var(--iro-focus);
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
 }
 
 .iro-otp-field[data-invalid] .iro-otp-field-box {
-  border-color: var(--iro-danger);
+  border-color: var(--iro-field-invalid-edge);
 }
 
 .iro-otp-field-box:disabled {

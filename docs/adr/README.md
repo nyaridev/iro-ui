@@ -55,7 +55,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 |---|---|---|
 | [0001](0001-one-package-css-first.md) | One package, CSS-first | Accepted |
 | [0002](0002-styles-as-token-sets.md) | Styles are complete token sets | Accepted |
-| [0003](0003-base-ui-for-behavior.md) | Base UI for behavior | Accepted (trees: ADR-0013) |
+| [0003](0003-base-ui-for-behavior.md) | Base UI for behavior | Accepted (trees: ADR-0013; rates: ADR-0018; picture tools: ADR-0019; the prompt editor: ADR-0021) |
 | [0004](0004-releases-and-compatibility.md) | Releases that don't break apps | Accepted; install step superseded by 0006 |
 | [0005](0005-design-lab-discovery.md) | The Design Lab finds styles and pages itself | Accepted; neutral frame superseded by 0010 |
 | [0006](0006-releases-carry-their-build.md) | Release tags carry the built package | Accepted |
@@ -66,9 +66,15 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0011](0011-charts.md) | Charts drawn in SVG, with their own colors | Accepted |
 | [0012](0012-chat.md) | Chat parts that know nothing of where the words come from | Accepted |
 | [0013](0013-tree-keyboard.md) | Trees get their keys by hand, the one exception to Base UI for behavior | Accepted |
-| [0014](0014-what-iro-ui-promises.md) | What iro-ui promises: readable, accessible, in every current browser, from phones up | Accepted |
+| [0014](0014-what-iro-ui-promises.md) | What iro-ui promises: readable, accessible, in every current browser, from phones up | Accepted (kon: in high contrast, ADR-0022) |
 | [0015](0015-ui-checks.md) | Two checkers prove the promises: one reads the CSS, one measures the Lab | Accepted |
 | [0016](0016-more-backdrop-layers-and-window-effects.md) | More backdrop layers and window effects | Accepted |
+| [0017](0017-kon-is-blomboui.md) | kon is BlomboUI's look, and iro-ui holds every BlomboUI control | Accepted |
+| [0018](0018-rates-keep-their-own-input.md) | A rate field keeps its own input, a second exception to Base UI for behavior | Accepted |
+| [0019](0019-picture-tools-handle-their-own-gestures.md) | Picture tools handle their own pointer and keys, a third exception to Base UI for behavior | Accepted |
+| [0020](0020-contrast-and-font-are-root-settings.md) | High contrast and the UI font are root settings | Accepted (kon's blocks: ADR-0022) |
+| [0021](0021-the-prompt-editor-runs-on-codemirror.md) | The prompt editor runs on CodeMirror, in its own entry | Accepted |
+| [0022](0022-kon-keeps-its-promises-in-high-contrast.md) | kon keeps ADR-0014's contrast promises in high contrast | Accepted |
 
 ## Milestones
 
@@ -105,6 +111,21 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | M28 | Fix the motion findings; Firefox and WebKit runs; every check strict | done |
 | M29 | More templates (Issues, Deploys, Onboarding); every template works and keeps its navigation on phones | done |
 | M30 | Avatar per style: kami's plain tint, sumi's emblem, kon's lit gradient | done |
+| M31 | kon = BlomboUI (ADR-0017), foundation and buttons: control and tint tokens, Button, IconButton | done |
+| M32 | kon = BlomboUI, inputs: TextField, TextArea, Field, ResizeGrip, Select, MultiSelect, RangeCalendar, PickerField | done |
+| M33 | kon = BlomboUI, numbers: NumberField (`exp`), Slider (looks, field, marks), ScrubField | done |
+| M34 | kon = BlomboUI, toggles: Switch, Checkbox, Segmented, MultiSegmented, Chip | done |
+| M35 | kon = BlomboUI, navigation: Tabs (nav, folder, line, chip), stage tabs | done |
+| M36 | kon = BlomboUI, overlays: Tooltip, Popover, Menu, ContextMenu, CommandPalette, Dialog, Sheet, toasts | done |
+| M37 | kon = BlomboUI, feedback: Badge, CountBubble, Kbd, StatusDot, Spinner, Skeleton, Meter, ProgressRing, ProgressBar, a run bar | done |
+| M38 | kon = BlomboUI, charts: LineChart as a learning curve (smoothing, raw values, log axis) | done |
+| M39 | kon = BlomboUI, surfaces: Panel, Collapsible, an inherited-value row, Divider, SectionTitle, Notice (BlomboUI's 8 % wash), EmptyState | done |
+| M40 | kon = BlomboUI, library: Splitter, CopyButton, InlineInput, PropertyList, a stat strip, TreeRow, DropZone, a floating bar, Veil, StarRating, Tour | done |
+| M41 | kon = BlomboUI, pictures: Image, Carousel, an image strip, the image viewer, image compare, placeholder art | done |
+| M42 | kon = BlomboUI, image tools: crop box, image framer, mask painter | done |
+| M43 | kon = BlomboUI, cards: the model card and its empty face, Avatar as a card | done |
+| M44 | kon = BlomboUI, app-bound: a main-action tone (the Generate orange), high contrast, the font choice, prompt syntax colors and the prompt editor, the batch view | done |
+| M45 | kon = BlomboUI, contrast: BlomboUI's exact look at normal contrast in every theme, ADR-0014's promises in high contrast (ADR-0022) | done |
 
 ### M5: v1.0
 
@@ -491,12 +512,318 @@ with its reason.
 M16 to M21 come from comparing iro-ui with shadcn/ui's components and AI Elements (2026-11-09): what an app of any
 kind is likely to need and iro-ui doesn't have. Example content stays generic: no model or product names.
 
+### M31 to M44: kon = BlomboUI
+
+ADR-0017. One group of BlomboUI's Design Lab at a time, in the order above. For each control: measure it in both Labs
+(dark, light, a dark-text accent), list what differs, bring kon to BlomboUI's values through tokens (kami and sumi
+keep theirs), add what's missing, give its Lab page BlomboUI's rows, then `UI_PAGE=… pnpm check:ui`, `pnpm check`
+and the screenshots (only kon and the changed Lab pages move). Where BlomboUI uses several values for one role, kon
+takes the most common.
+
+Since M45, every color the "Kept on purpose" notes below keep for contrast is BlomboUI's at normal contrast, and
+kon's value stays for high contrast (ADR-0022).
+
+### M31: Foundation and buttons
+
+- [x] 1. ADR-0017, these milestones, the rules.
+- [x] 2. Tokens: `control-gap`, `control-pad-sm`/`-md`/`-lg`, `control-icon-sm`/`-md`/`-lg`, `icon-end`,
+  `shadow-control`, `danger-fill`, `disabled-danger`, `image-scrim`, `on-image`. kon's tints mixed from the palette
+  fills at 15 % (BlomboUI's badges and pressed buttons).
+- [x] 3. Button: kon's gap, padding, icon sizes, danger and disabled danger; `invalid`; a pressed button keeps its
+  tint under the pointer.
+- [x] 4. IconButton: `xs` and `tall` sizes, `overlay` and `scrim` variants, `badge`.
+- [x] 5. Lab pages with BlomboUI's rows; UI checks, screenshots, changelog, done checks. The layout check no longer
+  takes a corner badge for an icon's label; a `scrim` icon button's focus ring is light, like its icon.
+
+Kept on purpose: every button has a 1 px edge (BlomboUI's primary and ghost have none, so they're 2 px narrower
+than a secondary with the same text); the icon after the text isn't pulled 2 px into the padding; IconButton icons
+are 1.15em (within 0.4 px of BlomboUI's whole pixels); an active IconButton shows the accent icon BlomboUI meant to
+(its class order leaves it grey); the danger tint is 15 % like BlomboUI's badges (its button uses 12 %).
+
+### M32: Inputs
+
+- [x] 1. Tokens in a new `controls` group (field padding, gaps and label column, the text area's height, the input's
+  hover and disabled look, list rows, group headings, picks) and `weight-strong`.
+- [x] 2. TextField: `valid`, `mono`, `onClear`; the control height (it was 2 px taller in every style). Field:
+  `labelWidth`, `action`. TextArea: kon's height and padding.
+- [x] 3. Select: opening empties the field with the pick as its placeholder and a search icon, a click toggles it.
+  MultiSelect rebuilt on the combobox: it filters, stays open while picking, green picks, `clearLabel`.
+- [x] 4. PickerField (new). RangeCalendar: medium labels. ResizeGrip: BlomboUI's three boxes on its page.
+- [x] 5. Lab pages with BlomboUI's rows; measured in dark, light and the yellow accent, both Selects driven step by
+  step; UI checks, screenshots, changelog. The motion check reads a shorthand's reversed transition by its declared
+  duration.
+
+Kept on purpose until M45 (now kon's high contrast only): kon's fields keep `--iro-edge` at rest, a brighter edge under the pointer, and the full-strength
+danger and success outlines (BlomboUI's 70 % fills would sit under the 3:1 edge); the focus ring stays a solid 1 px
+accent ring (BlomboUI's 25 % halo fails 3:1); a Select's chevron is a button; the clear button is 24 px (BlomboUI's
+is 20); a disabled list row fades to `fg-4` as well as dimming.
+
+The main-action tone (M44) lands with the first control that needs it: the Slider and Button in M33, Switch in M34,
+and Badge and Kbd in M37.
+
+### M33: Numbers
+
+- [x] 1. Tokens: the main-action colors (`action`, `action-hi`, `action-ink`, `on-action`; BlomboUI's Generate orange
+  in kon, the accent in kami and sumi), the slider's label weight, value ink and row height, thumb growth and marks,
+  and the number field's stepper grid.
+- [x] 2. Slider: `size`, `field` (a number box), `unit`, `tone="action"`, `SliderDefaults`.
+- [x] 3. NumberField: steppers laid out by the style (kon stacks arrows at the end), `unit`, no thousands separators
+  by default, the control height (it was 2 px taller in every style); `exp` for rates (ADR-0018).
+- [x] 4. ScrubField: kon's padding; a double-click resets even after its first click opened typing. Button:
+  `variant="action"` and `tone="action"` (BlomboUI's Generate button and its loop toggle).
+- [x] 5. Lab pages with BlomboUI's rows; measured, the rate field and ScrubField driven step by step; UI checks,
+  screenshots, changelog.
+
+Kept on purpose: kon's action fill is a shade darker than BlomboUI's Generate orange (#d44200, light #c05418) so white
+text reads at 4.5:1, and its light ink is kon's orange ink; slider marks and the track use kon's lighter `fg-4` and
+`fg-3`; the thumb's focus ring is the full focus color; the slider thumb still centers on the track's ends (BlomboUI
+keeps it inside); a small ScrubField has small text (BlomboUI keeps 13 px); a rate field shows each step in its box
+while focused.
+
+### M34: Toggles
+
+- [x] 1. Tokens: the checkbox's box, check and gap, the chip's padding, × and picked edge, the segments' weight, gap
+  and small height, a switch knob's shadow, and `action-solid` for the action color as a bare fill.
+- [x] 2. Switch: `tone="action"`. Segmented and MultiSegmented: icon-only options with a `title`. Chip: centered when
+  stretched, BlomboUI's gap before the ×.
+- [x] 3. A small MultiSegmented is small (it was as tall as a medium one in every style), and its rows wrap.
+- [x] 4. Lab pages with BlomboUI's rows; measured, the switch, segments, multi segments and chips driven step by
+  step; UI checks, screenshots, changelog.
+
+Kept on purpose until M45 (now kon's high contrast only): kon's toggles keep `--iro-edge` at rest and step up to `fg-3` under the pointer; an unpicked chip's
+count, a segment's and a description's text use kon's lighter `fg-3`, and a picked chip's count steps up to `fg-2` for
+4.5:1 on the tint; a chip with no `onClick` is plain text, not a button, so it has no pointer cursor; Segmented also
+moves with ↑ and ↓ (Base UI's radio group); an icon-only segment has no side padding (BlomboUI's 8 px squeezes its
+icon); the small chip's × sits a pixel from its edges, as in BlomboUI (an exception in `tests/ui/allow.ts`).
+
+### M35: Navigation
+
+- [x] 1. Tokens: a tab's height, weight and icon, the line tab's underline inset and ink, chip tabs' padding and gap,
+  where a tab's checkbox and menu chevron sit.
+- [x] 2. Tabs: `problem` (BlomboUI's stage chips: a red chip and its tooltip); ← → pick as they move; a row too
+  wide scrolls sideways.
+- [x] 3. Lab page with BlomboUI's rows (header, book tabs on a panel, line tabs with a badge and with checkboxes, stage
+  chips with a menu, checkboxes and a problem); measured, the rows driven step by step; UI checks, screenshots,
+  changelog.
+
+Kept on purpose: a tab's menu chevron is a 24 px target (BlomboUI's is 20), centered where BlomboUI's is, so a tab with
+one is 2 px wider; a chip tab's checkbox keeps the 6 px gap to its text that line tabs have (BlomboUI's chips use 4);
+the light theme's problem red is kon's darker danger ink; a click on the chevron moves focus into its menu.
+
+### M36: Overlays
+
+- [x] 1. Tooltip and Popover: the distance from the trigger, the tooltip's weight and corner.
+- [x] 2. Menu and ContextMenu: checked items, hints, headings, `header`, `width`; the width, item padding and icons,
+  separators and key-cap shortcuts; the right-click menu's spot under the pointer.
+- [x] 3. Dialog and Sheet: the ruled header with the description in it, the fills, padding and width; `width`,
+  `bare` and an optional title on Dialog, `bare` and an optional title on Sheet.
+- [x] 4. CommandPalette and toasts: the palette's spacing, its active-row arrow and `thumb`; toasts in BlomboUI's
+  corner, order, size and timing, the action as a link, the error's cross.
+- [x] 5. Lab pages with BlomboUI's rows; measured open, menus and right-click menus driven step by step; UI checks,
+  screenshots, changelog.
+
+Kept on purpose: a highlighted menu row's text turns full `fg` (BlomboUI's stays `fg-2`, a class-order accident); a
+click on a menu's trigger moves focus into the menu; the palette's placeholder and hints use kon's lighter `fg-4`; a
+dialog's × is IconButton's 3 px corner (BlomboUI's 4); a toast's message is a pixel taller (kon's line height).
+
+Moving BlomboUI over, these defaults differ, so its calls pass them: a Tooltip opens `side="bottom"` after
+`delay={380}`; a Menu opens `align="end"`; a Sheet comes from `side="left"`; a menu's `placement` becomes `side` and
+`align`.
+
+### M37: Feedback
+
+- [x] 1. Tokens: a badge's padding, height, gap, tint and where it mixes from; a key cap's height, weight and edge; the
+  spinner's size; a full meter's fills. The meter takes the field padding and the caps-label size.
+- [x] 2. `RunBar` (BlomboUI's generation strip); Badge `tone="action"`, Kbd `onFill`, Meter `width`.
+- [x] 3. Lab pages with BlomboUI's rows; measured; UI checks, screenshots, changelog. CountBubble, StatusDot,
+  Skeleton, ProgressRing and ProgressBar already matched.
+
+Kept on purpose: a key cap on a filled button has no tint of its own (BlomboUI's white 15 % drops its text under
+4.5:1); the light action badge uses kon's darker orange ink.
+
+### M38: Charts
+
+- [x] 1. `CurveChart`, BlomboUI's learning curve on the chart parts (ADR-0011): steps placed by their value, not as
+  even labels, so it's its own chart rather than more `LineChart` props (whose `smooth` already means bent lines).
+  Its maths (the debiased moving average, round and log ticks, values in 3 digits) is BlomboUI's, tested.
+- [x] 2. Shift moves every chart's readout 10 points; a chart can show its last point on focus.
+- [x] 3. Lab page with BlomboUI's data and controls; measured in dark, light, log and the yellow accent (same ticks,
+  lines and caption to the pixel), driven by pointer and keys (same step, place and values); UI checks, screenshots,
+  changelog.
+
+Kept on purpose: the readout is the charts' shared one (the step on top, a key per line) instead of three plain
+lines; focus shows the latest step at once (BlomboUI waits for a key), and ↑ ↓ move like ← → as in the other charts;
+tick labels sit centred on their gridline (BlomboUI's are 1.7 px high).
+
+Moving BlomboUI over: its `LineChart` becomes `CurveChart`, and `title` becomes `label`.
+
+### M39: Surfaces
+
+- [x] 1. Tokens for the collapsible's header, chevron, summary, body and on/off looks, the notice's spacing and tints,
+  the empty state's tile and spacing, and the section title's height. A title in a collapsible or a notice takes
+  `weight-strong`.
+- [x] 2. Collapsible `icon`, `actions`, `base` and `info` tones; Panel `tone="info"`; `InheritField` (new), a Field
+  with a Base / Custom link.
+- [x] 3. Lab pages with BlomboUI's rows; measured in dark, light and the yellow accent; open, close, the switch and
+  the link driven step by step in both; UI checks, screenshots, changelog. Divider and the panel already matched.
+
+Kept on purpose: InheritField is a Field, so its label is medium weight with the field's 6 px gap (BlomboUI's row
+uses 400 and 4 px, unlike its other fields); a collapsible's button reaches the card's edge and its focus ring sits
+inside the card; a warning notice keeps the warning triangle (BlomboUI shows the info icon); the summary's and the
+empty state's title line heights are kon's (1 px taller).
+
+Moving BlomboUI over: a Collapsible's `subtitle` becomes `summary` and its switch's label `enabledLabel`;
+`tone="civitai"` becomes `tone="info"`; `InheritRow` becomes `InheritField`, with `onOverride` as
+`onOverriddenChange`; icons are passed as elements.
+
+### M40: Library
+
+- [x] 1. Tokens for the drop zone, inline input, property list, tree row, veil and stars.
+- [x] 2. `StatStrip` and `FloatingBar` (new); InlineInput `bar`, DropZone `iconOnly`, PropertyList `labelWidth`,
+  CopyButton `xs`, StarRating `scrim`.
+- [x] 3. Lab pages with BlomboUI's rows; measured in dark, light and the yellow accent; the splitter, copy button,
+  property copy, tree rows, veil and stars driven step by step in both; UI checks, screenshots, changelog. Splitter,
+  CopyButton, FloatingBar and Tour already matched.
+
+Kept on purpose: the splitter shows focus by its line (BlomboUI adds a ring); an inline input's focus edge is the
+solid ring; stars take arrow keys as a radio group, and empty stars on a scrim are 40 % white (35 % is under 3:1);
+a selected tree row's meta is `fg-2` (`fg-4` is under 4.5:1 on the tint); 2xs text keeps kon's line height (1 px
+taller in the veil and tree meta).
+
+Moving BlomboUI over: `CopyButton` defaults to `sm`, so its calls pass `size="xs"`; PropertyList's `items` are
+`properties`; DropZone's `busy` is `disabled` and `onFile` is `onFiles`; StarRating's `onChange` is `onValueChange`; Splitter's `onChange`, `minLeft` and `minRight` are `onShareChange`,
+`minStart` and `minEnd`.
+
+### M41: Pictures
+
+- [x] 1. ADR-0019 for the picture tools' own pointer and keys; `FloatingBar` floats in the root's layer.
+- [x] 2. `PlaceholderArt`, `ImageStrip`, `ImageCarousel`, `ImageCompare` and `ImageCompareDialog` (new); `Image`
+  `preview`; `Lightbox` zoom, wheel stepping, previews, video, actions and kon tokens.
+- [x] 3. Lab pages with BlomboUI's rows; the art's strings, the small-first images, both strips, the carousel, the
+  viewer and image compare measured and driven step by step in both; kami's and sumi's lightbox measured the same
+  before and after; UI checks, screenshots, changelog.
+
+Kept on purpose: the carousel fades the new picture in rather than cross-fading two (no motion library), and its side
+buttons show on hover (BlomboUI's never showed: the button's own `relative` beat `absolute`, so they sat under the
+clipped stage); the viewer's narrow margins start under 48rem (BlomboUI: 1024 px), focus starts in its top bar
+(BlomboUI: on Previous), one Escape closes it while a tooltip is open (BlomboUI's first closes the tooltip), and its
+close icon is kon's lighter `fg-3`. Improvements: kon's light theme gives the viewer's step buttons its own light
+colors (BlomboUI's white on the light backdrop reads at 2.2:1); image compare's flip button is named by its tags, so
+its name holds the text on screen.
+
+Moving BlomboUI over: `Art` is `PlaceholderArt`; `SharpImage` is `Image` with `preview` (`fit="width"` is no
+`ratio`); `Carousel` is `ImageCarousel`; ImageStrip's `onIndex` is `onIndexChange` and `prevLabel` is
+`previousLabel`; `ImageViewer` is `Lightbox` (`open` and `onOpenChange` in place of mounting it and `onClose`, `onIndex`
+is `onIndexChange`, and `previousLabel="Previous image"`, `nextLabel="Next image"` keep its names);
+ImageCompareDialog's `onClose` is `onOpenChange`; `CompareMode` and `CompareSide` are `ImageCompareMode` and
+`ImageCompareSide`, and `CarouselImage` is `ImageCarouselImage`. `useSharp` and `useZoomPan` stay in the app for the gallery's own
+lightbox and the Civitai carousel (ADR-0019).
+
+### M42: Image tools
+
+- [x] 1. ADR-0019 states each picture tool's keys; `CropBox` on its tested geometry.
+- [x] 2. `ImageFramer` on its tested frame placement; `ContrastIcon` in the icon set.
+- [x] 3. `MaskPainter` on its tested mask pixels.
+- [x] 4. Lab pages with BlomboUI's demos, each measured and driven step by step in both: the crop box's moves,
+  resizes, drawing, keys and hold; the framer's drags, keys, zoom and fits; the painter's strokes, keys, undo, invert,
+  clear, zoom, pan and palette, with the saved mask byte for byte the same and its tint right in every style and theme
+  (Chromium and WebKit); UI checks, screenshots, changelog.
+
+Kept on purpose: the brush slider's thumb centers on the track's ends (M33); a read-only crop box says "Cropped to
+w × h px" (BlomboUI adds "for training"); the mask colors are toggle buttons (BlomboUI's radios took no arrow keys);
+the painter's keys pause while another overlay is open. Improvement: the crop box's under-size chip writes in the
+background color (white is under 3:1 on a dark theme's light red).
+
+Moving BlomboUI over: `Rect` is `CropRect`, and `fullRect(size)` is `{ x: 0, y: 0, w: size.width, h: size.height }`
+(`fitRatio`, `turnRect` and `MIN_CROP` stay in the app if it needs them); ImageFramer's `SourceFrame` is `ImageFrame`,
+a plain object (the app keeps its schema and `frameSteps`, which must place the picture as `framePlacement` does, and
+`ZOOM_MAX`, 4, for its zoom slider); MaskPainter's `ref` is `painterRef`, `onDisplay` is `onDisplayChange`, and
+`MaskDisplay` is a plain object with a `MaskColor`. A `Slider` shows `String(value)`; BlomboUI's sliders show the
+step's decimals (1.00×), so those calls pass `format={(v) => v.toFixed(2)}`.
+
+### M43: Cards
+
+- [x] 1. Tokens for a selected card's glow and the empty face's second square.
+- [x] 2. `MediaCard` and `FallbackFace` (new); Avatar `shape="card"`.
+- [x] 3. Lab pages with BlomboUI's cards; measured in dark, light and the yellow accent; hover, focus, the heart, the
+  veil, picking and touch screens driven step by step in both; UI checks, screenshots, changelog.
+
+Kept on purpose: no zoom on hover (BlomboUI zooms only its Lab's placeholder art, never a real picture); the corner
+buttons are overlay icon buttons on BlomboUI's 75 % backing, a little darker while pointed at; the filled heart is pink
+mixed toward white, so it holds 3:1 over a white picture in light themes too; the heart's name stays "Favorite" with
+its pressed state (BlomboUI renames it); the card's button is named by its text (title, type, meta, tag, mark) and
+the veil by its own; focus rings sit inside the card, which clips anything outside; the title's and type line's line
+heights are kon's (under 1 px apart). Fixes: a marked card's buttons sit under the mark's pill (BlomboUI's covered it),
+and above the veil's cover, so a veiled card's info and heart still work (BlomboUI's sat under it); the Lab's last card
+shows both.
+
+Moving BlomboUI over: `ModelCard` is `MediaCard`: `name` is `title`, `baseModel` is `tag`, `thumb` is `src`, and the
+kind becomes `typeLabel`, `icon` (an element) and `color`, read from the app's `KIND_STYLE`, which stays in the app;
+`typeLabel` replaces the kind's label when a source names the type. An `art:` thumb is
+`picture={<PlaceholderArt seed="…" />}`; `infoLabel` defaults to "Info", so the app passes "Model info". `onContextMenu`
+goes on the card as any prop. `FallbackFace` takes `icon` and `color` in place of `kind`. Avatar's `accent` is `color`.
+
+### M44: App-bound
+
+- [x] 1. The main-action tone landed with its controls in M33 to M37.
+- [x] 2. ADR-0020: `contrast="more"` on `IroRoot`, a high-contrast block per style for its dark and light themes,
+  mixed from the theme's tokens as BlomboUI does (kon's later became its own, ADR-0022); `font` on
+  `IroRoot`. The Lab's columns get Contrast and Font pickers, and `UI_CONTRAST=more` runs the UI checks in it.
+- [x] 3. `SyntaxText` on the ported tokenizer and its tests; the `syntax` tokens (kami and sumi take the palette's
+  inks).
+- [x] 4. ADR-0021: `SyntaxEditor` in the `iro-ui/editor` entry, on CodeMirror 6 as an optional peer dependency, with
+  the app's `extensions`.
+- [x] 5. The Batch template: BlomboUI's batch stage from public parts only (RunBar, ImageStrip, Notice, CopyButton,
+  Spinner); its info tiles are template CSS, since they're an app panel's, not a control.
+- [x] 6. Measured and driven step by step in both Labs: high contrast's colors, the editor's typing, error reasons,
+  undo and Ctrl+Enter, the batch's picks and arrow keys; UI checks (also in high contrast), screenshots, changelog.
+
+Kept on purpose: in high contrast a field's edge is as strong as the strong line (BlomboUI's fields only get the
+stronger line); the editor's frame is TextArea's, with the edge at rest and the solid focus ring (M32); its text is
+13.5 px in kon only (`--iro-syntax-editor-size`); kon light's weight, LoRA and wildcard inks are the palette's (BlomboUI's
+sit under 4.5:1 on their tints); SyntaxText draws its marks like the editor's (a LoRA's ring and 4 px corners, BREAK a
+step smaller), where BlomboUI's read-only copy differed; the batch's name pill sits on 60 % (55 % leaves its text at
+4.45:1 over a light box); a font choice leaves a style's display face (sumi's Cinzel) on titles. Fixes: a LoRA tag stays on
+one line, so one left open no longer marks every line after it as an error (BlomboUI's shared tokenizer still does;
+its compiler would want the same change); high contrast's faintest text is 72 % of the way to the text color in dark
+themes, where BlomboUI's 64 % fell under 4.5:1 on hovered fields; kon's escape ink is `fg-3`, so high contrast
+strengthens it too. The token test checks text in high contrast as well.
+
+Moving BlomboUI over: `data-contrast="high"` on `<html>` becomes `contrast="more"` on its `IroRoot` (kon's own high
+contrast since ADR-0022, lighter than BlomboUI's), and `data-font`
+becomes `font` with the stack the app picks (Inter stays the app's own import); `PromptEditor` is `SyntaxEditor` from
+`iro-ui/editor` (`handle` is `editorRef`; `promptAssist(...)` goes in `extensions`, so autocomplete, the weight keys
+and the token counter stay in the app); `SyntaxText` keeps its name and props; the `--syn-*` colors are
+`--iro-syntax-*` (the unused `--syn-comment` isn't carried over). The batch stage stays in the app, built from these
+parts as the template shows.
+
+### M45: Contrast
+
+- [x] 1. ADR-0022. Tokens `edge-hover`, `toggle-edge`, `field-focus-edge`, `field-focus-ring`, `field-invalid-edge`,
+  `field-invalid-ring`, `field-valid-edge`, `field-valid-ring`, `select-focus-ring` and `switch-edge-hover`, used by every field and toggle; kami and sumi set the
+  values they had.
+- [x] 2. kon at normal contrast, in every theme: `edge` is the line, `fg-3` and `fg-4` and the escape ink are
+  BlomboUI's, fields take `line-strong` under the pointer and BlomboUI's 70 % edges and 2 px rings, toggles rest on
+  `line-strong`. kon's high-contrast blocks hold its old normal values per theme.
+- [x] 3. The checks hold kon in high contrast (`HELD_IN_MORE`); the allow list's `kon normal` and `kon dark normal`
+  looks. Measured in both Labs, dark and light: text fields, text areas, Select, toggles, sliders and steppers at
+  rest, hovered and focused; the text drawn in `fg-4` on every component page (dark, overlays closed) is disabled
+  text or BlomboUI's own `text-fg-4`.
+- [x] 4. The rest, the same way: the light theme's palette, action and syntax inks; slate's, midnight's, ember's
+  and moss's red, purple and pink inks; the action fill (`#e04800`, light `#d06020`); and tokens for the spots the
+  shared CSS had lifted: `thumb-focus-ring`, `scrub-focus-edge`, `scrub-focus-ring`, `scrub-focus-outline`,
+  `inline-focus-edge`, `chip-picked-count-ink`, `kbd-on-fill-tint`, `star-scrim-empty`, `tree-selected-meta-ink`,
+  `crop-under-ink`, `card-heart-ink`. The light viewer's step buttons are BlomboUI's dark ones, and its thumb shadow
+  BlomboUI's. Every kon token equals BlomboUI's in every theme and accent.
+
+Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the same in every style).
+
 ### Later
 
 - An app that offers both styles bundles the component CSS twice (about 15 kB), because each style's `index.css`
   imports `components.css`. A shared `iro-ui/components.css` import would fix it at the cost of a second import line.
-- Moving PrepKit, then BlomboUI, onto iro-ui: separate tasks in those apps after v1.0. BlomboUI-only components
-  (ModelCard, MaskPainter, RunBar, ImageCompare…) stay in BlomboUI.
+- Moving PrepKit, then BlomboUI, onto iro-ui: separate tasks in those apps. BlomboUI's own controls come into
+  iro-ui first (ADR-0017, M31 to M44).
 - UmeSync (Svelte) could use the CSS layer and `iro-ui/effects` in place of its own copies; it follows the ume
   family's rules, so that's its own decision there.
 - Bigger pieces, each worth its own decision when an app needs it: a workflow canvas (nodes and edges with pan and

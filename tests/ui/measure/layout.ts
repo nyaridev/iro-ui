@@ -129,7 +129,10 @@ export function centering(): RawFinding[] {
       own.parentElement.getBoundingClientRect().height <= box.height * 1.5
     )
       own = own.parentElement;
-    const next = [own.previousSibling, own.nextSibling].find((node) => node?.textContent?.trim());
+    // A neighbour pinned on top (a count bubble on a button's corner) isn't a label.
+    const pinned = (node: ChildNode | null) =>
+      node instanceof Element && getComputedStyle(node).position === "absolute";
+    const next = [own.previousSibling, own.nextSibling].find((node) => node?.textContent?.trim() && !pinned(node));
     // A neighbour taller than one line (a title over a description) is a block the icon centres on as a whole.
     const tall =
       next instanceof Element &&

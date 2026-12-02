@@ -13,15 +13,17 @@
   --iro-sunken: #0a0d11;
   --iro-line: #232b36;
   --iro-line-strong: #313c4a;
-  --iro-edge: #616d7c;
+  /* BlomboUI's fields and segments rest on the plain line; high contrast gives them a 3:1 edge (themes.css) */
+  --iro-edge: var(--iro-line);
   --iro-overlay: rgb(3 5 8 / 0.72);
   --iro-thumb: #ffffff;
+  --iro-image-scrim: #000000;
+  --iro-on-image: #ffffff;
 
   --iro-fg: #dde4ec;
   --iro-fg-2: #a8b4c0;
-  --iro-fg-3: #85919d;
-  /* Hints read at 4.5:1 too, which on kon's surfaces is where muted text already sits. */
-  --iro-fg-4: var(--iro-fg-3);
+  --iro-fg-3: #7d8995;
+  --iro-fg-4: #616c79;
 
   --iro-red: #c02040;
   --iro-red-ink: #ff5a78;
@@ -48,33 +50,74 @@
   --iro-chart-6: #008300;
   --iro-chart-7: #9085e9;
   --iro-chart-8: #e66767;
+  --iro-syntax-weight: #fde68a;
+  --iro-syntax-lora: #c4b5fd;
+  --iro-syntax-wildcard: #a5f3fc;
+  --iro-syntax-break: #ff9a5c;
+  --iro-syntax-escape: #8a96a2;
+  --iro-syntax-invalid: #ff5a78;
+  --iro-syntax-editor-size: 13.5px;
 
   --iro-accent: var(--iro-blue);
   --iro-accent-ink: var(--iro-blue-ink);
   --iro-on-accent: #ffffff;
+  /* BlomboUI's Generate orange, the same on every accent */
+  --iro-action: #e04800;
+  --iro-action-hi: #e04800;
+  --iro-action-solid: #e04800;
+  --iro-action-ink: #ff8a40;
+  --iro-on-action: #ffffff;
 
   --iro-success: var(--iro-green-ink);
   --iro-warning: var(--iro-yellow-ink);
   --iro-danger: var(--iro-red-ink);
   --iro-info: var(--iro-blue-ink);
+  /* BlomboUI mixes its danger tints and edges from the red fill, not the lighter text red. */
+  --iro-danger-fill: var(--iro-red);
 }
 
 /* ── Derived colors ────────────────────── */
-/* Mixed from the colors above, so themes and accents carry through without repeating these. */
+/* Mixed from the colors above, so themes and accents carry through without repeating these. Tints are BlomboUI's
+   most common: the palette fill at 15 % (its badges, pressed buttons and selected rows). */
 [data-iro-style="kon"] {
-  --iro-accent-soft: color-mix(in oklab, var(--iro-accent) 18%, transparent);
+  --iro-accent-soft: color-mix(in oklab, var(--iro-accent) 15%, transparent);
   --iro-focus: var(--iro-accent-ink);
-  --iro-success-soft: color-mix(in oklab, var(--iro-success) 14%, transparent);
-  --iro-warning-soft: color-mix(in oklab, var(--iro-warning) 14%, transparent);
-  --iro-danger-soft: color-mix(in oklab, var(--iro-danger) 14%, transparent);
-  --iro-info-soft: color-mix(in oklab, var(--iro-info) 14%, transparent);
+  --iro-success-soft: color-mix(in oklab, var(--iro-green) 15%, transparent);
+  --iro-warning-soft: color-mix(in oklab, var(--iro-yellow) 15%, transparent);
+  --iro-danger-soft: color-mix(in oklab, var(--iro-danger-fill) 15%, transparent);
+  --iro-info-soft: color-mix(in oklab, var(--iro-blue) 15%, transparent);
   --iro-disabled: color-mix(in srgb, var(--iro-fg) 20%, var(--iro-bg));
+  --iro-disabled-danger: color-mix(in srgb, var(--iro-danger-fill) 40%, var(--iro-bg));
   --iro-on-disabled: color-mix(in srgb, var(--iro-fg) 40%, var(--iro-bg));
   --iro-track: color-mix(in srgb, var(--iro-fg-2) 30%, var(--iro-fg-3));
   --iro-selection: color-mix(in oklab, var(--iro-accent) 45%, transparent);
   --iro-scrollbar-rest: var(--iro-line-strong);
   --iro-scrollbar-thumb: var(--iro-line-strong);
   --iro-scrollbar-grab: var(--iro-fg-4);
+  /* BlomboUI's fields: a stronger line under the pointer; focused, the accent ink at 70 % with a soft 2 px ring */
+  --iro-edge-hover: var(--iro-line-strong);
+  --iro-toggle-edge: var(--iro-line-strong);
+  --iro-field-focus-edge: color-mix(in oklab, var(--iro-accent-ink) 70%, transparent);
+  --iro-field-focus-ring: 0 0 0 2px color-mix(in oklab, var(--iro-accent) 25%, transparent);
+  /* BlomboUI rings a Select only while its list is open, and an off switch keeps its edge under the pointer */
+  --iro-select-focus-ring: none;
+  --iro-switch-edge-hover: var(--iro-toggle-edge);
+  --iro-field-invalid-edge: color-mix(in oklab, var(--iro-danger-fill) 70%, transparent);
+  --iro-field-invalid-ring: 0 0 0 2px color-mix(in oklab, var(--iro-danger-fill) 25%, transparent);
+  --iro-field-valid-edge: color-mix(in oklab, var(--iro-green) 70%, transparent);
+  --iro-field-valid-ring: 0 0 0 2px color-mix(in oklab, var(--iro-green) 25%, transparent);
+  /* BlomboUI's: a 60 % ring on a focused thumb and inline input, the plain focus outline on a scrub field */
+  --iro-thumb-focus-ring: color-mix(in oklab, var(--iro-accent-ink) 60%, transparent);
+  --iro-scrub-focus-edge: var(--iro-edge);
+  --iro-scrub-focus-ring: none;
+  --iro-scrub-focus-outline: 2px solid var(--iro-focus);
+  --iro-inline-focus-edge: color-mix(in oklab, var(--iro-accent-ink) 60%, transparent);
+  --iro-chip-picked-count-ink: var(--iro-fg-3);
+  --iro-kbd-on-fill-tint: color-mix(in oklab, currentColor 15%, transparent);
+  --iro-star-scrim-empty: color-mix(in oklab, var(--iro-on-image) 35%, transparent);
+  --iro-tree-selected-meta-ink: var(--iro-fg-4);
+  --iro-crop-under-ink: var(--iro-on-image);
+  --iro-card-heart-ink: var(--iro-pink-ink);
 }
 
 /* ── Type ──────────────────────────────── */
@@ -92,6 +135,7 @@
   --iro-text-3xl: 34px;
   --iro-leading: 1.45;
   --iro-leading-tight: 1.2;
+  --iro-weight-strong: 500;
 }
 
 /* ── Shape and size ────────────────────── */
@@ -106,6 +150,13 @@
   --iro-control-sm: 28px;
   --iro-control-md: 32px;
   --iro-control-lg: 40px;
+  --iro-control-gap: 6px;
+  --iro-control-pad-sm: 10px;
+  --iro-control-pad-md: 12px;
+  --iro-control-pad-lg: 16px;
+  --iro-control-icon-sm: 14px;
+  --iro-control-icon-md: 15px;
+  --iro-control-icon-lg: 17px;
   --iro-space-1: 4px;
   --iro-space-2: 8px;
   --iro-space-3: 12px;
@@ -118,8 +169,11 @@
 /* Flat fills: a hairline top edge on cards, one tight shadow for floating layers, no glows. */
 [data-iro-style="kon"] {
   --iro-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.035);
+  --iro-shadow-control: none;
   --iro-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.45);
   --iro-shadow-thumb: 0 1px 3px rgb(0 0 0 / 0.5);
+  /* One knob shadow in both themes, as BlomboUI's. */
+  --iro-shadow-knob: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 /* ── Scroll ────────────────────────────── */
@@ -183,10 +237,253 @@
   --iro-spark: var(--iro-yellow);
 }
 
+/* ── Controls ──────────────────────────── */
+/* BlomboUI's fields and lists: fields keep their fill under the pointer and dim whole when disabled; list rows are
+   32 px, quiet until highlighted, with the check at the end and accent group headings split by a line; picks in a
+   list that picks several are green, a hairline apart. Sliders have a regular label, the value in full text, thumbs
+   that grow under the pointer and hairline marks; number fields stack their arrows on the right. Checkboxes are 18 px,
+   chips and segments roomier, with medium-weight segments. */
+[data-iro-style="kon"] {
+  --iro-field-pad: 10px;
+  --iro-field-gap: 6px;
+  --iro-field-label-width: 180px;
+  --iro-field-label-gap: 24px;
+  --iro-field-label-leading: 1.4;
+  --iro-text-area-min: 64px;
+  --iro-input-hover: var(--iro-field);
+  --iro-input-disabled: var(--iro-field);
+  --iro-input-disabled-ink: var(--iro-fg);
+  --iro-disabled-opacity: 0.45;
+  --iro-option-height: 32px;
+  --iro-option-ink: var(--iro-fg-2);
+  --iro-option-active: color-mix(in oklab, var(--iro-fg) 8%, transparent);
+  --iro-option-cursor: pointer;
+  --iro-option-check-order: 1;
+  --iro-option-hint-size: var(--iro-text-xs);
+  --iro-group-label-size: 10px;
+  --iro-group-ink: var(--iro-accent-ink);
+  --iro-group-indent: 8px;
+  --iro-group-gap: 4px;
+  --iro-group-rule: 1px;
+  --iro-picked: color-mix(in oklab, var(--iro-green) 15%, transparent);
+  --iro-picked-active: color-mix(in oklab, var(--iro-green) 25%, transparent);
+  --iro-picked-ink: var(--iro-green-ink);
+  --iro-picked-gap: 1px;
+  --iro-control-label-weight: 400;
+  --iro-slider-value-ink: var(--iro-fg);
+  --iro-slider-value-leading: 1.4;
+  --iro-thumb-grow: 1.1;
+  --iro-mark-width: 1px;
+  --iro-mark-height: 4px;
+  --iro-stepper-columns: minmax(0, 1fr) auto 20px;
+  --iro-stepper-rows: 1fr 1fr;
+  --iro-stepper-areas: "input unit inc" "input unit dec";
+  --iro-stepper-align: left;
+  --iro-stepper-inset: 10px;
+  --iro-stepper-rule: 1px;
+  --iro-stepper-sign: none;
+  --iro-stepper-arrow: inline-flex;
+  --iro-stepper-icon: 11px;
+  --iro-check-box: 18px;
+  --iro-check-mark: 13px;
+  --iro-check-gap: 10px;
+  --iro-chip-pad: 12px;
+  --iro-chip-remove: 20px;
+  --iro-selected-edge: color-mix(in oklab, var(--iro-accent) 60%, transparent);
+  --iro-segment-weight: 500;
+  --iro-segment-gap: 2px;
+  --iro-segmented-sm: 30px;
+  --iro-tab-height: 36px;
+  --iro-tab-weight: 500;
+  --iro-tab-icon: 16px;
+  --iro-tab-line-inset: 8px;
+  --iro-tab-line-ink: var(--iro-accent-ink);
+  --iro-tab-chip-pad: 10px;
+  --iro-tab-chip-gap: 6px;
+  --iro-tab-check-left: 12px;
+  --iro-tab-check-gap: 6px;
+  --iro-tab-menu-end: 2px;
+  --iro-popup-nudge: 2px;
+  --iro-tooltip-weight: 500;
+  --iro-tooltip-radius: var(--iro-radius-sm);
+  --iro-menu-width: 240px;
+  --iro-menu-item-pad: 10px;
+  --iro-menu-item-gap: 10px;
+  --iro-menu-icon: 16px;
+  --iro-menu-icon-ink: color-mix(in oklab, currentColor 80%, transparent);
+  --iro-menu-rule-inset: 4px;
+  /* Right-click menus open just below and right of the pointer, as BlomboUI's. */
+  --iro-context-menu-drop: 7px;
+  --iro-context-menu-width: 230px;
+  --iro-badge-pad: 0 6px;
+  --iro-badge-height: 20px;
+  --iro-badge-gap: 4px;
+  --iro-badge-tint: 15%;
+  --iro-badge-fill-mix: 1;
+  --iro-kbd-height: 18px;
+  --iro-kbd-weight: 500;
+  --iro-kbd-edge: var(--iro-line-strong);
+  --iro-spinner-size: 16px;
+  --iro-meter-warning: var(--iro-yellow);
+  --iro-meter-danger: var(--iro-red);
+  --iro-collapsible-head: 44px;
+  --iro-collapsible-gap: 10px;
+  --iro-collapsible-trigger-end: 0px;
+  --iro-collapsible-end: 8px;
+  --iro-collapsible-shadow: none;
+  --iro-collapsible-chevron: 15px;
+  --iro-collapsible-chevron-order: 1;
+  --iro-collapsible-turn: 0deg;
+  --iro-collapsible-turn-open: 180deg;
+  --iro-collapsible-text-flow: column;
+  --iro-collapsible-text-align: stretch;
+  --iro-collapsible-text-gap: 0px;
+  --iro-collapsible-summary-size: var(--iro-text-2xs);
+  --iro-collapsible-body-pad: 12px 12px 14px;
+  --iro-collapsible-body-rule: 1px;
+  --iro-collapsible-on-edge: color-mix(in oklab, var(--iro-accent) 40%, transparent);
+  --iro-collapsible-off-title: 1;
+  --iro-collapsible-off-body: 0.55;
+  --iro-notice-pad: 10px 12px;
+  --iro-notice-gap: 10px;
+  --iro-notice-leading: 1.625;
+  --iro-notice-icon: 15px;
+  --iro-notice-fill-mix: 1;
+  --iro-notice-wash-under: transparent;
+  --iro-notice-edge: 30%;
+  --iro-notice-edge-under: transparent;
+  --iro-notice-info-wash: var(--iro-field);
+  --iro-notice-info-edge: var(--iro-line);
+  --iro-notice-info-ink: var(--iro-accent-ink);
+  --iro-notice-actions-gap: 6px;
+  --iro-notice-actions-top: 6px;
+  --iro-empty-pad: 32px;
+  --iro-empty-gap: 6px;
+  --iro-empty-icon-gap: 10px;
+  --iro-empty-action-gap: 10px;
+  --iro-empty-icon: 56px;
+  --iro-empty-glyph: 24px;
+  --iro-empty-icon-radius: var(--iro-radius-xl);
+  --iro-empty-icon-fill: var(--iro-surface);
+  --iro-empty-icon-ink: var(--iro-accent-ink);
+  --iro-empty-icon-shadow: none;
+  --iro-empty-title-size: var(--iro-text-lg);
+  --iro-empty-warning-fill: var(--iro-surface);
+  --iro-empty-warning-edge: var(--iro-line);
+  --iro-section-title-height: auto;
+  --iro-drop-pad: 40px;
+  --iro-drop-pad-compact: 16px;
+  --iro-drop-radius: var(--iro-radius-xl);
+  --iro-drop-tile: 48px;
+  --iro-drop-tile-compact: 36px;
+  --iro-drop-tile-gap-compact: var(--iro-space-2);
+  --iro-drop-tile-radius: var(--iro-radius-lg);
+  --iro-drop-glyph: 22px;
+  --iro-drop-glyph-compact: 18px;
+  --iro-drop-lift: 0px;
+  --iro-drop-over-fill: color-mix(in oklab, var(--iro-accent) 8%, transparent);
+  --iro-drop-over-edge: color-mix(in oklab, var(--iro-accent-ink) 70%, transparent);
+  --iro-drop-over-tile: color-mix(in oklab, var(--iro-accent) 18%, transparent);
+  --iro-inline-mono-size: 12.5px;
+  --iro-star-size: 17px;
+  --iro-star-pad-sm: 2px;
+  --iro-inline-hover-edge: var(--iro-line);
+  --iro-props-label-column: 104px;
+  --iro-props-label-gap: 12px;
+  --iro-props-row-height: auto;
+  --iro-props-row-pad: 0px;
+  --iro-props-row-gap: 6px;
+  --iro-props-rule: 0px;
+  --iro-props-copy-place: flex-start;
+  --iro-props-copy-size: 24px;
+  --iro-props-copy-margin: -2px;
+  --iro-props-copy-rest: 0;
+  --iro-props-mono-leading: 20px;
+  --iro-tree-row-height: 28px;
+  --iro-tree-gap: 6px;
+  --iro-tree-chevron-slot: 14px;
+  --iro-tree-chevron-slot-lg: 16px;
+  --iro-tree-chevron-size-lg: 14px;
+  --iro-tree-icon-size: 14px;
+  --iro-tree-icon-size-lg: 17px;
+  --iro-tree-icon-slot: 1em;
+  --iro-tree-meta-size-lg: var(--iro-text-xs);
+  --iro-veil-cover: rgb(0 0 0 / 0.25);
+  --iro-veil-gap: 6px;
+  --iro-veil-tag-fill: rgb(0 0 0 / 0.55);
+  --iro-veil-tag-pad: 2px 6px;
+  --iro-veil-tag-spacing: 0.025em;
+  --iro-veil-tag-icon: inline-flex;
+  --iro-stars-pad: 2px;
+  --iro-star-pad-static: 0px;
+  --iro-lightbox-backdrop: color-mix(in oklab, var(--iro-bg) 75%, transparent);
+  --iro-lightbox-blur: 12px;
+  --iro-lightbox-pad: 40px 80px;
+  --iro-lightbox-pad-narrow: 40px 12px;
+  --iro-lightbox-bar-position: absolute;
+  --iro-lightbox-bar-pad: 6px;
+  --iro-lightbox-count-display: none;
+  --iro-lightbox-close-fill: transparent;
+  --iro-lightbox-gap: 0px;
+  --iro-lightbox-img-radius: 0px;
+  --iro-lightbox-img-shadow: none;
+  --iro-lightbox-step-fill: color-mix(in oklab, var(--iro-image-scrim) 30%, transparent);
+  --iro-lightbox-step-fill-hover: color-mix(in oklab, var(--iro-image-scrim) 50%, transparent);
+  --iro-lightbox-step-ink: color-mix(in oklab, var(--iro-on-image) 85%, transparent);
+  --iro-lightbox-step-ink-hover: var(--iro-on-image);
+  --iro-lightbox-step-radius: var(--iro-radius-md);
+  --iro-lightbox-step-inset-narrow: 4px;
+  /* BlomboUI's selected tile: a soft light glow outside and fading in from the edge */
+  --iro-card-selected-glow:
+    0 0 7px color-mix(in srgb, var(--iro-fg) 28%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--iro-fg) 70%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--iro-fg) 50%, transparent);
+  --iro-card-face-alt: var(--iro-line);
+  --iro-dialog-width: 520px;
+  --iro-dialog-max-height: min(88vh, 900px);
+  --iro-dialog-fill: var(--iro-surface-2);
+  --iro-dialog-foot-fill: var(--iro-surface);
+  --iro-dialog-head-pad: 8px 10px 8px 20px;
+  --iro-dialog-head-rule: 1px;
+  --iro-dialog-title-font: var(--iro-font-ui);
+  --iro-dialog-title-size: var(--iro-text-base);
+  --iro-dialog-title-leading: 20px;
+  --iro-dialog-desc-columns: 1;
+  --iro-dialog-desc-gap: -2px;
+  --iro-dialog-desc-end: 4px;
+  --iro-dialog-body-pad: 16px 20px;
+  --iro-sheet-width: min(85vw, 320px);
+  --iro-sheet-edge: var(--iro-line);
+  --iro-palette-search-icon: 17px;
+  --iro-palette-list-pad: 6px;
+  --iro-palette-row-pad: 10px;
+  --iro-palette-arrow: inline-flex;
+  --iro-toaster-inset: var(--iro-space-4) auto;
+  --iro-toaster-flow: column-reverse;
+  --iro-toaster-width: 380px;
+  --iro-toast-pad: 10px 6px 10px 12px;
+  --iro-toast-gap: 10px;
+  --iro-toast-icon: 16px;
+  --iro-toast-text-pad: 1px;
+  --iro-toast-title-weight: 400;
+  --iro-toast-close: 24px;
+  --iro-error-alert: none;
+  --iro-error-cross: inline-flex;
+  --iro-toast-action-side: none;
+  --iro-toast-action-below: inline-block;
+  --iro-toast-enter-x: -24px;
+  --iro-toast-enter-y: 0px;
+  --iro-toast-exit-x: -24px;
+  --iro-shortcut-text: none;
+  --iro-shortcut-key: inline-grid;
+}
+
 /* ── Icons ─────────────────────────────── */
 /* BlomboUI's line icons. */
 [data-iro-style="kon"] {
   --iro-icon-line: inline;
   --iro-icon-solid: none;
   --iro-icon-stroke: 1.75;
+  /* A chevron after a button's text is quieter than the text. */
+  --iro-icon-end: 0.7;
 }

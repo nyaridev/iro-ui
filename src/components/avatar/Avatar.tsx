@@ -1,5 +1,6 @@
 // Avatar: a profile picture, or the name's initials on a palette color while there's none (or it hasn't loaded).
-// `ring` circles it in its color, so profiles are told apart at a glance. Base UI's avatar handles the loading.
+// `ring` circles it in its color, so profiles are told apart at a glance; as a card it fills its container edge to edge
+// (a profile card). Base UI's avatar handles the loading.
 
 // ── Dependencies ──────────────────────────
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
@@ -15,9 +16,12 @@ export interface AvatarProps {
   src?: string | null;
   /** A palette color for the initials and the ring (default blue). */
   color?: AvatarColor;
-  /** Width and height in px (default 32). */
+  /** Width and height in px (default 32); as a card, only the initials' scale. */
   size?: number;
+  /** Circle it in its color (circles only). */
   ring?: boolean;
+  /** `card` fills the nearest positioned container edge to edge, square-cornered (its container rounds it). */
+  shape?: "circle" | "card";
   className?: string;
 }
 
@@ -30,12 +34,13 @@ function initialsOf(name: string): string {
 
 // ── Public API ────────────────────────────
 /** A round avatar with an initials fallback. */
-export function Avatar({ name, src, color = "blue", size = 32, ring, className }: AvatarProps) {
+export function Avatar({ name, src, color = "blue", size = 32, ring, shape = "circle", className }: AvatarProps) {
   return (
     <BaseAvatar.Root
       role="img"
       aria-label={name}
-      data-ring={ring || undefined}
+      data-ring={(ring && shape === "circle") || undefined}
+      data-shape={shape}
       className={cx("iro-avatar", className)}
       style={
         {

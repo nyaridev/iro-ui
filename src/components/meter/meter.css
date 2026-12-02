@@ -7,7 +7,7 @@
   align-items: center;
   box-sizing: border-box;
   height: var(--iro-control-md);
-  padding: 0 var(--iro-space-3) 0 var(--iro-space-2);
+  padding: 0 var(--iro-field-pad) 0 var(--iro-space-2);
   background: var(--iro-sunken);
   border: 1px solid var(--iro-line);
   border-radius: var(--iro-radius-md);
@@ -15,7 +15,7 @@
 
 .iro-meter-label {
   color: var(--iro-fg-3);
-  font-size: var(--iro-text-2xs);
+  font-size: var(--iro-group-label-size);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -23,7 +23,7 @@
 
 .iro-meter-track {
   position: relative;
-  width: 112px;
+  width: var(--meter-width, 112px);
   height: 6px;
   overflow: hidden;
   background: var(--iro-field);
@@ -45,11 +45,11 @@
 
 /* ── Variants ──────────────────────────── */
 .iro-meter[data-level="warning"] .iro-meter-fill {
-  background: var(--iro-warning);
+  background: var(--iro-meter-warning);
 }
 
 .iro-meter[data-level="danger"] .iro-meter-fill {
-  background: var(--iro-danger);
+  background: var(--iro-meter-danger);
 }
 
 /* ── Motion ────────────────────────────── */

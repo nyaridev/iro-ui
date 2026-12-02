@@ -1,6 +1,8 @@
-// Lab page: Chip plain, as filter toggles with counts, removable, and at every size.
+// Lab page: Chip plain, as filter toggles with counts, removable, at every size, and picked with icons.
 
 import { useState } from "react";
+import { CubeIcon, EyeOffIcon, HeartIcon } from "../../icons";
+import { Icon } from "../icon/Icon";
 import { InfoGlyph } from "../shared/glyphs";
 import { Chip } from "./Chip";
 
@@ -36,6 +38,20 @@ export default function ChipLab() {
             {name}
           </Chip>
         ))}
+      </div>
+      <div className="lab-row">
+        <Chip selected icon={<Icon icon={HeartIcon} />}>
+          Favorites
+        </Chip>
+        <Chip icon={<Icon icon={CubeIcon} />} count={64}>
+          Models
+        </Chip>
+        <Chip size="sm" onRemove={() => {}} removeLabel="Remove detail">
+          detail
+        </Chip>
+        <Chip size="lg" selected icon={<Icon icon={EyeOffIcon} />}>
+          Large, beside fields
+        </Chip>
       </div>
       <div className="lab-row">
         {tags.map((tag) => (

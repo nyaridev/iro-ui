@@ -1,0 +1,54 @@
+/* RunBar: a flat strip on the field color; the accent fill carries the text at its end and is never narrower than it.
+   Stage lines sit over the strip. */
+
+/* ── Layout ────────────────────────────── */
+.iro-run-bar {
+  position: relative;
+  height: var(--iro-control-sm);
+  overflow: hidden;
+  background: var(--iro-field);
+}
+
+.iro-run-bar-track {
+  height: 100%;
+}
+
+.iro-run-bar-fill {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: fit-content;
+  padding: 0 var(--iro-control-pad-sm);
+  background: var(--iro-accent);
+}
+
+.iro-run-bar-label {
+  color: var(--iro-on-accent);
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.iro-run-bar-parts {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.iro-run-bar-part {
+  flex: 1;
+  min-width: 0;
+  border-right: 1px solid color-mix(in oklab, var(--iro-bg) 50%, transparent);
+}
+
+.iro-run-bar-part:last-child {
+  border-right: 0;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-run-bar-fill {
+  transition: width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}

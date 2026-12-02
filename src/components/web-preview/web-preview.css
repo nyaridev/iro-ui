@@ -44,10 +44,10 @@
 }
 
 .iro-web-preview-address:not([readonly]):hover {
-  border-color: var(--iro-fg-4);
+  border-color: var(--iro-edge-hover);
 }
 
 .iro-web-preview-address:focus-visible {
   color: var(--iro-fg);
-  border-color: var(--iro-focus);
+  border-color: var(--iro-field-focus-edge);
 }

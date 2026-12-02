@@ -18,7 +18,7 @@
 /* ── Variants ──────────────────────────── */
 .iro-inline-input[data-mono] {
   font-family: var(--iro-font-mono);
-  font-size: var(--iro-text-xs);
+  font-size: var(--iro-inline-mono-size);
 }
 
 .iro-inline-input[data-size="lg"] {
@@ -33,6 +33,10 @@
   .iro-inline-input {
     field-sizing: content;
   }
+
+  .iro-inline-input[data-variant="bar"] {
+    field-sizing: fixed;
+  }
 }
 
 .iro-inline-input[data-muted] {
@@ -40,14 +44,32 @@
   font-style: italic;
 }
 
+/* A raised bar the width of its row, always looking like a field. */
+.iro-inline-input[data-variant="bar"] {
+  width: 100%;
+  height: calc(var(--iro-control-md) + var(--iro-space-1));
+  padding: 0 var(--iro-space-3);
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
 /* ── States ────────────────────────────── */
 .iro-inline-input:hover {
-  border-color: var(--iro-edge);
+  border-color: var(--iro-inline-hover-edge);
+}
+
+.iro-inline-input[data-variant="bar"]:hover {
+  border-color: var(--iro-line-strong);
+}
+
+.iro-inline-input[data-variant="bar"]:focus {
+  background: var(--iro-surface-2);
 }
 
 .iro-inline-input:focus {
   background: var(--iro-field);
-  border-color: var(--iro-focus);
+  border-color: var(--iro-inline-focus-edge);
 }
 
 .iro-inline-input:disabled {

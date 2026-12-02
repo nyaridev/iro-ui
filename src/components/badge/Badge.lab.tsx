@@ -7,6 +7,14 @@ export default function BadgeLab() {
   return (
     <div className="lab-stack">
       <div className="lab-row">
+        <Badge>neutral</Badge>
+        <Badge tone="accent">accent</Badge>
+        <Badge tone="success">installed</Badge>
+        <Badge tone="warning">needs key</Badge>
+        <Badge tone="danger">failed</Badge>
+        <Badge tone="action">running</Badge>
+      </div>
+      <div className="lab-row">
         <Badge>Draft</Badge>
         <Badge tone="accent">New</Badge>
         <Badge tone="success">Ready</Badge>

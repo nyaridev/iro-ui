@@ -16,10 +16,12 @@
 
 .iro-chip-main {
   display: inline-flex;
-  gap: var(--iro-space-1);
+  flex: 1;
+  gap: var(--iro-control-gap);
   align-items: center;
+  justify-content: center;
   height: 100%;
-  padding: 0 var(--iro-space-2);
+  padding: 0 var(--iro-chip-pad);
   color: inherit;
   font: inherit;
   white-space: nowrap;
@@ -30,6 +32,10 @@
 
 button.iro-chip-main {
   cursor: pointer;
+}
+
+.iro-chip-main:has(+ .iro-chip-remove) {
+  padding-right: var(--iro-space-1);
 }
 
 .iro-chip-main > svg,
@@ -48,10 +54,9 @@ button.iro-chip-main {
 .iro-chip-remove {
   display: grid;
   place-items: center;
-  width: 1.4em;
-  height: 1.4em;
+  width: var(--iro-chip-remove);
+  height: var(--iro-chip-remove);
   margin-right: var(--iro-space-1);
-  margin-left: calc(var(--iro-space-1) * -1);
   padding: 0;
   color: var(--iro-fg-3);
   cursor: pointer;
@@ -71,6 +76,14 @@ button.iro-chip-main {
   font-size: var(--iro-text-xs);
 }
 
+.iro-chip[data-size="sm"] .iro-chip-main {
+  padding: 0 var(--iro-control-pad-sm);
+}
+
+.iro-chip[data-size="sm"] .iro-chip-main:has(+ .iro-chip-remove) {
+  padding-right: var(--iro-space-1);
+}
+
 .iro-chip[data-size="lg"] {
   height: var(--iro-control-md);
 }
@@ -84,12 +97,12 @@ button.iro-chip-main {
 .iro-chip[data-selected] {
   color: var(--iro-fg);
   background: var(--iro-accent-soft);
-  border-color: color-mix(in oklab, var(--iro-accent) 50%, transparent);
+  border-color: var(--iro-selected-edge);
 }
 
-/* Muted text loses too much on a tint; a step up keeps it at 4.5:1. */
+/* Muted text loses too much on a tint; a step up keeps it at 4.5:1 (kon: only in high contrast). */
 .iro-chip[data-selected] .iro-chip-count {
-  color: var(--iro-fg-2);
+  color: var(--iro-chip-picked-count-ink);
 }
 
 .iro-chip-remove:hover {

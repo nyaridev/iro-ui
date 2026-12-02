@@ -1,6 +1,8 @@
-// Lab page: ContextMenu on a card-like area.
+// Lab page: ContextMenu on a dashed drop area (BlomboUI's) and on a card-like area.
 
 import { useState } from "react";
+import { FolderOpenIcon, HeartIcon, InfoIcon, TrashIcon } from "../../icons";
+import { Icon } from "../icon/Icon";
 import { CloseGlyph, PlusGlyph } from "../shared/glyphs";
 import { ContextMenu } from "./ContextMenu";
 
@@ -9,6 +11,39 @@ export default function ContextMenuLab() {
 
   return (
     <div className="lab-stack">
+      <ContextMenu
+        items={[
+          { label: "Model info…", icon: <Icon icon={InfoIcon} />, onSelect: () => setLast("Model info") },
+          { label: "Add to favorites", icon: <Icon icon={HeartIcon} />, onSelect: () => setLast("Add to favorites") },
+          "separator",
+          { label: "Show in folder", icon: <Icon icon={FolderOpenIcon} />, onSelect: () => setLast("Show in folder") },
+          {
+            label: "Move to trash",
+            icon: <Icon icon={TrashIcon} />,
+            danger: true,
+            onSelect: () => setLast("Move to trash"),
+          },
+        ]}
+      >
+        <button
+          type="button"
+          style={{
+            display: "grid",
+            placeItems: "center",
+            width: "100%",
+            maxWidth: 224,
+            height: 80,
+            color: "var(--iro-fg-3)",
+            font: "inherit",
+            fontSize: "var(--iro-text-sm)",
+            background: "transparent",
+            border: "1px dashed var(--iro-line-strong)",
+            borderRadius: "var(--iro-radius-lg)",
+          }}
+        >
+          Right-click here (or Shift+F10)
+        </button>
+      </ContextMenu>
       <ContextMenu
         items={[
           { label: "Open", onSelect: () => setLast("Open") },

@@ -1,7 +1,7 @@
-// IroRoot: picks the style, theme and accent for everything inside it, and holds its floating layers.
+// IroRoot: picks the style, theme, accent, contrast and font for everything inside it, and holds its floating layers.
 
 // ── Dependencies ──────────────────────────
-import { type ComponentProps, createContext, useContext, useState } from "react";
+import { type ComponentProps, type CSSProperties, createContext, useContext, useState } from "react";
 
 // ── Types ─────────────────────────────────
 export interface IroRootProps extends ComponentProps<"div"> {
@@ -14,6 +14,11 @@ export interface IroRootProps extends ComponentProps<"div"> {
   /** How much things move: `full`, `smooth` (no overshoot), `reduced` (fades only) or `off`. Leave it out to follow
    *  the system's reduced-motion setting. */
   motion?: "full" | "smooth" | "reduced" | "off";
+  /** `more`: stronger text, borders and fields in any theme (pictures stay as they are). */
+  contrast?: "more";
+  /** The UI text's font, as a CSS font-family list (`'"Inter Variable", system-ui, sans-serif'`); the app loads it.
+   *  Leave it out for the style's own. A style's display face for titles (sumi's Cinzel) stays. */
+  font?: string;
 }
 
 // ── State ─────────────────────────────────
@@ -25,9 +30,20 @@ export function useIroLayer(): HTMLElement | null {
   return useContext(LayerContext);
 }
 
-/** Sets `data-iro-style`, `-theme`, `-accent` and `-motion` on a div, paints the style's background, and keeps popups
- *  inside. */
-export function IroRoot({ styleName, theme, accent, motion, className, children, ...rest }: IroRootProps) {
+/** Sets `data-iro-style`, `-theme`, `-accent`, `-motion` and `-contrast` (and the font) on a div, paints the style's
+ *  background, and keeps popups inside. */
+export function IroRoot({
+  styleName,
+  theme,
+  accent,
+  motion,
+  contrast,
+  font,
+  className,
+  style,
+  children,
+  ...rest
+}: IroRootProps) {
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
 
   return (
@@ -36,7 +52,9 @@ export function IroRoot({ styleName, theme, accent, motion, className, children,
       data-iro-theme={theme}
       data-iro-accent={accent}
       data-iro-motion={motion}
+      data-iro-contrast={contrast}
       className={["iro-root", className].filter(Boolean).join(" ")}
+      style={font ? ({ "--iro-font-ui": font, ...style } as CSSProperties) : style}
       {...rest}
     >
       <LayerContext value={layer}>{children}</LayerContext>

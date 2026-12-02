@@ -1,19 +1,24 @@
-/* Badge: small, bold text on a soft tint of its tone, with a faint border in the same tone. */
+/* Badge: small, bold text on a soft tint of its tone, with a faint border in the same tone. The tint mixes from the
+   tone's ink, or from its palette fill where the style says so (--iro-badge-fill-mix: 1). */
 
 /* ── Layout ────────────────────────────── */
 .iro-badge {
   --badge-ink: var(--iro-fg-2);
+  --badge-fill: var(--badge-ink);
+  --badge-from: color-mix(in oklab, var(--badge-fill) calc(var(--iro-badge-fill-mix) * 100%), var(--badge-ink));
   display: inline-flex;
-  gap: 0.3em;
+  gap: var(--iro-badge-gap);
   align-items: center;
-  padding: 1px var(--iro-space-1);
+  box-sizing: border-box;
+  height: var(--iro-badge-height);
+  padding: var(--iro-badge-pad);
   color: var(--badge-ink);
   font-size: var(--iro-text-2xs);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
   line-height: var(--iro-leading);
   white-space: nowrap;
-  background: color-mix(in oklab, var(--badge-ink) 14%, transparent);
-  border: 1px solid color-mix(in oklab, var(--badge-ink) 30%, transparent);
+  background: color-mix(in oklab, var(--badge-from) var(--iro-badge-tint), transparent);
+  border: 1px solid color-mix(in oklab, var(--badge-from) 30%, transparent);
   border-radius: var(--iro-radius-xs);
 }
 
@@ -31,20 +36,30 @@
 
 .iro-badge[data-tone="accent"] {
   --badge-ink: var(--iro-accent-ink);
+  --badge-fill: var(--iro-accent);
 }
 
 .iro-badge[data-tone="success"] {
   --badge-ink: var(--iro-success);
+  --badge-fill: var(--iro-green);
 }
 
 .iro-badge[data-tone="warning"] {
   --badge-ink: var(--iro-warning);
+  --badge-fill: var(--iro-yellow);
 }
 
 .iro-badge[data-tone="danger"] {
   --badge-ink: var(--iro-danger);
+  --badge-fill: var(--iro-danger-fill);
 }
 
 .iro-badge[data-tone="info"] {
   --badge-ink: var(--iro-info);
+  --badge-fill: var(--iro-blue);
+}
+
+.iro-badge[data-tone="action"] {
+  --badge-ink: var(--iro-action-ink);
+  --badge-fill: var(--iro-action-solid);
 }

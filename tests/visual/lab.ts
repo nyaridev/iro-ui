@@ -6,7 +6,14 @@ import type { Page } from "@playwright/test";
  *  final font. */
 export async function openLab(
   page: Page,
-  look: { style?: string; theme?: string; accent?: string; motion?: string; view?: "components" | "templates" },
+  look: {
+    style?: string;
+    theme?: string;
+    accent?: string;
+    motion?: string;
+    contrast?: string;
+    view?: "components" | "templates";
+  },
 ) {
   const query = new URLSearchParams(Object.entries(look).filter(([, value]) => value) as [string, string][]);
   await page.goto(`/?${query}`);

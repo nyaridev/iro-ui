@@ -4,26 +4,27 @@
 .iro-empty {
   display: flex;
   flex-direction: column;
-  gap: var(--iro-space-2);
+  gap: var(--iro-empty-gap);
   align-items: center;
   max-width: 28rem;
   margin: 0 auto;
-  padding: var(--iro-space-6) var(--iro-space-4);
+  padding: var(--iro-empty-pad);
   text-align: center;
 }
 
 .iro-empty-icon {
   display: grid;
   place-items: center;
-  width: calc(var(--iro-control-lg) + var(--iro-space-2));
-  height: calc(var(--iro-control-lg) + var(--iro-space-2));
-  margin-bottom: var(--iro-space-1);
-  color: var(--iro-fg-3);
-  font-size: var(--iro-text-xl);
-  background: var(--iro-surface-2);
+  box-sizing: border-box;
+  width: var(--iro-empty-icon);
+  height: var(--iro-empty-icon);
+  margin-bottom: var(--iro-empty-icon-gap);
+  color: var(--iro-empty-icon-ink);
+  font-size: var(--iro-empty-glyph);
+  background: var(--iro-empty-icon-fill);
   border: 1px solid var(--iro-line);
-  border-radius: var(--iro-radius-lg);
-  box-shadow: var(--iro-shadow-card);
+  border-radius: var(--iro-empty-icon-radius);
+  box-shadow: var(--iro-empty-icon-shadow);
 }
 
 .iro-empty-icon > svg,
@@ -34,7 +35,7 @@
 
 .iro-empty-title {
   color: var(--iro-fg);
-  font-size: var(--iro-text-base);
+  font-size: var(--iro-empty-title-size);
   font-weight: 600;
 }
 
@@ -51,12 +52,12 @@
   flex-wrap: wrap;
   gap: var(--iro-space-2);
   justify-content: center;
-  margin-top: var(--iro-space-2);
+  margin-top: var(--iro-empty-action-gap);
 }
 
 /* ── Variants ──────────────────────────── */
 .iro-empty[data-tone="warning"] .iro-empty-icon {
   color: var(--iro-warning);
-  background: var(--iro-warning-soft);
-  border-color: color-mix(in oklab, var(--iro-warning) 35%, transparent);
+  background: var(--iro-empty-warning-fill);
+  border-color: var(--iro-empty-warning-edge);
 }

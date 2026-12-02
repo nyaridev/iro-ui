@@ -1,10 +1,18 @@
-// Lab page: PropertyList with mono and copyable values; the empty row is skipped.
+// Lab page: PropertyList with mono and copyable values (the copy button shows on hover); empty rows are skipped.
 
 import { PropertyList } from "./PropertyList";
 
 export default function PropertyListLab() {
   return (
-    <div style={{ maxWidth: 440 }}>
+    <div className="lab-stack" style={{ alignItems: "stretch", width: "100%", maxWidth: 440 }}>
+      <PropertyList
+        properties={[
+          { label: "Model", value: "waiIllustrious_v14", copy: "waiIllustrious_v14" },
+          { label: "Seed", value: 284119032, copy: "284119032", mono: true },
+          { label: "Sampler", value: "dpmpp_2m · karras" },
+          { label: "Empty", value: null },
+        ]}
+      />
       <PropertyList
         properties={[
           { label: "Name", value: "annual-report.pdf" },

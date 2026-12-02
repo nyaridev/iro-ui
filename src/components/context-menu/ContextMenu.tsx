@@ -25,8 +25,8 @@ export function ContextMenu({ items, children, className }: ContextMenuProps) {
     <BaseContextMenu.Root>
       <BaseContextMenu.Trigger render={children} />
       <BaseContextMenu.Portal container={layer}>
-        <BaseContextMenu.Positioner className="iro-positioner">
-          <BaseContextMenu.Popup className={cx("iro-popup", "iro-popup-list", className)}>
+        <BaseContextMenu.Positioner className="iro-positioner iro-positioner-context">
+          <BaseContextMenu.Popup className={cx("iro-popup", "iro-popup-list", "iro-menu", className)}>
             <MenuEntries items={items} />
           </BaseContextMenu.Popup>
         </BaseContextMenu.Positioner>

@@ -14,7 +14,7 @@
   padding: 1px;
   cursor: pointer;
   background: var(--iro-sunken);
-  border: 1px solid var(--iro-edge);
+  border: 1px solid var(--iro-toggle-edge);
   border-radius: 999px;
 }
 
@@ -23,7 +23,7 @@
   height: calc(var(--switch-h) - 4px);
   background: var(--iro-fg-3);
   border-radius: 50%;
-  box-shadow: var(--iro-shadow-thumb);
+  box-shadow: var(--iro-shadow-knob);
 }
 
 .iro-switch-label {
@@ -43,12 +43,22 @@
 
 /* ── States ────────────────────────────── */
 .iro-switch:hover {
-  border-color: var(--iro-fg-4);
+  border-color: var(--iro-switch-edge-hover);
 }
 
 .iro-switch[data-checked] {
   background: var(--iro-accent);
   border-color: var(--iro-accent);
+}
+
+/* No text sits on the track, so it takes the action's own color, not the button's darker one. */
+.iro-switch[data-checked][data-tone="action"] {
+  background: var(--iro-action-solid);
+  border-color: var(--iro-action-solid);
+}
+
+.iro-switch[data-checked][data-tone="action"] .iro-switch-thumb {
+  background: var(--iro-on-action);
 }
 
 .iro-switch[data-checked] .iro-switch-thumb {

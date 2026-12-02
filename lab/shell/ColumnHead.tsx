@@ -1,11 +1,11 @@
-// A Lab column's header: the Style, Theme, Accent and Motion pickers for that column, and the buttons that remove it
-// or add another one beside it. Drawn in the Lab's own look; the column below it shows the picked one.
+// A Lab column's header: the Style, Theme, Accent, Motion, Contrast and Font pickers for that column, and the buttons
+// that remove it or add another one beside it. Drawn in the Lab's own look; the column below it shows the picked one.
 
 // ── Dependencies ──────────────────────────
 import { Icon, IconButton, Select } from "../../src";
 import { CloseIcon, PlusIcon } from "../../src/icons";
 import { styles } from "./discover";
-import { type Look, MOTIONS, STYLE_NAMES } from "./looks";
+import { CONTRASTS, FONTS, type Look, MOTIONS, STYLE_NAMES } from "./looks";
 
 // ── Types ─────────────────────────────────
 interface ColumnHeadProps {
@@ -79,6 +79,18 @@ export function ColumnHead({ look, onChange, onRemove, onAdd }: ColumnHeadProps)
           value={look.motion}
           options={MOTIONS}
           onChange={(motion) => onChange({ ...look, motion })}
+        />
+        <Picker
+          label="Contrast"
+          value={look.contrast}
+          options={CONTRASTS}
+          onChange={(contrast) => onChange({ ...look, contrast })}
+        />
+        <Picker
+          label="Font"
+          value={look.font}
+          options={Object.keys(FONTS)}
+          onChange={(font) => onChange({ ...look, font })}
         />
       </div>
       <div className="lab-column-actions">

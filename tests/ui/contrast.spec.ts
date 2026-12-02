@@ -9,7 +9,9 @@ import { runs, walk } from "./walk";
 
 test.describe.configure({ mode: "parallel" });
 
-for (const run of runs((style) => style.themes.filter((theme) => theme === "light" || theme === "dark"))) {
+for (const run of runs((style) => style.themes.filter((theme) => theme === "light" || theme === "dark"), {
+  held: true,
+})) {
   test(`contrast · ${run.title}`, async ({ page }, info) => {
     await walk(page, info, run, "contrast", [
       (page) =>

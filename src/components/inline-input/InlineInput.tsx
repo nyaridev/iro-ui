@@ -13,17 +13,20 @@ export interface InlineInputProps extends Omit<ComponentProps<"input">, "size"> 
   mono?: boolean;
   /** `lg`: a title edited in place. */
   size?: "md" | "lg";
+  /** `inline` (default): text until hovered or focused. `bar`: a full-width raised bar (a unit's name). */
+  variant?: "inline" | "bar";
 }
 
 // ── Public API ────────────────────────────
 /** A text input that looks like plain text until it's pointed at or focused. */
-export function InlineInput({ muted, mono, size = "md", className, ...rest }: InlineInputProps) {
+export function InlineInput({ muted, mono, size = "md", variant = "inline", className, ...rest }: InlineInputProps) {
   return (
     <input
       spellCheck={false}
       data-muted={muted || undefined}
       data-mono={mono || undefined}
       data-size={size}
+      data-variant={variant}
       className={cx("iro-inline-input", className)}
       {...rest}
     />

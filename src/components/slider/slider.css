@@ -15,13 +15,12 @@
   gap: var(--iro-space-2);
   align-items: center;
   justify-content: space-between;
-  min-height: 1.6em;
 }
 
 .iro-slider-label {
   color: var(--iro-fg-2);
   font-size: var(--iro-text-xs);
-  font-weight: 500;
+  font-weight: var(--iro-control-label-weight);
 }
 
 .iro-slider-value,
@@ -29,14 +28,14 @@
   box-sizing: border-box;
   width: 7ch;
   padding: 0 var(--iro-space-1);
-  color: var(--iro-fg-2);
+  color: var(--iro-slider-value-ink);
   font-family: var(--iro-font-mono);
   font-size: var(--iro-text-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1.6;
+  line-height: var(--iro-slider-value-leading);
   text-align: right;
   background: transparent;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--iro-radius-xs);
 }
 
@@ -44,11 +43,23 @@
   cursor: text;
 }
 
+.iro-slider-unit {
+  margin-left: 0.15em;
+  color: var(--iro-fg-3);
+}
+
+/* The number box in place of the value (`field`). */
+.iro-slider-field {
+  flex: none;
+  width: 5.25rem;
+}
+
+/* Its edge is drawn inside, so typing doesn't move the row. */
 .iro-slider-input {
   color: var(--iro-fg);
   background: var(--iro-field);
-  border-color: var(--iro-focus);
   outline: 0;
+  box-shadow: inset 0 0 0 1px var(--iro-focus);
 }
 
 .iro-slider-control {
@@ -75,10 +86,10 @@
 .iro-slider-mark {
   position: absolute;
   top: 50%;
-  width: 2px;
-  height: 8px;
+  width: var(--iro-mark-width);
+  height: var(--iro-mark-height);
   background: var(--iro-fg-4);
-  border-radius: 1px;
+  border-radius: calc(var(--iro-mark-width) / 2);
   transform: translate(-50%, -50%);
 }
 
@@ -93,7 +104,34 @@
     var(--iro-shadow-thumb);
 }
 
+/* ── Variants ──────────────────────────── */
+.iro-slider[data-size="sm"] .iro-slider-thumb {
+  width: 12px;
+  height: 12px;
+}
+
+.iro-slider[data-size="lg"] .iro-slider-control {
+  height: 24px;
+}
+
+.iro-slider[data-size="lg"] .iro-slider-thumb {
+  width: 18px;
+  height: 18px;
+}
+
+.iro-slider[data-tone="action"] .iro-slider-indicator {
+  background: var(--iro-action-hi);
+}
+
 /* ── States ────────────────────────────── */
+.iro-slider:not([data-disabled]) .iro-slider-thumb:hover {
+  scale: var(--iro-thumb-grow);
+}
+
+.iro-slider-thumb[data-dragging] {
+  scale: calc(1 + (var(--iro-thumb-grow) - 1) * 1.5);
+}
+
 .iro-slider-value:hover:not(:disabled) {
   color: var(--iro-fg);
   background: var(--iro-field);
@@ -108,7 +146,7 @@
 .iro-slider-thumb:has(:focus-visible),
 .iro-slider-thumb[data-dragging] {
   box-shadow:
-    0 0 0 3px var(--iro-focus),
+    0 0 0 3px var(--iro-thumb-focus-ring),
     var(--iro-shadow-thumb);
 }
 
@@ -122,5 +160,7 @@
 
 /* ── Motion ────────────────────────────── */
 .iro-slider-thumb {
-  transition: box-shadow var(--iro-dur-fast) var(--iro-ease);
+  transition:
+    box-shadow var(--iro-dur-fast) var(--iro-ease),
+    scale calc(var(--iro-dur-fast) * var(--iro-move)) var(--iro-ease);
 }

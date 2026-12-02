@@ -51,4 +51,38 @@
   --iro-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 1px 2px rgb(60 45 20 / 0.08);
   --iro-shadow-pop: 0 24px 60px -20px rgb(60 45 20 / 0.35), 0 8px 18px -8px rgb(60 45 20 / 0.14);
   --iro-shadow-thumb: 0 1px 2px rgb(60 45 20 / 0.2);
+  --iro-card-face-alt: var(--iro-sunken);
+}
+
+/* ── High contrast ─────────────────────── */
+/* `data-iro-contrast="more"` (IroRoot's `contrast`): mixed from the theme's own tokens, so each keeps its tint. Text
+   moves toward the extreme, borders and fields away from the surface; pictures stay as they are. */
+
+[data-iro-style="sumi"][data-iro-contrast="more"] {
+  --iro-fg: color-mix(in oklab, var(--iro-surface) 6%, #ffffff);
+  --iro-fg-2: color-mix(in oklab, var(--iro-fg) 90%, var(--iro-bg));
+  --iro-fg-3: color-mix(in oklab, var(--iro-fg) 78%, var(--iro-bg));
+  /* 72 %, not BlomboUI's 64 %: its faintest text fell under 4.5:1 on the lighter fields */
+  --iro-fg-4: color-mix(in oklab, var(--iro-fg) 72%, var(--iro-bg));
+  --iro-line: color-mix(in oklab, var(--iro-fg) 42%, var(--iro-surface));
+  --iro-line-strong: color-mix(in oklab, var(--iro-fg) 56%, var(--iro-surface));
+  /* iro's field edge: as strong as the strong line */
+  --iro-edge: var(--iro-line-strong);
+  --iro-field: color-mix(in oklab, var(--iro-fg) 13%, var(--iro-surface));
+  --iro-field-hover: color-mix(in oklab, var(--iro-fg) 19%, var(--iro-surface));
+}
+
+[data-iro-style="sumi"][data-iro-theme="light"][data-iro-contrast="more"] {
+  --iro-fg: color-mix(in oklab, var(--iro-bg) 6%, #000000);
+  /* dark text bunches up fast on light, so its steps are wider */
+  --iro-fg-2: color-mix(in oklab, var(--iro-fg) 80%, var(--iro-bg));
+  --iro-fg-3: color-mix(in oklab, var(--iro-fg) 66%, var(--iro-bg));
+  --iro-fg-4: color-mix(in oklab, var(--iro-fg) 54%, var(--iro-bg));
+  --iro-line: color-mix(in oklab, var(--iro-fg) 36%, var(--iro-surface));
+  --iro-line-strong: color-mix(in oklab, var(--iro-fg) 50%, var(--iro-surface));
+  /* iro's field edge: as strong as the strong line */
+  --iro-edge: var(--iro-line-strong);
+  /* light fields stay white; the stronger border sets them apart */
+  --iro-field: var(--iro-surface-2);
+  --iro-field-hover: color-mix(in oklab, var(--iro-fg) 6%, var(--iro-surface-2));
 }

@@ -125,7 +125,12 @@ export function ScrubField({
         drag.current = null;
       }}
       onKeyDown={onKeyDown}
-      onDoubleClick={() => defaultValue !== undefined && !typing && set(defaultValue)}
+      // The double-click's first click opened typing; the reset closes it again.
+      onDoubleClick={() => {
+        if (defaultValue === undefined || disabled) return;
+        set(defaultValue);
+        setTyping(false);
+      }}
     >
       <span className="iro-scrub-fill" style={{ width: `${share * 100}%` }} />
       {typing ? (

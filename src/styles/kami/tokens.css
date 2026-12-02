@@ -17,6 +17,8 @@
   --iro-edge: #7e858f;
   --iro-overlay: rgb(17 20 24 / 0.4);
   --iro-thumb: #ffffff;
+  --iro-image-scrim: #000000;
+  --iro-on-image: #ffffff;
 
   --iro-fg: #15181c;
   --iro-fg-2: #353c45;
@@ -48,15 +50,29 @@
   --iro-chart-6: #008300;
   --iro-chart-7: #6250d6;
   --iro-chart-8: #e34948;
+  /* the prompt syntax in the palette's inks, so every theme follows */
+  --iro-syntax-weight: var(--iro-yellow-ink);
+  --iro-syntax-lora: var(--iro-purple-ink);
+  --iro-syntax-wildcard: var(--iro-cyan-ink);
+  --iro-syntax-break: var(--iro-orange-ink);
+  --iro-syntax-escape: var(--iro-fg-3);
+  --iro-syntax-invalid: var(--iro-red-ink);
+  --iro-syntax-editor-size: var(--iro-text-sm);
 
   --iro-accent: var(--iro-blue);
   --iro-accent-ink: var(--iro-blue-ink);
   --iro-on-accent: #ffffff;
+  --iro-action: var(--iro-accent);
+  --iro-action-hi: var(--iro-accent);
+  --iro-action-solid: var(--iro-accent);
+  --iro-action-ink: var(--iro-accent-ink);
+  --iro-on-action: var(--iro-on-accent);
 
   --iro-success: var(--iro-green-ink);
   --iro-warning: var(--iro-yellow-ink);
   --iro-danger: var(--iro-red-ink);
   --iro-info: var(--iro-blue-ink);
+  --iro-danger-fill: var(--iro-danger);
 }
 
 /* ── Derived colors ────────────────────── */
@@ -69,12 +85,34 @@
   --iro-danger-soft: color-mix(in oklab, var(--iro-danger) 12%, transparent);
   --iro-info-soft: color-mix(in oklab, var(--iro-info) 12%, transparent);
   --iro-disabled: color-mix(in srgb, var(--iro-fg) 12%, var(--iro-bg));
+  --iro-disabled-danger: var(--iro-disabled);
   --iro-on-disabled: color-mix(in srgb, var(--iro-fg) 50%, var(--iro-bg));
   --iro-track: color-mix(in srgb, var(--iro-fg-4) 40%, var(--iro-bg));
   --iro-selection: color-mix(in oklab, var(--iro-accent) 25%, transparent);
   --iro-scrollbar-rest: var(--iro-line-strong);
   --iro-scrollbar-thumb: var(--iro-fg-4);
   --iro-scrollbar-grab: var(--iro-fg-3);
+  --iro-edge-hover: var(--iro-fg-4);
+  --iro-toggle-edge: var(--iro-edge);
+  --iro-field-focus-edge: var(--iro-focus);
+  --iro-field-focus-ring: 0 0 0 1px var(--iro-focus);
+  --iro-select-focus-ring: var(--iro-field-focus-ring);
+  --iro-switch-edge-hover: var(--iro-fg-4);
+  --iro-field-invalid-edge: var(--iro-danger);
+  --iro-field-invalid-ring: 0 0 0 1px var(--iro-danger);
+  --iro-field-valid-edge: var(--iro-success);
+  --iro-field-valid-ring: 0 0 0 1px var(--iro-success);
+  --iro-thumb-focus-ring: var(--iro-focus);
+  --iro-scrub-focus-edge: var(--iro-field-focus-edge);
+  --iro-scrub-focus-ring: var(--iro-field-focus-ring);
+  --iro-scrub-focus-outline: none;
+  --iro-inline-focus-edge: var(--iro-focus);
+  --iro-chip-picked-count-ink: var(--iro-fg-2);
+  --iro-kbd-on-fill-tint: transparent;
+  --iro-star-scrim-empty: color-mix(in oklab, var(--iro-on-image) 40%, transparent);
+  --iro-tree-selected-meta-ink: var(--iro-fg-2);
+  --iro-crop-under-ink: var(--iro-bg);
+  --iro-card-heart-ink: color-mix(in oklab, var(--iro-pink) 70%, var(--iro-on-image));
 }
 
 /* ── Type ──────────────────────────────── */
@@ -93,6 +131,7 @@
   --iro-text-3xl: 32px;
   --iro-leading: 1.5;
   --iro-leading-tight: 1.25;
+  --iro-weight-strong: 600;
 }
 
 /* ── Shape and size ────────────────────── */
@@ -107,6 +146,13 @@
   --iro-control-sm: 30px;
   --iro-control-md: 36px;
   --iro-control-lg: 44px;
+  --iro-control-gap: var(--iro-space-1);
+  --iro-control-pad-sm: var(--iro-space-2);
+  --iro-control-pad-md: var(--iro-space-3);
+  --iro-control-pad-lg: var(--iro-space-4);
+  --iro-control-icon-sm: 1.15em;
+  --iro-control-icon-md: 1.15em;
+  --iro-control-icon-lg: 1.15em;
   --iro-space-1: 4px;
   --iro-space-2: 8px;
   --iro-space-3: 12px;
@@ -119,8 +165,10 @@
 /* Borders do the work: flat cards, one soft shadow under floating layers. */
 [data-iro-style="kami"] {
   --iro-shadow-card: none;
+  --iro-shadow-control: var(--iro-shadow-card);
   --iro-shadow-pop: 0 4px 16px rgb(17 20 24 / 0.12), 0 1px 3px rgb(17 20 24 / 0.08);
   --iro-shadow-thumb: 0 1px 2px rgb(17 20 24 / 0.35);
+  --iro-shadow-knob: var(--iro-shadow-thumb);
 }
 
 /* ── Scroll ────────────────────────────── */
@@ -157,10 +205,243 @@
   --iro-spark: var(--iro-accent);
 }
 
+/* ── Controls ──────────────────────────── */
+/* The field, list and row values ADR-0017 named for kon; here they keep what the shared CSS always drew. */
+[data-iro-style="kami"] {
+  --iro-field-pad: var(--iro-space-3);
+  --iro-field-gap: var(--iro-space-1);
+  --iro-field-label-width: minmax(8rem, 1fr);
+  --iro-field-label-gap: var(--iro-space-6);
+  --iro-field-label-leading: var(--iro-leading-tight);
+  --iro-text-area-min: calc(var(--iro-control-md) * 2.5);
+  --iro-input-hover: var(--iro-field-hover);
+  --iro-input-disabled: var(--iro-sunken);
+  --iro-input-disabled-ink: var(--iro-fg-4);
+  --iro-disabled-opacity: 1;
+  --iro-option-height: var(--iro-control-sm);
+  --iro-option-ink: var(--iro-fg);
+  --iro-option-active: var(--iro-accent-soft);
+  --iro-option-cursor: default;
+  --iro-option-check-order: 0;
+  --iro-option-hint-size: var(--iro-text-2xs);
+  --iro-group-label-size: var(--iro-text-2xs);
+  --iro-group-ink: var(--iro-fg-3);
+  --iro-group-indent: 0px;
+  --iro-group-gap: 0px;
+  --iro-group-rule: 0px;
+  --iro-picked: transparent;
+  --iro-picked-active: var(--iro-option-active);
+  --iro-picked-ink: var(--iro-accent-ink);
+  --iro-picked-gap: 0px;
+  --iro-control-label-weight: 500;
+  --iro-slider-value-ink: var(--iro-fg-2);
+  --iro-slider-value-leading: calc(1.6em + 2px);
+  --iro-thumb-grow: 1;
+  --iro-mark-width: 2px;
+  --iro-mark-height: 8px;
+  --iro-stepper-columns: var(--iro-control-sm) minmax(0, 1fr) auto var(--iro-control-sm);
+  --iro-stepper-rows: 100%;
+  --iro-stepper-areas: "dec input unit inc";
+  --iro-stepper-align: center;
+  --iro-stepper-inset: 0px;
+  --iro-stepper-rule: 0px;
+  --iro-stepper-sign: inline-flex;
+  --iro-stepper-arrow: none;
+  --iro-stepper-icon: 1em;
+  --iro-check-box: 16px;
+  --iro-check-mark: 12px;
+  --iro-check-gap: var(--iro-space-2);
+  --iro-chip-pad: var(--iro-space-2);
+  --iro-chip-remove: 1.4em;
+  --iro-selected-edge: color-mix(in oklab, var(--iro-accent) 50%, transparent);
+  --iro-segment-weight: 400;
+  --iro-segment-gap: 0px;
+  --iro-segmented-sm: var(--iro-control-sm);
+  --iro-tab-height: var(--iro-control-md);
+  --iro-tab-weight: 400;
+  --iro-tab-icon: 1.1em;
+  --iro-tab-line-inset: 0px;
+  --iro-tab-line-ink: var(--iro-accent);
+  --iro-tab-chip-pad: var(--iro-space-3);
+  --iro-tab-chip-gap: var(--iro-space-2);
+  --iro-tab-check-left: var(--iro-space-2);
+  --iro-tab-check-gap: var(--iro-space-2);
+  --iro-tab-menu-end: var(--iro-space-1);
+  --iro-popup-nudge: 0px;
+  --iro-tooltip-weight: 400;
+  --iro-tooltip-radius: var(--iro-radius-md);
+  --iro-menu-width: auto;
+  --iro-menu-item-pad: var(--iro-space-2);
+  --iro-menu-item-gap: var(--iro-space-2);
+  --iro-menu-icon: 1.1em;
+  --iro-menu-icon-ink: var(--iro-fg-3);
+  --iro-menu-rule-inset: 0px;
+  --iro-context-menu-width: auto;
+  --iro-context-menu-drop: 0px;
+  --iro-badge-pad: 1px var(--iro-space-1);
+  --iro-badge-height: auto;
+  --iro-badge-gap: 0.3em;
+  --iro-badge-tint: 14%;
+  --iro-badge-fill-mix: 0;
+  --iro-kbd-height: auto;
+  --iro-kbd-weight: 400;
+  --iro-kbd-edge: var(--iro-line);
+  --iro-spinner-size: 1.15em;
+  --iro-meter-warning: var(--iro-warning);
+  --iro-meter-danger: var(--iro-danger);
+  --iro-collapsible-head: var(--iro-control-lg);
+  --iro-collapsible-gap: var(--iro-space-2);
+  --iro-collapsible-trigger-end: var(--iro-space-3);
+  --iro-collapsible-end: var(--iro-space-3);
+  --iro-collapsible-shadow: var(--iro-shadow-card);
+  --iro-collapsible-chevron: 1em;
+  --iro-collapsible-chevron-order: -1;
+  --iro-collapsible-turn: -90deg;
+  --iro-collapsible-turn-open: 0deg;
+  --iro-collapsible-text-flow: row;
+  --iro-collapsible-text-align: center;
+  --iro-collapsible-text-gap: var(--iro-space-2);
+  --iro-collapsible-summary-size: var(--iro-text-xs);
+  --iro-collapsible-body-pad: 0 var(--iro-space-3) var(--iro-space-3);
+  --iro-collapsible-body-rule: 0px;
+  --iro-collapsible-on-edge: var(--iro-line);
+  --iro-collapsible-off-title: 0.65;
+  --iro-collapsible-off-body: 0.5;
+  --iro-notice-pad: var(--iro-space-2) var(--iro-space-3);
+  --iro-notice-gap: var(--iro-space-2);
+  --iro-notice-leading: var(--iro-leading);
+  --iro-notice-icon: var(--iro-text-base);
+  --iro-notice-fill-mix: 0;
+  --iro-notice-wash-under: var(--iro-surface-2);
+  --iro-notice-edge: 35%;
+  --iro-notice-edge-under: var(--iro-line);
+  --iro-notice-info-wash: color-mix(in oklab, var(--iro-info) 8%, var(--iro-surface-2));
+  --iro-notice-info-edge: color-mix(in oklab, var(--iro-info) 35%, var(--iro-line));
+  --iro-notice-info-ink: var(--iro-info);
+  --iro-notice-actions-gap: var(--iro-space-1);
+  --iro-notice-actions-top: var(--iro-space-1);
+  --iro-empty-pad: var(--iro-space-6) var(--iro-space-4);
+  --iro-empty-gap: var(--iro-space-2);
+  --iro-empty-icon-gap: var(--iro-space-1);
+  --iro-empty-action-gap: var(--iro-space-2);
+  --iro-empty-icon: calc(var(--iro-control-lg) + var(--iro-space-2) + 2px);
+  --iro-empty-glyph: var(--iro-text-xl);
+  --iro-empty-icon-radius: var(--iro-radius-lg);
+  --iro-empty-icon-fill: var(--iro-surface-2);
+  --iro-empty-icon-ink: var(--iro-fg-3);
+  --iro-empty-icon-shadow: var(--iro-shadow-card);
+  --iro-empty-title-size: var(--iro-text-base);
+  --iro-empty-warning-fill: var(--iro-warning-soft);
+  --iro-empty-warning-edge: color-mix(in oklab, var(--iro-warning) 35%, transparent);
+  --iro-section-title-height: var(--iro-control-sm);
+  --iro-drop-pad: var(--iro-space-6) var(--iro-space-4);
+  --iro-drop-pad-compact: var(--iro-space-4) var(--iro-space-3);
+  --iro-drop-radius: var(--iro-radius-lg);
+  --iro-drop-tile: calc(var(--iro-control-lg) + var(--iro-space-1));
+  --iro-drop-tile-compact: var(--iro-control-md);
+  --iro-drop-tile-gap-compact: var(--iro-space-1);
+  --iro-drop-tile-radius: var(--iro-radius-md);
+  --iro-drop-glyph: var(--iro-text-xl);
+  --iro-drop-glyph-compact: var(--iro-text-lg);
+  --iro-drop-lift: -2px;
+  --iro-drop-over-fill: var(--iro-accent-soft);
+  --iro-drop-over-edge: var(--iro-accent-ink);
+  --iro-drop-over-tile: var(--iro-accent-soft);
+  --iro-inline-mono-size: var(--iro-text-xs);
+  --iro-star-size: var(--iro-text-lg);
+  --iro-star-pad-sm: 1px;
+  --iro-inline-hover-edge: var(--iro-edge);
+  --iro-props-label-column: minmax(6rem, auto);
+  --iro-props-label-gap: var(--iro-space-4);
+  --iro-props-row-height: var(--iro-control-sm);
+  --iro-props-row-pad: var(--iro-space-1) 0;
+  --iro-props-row-gap: 0px;
+  --iro-props-rule: 1px;
+  --iro-props-copy-place: space-between;
+  --iro-props-copy-size: var(--iro-control-sm);
+  --iro-props-copy-margin: 0px;
+  --iro-props-copy-rest: 1;
+  --iro-props-mono-leading: var(--iro-leading);
+  --iro-tree-row-height: calc(var(--iro-control-sm) - 2px);
+  --iro-tree-gap: var(--iro-space-1);
+  --iro-tree-chevron-slot: 1.1em;
+  --iro-tree-chevron-slot-lg: 1.1em;
+  --iro-tree-chevron-size-lg: var(--iro-text-xs);
+  --iro-tree-icon-size: 1em;
+  --iro-tree-icon-size-lg: var(--iro-text-base);
+  --iro-tree-icon-slot: 1.1em;
+  --iro-tree-meta-size-lg: var(--iro-text-2xs);
+  --iro-veil-cover: color-mix(in oklab, var(--iro-overlay) 45%, transparent);
+  --iro-veil-gap: var(--iro-space-1);
+  --iro-veil-tag-fill: color-mix(in oklab, var(--iro-overlay) 80%, transparent);
+  --iro-veil-tag-pad: 2px var(--iro-space-2);
+  --iro-veil-tag-spacing: 0.06em;
+  --iro-veil-tag-icon: none;
+  --iro-stars-pad: 0px;
+  --iro-star-pad-static: 2px;
+  --iro-lightbox-backdrop: var(--iro-overlay);
+  --iro-lightbox-blur: 6px;
+  --iro-lightbox-pad: 0 calc(var(--iro-space-6) + var(--iro-control-lg)) var(--iro-space-6);
+  --iro-lightbox-pad-narrow: var(--iro-lightbox-pad);
+  --iro-lightbox-bar-position: static;
+  --iro-lightbox-bar-pad: var(--iro-space-3) var(--iro-space-4);
+  --iro-lightbox-count-display: inline;
+  --iro-lightbox-close-fill: var(--iro-surface);
+  --iro-lightbox-gap: var(--iro-space-3);
+  --iro-lightbox-img-radius: var(--iro-radius-md);
+  --iro-lightbox-img-shadow: var(--iro-shadow-pop);
+  --iro-lightbox-step-fill: var(--iro-surface);
+  --iro-lightbox-step-fill-hover: var(--iro-field);
+  --iro-lightbox-step-ink: var(--iro-fg-3);
+  --iro-lightbox-step-ink-hover: var(--iro-fg);
+  --iro-lightbox-step-radius: 50%;
+  --iro-lightbox-step-inset-narrow: var(--iro-space-4);
+  --iro-card-selected-glow: inset 0 0 0 2px var(--iro-accent);
+  --iro-card-face-alt: var(--iro-sunken);
+  --iro-sheet-width: min(100vw, 22rem);
+  --iro-sheet-edge: var(--iro-line-strong);
+  --iro-palette-search-icon: 1.2em;
+  --iro-palette-list-pad: var(--iro-space-1);
+  --iro-palette-row-pad: var(--iro-space-3);
+  --iro-palette-arrow: none;
+  --iro-toaster-inset: auto var(--iro-space-4);
+  --iro-toaster-flow: column;
+  --iro-toaster-width: 22rem;
+  --iro-toast-pad: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-3);
+  --iro-toast-gap: var(--iro-space-2);
+  --iro-toast-icon: 1.15em;
+  --iro-toast-text-pad: 0px;
+  --iro-toast-title-weight: 600;
+  --iro-toast-close: 1.6em;
+  --iro-error-alert: inline-flex;
+  --iro-error-cross: none;
+  --iro-toast-action-side: inline-flex;
+  --iro-toast-action-below: none;
+  --iro-toast-enter-x: 0px;
+  --iro-toast-enter-y: 12px;
+  --iro-toast-exit-x: 24px;
+  --iro-dialog-width: 32rem;
+  --iro-dialog-max-height: calc(100dvh - 2 * var(--iro-space-6));
+  --iro-dialog-fill: var(--iro-surface);
+  --iro-dialog-foot-fill: var(--iro-surface-2);
+  --iro-dialog-head-pad: var(--iro-space-3) var(--iro-space-3) var(--iro-space-2) var(--iro-space-5);
+  --iro-dialog-head-rule: 0px;
+  --iro-dialog-title-font: var(--iro-font-display);
+  --iro-dialog-title-size: var(--iro-text-lg);
+  --iro-dialog-title-leading: var(--iro-leading-tight);
+  --iro-dialog-desc-columns: 1 / -1;
+  --iro-dialog-desc-gap: var(--iro-space-1);
+  --iro-dialog-desc-end: 0px;
+  --iro-dialog-body-pad: var(--iro-space-2) var(--iro-space-5) var(--iro-space-5);
+  --iro-shortcut-text: inline;
+  --iro-shortcut-key: none;
+}
+
 /* ── Icons ─────────────────────────────── */
 /* Line icons, drawn a little heavier to read at small sizes. */
 [data-iro-style="kami"] {
   --iro-icon-line: inline;
   --iro-icon-solid: none;
   --iro-icon-stroke: 2;
+  --iro-icon-end: 1;
 }

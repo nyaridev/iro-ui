@@ -52,14 +52,17 @@ export function TokensPage() {
         {Object.entries(TOKENS.type).map(([name, about]) => {
           const isFont = name.startsWith("font-");
           const isSize = name.startsWith("text-");
+          const isWeight = name.startsWith("weight-");
           const style = isFont
             ? { fontFamily: `var(--iro-${name})` }
             : isSize
               ? { fontSize: `var(--iro-${name})` }
-              : { lineHeight: `var(--iro-${name})`, maxWidth: 220 };
+              : isWeight
+                ? { fontWeight: `var(--iro-${name})` }
+                : { lineHeight: `var(--iro-${name})`, maxWidth: 220 };
           return (
             <figure key={name} className="lab-token">
-              <p style={style}>{isFont || isSize ? SAMPLE : `${SAMPLE}. ${SAMPLE}.`}</p>
+              <p style={style}>{isFont || isSize || isWeight ? SAMPLE : `${SAMPLE}. ${SAMPLE}.`}</p>
               <Caption name={name} about={about} />
             </figure>
           );
@@ -75,6 +78,28 @@ export function TokensPage() {
         draw={(size) => (
           <span className="lab-bar-sample" style={{ width: size, height: size.includes("control") ? size : 12 }} />
         )}
+      />
+
+      <h3>controls</h3>
+      <p className="lab-hint">
+        Values one kind of control reads: fields, list rows, picks. Their pages show them at work.
+      </p>
+      <Grid
+        group="controls"
+        draw={(value) =>
+          /size/.test(value) ? (
+            <span style={{ fontSize: value }}>Aa</span>
+          ) : /pad|gap|min|height|indent|rule|label-width/.test(value) ? (
+            <span className="lab-bar-sample" style={{ width: value, height: 12 }} />
+          ) : /opacity|order|cursor/.test(value) ? (
+            <span
+              className="lab-swatch"
+              style={{ background: "var(--iro-fg)", opacity: /opacity/.test(value) ? value : 1 }}
+            />
+          ) : (
+            <span className="lab-swatch" style={{ background: value }} />
+          )
+        }
       />
 
       <h3>depth</h3>

@@ -13,6 +13,8 @@ export interface SwitchProps {
   /** Text beside the switch; clicking it toggles too. */
   label?: ReactNode;
   size?: "sm" | "md";
+  /** `action` fills it with the main-action color when on, for a switch that starts something. */
+  tone?: "accent" | "action";
   disabled?: boolean;
   name?: string;
   id?: string;
@@ -29,6 +31,7 @@ export function Switch({
   onCheckedChange,
   label,
   size = "md",
+  tone = "accent",
   disabled,
   name,
   id,
@@ -45,6 +48,7 @@ export function Switch({
       id={id}
       aria-label={ariaLabel}
       data-size={size}
+      data-tone={tone}
       className={cx("iro-switch", !label && className)}
     >
       <BaseSwitch.Thumb className="iro-switch-thumb" />

@@ -2,6 +2,8 @@
 
 /* ── Layout ────────────────────────────── */
 .iro-select {
+  --select-pad: var(--iro-field-pad);
+  position: relative;
   display: flex;
   gap: var(--iro-space-1);
   align-items: center;
@@ -9,11 +11,12 @@
   width: 100%;
   min-width: 10rem;
   height: var(--iro-control-md);
-  padding: 0 var(--iro-space-1) 0 var(--iro-space-3);
+  padding: 0 var(--iro-space-1) 0 var(--select-pad);
   color: var(--iro-fg);
   font: inherit;
   font-size: var(--iro-text-sm);
   text-align: left;
+  cursor: pointer;
   background: var(--iro-field);
   border: 1px solid var(--iro-edge);
   border-radius: var(--iro-radius-md);
@@ -23,6 +26,31 @@
   display: inline-flex;
   flex: none;
   color: var(--iro-fg-3);
+}
+
+/* While open a search icon leads, laid over the field so nothing moves: over the picked option's icon, or before
+   the text, which makes room for it. */
+.iro-select-search {
+  position: absolute;
+  top: 50%;
+  left: var(--select-pad);
+  display: inline-flex;
+  color: var(--iro-fg-3);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.iro-select-search .iro-glyph {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.iro-select[data-popup-open] .iro-select-lead {
+  visibility: hidden;
+}
+
+.iro-select[data-popup-open]:not(:has(> .iro-select-lead)) .iro-select-input {
+  padding-left: calc(1.1em + var(--iro-space-2));
 }
 
 .iro-select-lead > svg,
@@ -38,9 +66,15 @@
   padding: 0;
   color: inherit;
   font: inherit;
+  cursor: inherit;
   background: transparent;
   border: 0;
   outline: 0;
+}
+
+/* A click on the closed field opens it like a button; open, the field takes text. */
+.iro-select[data-popup-open] .iro-select-input {
+  cursor: text;
 }
 
 .iro-select-input::placeholder,
@@ -74,35 +108,57 @@
   height: 1.1em;
 }
 
+/* MultiSelect's picked rows: a fill (short of the row by the style's gap, so neighbours stay apart) and the check. */
+.iro-popup[data-multiple] .iro-option[data-selected]:not([data-clear]) {
+  background:
+    linear-gradient(var(--iro-picked), var(--iro-picked)) top / 100% calc(100% - var(--iro-picked-gap)) no-repeat;
+}
+
+.iro-popup[data-multiple] .iro-option[data-selected][data-highlighted]:not([data-clear]) {
+  background:
+    linear-gradient(var(--iro-picked-active), var(--iro-picked-active)) top / 100% calc(100% - var(--iro-picked-gap))
+    no-repeat;
+}
+
+.iro-popup[data-multiple] .iro-option[data-selected]:not([data-clear]) .iro-option-slot {
+  color: var(--iro-picked-ink);
+}
+
 /* ── Variants ──────────────────────────── */
 .iro-select[data-size="sm"] {
+  --select-pad: var(--iro-space-2);
   height: var(--iro-control-sm);
-  padding-left: var(--iro-space-2);
   font-size: var(--iro-text-xs);
   border-radius: var(--iro-radius-sm);
 }
 
 .iro-select[data-size="lg"] {
+  --select-pad: var(--iro-space-3);
   height: var(--iro-control-lg);
   font-size: var(--iro-text-base);
 }
 
 /* ── States ────────────────────────────── */
 .iro-select:hover {
-  background: var(--iro-field-hover);
-  border-color: var(--iro-fg-4);
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
 }
 
 .iro-select:focus-within,
-.iro-select:focus-visible,
-.iro-select[data-popup-open] {
-  border-color: var(--iro-focus);
+.iro-select:focus-visible {
+  border-color: var(--iro-field-focus-edge);
   outline: 0;
-  box-shadow: 0 0 0 1px var(--iro-focus);
+  box-shadow: var(--iro-select-focus-ring);
+}
+
+.iro-select[data-popup-open] {
+  border-color: var(--iro-field-focus-edge);
+  outline: 0;
+  box-shadow: var(--iro-field-focus-ring);
 }
 
 .iro-select[data-invalid] {
-  border-color: var(--iro-danger);
+  border-color: var(--iro-field-invalid-edge);
 }
 
 .iro-select[data-popup-open] .iro-select-icon > .iro-glyph,
@@ -112,9 +168,10 @@
 
 .iro-select[data-disabled],
 .iro-select:has(:disabled) {
-  color: var(--iro-fg-4);
-  background: var(--iro-sunken);
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
   cursor: not-allowed;
+  opacity: var(--iro-disabled-opacity);
 }
 
 /* ── Motion ────────────────────────────── */

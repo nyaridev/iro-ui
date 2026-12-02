@@ -1,0 +1,175 @@
+/* CropBox: the picture as large as fits (with room for the handles), the rest dimmed by a huge outline clipped to the
+   picture, the box drawn in light lines with square light handles, a thirds grid while dragging, and its size on a dark
+   chip that shows while dragging, under the smallest size or pointed at. Under the smallest size the lines, handles and
+   chip turn red. */
+
+/* ── Layout ────────────────────────────── */
+.iro-crop-box {
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+.iro-crop-box:not([data-readonly]) {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.iro-crop-box-picture {
+  position: relative;
+}
+
+.iro-crop-box-picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.iro-crop-box-picture > .iro-crop-box-placeholder {
+  pointer-events: none;
+}
+
+.iro-crop-box-dim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.iro-crop-box-dim > div {
+  position: absolute;
+  outline: 200vmax solid color-mix(in oklab, var(--iro-image-scrim) 55%, transparent);
+}
+
+.iro-crop-box-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in oklab, var(--iro-on-image) 90%, transparent);
+}
+
+.iro-crop-box:not([data-readonly]) .iro-crop-box-rect {
+  cursor: move;
+}
+
+.iro-crop-box-grid {
+  position: absolute;
+  background: color-mix(in oklab, var(--iro-on-image) 45%, transparent);
+  pointer-events: none;
+}
+
+.iro-crop-box-grid[data-axis="x"] {
+  inset-block: 0;
+  width: 1px;
+}
+
+.iro-crop-box-grid[data-axis="y"] {
+  inset-inline: 0;
+  height: 1px;
+}
+
+.iro-crop-box-handle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: var(--iro-on-image);
+  border: 1px solid color-mix(in oklab, var(--iro-image-scrim) 40%, transparent);
+  border-radius: var(--iro-radius-xs);
+  translate: -50% -50%;
+}
+
+.iro-crop-box-handle:is([data-handle="n"], [data-handle="s"]) {
+  cursor: ns-resize;
+}
+
+.iro-crop-box-handle:is([data-handle="e"], [data-handle="w"]) {
+  cursor: ew-resize;
+}
+
+.iro-crop-box-handle:is([data-handle="ne"], [data-handle="sw"]) {
+  cursor: nesw-resize;
+}
+
+.iro-crop-box-handle:is([data-handle="nw"], [data-handle="se"]) {
+  cursor: nwse-resize;
+}
+
+.iro-crop-box-size {
+  position: absolute;
+  padding: 2px calc(var(--iro-space-1) * 1.5);
+  color: var(--iro-on-image);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--iro-image-scrim) 65%, transparent);
+  border-radius: var(--iro-radius-md);
+  pointer-events: none;
+}
+
+.iro-crop-box-size[data-place="inside"] {
+  bottom: calc(var(--iro-space-1) * 1.5);
+  left: calc(var(--iro-space-1) * 1.5);
+}
+
+.iro-crop-box-size[data-place="below"] {
+  top: 100%;
+  margin-top: calc(var(--iro-space-1) * 1.5);
+}
+
+.iro-crop-box-size[data-place="above"] {
+  bottom: 100%;
+  margin-bottom: calc(var(--iro-space-1) * 1.5);
+}
+
+.iro-crop-box-size:not([data-place="inside"]) {
+  left: 0;
+}
+
+.iro-crop-box-size:not([data-place="inside"])[data-end] {
+  right: 0;
+  left: auto;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-crop-box[data-under] .iro-crop-box-rect {
+  border-color: var(--iro-danger);
+}
+
+.iro-crop-box[data-under] .iro-crop-box-grid {
+  background: color-mix(in oklab, var(--iro-danger) 80%, transparent);
+}
+
+.iro-crop-box[data-under] :is(.iro-crop-box-handle, .iro-crop-box-size) {
+  background: var(--iro-danger);
+}
+
+.iro-crop-box[data-under] .iro-crop-box-size {
+  color: var(--iro-crop-under-ink);
+}
+
+@media (pointer: coarse) {
+  .iro-crop-box-handle {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ── States ────────────────────────────── */
+/* The size is quiet until it matters: while dragging, under the smallest size, or pointed at (always on touch). */
+.iro-crop-box:not([data-dragging], [data-under], :hover) .iro-crop-box-size {
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  .iro-crop-box:not([data-dragging], [data-under], :hover) .iro-crop-box-size {
+    opacity: 1;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-crop-box-size {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}

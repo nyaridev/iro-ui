@@ -5,7 +5,7 @@
   display: flex;
   gap: var(--iro-space-2);
   align-items: center;
-  min-height: var(--iro-control-sm);
+  min-height: var(--iro-section-title-height);
 }
 
 .iro-section-title-icon {

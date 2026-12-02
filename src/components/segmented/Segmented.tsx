@@ -10,8 +10,11 @@ import { cx } from "../shared/cx";
 // ── Types ─────────────────────────────────
 export interface SegmentedOption<T extends string> {
   value: T;
-  label: ReactNode;
+  /** Leave it out for an icon-only option, and give it a `title`. */
+  label?: ReactNode;
   icon?: ReactNode;
+  /** A tooltip; the option's name when it has no `label`. */
+  title?: string;
   disabled?: boolean;
 }
 
@@ -83,7 +86,15 @@ export function Segmented<T extends string>({
         />
       ) : null}
       {options.map((option) => (
-        <Radio.Root key={option.value} value={option.value} disabled={option.disabled} className="iro-segmented-option">
+        <Radio.Root
+          key={option.value}
+          value={option.value}
+          disabled={option.disabled}
+          title={option.title}
+          aria-label={option.label == null ? option.title : undefined}
+          data-icon-only={option.label == null || undefined}
+          className="iro-segmented-option"
+        >
           {option.icon}
           {option.label}
         </Radio.Root>

@@ -1,5 +1,5 @@
 // Sheet: a side panel that slides in over the page from the left or right, with Dialog's focus trap and dismissal.
-// For narrow screens' sidebars and for details panels.
+// For narrow screens' sidebars and for details panels. Without a title it's a bare panel its children fill.
 
 // ── Dependencies ──────────────────────────
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
@@ -12,7 +12,8 @@ import { CloseGlyph } from "../shared/glyphs";
 
 // ── Types ─────────────────────────────────
 export interface SheetProps {
-  title: ReactNode;
+  /** The heading, with `actions` and the × beside it. Leave it out for a bare panel and name it with `aria-label`. */
+  title?: ReactNode;
   children?: ReactNode;
   /** Buttons in the header, just before the × button: "Open in browser", "Refresh". */
   actions?: ReactNode;
@@ -27,6 +28,10 @@ export interface SheetProps {
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** No padding or scrolling of its own: the children fill the panel (a sidebar with its own header). */
+  bare?: boolean;
+  /** The panel's name when it has no `title`. */
+  "aria-label"?: string;
   /** Accessible name of the × button. */
   closeLabel?: string;
   /** Goes on the panel. */
@@ -46,6 +51,8 @@ export function Sheet({
   trigger,
   open,
   onOpenChange,
+  bare,
+  "aria-label": ariaLabel,
   closeLabel = "Close",
   className,
 }: SheetProps) {
@@ -62,15 +69,20 @@ export function Sheet({
           data-side={side}
           data-resizable={resizable || undefined}
           style={resizable && defaultWidth ? { width: defaultWidth } : undefined}
+          aria-label={title ? undefined : ariaLabel}
         >
-          <header className="iro-sheet-header">
-            <BaseDialog.Title className="iro-sheet-title">{title}</BaseDialog.Title>
-            {actions ? <div className="iro-sheet-actions">{actions}</div> : null}
-            <BaseDialog.Close
-              render={<IconButton icon={<CloseGlyph />} label={closeLabel} size="sm" tooltip={false} />}
-            />
-          </header>
-          <div className="iro-sheet-body">{children}</div>
+          {title ? (
+            <header className="iro-sheet-header">
+              <BaseDialog.Title className="iro-sheet-title">{title}</BaseDialog.Title>
+              {actions ? <div className="iro-sheet-actions">{actions}</div> : null}
+              <BaseDialog.Close
+                render={<IconButton icon={<CloseGlyph />} label={closeLabel} size="sm" tooltip={false} />}
+              />
+            </header>
+          ) : null}
+          <div className="iro-sheet-body" data-bare={bare || undefined}>
+            {children}
+          </div>
           {resizable ? (
             <ResizeGrip
               target={panel}

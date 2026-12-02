@@ -14,7 +14,7 @@ export interface CopyButtonProps {
   text: string;
   /** What it copies, as its name and tooltip (default "Copy"). */
   label?: string;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
   className?: string;
 }
 

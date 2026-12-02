@@ -1,15 +1,18 @@
-/* Notice: a bordered box tinted in its tone, the icon in the tone's color beside the text. */
+/* Notice: a bordered box tinted in its tone, the icon in the tone's color beside the text. The tint mixes from the
+   tone's ink, or from its palette fill where the style says so (--iro-notice-fill-mix: 1). */
 
 /* ── Layout ────────────────────────────── */
 .iro-notice {
   --notice-ink: var(--iro-info);
+  --notice-fill: var(--notice-ink);
+  --notice-from: color-mix(in oklab, var(--notice-fill) calc(var(--iro-notice-fill-mix) * 100%), var(--notice-ink));
   display: flex;
-  gap: var(--iro-space-2);
-  padding: var(--iro-space-2) var(--iro-space-3);
+  gap: var(--iro-notice-gap);
+  padding: var(--iro-notice-pad);
   font-size: var(--iro-text-xs);
-  line-height: var(--iro-leading);
-  background: color-mix(in oklab, var(--notice-ink) 8%, var(--iro-surface-2));
-  border: 1px solid color-mix(in oklab, var(--notice-ink) 35%, var(--iro-line));
+  line-height: var(--iro-notice-leading);
+  background: color-mix(in oklab, var(--notice-from) 8%, var(--iro-notice-wash-under));
+  border: 1px solid color-mix(in oklab, var(--notice-from) var(--iro-notice-edge), var(--iro-notice-edge-under));
   border-radius: var(--iro-radius-md);
 }
 
@@ -19,10 +22,19 @@
   color: var(--notice-ink);
 }
 
+/* Errors carry both marks; the style shows one. */
+.iro-notice-alert {
+  display: var(--iro-error-alert);
+}
+
+.iro-notice-cross {
+  display: var(--iro-error-cross);
+}
+
 /* A size up from the text, in a box one text line tall, so it sits on the first line's middle. */
-.iro-notice-icon > svg,
-.iro-notice-icon > .iro-glyph {
-  width: var(--iro-text-base);
+.iro-notice-icon svg,
+.iro-notice-icon .iro-glyph {
+  width: var(--iro-notice-icon);
   height: 1lh;
 }
 
@@ -36,7 +48,7 @@
 
 .iro-notice-title {
   color: var(--iro-fg);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
 }
 
 .iro-notice-text {
@@ -46,19 +58,28 @@
 .iro-notice-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--iro-space-1);
-  margin-top: var(--iro-space-1);
+  gap: var(--iro-notice-actions-gap);
+  margin-top: var(--iro-notice-actions-top);
 }
 
 /* ── Variants ──────────────────────────── */
+.iro-notice[data-tone="info"] {
+  --notice-ink: var(--iro-notice-info-ink);
+  background: var(--iro-notice-info-wash);
+  border-color: var(--iro-notice-info-edge);
+}
+
 .iro-notice[data-tone="success"] {
   --notice-ink: var(--iro-success);
+  --notice-fill: var(--iro-green);
 }
 
 .iro-notice[data-tone="warning"] {
   --notice-ink: var(--iro-warning);
+  --notice-fill: var(--iro-yellow);
 }
 
 .iro-notice[data-tone="danger"] {
   --notice-ink: var(--iro-danger);
+  --notice-fill: var(--iro-danger-fill);
 }

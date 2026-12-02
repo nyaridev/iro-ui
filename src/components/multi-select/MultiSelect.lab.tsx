@@ -1,4 +1,5 @@
-// Lab page: MultiSelect flat and grouped, empty and with picks.
+// Lab page: BlomboUI's grouped MultiSelect with a row that clears every pick, then MultiSelect flat and grouped, empty
+// and with picks.
 
 import { useState } from "react";
 import { Field } from "../field/Field";
@@ -18,13 +19,24 @@ const KINDS: SelectOption<string>[] = [
   { value: "videos", label: "Videos" },
 ];
 
+const TYPES: SelectOption<string>[] = [
+  { value: "png", label: "PNG", group: "Images" },
+  { value: "jpeg", label: "JPEG", group: "Images" },
+  { value: "pdf", label: "PDF", group: "Documents" },
+  { value: "txt", label: "Plain text", group: "Documents" },
+];
+
 export default function MultiSelectLab() {
   const [languages, setLanguages] = useState(["en", "ja"]);
   const [kinds, setKinds] = useState<string[]>([]);
+  const [types, setTypes] = useState(["jpeg", "png"]);
 
   return (
     <div className="lab-stack" style={{ maxWidth: 360 }}>
-      <Field label="Languages" data-lab-state="click">
+      <Field label="Multi-select (with a clear row)" data-lab-state="click">
+        <MultiSelect options={TYPES} value={types} onValueChange={setTypes} clearLabel="All file types" />
+      </Field>
+      <Field label="Languages">
         <MultiSelect options={LANGUAGES} value={languages} onValueChange={setLanguages} />
       </Field>
       <Field label="Types">

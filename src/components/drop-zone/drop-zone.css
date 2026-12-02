@@ -9,7 +9,7 @@
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  padding: var(--iro-space-6) var(--iro-space-4);
+  padding: var(--iro-drop-pad);
   color: var(--iro-fg-3);
   font: inherit;
   font-size: var(--iro-text-xs);
@@ -17,19 +17,19 @@
   cursor: pointer;
   background: var(--iro-surface);
   border: 2px dashed var(--iro-line-strong);
-  border-radius: var(--iro-radius-lg);
+  border-radius: var(--iro-drop-radius);
 }
 
 .iro-drop-zone-icon {
   display: grid;
   place-items: center;
-  width: calc(var(--iro-control-lg) + var(--iro-space-1));
-  height: calc(var(--iro-control-lg) + var(--iro-space-1));
+  width: var(--iro-drop-tile);
+  height: var(--iro-drop-tile);
   margin-bottom: var(--iro-space-2);
   color: var(--iro-fg-2);
-  font-size: var(--iro-text-xl);
+  font-size: var(--iro-drop-glyph);
   background: var(--iro-field);
-  border-radius: var(--iro-radius-md);
+  border-radius: var(--iro-drop-tile-radius);
 }
 
 .iro-drop-zone-icon > svg,
@@ -41,19 +41,28 @@
 .iro-drop-zone-title {
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
 }
 
 /* ── Variants ──────────────────────────── */
 .iro-drop-zone[data-compact] {
-  padding: var(--iro-space-4) var(--iro-space-3);
+  padding: var(--iro-drop-pad-compact);
 }
 
 .iro-drop-zone[data-compact] .iro-drop-zone-icon {
-  width: var(--iro-control-md);
-  height: var(--iro-control-md);
-  margin-bottom: var(--iro-space-1);
-  font-size: var(--iro-text-lg);
+  width: var(--iro-drop-tile-compact);
+  height: var(--iro-drop-tile-compact);
+  margin-bottom: var(--iro-drop-tile-gap-compact);
+  font-size: var(--iro-drop-glyph-compact);
+}
+
+/* Only the tile: the title is the button's name and tooltip. */
+.iro-drop-zone[data-icon-only] {
+  padding: calc(var(--iro-space-3) * 2);
+}
+
+.iro-drop-zone[data-icon-only] .iro-drop-zone-icon {
+  margin-bottom: 0;
 }
 
 /* ── States ────────────────────────────── */
@@ -64,17 +73,17 @@
 
 .iro-drop-zone:hover:not(:disabled) .iro-drop-zone-icon {
   color: var(--iro-fg);
-  translate: 0 calc(-2px * var(--iro-travel));
+  translate: 0 calc(var(--iro-drop-lift) * var(--iro-travel));
 }
 
 .iro-drop-zone[data-over] {
-  background: var(--iro-accent-soft);
-  border-color: var(--iro-accent-ink);
+  background: var(--iro-drop-over-fill);
+  border-color: var(--iro-drop-over-edge);
 }
 
 .iro-drop-zone[data-over] .iro-drop-zone-icon {
   color: var(--iro-accent-ink);
-  background: var(--iro-accent-soft);
+  background: var(--iro-drop-over-tile);
 }
 
 .iro-drop-zone:focus-visible {

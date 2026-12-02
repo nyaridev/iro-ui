@@ -13,6 +13,8 @@ supplies the behavior. Read `docs/adr/README.md` first; the reasons are in `docs
 | `src/components/<name>/` | React, `@base-ui/react`, `src/root/`, `src/effects/`, `src/icons/`, `src/components/shared/`, another component's `<Name>.tsx` and its helpers (`select/options.ts`) |
 | `src/components/shared/` | React, `src/icons/`, `src/components/icon/` |
 | `src/components/chart/` | React, `src/components/shared/` (the charts' shared parts, ADR-0011; never exported) |
+| `src/components/syntax-editor/` | what a component may, and `@codemirror/*` (ADR-0021); exported only from `src/editor/` |
+| `src/editor/` | `src/components/syntax-editor/` (the `iro-ui/editor` entry) |
 | `src/base.css`, `src/motion.css`, `src/animations.css` | the contract's tokens |
 | `src/effects/` | the DOM and the contract's tokens; never React |
 | `src/icons/` | nothing: plain strings |
@@ -24,9 +26,10 @@ supplies the behavior. Read `docs/adr/README.md` first; the reasons are in `docs
 | `tests/ui/measure/` | nothing: plain functions that run in the page |
 
 - Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
-- Apps import only `iro-ui`, `iro-ui/effects`, `iro-ui/icons`, `iro-ui/styles/<name>.css` and
+- Apps import only `iro-ui`, `iro-ui/effects`, `iro-ui/icons`, `iro-ui/editor`, `iro-ui/styles/<name>.css` and
   `iro-ui/tailwind.css`. Export components from `src/index.ts`, effects from `src/effects/index.ts`, icons from
-  `src/icons/index.ts`.
+  `src/icons/index.ts`, and the prompt editor from `src/editor/index.ts` (never from `src/index.ts`, so CodeMirror
+  stays optional).
 
 ## Where new things go
 
@@ -51,14 +54,17 @@ supplies the behavior. Read `docs/adr/README.md` first; the reasons are in `docs
 | A static CSS rule | `scripts/check-css.ts` + a case in `tests/check-css.test.ts` | `ui-checks.md` |
 | A check on what the Lab renders | `tests/ui/measure/<area>.ts`, called from that area's spec | `ui-checks.md` |
 
-A component only one app uses stays in that app.
+A component only one app uses stays in that app, except BlomboUI's: every control in its `ui/` comes into iro-ui
+under a generic name, and kon matches BlomboUI's look (ADR-0017). A value kon needs that the shared CSS doesn't
+have becomes a contract token, and kami and sumi set the value they had. A bug found in a BlomboUI control is fixed in
+iro-ui, never copied: the fix is named under that milestone's "Kept on purpose" in `docs/adr/README.md`.
 
 ## Public surface
 
-- Public: `src/index.ts`, `src/effects/index.ts` and `src/icons/index.ts` exports and their props (icon names
-  included), `--iro-*` names (tokens and hooks), `data-iro-*` attributes and values (`style`, `theme`, `accent`,
-  `motion`, `animate`, `shine`, `scroll`, and the `reveal` state effects set), the `iro-ui/effects`, `iro-ui/icons`
-  and `iro-ui/styles/*` paths. Class names and file paths are internal.
+- Public: `src/index.ts`, `src/effects/index.ts`, `src/icons/index.ts` and `src/editor/index.ts` exports and their
+  props (icon names included), `--iro-*` names (tokens and hooks), `data-iro-*` attributes and values (`style`, `theme`, `accent`,
+  `motion`, `contrast`, `animate`, `shine`, `scroll`, and the `reveal` state effects set), the `iro-ui/effects`, `iro-ui/icons`
+  `iro-ui/editor` and `iro-ui/styles/*` paths. Class names and file paths are internal.
 - Adding is a minor version. Renaming or removing is a major: keep the old name as an alias for at least one minor
   first (a dev-only `console.warn` for props and exports, `--iro-old: var(--iro-new)` for tokens).
 - Every public change gets a line under `## Unreleased` in `CHANGELOG.md`.

@@ -3,14 +3,24 @@
 // ── Dependencies ──────────────────────────
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../shared/cx";
-import { DangerGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from "../shared/glyphs";
+import { CloseCircleGlyph, DangerGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from "../shared/glyphs";
 
 // ── Constants ─────────────────────────────
 const ICONS = {
   info: <InfoGlyph />,
   success: <SuccessGlyph />,
   warning: <WarningGlyph />,
-  danger: <DangerGlyph />,
+  // Both marks; the style shows one (--iro-error-alert, --iro-error-cross).
+  danger: (
+    <>
+      <span className="iro-notice-alert">
+        <DangerGlyph />
+      </span>
+      <span className="iro-notice-cross">
+        <CloseCircleGlyph />
+      </span>
+    </>
+  ),
 };
 
 // ── Types ─────────────────────────────────

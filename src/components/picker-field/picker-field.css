@@ -1,0 +1,109 @@
+/* PickerField: the field look around a picture well, a name with a second line, and a chevron. */
+
+/* ── Layout ────────────────────────────── */
+.iro-picker-field {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--iro-space-1) * 1.5) var(--iro-space-2);
+  color: var(--iro-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--iro-field);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-picker-field-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--iro-control-md);
+  height: var(--iro-control-lg);
+  overflow: hidden;
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-sm);
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-picker-field-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iro-picker-field-thumb .iro-glyph {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.iro-picker-field-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.iro-picker-field-title,
+.iro-picker-field-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iro-picker-field-title {
+  font-size: var(--iro-text-sm);
+  line-height: var(--iro-leading);
+}
+
+.iro-picker-field-detail {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+  line-height: var(--iro-leading);
+}
+
+.iro-picker-field-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.iro-picker-field-chevron .iro-glyph {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ── States ────────────────────────────── */
+.iro-picker-field[data-empty] .iro-picker-field-title {
+  color: var(--iro-fg-3);
+}
+
+.iro-picker-field:hover:not(:disabled) {
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
+}
+
+.iro-picker-field:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+.iro-picker-field:disabled {
+  color: var(--iro-input-disabled-ink);
+  cursor: not-allowed;
+  background: var(--iro-input-disabled);
+  border-color: var(--iro-line);
+  opacity: var(--iro-disabled-opacity);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-picker-field {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease);
+}

@@ -1,15 +1,16 @@
-/* Button: five variants, three sizes, a toggle look, and quiet solid fills when disabled. */
+/* Button: five variants, three sizes, a toggle look, an invalid look, and quiet solid fills when disabled. */
 
 /* ── Layout ────────────────────────────── */
 .iro-button {
+  --button-icon: var(--iro-control-icon-md);
   position: relative;
   display: inline-flex;
   flex: none;
-  gap: var(--iro-space-1);
+  gap: var(--iro-control-gap);
   align-items: center;
   justify-content: center;
   height: var(--iro-control-md);
-  padding: 0 var(--iro-space-3);
+  padding: 0 var(--iro-control-pad-md);
   color: var(--iro-fg);
   font: inherit;
   font-size: var(--iro-text-sm);
@@ -24,23 +25,35 @@
 }
 
 .iro-button > svg,
-.iro-button > .iro-glyph {
+.iro-button > .iro-glyph,
+.iro-button > .iro-spinner,
+.iro-button-end > svg,
+.iro-button-end > .iro-glyph {
   flex: none;
-  width: 1.15em;
-  height: 1.15em;
+  width: var(--button-icon);
+  height: var(--button-icon);
+}
+
+/* An icon after the text: a chevron or an arrow, quieter where the style says so. */
+.iro-button-end {
+  display: inline-flex;
+  flex: none;
+  opacity: var(--iro-icon-end);
 }
 
 /* ── Variants ──────────────────────────── */
 .iro-button[data-size="sm"] {
+  --button-icon: var(--iro-control-icon-sm);
   height: var(--iro-control-sm);
-  padding: 0 var(--iro-space-2);
+  padding: 0 var(--iro-control-pad-sm);
   font-size: var(--iro-text-xs);
   border-radius: var(--iro-radius-sm);
 }
 
 .iro-button[data-size="lg"] {
+  --button-icon: var(--iro-control-icon-lg);
   height: var(--iro-control-lg);
-  padding: 0 var(--iro-space-4);
+  padding: 0 var(--iro-control-pad-lg);
   font-weight: 600;
 }
 
@@ -49,17 +62,26 @@
   background: var(--iro-accent);
 }
 
-.iro-button[data-variant="primary"]:hover {
+.iro-button[data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.iro-button[data-variant="action"] {
+  color: var(--iro-on-action);
+  background: var(--iro-action);
+}
+
+.iro-button[data-variant="action"]:hover:not(:disabled) {
   filter: brightness(1.1);
 }
 
 .iro-button[data-variant="secondary"] {
   background: var(--iro-field);
   border-color: var(--iro-line);
-  box-shadow: var(--iro-shadow-card);
+  box-shadow: var(--iro-shadow-control);
 }
 
-.iro-button[data-variant="secondary"]:hover {
+.iro-button[data-variant="secondary"]:hover:not(:disabled) {
   background: var(--iro-field-hover);
   border-color: var(--iro-line-strong);
 }
@@ -69,7 +91,7 @@
   border-color: var(--iro-line-strong);
 }
 
-.iro-button[data-variant="outline"]:hover {
+.iro-button[data-variant="outline"]:hover:not(:disabled) {
   color: var(--iro-fg);
   border-color: var(--iro-fg-4);
 }
@@ -78,7 +100,7 @@
   color: var(--iro-fg-2);
 }
 
-.iro-button[data-variant="ghost"]:hover {
+.iro-button[data-variant="ghost"]:hover:not(:disabled) {
   color: var(--iro-fg);
   background: var(--iro-field);
 }
@@ -86,11 +108,11 @@
 .iro-button[data-variant="danger"] {
   color: var(--iro-danger);
   background: var(--iro-danger-soft);
-  border-color: color-mix(in oklab, var(--iro-danger) 35%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger-fill) 35%, transparent);
 }
 
-.iro-button[data-variant="danger"]:hover {
-  background: color-mix(in oklab, var(--iro-danger) 22%, transparent);
+.iro-button[data-variant="danger"]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--iro-danger-fill) 22%, transparent);
 }
 
 /* ── States ────────────────────────────── */
@@ -98,6 +120,42 @@
   color: var(--iro-fg);
   background: var(--iro-accent-soft);
   border-color: color-mix(in oklab, var(--iro-accent) 60%, transparent);
+}
+
+/* A pressed toggle keeps its tint and edge under the pointer instead of taking its variant's hover. */
+.iro-button[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-accent) 22%, transparent);
+  border-color: color-mix(in oklab, var(--iro-accent) 60%, transparent);
+  filter: none;
+}
+
+/* A toggle of the main action's own (loop it, keep it running): the action color. */
+.iro-button[aria-pressed="true"][data-tone="action"] {
+  color: var(--iro-action-ink);
+  background: color-mix(in oklab, var(--iro-action) 15%, transparent);
+  border-color: color-mix(in oklab, var(--iro-action) 50%, transparent);
+}
+
+.iro-button[aria-pressed="true"][data-tone="action"]:hover:not(:disabled) {
+  color: var(--iro-action-ink);
+  background: color-mix(in oklab, var(--iro-action) 22%, transparent);
+  border-color: color-mix(in oklab, var(--iro-action) 50%, transparent);
+}
+
+/* What it shows is wrong (a picked file that's gone): the fields' red outline on a red tint, whatever the variant. */
+.iro-button[aria-invalid="true"] {
+  color: var(--iro-fg);
+  background: var(--iro-danger-soft);
+  border-color: color-mix(in oklab, var(--iro-danger-fill) 70%, transparent);
+  box-shadow: none;
+}
+
+.iro-button[aria-invalid="true"]:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-danger-fill) 22%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger-fill) 70%, transparent);
+  filter: none;
 }
 
 .iro-button:focus-visible {
@@ -116,11 +174,22 @@
 }
 
 /* Filled buttons turn a solid quiet fill instead of fading; bare ones only dim their text. */
-.iro-button:disabled:is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]),
+.iro-button:disabled:is([data-variant="primary"], [data-variant="secondary"], [data-variant="action"]),
 .iro-button:disabled[aria-pressed="true"] {
   background: var(--iro-disabled);
   border-color: transparent;
   box-shadow: none;
+}
+
+.iro-button:disabled[data-variant="danger"] {
+  background: var(--iro-disabled-danger);
+  border-color: transparent;
+}
+
+/* Invalid stays red while disabled: the fix is elsewhere. */
+.iro-button:disabled[aria-invalid="true"] {
+  background: var(--iro-danger-soft);
+  border-color: color-mix(in oklab, var(--iro-danger-fill) 70%, transparent);
 }
 
 .iro-button[aria-busy="true"] {

@@ -1,7 +1,9 @@
 // Lab page: a Tour over three parts of this page; the last step has no target and sits in the middle.
 
 import { useState } from "react";
+import { PlayIcon } from "../../icons";
 import { Button } from "../button/Button";
+import { Icon } from "../icon/Icon";
 import { Tour, type TourStep } from "./Tour";
 
 const STEPS: TourStep[] = [
@@ -23,9 +25,39 @@ const STEPS: TourStep[] = [
 export default function TourLab() {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState("not taken yet");
+  const [sample, setSample] = useState(false);
 
   return (
     <div className="lab-stack">
+      <div className="lab-row">
+        <Button
+          icon={<Icon icon={PlayIcon} />}
+          onClick={() => setSample(true)}
+          data-tour="lab-tour"
+          data-lab-state="click"
+        >
+          Start a sample tour
+        </Button>
+        <span data-tour="lab-tour-2" style={{ color: "var(--iro-fg-3)", fontSize: "var(--iro-text-xs)" }}>
+          Highlights a part of the page with a card next to it.
+        </span>
+        <Tour
+          open={sample}
+          onClose={() => setSample(false)}
+          steps={[
+            {
+              target: "[data-tour=lab-tour]",
+              title: "This button",
+              text: "Each step highlights one part and says what it does.",
+            },
+            {
+              target: "[data-tour=lab-tour-2]",
+              title: "And this text",
+              text: "Arrow keys move, Escape skips, Done finishes.",
+            },
+          ]}
+        />
+      </div>
       <span data-tour="start">
         <Button onClick={() => setOpen(true)} data-lab-state="click">
           Take the tour

@@ -1,4 +1,5 @@
-// Lab page: Select flat and grouped, with icons and hints, at every size, inside a Field, invalid and disabled.
+// Lab page: BlomboUI's grouped Select (a hint on one row), then Select flat and grouped, with icons and hints, at every
+// size, inside a Field, invalid and disabled.
 
 import { useState } from "react";
 import { Field } from "../field/Field";
@@ -21,13 +22,24 @@ const PLACES: SelectOption<string>[] = [
   { value: "team", label: "Team drive", group: "Online", icon: <InfoGlyph />, hint: "Not connected" },
 ];
 
+const FORMATS: SelectOption<string>[] = [
+  { value: "png", label: "PNG", group: "Lossless" },
+  { value: "jpeg", label: "JPEG", group: "Lossy" },
+  { value: "webp", label: "WebP", group: "Lossy" },
+  { value: "avif", label: "AVIF", group: "Next generation", hint: "slow" },
+];
+
 export default function SelectLab() {
   const [font, setFont] = useState<string | null>("sans");
   const [place, setPlace] = useState<string | null>("computer");
+  const [format, setFormat] = useState<string | null>("webp");
 
   return (
     <div className="lab-stack" style={{ maxWidth: 360 }}>
-      <Field label="Font" data-lab-state="click">
+      <Field label="Select (grouped)" data-lab-state="click">
+        <Select options={FORMATS} value={format} onValueChange={setFormat} />
+      </Field>
+      <Field label="Font">
         <Select options={FONTS} value={font} onValueChange={setFont} />
       </Field>
       <Field label="Save to" hint='Type "drive" to filter.'>

@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import * as editor from "../src/editor/index";
 import * as effects from "../src/effects/index";
 import * as icons from "../src/icons/index";
 import * as api from "../src/index";
@@ -21,6 +22,7 @@ test("exports", () => {
   expect(Object.keys(api).sort()).toMatchSnapshot();
   expect(Object.keys(effects).sort()).toMatchSnapshot();
   expect(Object.keys(icons).sort()).toMatchSnapshot();
+  expect(Object.keys(editor).sort()).toMatchSnapshot();
 });
 
 test("token names", () => {

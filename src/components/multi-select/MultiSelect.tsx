@@ -1,15 +1,18 @@
-// MultiSelect: pick any number of options. The list stays open while picking; the button shows the picks joined with
-// commas.
+// MultiSelect: pick any number of options from a list you can type into. It opens and searches like Select, stays
+// open while picking, and the field shows the picks joined with commas. An optional first row clears every pick.
 
 // ── Dependencies ──────────────────────────
-import { Select as BaseSelect } from "@base-ui/react/select";
+import { Combobox } from "@base-ui/react/combobox";
+import { type MouseEvent, useRef, useState } from "react";
 import { useIroLayer } from "../../root/IroRoot";
-import { groupOptions, type SelectOption } from "../select/options";
+import { groupOptions, matchesAllWords, type OptionGroup, type SelectOption } from "../select/options";
 import { cx } from "../shared/cx";
-import { CheckGlyph, ChevronDownGlyph } from "../shared/glyphs";
+import { CheckGlyph, ChevronDownGlyph, SearchGlyph } from "../shared/glyphs";
 
 // ── Constants ─────────────────────────────
 const OFFSET = 4;
+/** The clear row's value; no option can have it. */
+const CLEAR = "\u0000clear";
 
 // ── Types ─────────────────────────────────
 export interface MultiSelectProps<T extends string> {
@@ -18,82 +21,161 @@ export interface MultiSelectProps<T extends string> {
   onValueChange: (value: T[]) => void;
   /** Shown while nothing is picked. */
   placeholder?: string;
+  /** A first row that clears every pick ("All base models"), checked while nothing is picked. */
+  clearLabel?: string;
+  /** Shown when typing matches nothing. */
+  emptyText?: string;
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
+  /** Marks it wrong; inside a Field, `error` does this already. */
+  invalid?: boolean;
   id?: string;
   className?: string;
   /** The accessible name when it isn't inside a Field. */
   "aria-label"?: string;
+  /** Accessible name of the arrow button. */
+  openLabel?: string;
 }
 
 // ── Private helpers ───────────────────────
-/** One row: a check slot, then the label. */
+/** One row: the label, then a check slot (where the style puts it). */
 function OptionRow<T extends string>({ option }: { option: SelectOption<T> }) {
   return (
-    <BaseSelect.Item value={option.value} disabled={option.disabled} className="iro-option">
+    <Combobox.Item
+      value={option}
+      disabled={option.disabled}
+      className="iro-option"
+      data-clear={option.value === CLEAR || undefined}
+    >
       <span className="iro-option-slot">
-        <BaseSelect.ItemIndicator className="iro-option-check">
+        <Combobox.ItemIndicator className="iro-option-check">
           <CheckGlyph />
-        </BaseSelect.ItemIndicator>
+        </Combobox.ItemIndicator>
       </span>
       {option.icon ? <span className="iro-option-icon">{option.icon}</span> : null}
-      <BaseSelect.ItemText className="iro-option-label">{option.label}</BaseSelect.ItemText>
+      <span className="iro-option-label">{option.label}</span>
       {option.hint ? <span className="iro-option-end">{option.hint}</span> : null}
-    </BaseSelect.Item>
+    </Combobox.Item>
   );
 }
 
 // ── Public API ────────────────────────────
-/** A dropdown that picks several options. */
+/** A searchable dropdown that picks several options. */
 export function MultiSelect<T extends string>({
   options,
   value,
   onValueChange,
   placeholder = "None",
+  clearLabel,
+  emptyText = "No matches",
   size = "md",
   disabled,
+  invalid,
   id,
   className,
   "aria-label": ariaLabel,
+  openLabel = "Show options",
 }: MultiSelectProps<T>) {
   const layer = useIroLayer();
-  const groups = groupOptions(options);
-  const labelOf = (picked: T) => options.find((option) => option.value === picked)?.label ?? picked;
+  const clearRow = clearLabel ? { value: CLEAR as T, label: clearLabel } : null;
+  const rows = clearRow ? [clearRow, ...options] : options;
+  const groups = groupOptions(rows);
+  const picked = options.filter((option) => value.includes(option.value));
+  const shown = picked.length ? picked.map((option) => option.label).join(", ") : (clearLabel ?? "");
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  // The search starts empty each time the list opens and stays while picking.
+  const show = (next: boolean) => {
+    if (next === open) return;
+    setOpen(next);
+    setQuery("");
+  };
+  // The arrow button toggles on its own; anywhere else on the field toggles here, keeping focus in the input.
+  const toggle = (event: MouseEvent) => {
+    if (disabled || event.button !== 0 || (event.target as Element).closest(".iro-select-icon")) return;
+    if (event.target !== input.current) event.preventDefault();
+    input.current?.focus();
+    show(!open);
+  };
 
   return (
-    <BaseSelect.Root multiple value={value} onValueChange={(next) => onValueChange(next as T[])} disabled={disabled}>
-      <BaseSelect.Trigger id={id} aria-label={ariaLabel} data-size={size} className={cx("iro-select", className)}>
-        <BaseSelect.Value className="iro-select-value">
-          {(picked: T[]) =>
-            picked.length ? (
-              picked.map(labelOf).join(", ")
-            ) : (
-              <span className="iro-select-placeholder">{placeholder}</span>
-            )
-          }
-        </BaseSelect.Value>
-        <BaseSelect.Icon className="iro-select-icon">
+    <Combobox.Root
+      multiple
+      items={groups ?? rows}
+      // The clear row reads as checked while nothing is picked.
+      value={picked.length || !clearRow ? picked : [clearRow]}
+      onValueChange={(next: SelectOption<T>[]) => {
+        const values = next.map((option) => option.value);
+        const cleared = picked.length > 0 && values.includes(CLEAR as T);
+        onValueChange(cleared ? [] : values.filter((each) => each !== CLEAR));
+      }}
+      itemToStringLabel={(option: SelectOption<T>) => option.label}
+      isItemEqualToValue={(option: SelectOption<T>, other: SelectOption<T>) => option.value === other.value}
+      filter={(option: SelectOption<T>, text: string) => matchesAllWords(option.label, text)}
+      autoHighlight
+      disabled={disabled}
+      open={open}
+      // Picking keeps the list open, so several can be picked in a row; so does emptying the search.
+      onOpenChange={(next, details) =>
+        details.reason !== "item-press" && details.reason !== "input-clear" && show(next)
+      }
+      openOnInputClick={false}
+      inputValue={open ? query : shown}
+      // Base UI clears the text after a pick; the search stays instead, like the list.
+      onInputValueChange={(next, details) => {
+        if (details.reason !== "input-change") return;
+        setQuery(next);
+        setOpen(true);
+      }}
+    >
+      <Combobox.InputGroup
+        className={cx("iro-select", className)}
+        data-size={size}
+        data-invalid={invalid || undefined}
+        onMouseDown={toggle}
+        title={open ? undefined : shown || undefined}
+      >
+        {open ? (
+          <span className="iro-select-search">
+            <SearchGlyph />
+          </span>
+        ) : null}
+        <Combobox.Input
+          ref={input}
+          className="iro-select-input"
+          placeholder={open ? shown || placeholder : placeholder}
+          id={id}
+          aria-label={ariaLabel}
+          aria-invalid={invalid || undefined}
+        />
+        <Combobox.Trigger className="iro-select-icon" aria-label={openLabel}>
           <ChevronDownGlyph />
-        </BaseSelect.Icon>
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal container={layer}>
-        <BaseSelect.Positioner sideOffset={OFFSET} alignItemWithTrigger={false} className="iro-positioner">
-          <BaseSelect.Popup className="iro-popup iro-popup-list">
-            {groups
-              ? groups.map((group) => (
-                  <BaseSelect.Group key={group.value}>
-                    {group.value ? (
-                      <BaseSelect.GroupLabel className="iro-popup-label">{group.value}</BaseSelect.GroupLabel>
-                    ) : null}
-                    {group.items.map((option) => (
-                      <OptionRow key={option.value} option={option} />
-                    ))}
-                  </BaseSelect.Group>
-                ))
-              : options.map((option) => <OptionRow key={option.value} option={option} />)}
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+        </Combobox.Trigger>
+      </Combobox.InputGroup>
+      <Combobox.Portal container={layer}>
+        <Combobox.Positioner sideOffset={OFFSET} className="iro-positioner">
+          <Combobox.Popup className="iro-popup" data-multiple="">
+            <Combobox.Empty>
+              <div className="iro-popup-empty">{emptyText}</div>
+            </Combobox.Empty>
+            <Combobox.List className="iro-popup-list">
+              {groups
+                ? (group: OptionGroup<T>) => (
+                    <Combobox.Group key={group.value} items={group.items} className="iro-popup-group">
+                      {group.value ? (
+                        <Combobox.GroupLabel className="iro-popup-label">{group.value}</Combobox.GroupLabel>
+                      ) : null}
+                      <Combobox.Collection>
+                        {(option: SelectOption<T>) => <OptionRow key={option.value} option={option} />}
+                      </Combobox.Collection>
+                    </Combobox.Group>
+                  )
+                : (option: SelectOption<T>) => <OptionRow key={option.value} option={option} />}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
   );
 }

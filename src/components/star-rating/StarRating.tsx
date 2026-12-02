@@ -19,6 +19,8 @@ export interface StarRatingProps {
   size?: "sm" | "md";
   /** What's rated, for screen readers (default "Rating"). */
   label?: string;
+  /** `scrim`: on a dark picture (a lightbox), the empty stars in white. */
+  tone?: "default" | "scrim";
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export function StarRating({
   readOnly,
   size = "md",
   label = "Rating",
+  tone = "default",
   className,
 }: StarRatingProps) {
   const [hover, setHover] = useState<number | null>(null);
@@ -38,7 +41,13 @@ export function StarRating({
 
   if (readOnly) {
     return (
-      <span role="img" aria-label={`${value} of 5 stars`} data-size={size} className={cx("iro-stars", className)}>
+      <span
+        role="img"
+        aria-label={`${value} of 5 stars`}
+        data-size={size}
+        data-tone={tone}
+        className={cx("iro-stars", className)}
+      >
         {STARS.map((stars) => (
           <span key={stars} className="iro-star" data-on={stars <= value || undefined}>
             <StarGlyph />
@@ -63,6 +72,7 @@ export function StarRating({
       onKeyDown={onKeyDown}
       onMouseLeave={() => setHover(null)}
       data-size={size}
+      data-tone={tone}
       className={cx("iro-stars", className)}
     >
       {STARS.map((stars) => (

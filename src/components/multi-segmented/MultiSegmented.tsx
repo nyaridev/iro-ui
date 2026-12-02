@@ -60,6 +60,9 @@ export function MultiSegmented<T extends string>({
           type="button"
           aria-pressed={value.includes(option.value)}
           disabled={disabled || option.disabled}
+          title={option.title}
+          aria-label={option.label == null ? option.title : undefined}
+          data-icon-only={option.label == null || undefined}
           className="iro-segmented-option"
           onClick={() => toggle(option.value)}
         >

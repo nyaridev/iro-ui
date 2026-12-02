@@ -24,6 +24,10 @@
       "types": "./dist/types/effects/index.d.ts",
       "default": "./dist/effects.js"
     },
+    "./editor": {
+      "types": "./dist/types/editor/index.d.ts",
+      "default": "./dist/editor.js"
+    },
     "./styles/*.css": "./src/styles/*/index.css",
     "./tailwind.css": "./src/tailwind.css"
   },
@@ -42,12 +46,29 @@
     "check:css": "node scripts/check-css.ts"
   },
   "peerDependencies": {
+    "@codemirror/commands": "^6.0.0",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/view": "^6.0.0",
     "react": ">=19",
     "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@biomejs/biome": "^2.5.15",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",

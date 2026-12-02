@@ -6,8 +6,9 @@
   display: flex;
   gap: var(--iro-space-2);
   align-items: center;
+  box-sizing: border-box;
   height: var(--field-h);
-  padding: 0 var(--iro-space-3);
+  padding: 0 var(--iro-field-pad);
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);
   background: var(--iro-field);
@@ -68,35 +69,53 @@
 
 .iro-text-field[data-size="lg"] {
   --field-h: var(--iro-control-lg);
+  padding: 0 var(--iro-space-3);
   font-size: var(--iro-text-base);
+}
+
+.iro-text-field[data-mono] > .iro-text-field-input {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
 }
 
 /* ── States ────────────────────────────── */
 .iro-text-field:hover {
-  background: var(--iro-field-hover);
-  border-color: var(--iro-fg-4);
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
 }
 
 .iro-text-field:focus-within {
-  border-color: var(--iro-focus);
-  box-shadow: 0 0 0 1px var(--iro-focus);
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
 }
 
 .iro-text-field[data-invalid],
 .iro-text-field:has(> [data-invalid]) {
-  border-color: var(--iro-danger);
+  border-color: var(--iro-field-invalid-edge);
 }
 
 .iro-text-field[data-invalid]:focus-within,
 .iro-text-field:has(> [data-invalid]):focus-within {
-  box-shadow: 0 0 0 1px var(--iro-danger);
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-field-invalid-ring);
+}
+
+/* Confirmed good (a folder that exists). */
+.iro-text-field[data-valid] {
+  border-color: var(--iro-field-valid-edge);
+}
+
+.iro-text-field[data-valid]:focus-within {
+  border-color: var(--iro-success);
+  box-shadow: var(--iro-field-valid-ring);
 }
 
 .iro-text-field:has(> :disabled) {
-  color: var(--iro-fg-4);
-  background: var(--iro-sunken);
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
   border-color: var(--iro-line);
   cursor: not-allowed;
+  opacity: var(--iro-disabled-opacity);
 }
 
 /* ── Motion ────────────────────────────── */

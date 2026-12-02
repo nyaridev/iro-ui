@@ -1,0 +1,58 @@
+/* ImageFramer: the canvas at its aspect ratio on the sunken color (or the app's fill) with a line around it, the
+   picture placed on it and clipped, and a faint rule-of-thirds grid on top. It takes a grab cursor while the picture
+   can move. */
+
+/* ── Layout ────────────────────────────── */
+.iro-image-framer {
+  position: relative;
+  box-sizing: border-box;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-md);
+  user-select: none;
+}
+
+.iro-image-framer-picture {
+  position: absolute;
+}
+
+.iro-image-framer-picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.iro-image-framer-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.iro-image-framer-grid > span {
+  position: absolute;
+  background: color-mix(in oklab, var(--iro-fg) 25%, transparent);
+}
+
+.iro-image-framer-grid > [data-axis="x"] {
+  inset-block: 0;
+  width: 1px;
+}
+
+.iro-image-framer-grid > [data-axis="y"] {
+  inset-inline: 0;
+  height: 1px;
+}
+
+/* ── States ────────────────────────────── */
+/* Touch drags move the picture only when it can move; otherwise they scroll the page. */
+.iro-image-framer[data-movable] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.iro-image-framer[data-movable]:active {
+  cursor: grabbing;
+}

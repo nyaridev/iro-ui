@@ -3,6 +3,7 @@
 
 // ── Dependencies ──────────────────────────
 import { Meter as BaseMeter } from "@base-ui/react/meter";
+import type { CSSProperties } from "react";
 import { cx } from "../shared/cx";
 
 // ── Constants ─────────────────────────────
@@ -19,12 +20,14 @@ export interface MeterProps {
   valueText?: string;
   /** Color the bar by how full it is (default true). */
   tone?: boolean;
+  /** The bar's width in px (default 112). */
+  width?: number;
   className?: string;
 }
 
 // ── Public API ────────────────────────────
 /** A labelled meter with a bar that warns as it fills. */
-export function Meter({ value, min = 0, max = 100, label, valueText, tone = true, className }: MeterProps) {
+export function Meter({ value, min = 0, max = 100, label, valueText, tone = true, width, className }: MeterProps) {
   const share = max > min ? Math.min(Math.max((value - min) / (max - min), 0), 1) : 0;
   const text = valueText ?? `${Math.round(share * 100)}%`;
   const level = !tone ? undefined : share > DANGER_AT ? "danger" : share > WARN_AT ? "warning" : undefined;
@@ -37,6 +40,7 @@ export function Meter({ value, min = 0, max = 100, label, valueText, tone = true
       getAriaValueText={() => text}
       data-level={level}
       className={cx("iro-meter", className)}
+      style={width === undefined ? undefined : ({ "--meter-width": `${width}px` } as CSSProperties)}
     >
       <BaseMeter.Label className="iro-meter-label">{label}</BaseMeter.Label>
       <BaseMeter.Track className="iro-meter-track">

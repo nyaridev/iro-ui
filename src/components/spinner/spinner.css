@@ -1,11 +1,11 @@
-/* Spinner: a turning arc, 1.15em, in the current text color. */
+/* Spinner: a turning arc in the current text color, sized by the style (1.15em of the text, or fixed). */
 
 /* ── Layout ────────────────────────────── */
 .iro-spinner {
   display: inline-flex;
   flex: none;
-  width: 1.15em;
-  height: 1.15em;
+  width: var(--iro-spinner-size);
+  height: var(--iro-spinner-size);
 }
 
 .iro-spinner svg {

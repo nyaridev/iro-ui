@@ -1,0 +1,134 @@
+/* ImageCarousel: a rounded sunken stage at the given ratio (never taller than 68 % of the window) with the picture
+   contained in it; side buttons that show while the stage is pointed at or focused (always on touch), a counter and a
+   video tag on dark chips at the bottom; the image strip under it. */
+
+/* ── Layout ────────────────────────────── */
+.iro-image-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-2);
+}
+
+.iro-image-carousel-stage,
+.iro-image-carousel-empty {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  aspect-ratio: var(--image-carousel-ratio);
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+.iro-image-carousel-stage {
+  max-height: 68vh;
+}
+
+.iro-image-carousel-picture,
+.iro-image-carousel-picture > img {
+  position: absolute;
+  inset: 0;
+}
+
+.iro-image-carousel-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.iro-icon-button.iro-image-carousel-step {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  border-radius: var(--iro-radius-md);
+  box-shadow: var(--iro-shadow-pop);
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.iro-image-carousel-step[data-side="previous"] {
+  left: var(--iro-space-2);
+}
+
+.iro-image-carousel-step[data-side="next"] {
+  right: var(--iro-space-2);
+}
+
+.iro-image-carousel-bar {
+  position: absolute;
+  right: var(--iro-space-2);
+  bottom: var(--iro-space-2);
+  left: var(--iro-space-2);
+  z-index: 2;
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  pointer-events: none;
+}
+
+.iro-image-carousel-video,
+.iro-image-carousel-count {
+  color: var(--iro-on-image);
+  font-size: 10px;
+  background: color-mix(in oklab, var(--iro-image-scrim) 60%, transparent);
+  border-radius: var(--iro-radius-xs);
+}
+
+.iro-image-carousel-video {
+  display: inline-flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  height: calc(var(--iro-space-1) * 5);
+  padding: 0 calc(var(--iro-space-1) * 1.5);
+  font-weight: 600;
+}
+
+.iro-image-carousel-count {
+  margin-left: auto;
+  padding: 2px calc(var(--iro-space-1) * 1.5);
+  font-family: var(--iro-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.iro-image-carousel-tile-play {
+  position: absolute;
+  right: var(--iro-space-1);
+  bottom: var(--iro-space-1);
+  display: flex;
+  color: var(--iro-on-image);
+  font-size: 10px;
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--iro-image-scrim) 50%, transparent));
+}
+
+/* ── States ────────────────────────────── */
+.iro-image-carousel-stage:hover .iro-image-carousel-step,
+.iro-image-carousel-step:focus-visible {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .iro-icon-button.iro-image-carousel-step {
+    opacity: 1;
+  }
+}
+
+/* A veiled picture's tile is blurred too. */
+.iro-image-strip-tile > img[data-veiled] {
+  filter: blur(12px) saturate(0.5);
+  scale: 1.25;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-image-carousel-step {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+.iro-image-carousel-picture[data-fade] {
+  animation: iro-image-carousel-in var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes iro-image-carousel-in {
+  from {
+    opacity: 0;
+  }
+}

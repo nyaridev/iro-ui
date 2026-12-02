@@ -3,7 +3,7 @@
 /* ── Layout ────────────────────────────── */
 .iro-tree-row {
   --tree-indent: 14px;
-  --tree-row-h: calc(var(--iro-control-sm) - 2px);
+  --tree-row-h: var(--iro-tree-row-height);
   display: flex;
   align-items: center;
   height: var(--tree-row-h);
@@ -17,7 +17,7 @@
 .iro-tree-row-main {
   display: flex;
   flex: 1;
-  gap: var(--iro-space-1);
+  gap: var(--iro-tree-gap);
   align-items: center;
   align-self: stretch;
   min-width: 0;
@@ -36,16 +36,18 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 1.1em;
 }
 
 .iro-tree-row-chevron {
+  width: var(--iro-tree-chevron-slot);
   color: var(--iro-fg-4);
   font-size: var(--iro-text-xs);
 }
 
 .iro-tree-row-icon {
+  width: var(--iro-tree-icon-slot);
   color: var(--iro-fg-3);
+  font-size: var(--iro-tree-icon-size);
 }
 
 :is(.iro-tree-row-chevron, .iro-tree-row-icon) > svg {
@@ -102,7 +104,16 @@
 }
 
 .iro-tree-row[data-size="lg"] .iro-tree-row-icon {
-  font-size: var(--iro-text-base);
+  font-size: var(--iro-tree-icon-size-lg);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-chevron {
+  width: var(--iro-tree-chevron-slot-lg);
+  font-size: var(--iro-tree-chevron-size-lg);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-meta {
+  font-size: var(--iro-tree-meta-size-lg);
 }
 
 /* ── States ────────────────────────────── */
@@ -118,6 +129,10 @@
 
 .iro-tree-row[data-selected] .iro-tree-row-icon {
   color: var(--iro-accent-ink);
+}
+
+.iro-tree-row[data-selected] .iro-tree-row-meta {
+  color: var(--iro-tree-selected-meta-ink);
 }
 
 .iro-tree-row-chevron[data-open] {

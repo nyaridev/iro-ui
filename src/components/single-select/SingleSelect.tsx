@@ -76,7 +76,7 @@ export function SingleSelect<T extends string>({
           <BaseSelect.Popup className="iro-popup iro-popup-list">
             {groups
               ? groups.map((group) => (
-                  <BaseSelect.Group key={group.value}>
+                  <BaseSelect.Group key={group.value} className="iro-popup-group">
                     {group.value ? (
                       <BaseSelect.GroupLabel className="iro-popup-label">{group.value}</BaseSelect.GroupLabel>
                     ) : null}

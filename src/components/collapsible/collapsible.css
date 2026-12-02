@@ -1,4 +1,5 @@
-/* Collapsible: a bordered card whose header turns its chevron and whose body grows to its height. Base UI sets
+/* Collapsible: a bordered card whose header turns its chevron and whose body grows to its height. The style sets where
+   the chevron sits, whether the summary follows the title or sits under it, and the line over the body. Base UI sets
    --collapsible-panel-height on the panel. */
 
 /* ── Layout ────────────────────────────── */
@@ -6,24 +7,25 @@
   background: var(--iro-surface-2);
   border: 1px solid var(--iro-line);
   border-radius: var(--iro-radius-lg);
-  box-shadow: var(--iro-shadow-card);
+  box-shadow: var(--iro-collapsible-shadow);
 }
 
 .iro-collapsible-header {
   display: flex;
-  gap: var(--iro-space-2);
+  gap: var(--iro-collapsible-gap);
   align-items: center;
-  padding-right: var(--iro-space-3);
+  padding-right: var(--iro-collapsible-end);
 }
 
 .iro-collapsible-trigger {
   display: flex;
   flex: 1;
-  gap: var(--iro-space-2);
+  gap: var(--iro-collapsible-gap);
   align-items: center;
+  align-self: stretch;
   min-width: 0;
-  min-height: var(--iro-control-lg);
-  padding: 0 var(--iro-space-3);
+  min-height: var(--iro-collapsible-head);
+  padding: 0 var(--iro-collapsible-trigger-end) 0 var(--iro-space-3);
   color: var(--iro-fg);
   font: inherit;
   font-size: var(--iro-text-sm);
@@ -36,23 +38,55 @@
 
 .iro-collapsible-trigger > .iro-glyph {
   flex: none;
-  width: 1em;
-  height: 1em;
+  order: var(--iro-collapsible-chevron-order);
+  width: var(--iro-collapsible-chevron);
+  height: var(--iro-collapsible-chevron);
   color: var(--iro-fg-3);
-  transform: rotate(-90deg);
+  transform: rotate(var(--iro-collapsible-turn));
+}
+
+.iro-collapsible-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--iro-fg-3);
+  background: var(--iro-field);
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-collapsible-icon > svg,
+.iro-collapsible-icon > .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: var(--iro-control-icon-sm);
+}
+
+.iro-collapsible-text {
+  display: flex;
+  flex: 1;
+  flex-direction: var(--iro-collapsible-text-flow);
+  gap: var(--iro-collapsible-text-gap);
+  align-items: var(--iro-collapsible-text-align);
+  min-width: 0;
+}
+
+.iro-collapsible-title,
+.iro-collapsible-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .iro-collapsible-title {
-  font-weight: 600;
+  font-weight: var(--iro-weight-strong);
 }
 
+/* In a row the summary gives way first, so the title stays whole as long as it can. */
 .iro-collapsible-summary {
-  min-width: 0;
-  overflow: hidden;
+  flex-shrink: 999;
   color: var(--iro-fg-3);
-  font-size: var(--iro-text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--iro-collapsible-summary-size);
 }
 
 .iro-collapsible-panel {
@@ -61,7 +95,8 @@
 }
 
 .iro-collapsible-body {
-  padding: 0 var(--iro-space-3) var(--iro-space-3);
+  padding: var(--iro-collapsible-body-pad);
+  border-top: var(--iro-collapsible-body-rule) solid var(--iro-line);
 }
 
 /* ── Variants ──────────────────────────── */
@@ -70,9 +105,18 @@
   box-shadow: none;
 }
 
+.iro-collapsible[data-tone="base"] {
+  background: var(--iro-surface);
+}
+
+.iro-collapsible[data-tone="info"] {
+  background: color-mix(in srgb, var(--iro-blue) 7%, var(--iro-surface));
+  border-color: color-mix(in srgb, var(--iro-blue) 32%, var(--iro-line));
+}
+
 /* ── States ────────────────────────────── */
 .iro-collapsible-trigger[data-panel-open] > .iro-glyph {
-  transform: none;
+  transform: rotate(var(--iro-collapsible-turn-open));
 }
 
 .iro-collapsible-trigger:focus-visible {
@@ -80,9 +124,22 @@
   outline-offset: -2px;
 }
 
-.iro-collapsible[data-off] .iro-collapsible-title,
+.iro-collapsible[data-on] {
+  border-color: var(--iro-collapsible-on-edge);
+}
+
+.iro-collapsible[data-on] .iro-collapsible-icon {
+  color: var(--iro-accent-ink);
+  background: color-mix(in oklab, var(--iro-accent) 18%, transparent);
+}
+
+.iro-collapsible[data-off] .iro-collapsible-icon,
+.iro-collapsible[data-off] .iro-collapsible-title {
+  opacity: var(--iro-collapsible-off-title);
+}
+
 .iro-collapsible[data-off] .iro-collapsible-body {
-  opacity: 0.5;
+  opacity: var(--iro-collapsible-off-body);
 }
 
 .iro-collapsible-panel[hidden]:not([hidden="until-found"]) {
@@ -100,4 +157,12 @@
 
 .iro-collapsible-trigger > .iro-glyph {
   transition: transform calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.iro-collapsible,
+.iro-collapsible-icon {
+  transition:
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    color var(--iro-dur-fast) var(--iro-ease);
 }

@@ -8,26 +8,34 @@ import { Panel } from "./Panel";
 
 export default function PanelLab() {
   return (
-    <Panel as="section" style={{ maxWidth: 420 }}>
-      <div className="lab-stack" style={{ alignItems: "stretch" }}>
-        <SectionTitle
-          icon={<InfoGlyph />}
-          actions={
-            <Button size="sm" variant="ghost">
-              Reset
-            </Button>
-          }
-        >
-          Export
-        </SectionTitle>
-        <p style={{ margin: 0 }}>Files are saved next to the project.</p>
-        <Divider />
-        <div className="lab-row">
-          <span>Left</span>
-          <Divider orientation="vertical" />
-          <span>Right</span>
+    <div className="lab-stack" style={{ width: "100%", maxWidth: 560 }}>
+      <Panel className="lab-fill" style={{ color: "var(--iro-fg-2)" }}>
+        A panel: border, hairline highlight, large corners
+      </Panel>
+      <Panel className="lab-fill" tone="info" style={{ color: "var(--iro-fg-2)" }}>
+        Panel tone="info": what came from somewhere else
+      </Panel>
+      <Panel as="section" style={{ maxWidth: 420 }}>
+        <div className="lab-stack" style={{ alignItems: "stretch" }}>
+          <SectionTitle
+            icon={<InfoGlyph />}
+            actions={
+              <Button size="sm" variant="ghost">
+                Reset
+              </Button>
+            }
+          >
+            Export
+          </SectionTitle>
+          <p style={{ margin: 0 }}>Files are saved next to the project.</p>
+          <Divider />
+          <div className="lab-row">
+            <span>Left</span>
+            <Divider orientation="vertical" />
+            <span>Right</span>
+          </div>
         </div>
-      </div>
-    </Panel>
+      </Panel>
+    </div>
   );
 }

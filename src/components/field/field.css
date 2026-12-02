@@ -4,7 +4,7 @@
 .iro-field {
   display: flex;
   flex-direction: column;
-  gap: var(--iro-space-1);
+  gap: var(--iro-field-gap);
   min-width: 0;
 }
 
@@ -12,13 +12,22 @@
   color: var(--iro-fg-2);
   font-size: var(--iro-text-xs);
   font-weight: 500;
-  line-height: var(--iro-leading-tight);
+  line-height: var(--iro-field-label-leading);
+}
+
+/* The label and an action at the end of its line (a "Reset" link). */
+.iro-field-head {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
 }
 
 .iro-field-body {
   display: flex;
   flex-direction: column;
-  gap: var(--iro-space-1);
+  gap: var(--iro-field-gap);
   min-width: 0;
 }
 
@@ -50,8 +59,8 @@
 /* A settings row: the label beside the control, lined up with the control's text. */
 .iro-field[data-layout="left"] {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
-  column-gap: var(--iro-space-6);
+  grid-template-columns: var(--field-label-width, var(--iro-field-label-width)) minmax(0, 2fr);
+  column-gap: var(--iro-field-label-gap);
   align-items: start;
 }
 

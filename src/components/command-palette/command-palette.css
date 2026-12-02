@@ -34,8 +34,8 @@
 
 .iro-palette-search > svg {
   flex: none;
-  width: 1.2em;
-  height: 1.2em;
+  width: var(--iro-palette-search-icon);
+  height: var(--iro-palette-search-icon);
 }
 
 .iro-palette-input {
@@ -58,7 +58,7 @@
 .iro-palette-list {
   flex: 1;
   min-height: 0;
-  padding: var(--iro-space-1);
+  padding: var(--iro-palette-list-pad);
   overflow-y: auto;
 }
 
@@ -67,9 +67,9 @@
 }
 
 .iro-palette-label {
-  padding: var(--iro-space-2) var(--iro-space-3) var(--iro-space-1);
+  padding: var(--iro-space-2) var(--iro-palette-row-pad) var(--iro-space-1);
   color: var(--iro-fg-3);
-  font-size: var(--iro-text-2xs);
+  font-size: var(--iro-group-label-size);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -80,7 +80,7 @@
   gap: var(--iro-space-3);
   align-items: center;
   height: 40px;
-  padding: 0 var(--iro-space-3);
+  padding: 0 var(--iro-palette-row-pad);
   color: var(--iro-fg-2);
   font-size: var(--iro-text-sm);
   cursor: pointer;
@@ -97,6 +97,14 @@
   color: var(--iro-fg-3);
   background: var(--iro-sunken);
   border-radius: var(--iro-radius-md);
+}
+
+.iro-palette-thumb {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: var(--iro-radius-sm);
 }
 
 .iro-palette-icon > svg {
@@ -121,7 +129,23 @@
   display: flex;
   flex: none;
   gap: var(--iro-space-1);
+  align-items: center;
   margin-left: auto;
+}
+
+/* An arrow on the active row, where the style shows one. */
+.iro-palette-go {
+  display: none;
+  color: var(--iro-fg-3);
+}
+
+.iro-palette-go > .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: var(--iro-control-icon-sm);
+}
+
+.iro-palette-item[data-highlighted] .iro-palette-go {
+  display: var(--iro-palette-arrow);
 }
 
 .iro-palette-empty {

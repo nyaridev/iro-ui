@@ -20,25 +20,34 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--iro-space-1);
+  gap: var(--iro-veil-gap);
   align-items: center;
   justify-content: center;
   padding: 0;
   color: var(--iro-thumb);
   font: inherit;
   cursor: pointer;
-  background: color-mix(in oklab, var(--iro-overlay) 45%, transparent);
+  background: var(--iro-veil-cover);
   border: 0;
 }
 
 .iro-veil-tag {
-  padding: 2px var(--iro-space-2);
+  display: inline-flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  padding: var(--iro-veil-tag-pad);
   font-size: var(--iro-text-2xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--iro-veil-tag-spacing);
   text-transform: uppercase;
-  background: color-mix(in oklab, var(--iro-overlay) 80%, transparent);
+  background: var(--iro-veil-tag-fill);
   border-radius: var(--iro-radius-xs);
+}
+
+.iro-veil-tag .iro-glyph {
+  display: var(--iro-veil-tag-icon);
+  width: 12px;
+  height: 12px;
 }
 
 .iro-veil-hint {

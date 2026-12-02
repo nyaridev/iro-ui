@@ -1,4 +1,4 @@
-// Lab page: Avatar initials in a few colors and sizes, ringed, and with a picture.
+// Lab page: Avatar initials in a few colors and sizes, ringed, with a picture, and as a card filling a profile card.
 
 import { Avatar } from "./Avatar";
 
@@ -14,6 +14,18 @@ export default function AvatarLab() {
       <Avatar name="Sam" color="green" size={40} />
       <Avatar name="Jordan Lee" color="pink" size={48} ring />
       <Avatar name="With picture" src={PICTURE} size={40} ring />
+      <div
+        style={{
+          position: "relative",
+          width: 64,
+          height: 96,
+          overflow: "hidden",
+          border: "1px solid var(--iro-line)",
+          borderRadius: "var(--iro-radius-lg)",
+        }}
+      >
+        <Avatar shape="card" name="Nari Main" color="purple" size={64} />
+      </div>
     </div>
   );
 }

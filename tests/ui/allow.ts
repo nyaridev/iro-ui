@@ -9,7 +9,8 @@ export interface Exception {
   page: string;
   /** The element: it, or an ancestor, matches this selector. */
   selector: string;
-  /** Only in these looks: `kon` (every theme) or `kon dark`. Every look when left out. */
+  /** Only in these looks: `kon` (every theme), `kon dark`, or `kon normal` (every theme at normal contrast) or `kon dark
+   *  normal`. Every look when left out. */
   looks?: string[];
   /** Only in these engines (`chromium`, `firefox`, `webkit`). Every engine when left out. */
   browsers?: string[];
@@ -20,6 +21,56 @@ export interface Exception {
 // ── Public API ────────────────────────────
 export const ALLOW: Exception[] = [
   {
+    check: "a11y.focus-contrast",
+    page: "*",
+    selector:
+      ":is(.iro-text-field, .iro-text-area, .iro-select, .iro-number-field-group, .iro-otp-field-box, .iro-scrub, .iro-prompt-input)",
+    looks: ["kon normal"],
+    reason:
+      "kon's normal look is BlomboUI's soft field ring beside a 70 % accent edge (ADR-0022); high contrast draws the solid 3:1 ring.",
+  },
+  {
+    check: "contrast.edge",
+    page: "ImageCompare",
+    selector: ".iro-image-compare[data-mode='slider']",
+    looks: ["kami light", "kon light"],
+    reason: "The slider shows where it is by its light line and grip over the pictures, not by the box the app sizes.",
+  },
+  {
+    check: "contrast.icon",
+    page: "ImageCarousel",
+    selector: ".iro-image-strip-tile:has(.iro-image-carousel-tile-play)",
+    looks: ["kami light", "kon light", "sumi light"],
+    reason: "The play mark is a hint on a tile named by its label and shown by its picture; the stage names videos.",
+  },
+  {
+    check: "contrast.icon",
+    page: "Batch",
+    selector: ".iro-image-strip-tile:has(.tpl-batch-running)",
+    reason:
+      "The spinner's svg strokes its shapes, not itself, so the check reads no ink; it is light over a dark cover.",
+  },
+  {
+    check: "contrast.icon",
+    page: "Batch",
+    selector: ".iro-image-strip-tile.tpl-batch-queued",
+    reason:
+      "A waiting file is dimmed on purpose, as in BlomboUI; its name says it waits, and its picture is decoration.",
+  },
+  {
+    check: "layout.end-gap",
+    page: "*",
+    selector: ".iro-chip[data-size='sm'] > .iro-chip-remove",
+    looks: ["kon"],
+    reason: "BlomboUI's small chip holds a 20 px × a pixel from its top and bottom; a 24 px chip leaves no more room.",
+  },
+  {
+    check: "a11y.aria-hidden-focus",
+    page: "Issues",
+    selector: ".tpl-issues :is(.tpl-issues-top, .tpl-issues-side, .tpl-issues-filters, .tpl-issues-body)",
+    reason: "Base UI's combobox hides the page from screen readers while its list is open; Tab leaves and closes it.",
+  },
+  {
     check: "contrast.edge",
     page: "CommandPalette",
     selector: ".iro-palette-search",
@@ -27,16 +78,22 @@ export const ALLOW: Exception[] = [
   },
   {
     check: "contrast.edge",
+    page: "StarRating",
+    selector: "[data-lab-backdrop]",
+    looks: ["kami dark"],
+    reason: "The Lab's dark strip stands in for a lightbox, not a frame; the stars on it show by their icons at 3:1.",
+  },
+  {
+    check: "contrast.edge",
     page: "InlineInput",
     selector: ".iro-inline-input",
-    looks: ["kami", "kon"],
     reason: "It reads as text until hovered or focused, then shows its edge; at rest there's no edge to contrast.",
   },
   {
     check: "contrast.placeholder",
     page: "Base",
     selector: "input[aria-label='A plain input']",
-    looks: ["kami dark", "kon dark", "sumi dark"],
+    looks: ["kami dark normal", "kon dark", "sumi dark"],
     browsers: ["chromium"],
     reason: "The Base page shows an unstyled browser input; its field color is the browser's, not iro-ui's.",
   },
@@ -53,6 +110,18 @@ export const ALLOW: Exception[] = [
     page: "Select",
     selector: ".iro-field, .iro-select",
     reason: "While a list is open Base UI hides the rest from screen readers; focus stays in the field, Tab closes it.",
+  },
+  {
+    check: "a11y.aria-hidden-focus",
+    page: "MultiSelect",
+    selector: ".iro-field, .iro-select",
+    reason: "While a list is open Base UI hides the rest from screen readers; focus stays in the field, Tab closes it.",
+  },
+  {
+    check: "layout.clip",
+    page: "ResizeGrip",
+    selector: ".lab-card > div",
+    reason: "The demo's text is wider than its box on purpose: double-clicking the grip fits the box to it.",
   },
   {
     check: "a11y.aria-hidden-focus",

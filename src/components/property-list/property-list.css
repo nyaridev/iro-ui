@@ -1,9 +1,11 @@
-/* PropertyList: two columns, muted labels on the left and values on the right, with a hairline between rows. */
+/* PropertyList: two columns, muted labels on the left and values on the right. The style sets the rows: a hairline
+   between roomy rows with the copy button at the end, or tight rows with it after the value until pointed at. */
 
 /* ── Layout ────────────────────────────── */
 .iro-properties {
   display: grid;
-  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
+  grid-template-columns: var(--props-label-width, var(--iro-props-label-column)) minmax(0, 1fr);
+  row-gap: var(--iro-props-row-gap);
   margin: 0;
   font-size: var(--iro-text-sm);
 }
@@ -16,9 +18,9 @@
 .iro-property-value {
   display: flex;
   align-items: center;
-  min-height: var(--iro-control-sm);
-  padding: var(--iro-space-1) 0;
-  border-bottom: 1px solid var(--iro-line);
+  min-height: var(--iro-props-row-height);
+  padding: var(--iro-props-row-pad);
+  border-bottom: var(--iro-props-rule) solid var(--iro-line);
 }
 
 .iro-property:last-child > * {
@@ -26,13 +28,13 @@
 }
 
 .iro-property-label {
-  padding-right: var(--iro-space-4);
+  padding-right: var(--iro-props-label-gap);
   color: var(--iro-fg-3);
 }
 
 .iro-property-value {
   gap: var(--iro-space-1);
-  justify-content: space-between;
+  justify-content: var(--iro-props-copy-place);
   /* The copy button keeps the row's 4px above and below at the end too. */
   padding-right: var(--iro-space-1);
   margin: 0;
@@ -45,4 +47,29 @@
   font-family: var(--iro-font-mono);
   font-size: var(--iro-text-xs);
   font-variant-numeric: tabular-nums;
+  line-height: var(--iro-props-mono-leading);
+}
+
+.iro-property-copy.iro-icon-button {
+  width: var(--iro-props-copy-size);
+  height: var(--iro-props-copy-size);
+  margin-block: var(--iro-props-copy-margin);
+  opacity: var(--iro-props-copy-rest);
+}
+
+/* ── States ────────────────────────────── */
+.iro-property-value:is(:hover, :focus-within) .iro-property-copy,
+.iro-property-label:hover + .iro-property-value .iro-property-copy {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .iro-property-copy.iro-icon-button {
+    opacity: 1;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-property-copy.iro-icon-button {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
 }

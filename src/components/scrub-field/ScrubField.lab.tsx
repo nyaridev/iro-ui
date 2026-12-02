@@ -7,6 +7,7 @@ export default function ScrubFieldLab() {
   const [zoom, setZoom] = useState(100);
   const [opacity, setOpacity] = useState(0.35);
   const [width, setWidth] = useState(1024);
+  const [strength, setStrength] = useState(5.5);
 
   return (
     <div className="lab-stack" style={{ maxWidth: 280 }}>
@@ -32,6 +33,24 @@ export default function ScrubFieldLab() {
         size="lg"
       />
       <ScrubField label="Locked" value={20} onValueChange={() => {}} min={1} max={50} disabled />
+      <ScrubField
+        label="Scrub bar · Strength"
+        value={strength}
+        onValueChange={setStrength}
+        min={1}
+        max={15}
+        step={0.5}
+        defaultValue={5.5}
+      />
+      <ScrubField
+        label="Small scrub"
+        value={strength}
+        onValueChange={setStrength}
+        min={1}
+        max={15}
+        step={0.5}
+        size="sm"
+      />
       <p className="lab-hint">
         Drag sideways (Shift: fine), click to type, double-click Zoom to reset it to 100, or use the arrow keys.
       </p>

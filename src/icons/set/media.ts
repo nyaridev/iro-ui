@@ -51,6 +51,10 @@ export const MicIcon = /* @__PURE__ */ icon("mic", {
 });
 export const AudioBarsIcon = /* @__PURE__ */ icon("audio-bars", { bold: p("M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3") });
 export const WaveIcon = /* @__PURE__ */ icon("wave", { bold: p("M3 12c2-4.5 4-4.5 6 0s4 4.5 6 0 4-4.5 6 0") });
+/** A ring with its right half filled: contrast, or a mask shown on its own. */
+export const ContrastIcon = /* @__PURE__ */ icon("contrast", {
+  bold: `${c(12, 12, 8.5)}<path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/>`,
+});
 export const PaletteIcon = /* @__PURE__ */ icon("palette", {
   body: p(
     "M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.9 1.4-1.9l-.5-1.2a1.6 1.6 0 0 1 1.5-2.2H17a3.5 3.5 0 0 0 3.5-3.5c0-4.5-3.8-8.2-8.5-8.2z",

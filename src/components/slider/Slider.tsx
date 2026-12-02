@@ -1,14 +1,24 @@
 // Slider: pick a number by dragging along a track, or with the arrow keys (Shift for larger steps). The value in the
-// label row can be clicked and typed; double-clicking the track resets to `resetValue`.
+// label row can be clicked and typed, or shows as a number box with `field`; double-clicking the track resets to
+// `resetValue`. `SliderDefaults` sets the size and the number box for every slider inside.
 
 // ── Dependencies ──────────────────────────
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { createContext, type KeyboardEvent, type ReactNode, useContext, useState } from "react";
+import { NumberField } from "../number-field/NumberField";
 import { cx } from "../shared/cx";
 import { parseTyped } from "../shared/number";
 
 // ── Types ─────────────────────────────────
-export interface SliderProps {
+/** What `SliderDefaults` sets for the sliders inside; a slider's own props still win. */
+export interface SliderLook {
+  /** `sm` and `lg` change the thumb and the area that takes the pointer; the track stays thin. */
+  size?: "sm" | "md" | "lg";
+  /** The value as a number box with steppers, in place of text. */
+  field?: boolean;
+}
+
+export interface SliderProps extends SliderLook {
   value?: number;
   defaultValue?: number;
   /** Every change while dragging or typing. */
@@ -28,13 +38,25 @@ export interface SliderProps {
   resetValue?: number;
   /** Small ticks on the track at these values. */
   marks?: number[];
+  /** After the value: "px", "%". */
+  unit?: string;
+  /** `action` fills the track in the main action's color (a setting of the main action itself). */
+  tone?: "accent" | "action";
   disabled?: boolean;
   className?: string;
   /** The accessible name when there's no `label`. */
   "aria-label"?: string;
 }
 
+// ── State ─────────────────────────────────
+const SliderLookContext = createContext<SliderLook>({});
+
 // ── Public API ────────────────────────────
+/** Sets a size and the number box for every Slider inside (a panel of parameters). */
+export function SliderDefaults({ children, ...look }: SliderLook & { children: ReactNode }) {
+  return <SliderLookContext.Provider value={look}>{children}</SliderLookContext.Provider>;
+}
+
 /** A one-thumb slider with an optional label row whose value can be typed. */
 export function Slider({
   value,
@@ -49,10 +71,17 @@ export function Slider({
   format = String,
   resetValue,
   marks,
+  unit,
+  tone = "accent",
+  size: ownSize,
+  field: ownField,
   disabled,
   className,
   "aria-label": ariaLabel,
 }: SliderProps) {
+  const look = useContext(SliderLookContext);
+  const size = ownSize ?? look.size ?? "md";
+  const field = ownField ?? look.field ?? false;
   const [inner, setInner] = useState(defaultValue ?? min);
   const [editing, setEditing] = useState(false);
   const current = value ?? inner;
@@ -86,12 +115,27 @@ export function Slider({
       step={step}
       largeStep={largeStep}
       disabled={disabled}
+      data-size={size}
+      data-tone={tone === "accent" ? undefined : tone}
       className={cx("iro-slider", className)}
     >
       {label ? (
         <div className="iro-slider-header">
           <BaseSlider.Label className="iro-slider-label">{label}</BaseSlider.Label>
-          {editing ? (
+          {field ? (
+            <NumberField
+              value={current}
+              onValueChange={(next) => next !== null && commit(next)}
+              min={min}
+              max={max}
+              step={step}
+              unit={unit}
+              size="sm"
+              disabled={disabled}
+              aria-label={typeof label === "string" ? `${label} value` : "Value"}
+              className="iro-slider-field"
+            />
+          ) : editing ? (
             <input
               ref={(input) => {
                 input?.focus();
@@ -110,9 +154,10 @@ export function Slider({
               className="iro-slider-value"
               disabled={disabled}
               onClick={() => setEditing(true)}
-              aria-label={`${format(current)}, click to type a value`}
+              aria-label={`${format(current)}${unit ?? ""}, click to type a value`}
             >
               {format(current)}
+              {unit ? <span className="iro-slider-unit">{unit}</span> : null}
             </button>
           )}
         </div>

@@ -1,14 +1,15 @@
-/* Lightbox: the dialog backdrop, blurred, with the picture centered inside the window's margins, a bar on top with
-   the count and close, round step buttons at the sides and the caption under the picture. The alt text is the
-   dialog's name, kept for screen readers only. */
+/* Lightbox: the page dimmed and blurred behind it, the picture centered inside the window's margins, a top bar with
+   the count and the tools (actions, close), step buttons at the sides and the caption under the picture. The alt text
+   is the dialog's name, kept for screen readers only. Tokens set the backdrop, the margins, whether the bar takes a row
+   or floats, the picture's corners and the buttons' fills (kon floats a bare close and dark step buttons). */
 
 /* ── Layout ────────────────────────────── */
 .iro-lightbox-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--iro-overlay);
-  backdrop-filter: blur(6px);
+  background: var(--iro-lightbox-backdrop);
+  backdrop-filter: blur(var(--iro-lightbox-blur));
 }
 
 .iro-lightbox {
@@ -17,24 +18,30 @@
   z-index: 40;
   display: grid;
   grid-template-rows: auto 1fr;
+  container-type: inline-size;
   outline: 0;
   /* Clicks on the empty parts reach the backdrop, which closes it. */
   pointer-events: none;
 }
 
-.iro-lightbox :is(.iro-icon-button, .iro-lightbox-img, .iro-lightbox-caption) {
+.iro-lightbox
+  :is(.iro-icon-button, .iro-lightbox-img, .iro-lightbox-video, .iro-lightbox-caption, .iro-lightbox-tools > *) {
   pointer-events: auto;
 }
 
 .iro-lightbox-bar {
+  position: var(--iro-lightbox-bar-position);
+  inset: 0 0 auto;
+  z-index: 1;
   display: flex;
   gap: var(--iro-space-3);
   align-items: center;
   justify-content: space-between;
-  padding: var(--iro-space-3) var(--iro-space-4);
+  padding: var(--iro-lightbox-bar-pad);
 }
 
 .iro-lightbox-count {
+  display: var(--iro-lightbox-count-display);
   padding: 2px var(--iro-space-2);
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);
@@ -56,30 +63,58 @@
   clip-path: inset(50%);
 }
 
-.iro-lightbox-bar > .iro-icon-button {
-  background: var(--iro-surface);
+.iro-lightbox-tools {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  margin-left: auto;
+}
+
+.iro-icon-button.iro-lightbox-close {
+  background: var(--iro-lightbox-close-fill);
 }
 
 .iro-lightbox-stage {
   display: grid;
+  grid-row: 2;
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--iro-space-3);
+  gap: var(--iro-lightbox-gap);
   place-items: center;
   min-height: 0;
   margin: 0;
-  padding: 0 calc(var(--iro-space-6) + var(--iro-control-lg)) var(--iro-space-6);
+  padding: var(--iro-lightbox-pad);
 }
 
-.iro-lightbox-img {
+.iro-lightbox-frame {
+  position: relative;
+  display: flex;
+  place-self: stretch;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.iro-lightbox-img,
+.iro-lightbox-video {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: var(--iro-radius-md);
-  box-shadow: var(--iro-shadow-pop);
+}
+
+.iro-lightbox-img {
+  border-radius: var(--iro-lightbox-img-radius);
+  box-shadow: var(--iro-lightbox-img-shadow);
+  cursor: all-scroll;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
 }
 
 .iro-lightbox-caption {
   max-width: 48rem;
+  /* The row gap is the space a caption needs; a style without one adds it here. */
+  margin-top: calc(var(--iro-space-3) - var(--iro-lightbox-gap));
   padding: var(--iro-space-1) var(--iro-space-3);
   color: var(--iro-fg);
   font-size: var(--iro-text-sm);
@@ -91,8 +126,9 @@
 .iro-icon-button.iro-lightbox-step {
   position: absolute;
   top: calc(50% - var(--iro-control-lg) / 2);
-  background: var(--iro-surface);
-  border-radius: 50%;
+  color: var(--iro-lightbox-step-ink);
+  background: var(--iro-lightbox-step-fill);
+  border-radius: var(--iro-lightbox-step-radius);
 }
 
 .iro-lightbox-step[data-side="previous"] {
@@ -103,6 +139,27 @@
   right: var(--iro-space-4);
 }
 
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .iro-lightbox-stage {
+    padding: var(--iro-lightbox-pad-narrow);
+  }
+
+  .iro-lightbox-step[data-side="previous"] {
+    left: var(--iro-lightbox-step-inset-narrow);
+  }
+
+  .iro-lightbox-step[data-side="next"] {
+    right: var(--iro-lightbox-step-inset-narrow);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.iro-icon-button.iro-lightbox-step:hover:not(:disabled) {
+  color: var(--iro-lightbox-step-ink-hover);
+  background: var(--iro-lightbox-step-fill-hover);
+}
+
 /* ── Motion ────────────────────────────── */
 .iro-lightbox-backdrop,
 .iro-lightbox {
@@ -110,7 +167,13 @@
 }
 
 .iro-lightbox-img {
+  /* A zoom eases; a drag follows the pointer exactly. */
+  transition: transform calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
   animation: iro-lightbox-in var(--iro-dur) var(--iro-ease);
+}
+
+.iro-lightbox-img[data-dragging] {
+  transition: none;
 }
 
 .iro-lightbox-backdrop:is([data-starting-style], [data-ending-style]),

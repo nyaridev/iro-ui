@@ -34,7 +34,10 @@ export function timings(): RawFinding[] {
     let duration = Number(timing.duration);
     if (animation instanceof CSSTransition) {
       const names = style.transitionProperty.split(",").map((name) => name.trim());
-      const at = names.indexOf(animation.transitionProperty);
+      // A shorthand (`border-color`) runs as longhands (`border-bottom-color`): find it by the name without the side.
+      const shorthand = animation.transitionProperty.replace(/-(top|right|bottom|left|block|inline)(-start|-end)?/, "");
+      const own = names.indexOf(animation.transitionProperty);
+      const at = own === -1 ? names.indexOf(shorthand) : own;
       const declared = style.transitionDuration.split(",")[at === -1 ? names.indexOf("all") : at];
       if (declared) duration = ms(declared);
     }

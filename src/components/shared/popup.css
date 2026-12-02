@@ -7,6 +7,31 @@
   outline: 0;
 }
 
+/* Tooltips, popovers and menus can sit a little further out; Base UI places the positioner with `transform`. */
+.iro-positioner-gap[data-side="bottom"] {
+  translate: 0 var(--iro-popup-nudge);
+}
+
+.iro-positioner-gap[data-side="top"] {
+  translate: 0 calc(var(--iro-popup-nudge) * -1);
+}
+
+.iro-positioner-gap:is([data-side="right"], [data-side="inline-end"]) {
+  translate: var(--iro-popup-nudge) 0;
+}
+
+.iro-positioner-gap:is([data-side="left"], [data-side="inline-start"]) {
+  translate: calc(var(--iro-popup-nudge) * -1) 0;
+}
+
+.iro-positioner-context[data-side="bottom"] {
+  translate: 0 var(--iro-context-menu-drop);
+}
+
+.iro-positioner-context[data-side="top"] {
+  translate: 0 calc(var(--iro-context-menu-drop) * -1);
+}
+
 .iro-popup {
   box-sizing: border-box;
   color: var(--iro-fg);
@@ -34,10 +59,21 @@
 .iro-popup-label {
   padding: var(--iro-space-1) var(--iro-space-2);
   color: var(--iro-fg-3);
-  font-size: var(--iro-text-2xs);
+  font-size: var(--iro-group-label-size);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* A list's group: its heading in the group color, later ones under a line where the style draws one. */
+.iro-popup-group > .iro-popup-label {
+  color: var(--iro-group-ink);
+}
+
+.iro-popup-group + .iro-popup-group:has(> .iro-popup-label) {
+  margin-top: calc(var(--iro-group-gap) * 1.5);
+  padding-top: var(--iro-group-gap);
+  border-top: var(--iro-group-rule) solid var(--iro-line);
 }
 
 .iro-popup-separator {
@@ -56,18 +92,23 @@
   display: flex;
   gap: var(--iro-space-2);
   align-items: center;
-  min-height: var(--iro-control-sm);
+  min-height: var(--iro-option-height);
   padding: 0 var(--iro-space-2);
-  color: var(--iro-fg);
-  cursor: default;
+  color: var(--iro-option-ink);
+  cursor: var(--iro-option-cursor);
   user-select: none;
   border-radius: var(--iro-radius-sm);
   outline: 0;
 }
 
+.iro-popup-group:has(> .iro-popup-label) .iro-option {
+  padding-left: calc(var(--iro-space-2) + var(--iro-group-indent));
+}
+
 .iro-option-slot {
   display: inline-flex;
   flex: none;
+  order: var(--iro-option-check-order);
   align-items: center;
   justify-content: center;
   width: 1.1em;
@@ -78,6 +119,11 @@
 .iro-option-slot .iro-glyph {
   width: 1.1em;
   height: 1.1em;
+}
+
+/* A menu's icon column stays at the start, wherever the style puts a list's check. */
+.iro-option-lead {
+  order: 0;
 }
 
 /* A box the check's own size, not a text line with the check on its baseline. */
@@ -109,13 +155,60 @@
   margin-left: auto;
   padding-left: var(--iro-space-3);
   color: var(--iro-fg-4);
-  font-size: var(--iro-text-2xs);
+  font-size: var(--iro-option-hint-size);
+}
+
+/* ── Menus ─────────────────────────────── */
+.iro-menu {
+  width: var(--iro-menu-width);
+}
+
+.iro-positioner-context .iro-menu {
+  width: var(--iro-context-menu-width);
+}
+
+.iro-menu .iro-option {
+  gap: var(--iro-menu-item-gap);
+  padding: 0 var(--iro-menu-item-pad);
+}
+
+.iro-menu .iro-option-lead {
+  width: var(--iro-menu-icon);
+  color: var(--iro-menu-icon-ink);
+}
+
+.iro-menu .iro-option-lead > svg,
+.iro-menu .iro-option-lead .iro-glyph {
+  width: var(--iro-menu-icon);
+  height: var(--iro-menu-icon);
+}
+
+.iro-menu .iro-option-check > .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: var(--iro-control-icon-sm);
+}
+
+.iro-menu .iro-popup-separator {
+  margin-inline: var(--iro-menu-rule-inset);
+}
+
+.iro-shortcut-text {
+  display: var(--iro-shortcut-text);
+}
+
+.iro-option-end .iro-kbd {
+  display: var(--iro-shortcut-key);
 }
 
 /* ── States ────────────────────────────── */
 .iro-option[data-highlighted],
 .iro-option:focus-visible {
-  background: var(--iro-accent-soft);
+  color: var(--iro-fg);
+  background: var(--iro-option-active);
+}
+
+.iro-option[data-selected] {
+  color: var(--iro-fg);
 }
 
 .iro-option[data-highlighted] .iro-option-icon,
@@ -142,6 +235,7 @@
 
 .iro-option[data-disabled] {
   color: var(--iro-fg-4);
+  opacity: var(--iro-disabled-opacity);
 }
 
 /* ── Motion ────────────────────────────── */

@@ -14,8 +14,12 @@ paths:
 - **Same in every style:** never branch on the style in TypeScript and never add a per-style prop. Style-specific
   decoration belongs in that style's `flourish.css`.
 - **Behavior:** anything with focus management, keyboard patterns or a floating layer wraps `@base-ui/react` parts;
-  never hand-roll it. Base UI types never appear in public props. The one exception is the tree pattern (Base UI has
-  none): `FileTree` and its tested `file-tree/keys.ts` (ADR-0013). Another hand-built pattern needs its own ADR.
+  never hand-roll it. Base UI types never appear in public props. The exceptions: the tree pattern (Base UI has
+  none), `FileTree` and its tested `file-tree/keys.ts` (ADR-0013); a rate field, `NumberField`'s `exp` mode in
+  `number-field/ExpField.tsx` with its tested `exp.ts` (ADR-0018), because Base UI's number input drops e-notation;
+  the picture tools' pointer and keys (`ImageStrip`, `Lightbox`'s zoom, `ImageCompare`'s handle, `CropBox`,
+  `ImageFramer`, `MaskPainter`), each on a tested pure module (ADR-0019); and `SyntaxEditor`, whose editing is
+  CodeMirror's (ADR-0021). Another hand-built pattern needs its own ADR.
 - **Markup and CSS:** the root element has class `iro-<name>`, parts `iro-<name>-<part>`. Variants and sizes are data
   attributes (`data-variant`, `data-size`); states use Base UI's (`data-open`, `data-checked`, `data-disabled`).
   Component CSS has no `@layer` of its own: `src/components.css` is imported into `iro.components`.
@@ -23,7 +27,7 @@ paths:
   Icon-only controls require a `label`.
 - **Floating layers** portal into `useIroLayer()` (the nearest `IroRoot`'s layer), so they keep the subtree's style.
   Their surface uses `iro-popup` (and `iro-popup-list`, `iro-option`… for rows) from `shared/popup.css`; the
-  positioner gets `iro-positioner`. Stacking: dialogs and sheets 40, popups 50, toasts 60.
+  positioner gets `iro-positioner`. Stacking: a floating bar 30, dialogs and sheets 40, popups 50, toasts 60.
 - **Triggers** are passed as an element (`trigger={<Button>…</Button>}`) and given to Base UI's `render`, so any
   iro-ui control can open a popup.
 - **Motion:** enter and exit with CSS transitions on `data-starting-style` / `data-ending-style`, using the motion
@@ -38,8 +42,12 @@ paths:
   the contract test doesn't take them for tokens.
 - **Shared helpers:** `cx()` and the glyphs (check, minus, plus, close, status icons) live in
   `src/components/shared/`. They're internal: never export them. Apps pass their own icons through `icon` props.
-- **Promises (ADR-0014, `ui-checks.md`):** 24 px targets, 3:1 icons and control edges (`--iro-edge` for a field's
-  or toggle's resting edge), text in `--iro-fg-4` or stronger, a visible focus ring, nothing hover-only under
+- **Field and toggle states:** a field rests on `--iro-edge`, takes `--iro-edge-hover` under the pointer, and
+  `--iro-field-focus-edge` with `--iro-field-focus-ring` when focused (`field-invalid-*` and `field-valid-*` when
+  invalid or valid; focused, their edge is `--iro-danger` or `--iro-success`). A checkbox, radio or switch rests on
+  `--iro-toggle-edge`. Never hardcode these, so kon can be BlomboUI's at normal contrast (ADR-0022).
+- **Promises (ADR-0014, `ui-checks.md`; kon's in high contrast, ADR-0022):** 24 px targets, 3:1 icons and control
+  edges, text in `--iro-fg-4` or stronger, a visible focus ring, nothing hover-only under
   `(pointer: coarse)`, container queries (`30rem`, `48rem`) when a component changes layout, Baseline CSS. Check
   with `UI_PAGE=<Name> pnpm check:ui`.
 - **Icons** a component draws come from the set (`src/icons/`), through a glyph or `<Icon>`, never as inline
@@ -53,6 +61,8 @@ paths:
   readout) uses text tokens, never a series color. One y axis, always.
 - A chart with a value axis takes `axis?: ChartAxis` and builds its scale and tick labels with `valueAxis()` from
   `chart/scale.ts`, so every axis chart reads the same options. `format` stays for values (tips, readout, table).
+  The exception is `CurveChart`: a learning curve fits its axis to the data with 6 % headroom, linear or `log`, and
+  its one line wears the accent.
 - Marks: 2 px lines, 10% area wash, bars at most 24 px thick with a 4 px rounded end and square base, 2 px surface
   gaps between touching parts, markers ringed in the surface color, 1 px solid gridlines.
 - Two or more series get a legend; one series doesn't (the title names it).

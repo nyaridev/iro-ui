@@ -4,8 +4,10 @@
 .iro-segmented {
   position: relative;
   display: inline-flex;
+  --segmented-h: var(--iro-control-md);
+  gap: var(--iro-segment-gap);
   box-sizing: border-box;
-  height: var(--iro-control-md);
+  height: var(--segmented-h);
   padding: 2px;
   background: var(--iro-sunken);
   border: 1px solid var(--iro-edge);
@@ -27,13 +29,14 @@
 .iro-segmented-option {
   position: relative;
   display: inline-flex;
-  gap: var(--iro-space-1);
+  gap: var(--iro-control-gap);
   align-items: center;
   justify-content: center;
   padding: 0 var(--iro-space-3);
   color: var(--iro-fg-3);
   font: inherit;
   font-size: var(--iro-text-sm);
+  font-weight: var(--iro-segment-weight);
   white-space: nowrap;
   cursor: pointer;
   background: transparent;
@@ -48,13 +51,23 @@
 }
 
 /* ── Variants ──────────────────────────── */
+.iro-segmented-option[data-icon-only] {
+  width: var(--iro-control-md);
+  padding: 0;
+}
+
 .iro-segmented[data-size="sm"] {
-  height: var(--iro-control-sm);
+  --segmented-h: var(--iro-segmented-sm);
 }
 
 .iro-segmented[data-size="sm"] .iro-segmented-option {
   padding: 0 var(--iro-space-2);
   font-size: var(--iro-text-xs);
+}
+
+.iro-segmented[data-size="sm"] .iro-segmented-option[data-icon-only] {
+  width: var(--iro-control-sm);
+  padding: 0;
 }
 
 .iro-segmented[data-full] {

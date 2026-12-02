@@ -10,6 +10,9 @@ const SIDES = ["top", "right", "bottom", "left"] as const;
 export default function TooltipLab() {
   return (
     <div className="lab-row">
+      <Tooltip side="bottom" content="Unload models from VRAM">
+        <Button data-lab-state="hover">Hover me</Button>
+      </Tooltip>
       {SIDES.map((side) => (
         <Tooltip key={side} side={side} content={`Opens on the ${side}`}>
           <Button data-lab-state="hover">{side}</Button>

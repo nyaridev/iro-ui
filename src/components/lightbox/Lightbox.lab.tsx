@@ -1,9 +1,13 @@
-// Lab page: Lightbox opened from a gallery at the picture clicked, and from a button.
+// Lab page: Lightbox opened from a gallery at the picture clicked, from a button, and as BlomboUI's viewer: three tall
+// pictures (wheel on one to zoom, drag it, wheel beside it to step), and the small-first samples with an action.
 
 import { useState } from "react";
+import { DownloadIcon, ExpandIcon } from "../../icons";
 import { Button } from "../button/Button";
+import { Icon } from "../icon/Icon";
+import { IconButton } from "../icon-button/IconButton";
 import { Image } from "../image/Image";
-import { scene } from "../image/Image.lab";
+import { scene, useSamples } from "../image/Image.lab";
 import { Lightbox, type LightboxImage } from "./Lightbox";
 
 const PICTURES: LightboxImage[] = [
@@ -12,6 +16,61 @@ const PICTURES: LightboxImage[] = [
   { src: scene(260, 300), alt: "Purple hills at dusk", caption: "Dusk, an hour later." },
   { src: scene(40, 30), alt: "Desert dunes at noon" },
 ];
+
+/** BlomboUI's viewer samples: 832 × 1216 pictures in three colors with a pale disc (data, not UI color). */
+const TALL: LightboxImage[] = ["#3b82f6", "#a855f7", "#f97316"].map((color, at) => ({
+  alt: `Sample ${at + 1}`,
+  src: `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="832" height="1216"><rect width="100%" height="100%" fill="${color}"/><circle cx="416" cy="520" r="220" fill="white" fill-opacity=".35"/></svg>`,
+  )}`,
+}));
+
+/** The viewer as BlomboUI's Lab opens it: the tall samples, or the small-first ones with an action. */
+function ViewerDemo() {
+  const [ref, samples] = useSamples();
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [previews, setPreviews] = useState(false);
+  const images = previews
+    ? samples.map((sample, at) => ({
+        src: sample.full,
+        alt: `Sample ${at + 1}`,
+        preview: sample.thumb,
+        width: 480,
+        height: 600,
+      }))
+    : TALL;
+  const show = (withPreviews: boolean) => {
+    setPreviews(withPreviews);
+    setIndex(0);
+    setOpen(true);
+  };
+  return (
+    <div ref={ref} className="lab-row">
+      <Button icon={<Icon icon={ExpandIcon} />} onClick={() => show(false)} data-lab-state="click">
+        Open the viewer
+      </Button>
+      <Button variant="ghost" onClick={() => show(true)}>
+        With previews
+      </Button>
+      <Lightbox
+        images={images}
+        open={open}
+        onOpenChange={setOpen}
+        index={index}
+        onIndexChange={setIndex}
+        actions={() => (
+          <IconButton
+            icon={<Icon icon={DownloadIcon} />}
+            label="An action (Add to gallery)"
+            size="sm"
+            variant="overlay"
+          />
+        )}
+      />
+    </div>
+  );
+}
 
 export default function LightboxLab() {
   const [open, setOpen] = useState(false);
@@ -38,6 +97,8 @@ export default function LightboxLab() {
       <Lightbox images={PICTURES} open={open} onOpenChange={setOpen} index={index} onIndexChange={setIndex} />
       <h3>From a button</h3>
       <Lightbox images={PICTURES.slice(2)} trigger={<Button data-lab-state="click">Open the dusk pictures</Button>} />
+      <h3>Viewer</h3>
+      <ViewerDemo />
     </div>
   );
 }

@@ -1,16 +1,20 @@
-// Tabs: a row of tabs with an indicator that slides to the picked one. ← → move between tabs. Give tabs `content` to
+// Tabs: a row of tabs with an indicator that slides to the picked one. ← → pick the next tab. Give tabs `content` to
 // render their panels here, or leave it out and show the panel yourself from `value`. Looks: `line` over a panel,
 // `pill` in a tray (PrepKit's header), `nav` without one (BlomboUI's header), `chip` as separate chips that wrap, and
 // `folder` as book tabs joined to the panel under them.
 
 // ── Dependencies ──────────────────────────
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { Checkbox } from "../checkbox/Checkbox";
 import { Menu } from "../menu/Menu";
 import type { MenuEntry } from "../menu/MenuEntries";
 import { cx } from "../shared/cx";
 import { ChevronDownGlyph } from "../shared/glyphs";
+
+// ── Constants ─────────────────────────────
+/** Keys that move focus along the list; the tab they reach is picked. */
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
 
 // ── Types ─────────────────────────────────
 export interface TabItem<T extends string> {
@@ -31,6 +35,8 @@ export interface TabItem<T extends string> {
   menu?: MenuEntry[];
   /** The chevron's name (default "More"). */
   menuLabel?: string;
+  /** What stops this tab's job from running (a pass missing a setting): its tooltip, and chip tabs turn red. */
+  problem?: string;
 }
 
 export interface TabsProps<T extends string> {
@@ -58,7 +64,7 @@ function extraSpace<T extends string>(tab: TabItem<T>) {
 function TabExtras<T extends string>({ tab, active }: { tab: TabItem<T>; active: boolean }) {
   const space = extraSpace(tab);
   const copy = (
-    <span className="iro-tab" data-active={active || undefined} {...space}>
+    <span className="iro-tab" data-active={active || undefined} data-problem={tab.problem ? "" : undefined} {...space}>
       {tab.icon}
       {tab.label}
       {tab.badge}
@@ -102,20 +108,38 @@ export function Tabs<T extends string>({
   "aria-label": ariaLabel,
 }: TabsProps<T>) {
   const extras = tabs.some((tab) => tab.checked !== undefined || tab.menu?.length);
+  // The one indicator takes the picked tab's problem tint.
+  const picked = tabs.find((tab) => tab.value === value);
+  // Arrow keys pick the tab they reach. Base UI's activateOnFocus would also pick on mouse-down; a click picks on
+  // release instead.
+  const keyed = useRef(false);
   return (
     <BaseTabs.Root
       value={value}
       onValueChange={(next) => onValueChange(next as T)}
       data-variant={variant}
+      data-problem={picked?.problem ? "" : undefined}
       className={cx("iro-tabs", className)}
     >
-      <div className="iro-tabs-bar">
-        <BaseTabs.List className="iro-tabs-list" aria-label={ariaLabel}>
+      <div className="iro-tabs-bar" data-iro-scroll="quiet">
+        <BaseTabs.List
+          className="iro-tabs-list"
+          aria-label={ariaLabel}
+          onKeyDownCapture={(event) => {
+            keyed.current = MOVE_KEYS.has(event.key);
+          }}
+        >
           {tabs.map((tab) => (
             <BaseTabs.Tab
               key={tab.value}
               value={tab.value}
               disabled={tab.disabled}
+              title={tab.problem}
+              onFocus={() => {
+                if (keyed.current && !tab.disabled && tab.value !== value) onValueChange(tab.value);
+                keyed.current = false;
+              }}
+              data-problem={tab.problem ? "" : undefined}
               className="iro-tab"
               {...extraSpace(tab)}
             >
