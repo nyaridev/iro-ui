@@ -4,6 +4,8 @@ The web library's changes. The Rust library has its own `rust/CHANGELOG.md`.
 
 ## Unreleased
 
+## 2.0.0 (2026-12-06)
+
 - **Breaking, install only:** the package moved into the repo's `web/` folder (ADR-0023), so installs name it:
   `pnpm add "github:nyaridev/iro-ui#v2.0.0&path:/web"`. Imports, props and tokens are unchanged. This release is
   `2.0.0`.

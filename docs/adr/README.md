@@ -168,7 +168,7 @@ The Rust library is its own track (ADR-0024):
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
 | R7 | Text fields: TextField, TextArea, NumberField | done |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | done |
-| R9 | First release, with the web library: `adopting-rust.md`, changelog, tag `v2.0.0` | in progress |
+| R9 | First release, with the web library: `adopting-rust.md`, changelog, tag `v2.0.0` | done |
 
 ### M5: v1.0
 
@@ -880,7 +880,7 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
   `Toaster`, text in the app), switching looks, motion and contrast, icons, what's here, an existing GPUI app,
   updating. Its code builds in a fresh app that installs iro-ui from git, with its own lock and toolchain.
 - [x] 3. The Rust release steps in `AGENTS.md` → Releasing.
-- [ ] 4. Release `v2.0.0` with the web library (`AGENTS.md` → Releasing): both changelogs under `## 2.0.0`, the
+- [x] 4. Release `v2.0.0` with the web library (`AGENTS.md` → Releasing): both changelogs under `## 2.0.0`, the
   README and `.workstation` say released, tag `v2.0.0`.
 
 Found on the way:
