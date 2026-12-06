@@ -10,7 +10,8 @@ paths:
 
 - **Values only:** colors, radii, shadows, fonts, durations and easings come from `var(--iro-*)`. No raw values in
   component CSS (the contract test fails on hex and `rgb()` colors); if the contract lacks one, add a token
-  (`styles.md`).
+  (`styles.md`). A literal that isn't a token (a mix percentage, `brightness(1.1)`, a weight) is copied as a constant
+  in the Rust component that has one (ADR-0028): change both in the same task.
 - **Same in every style:** never branch on the style in TypeScript and never add a per-style prop. Style-specific
   decoration belongs in that style's `flourish.css`.
 - **Behavior:** anything with focus management, keyboard patterns or a floating layer wraps `@base-ui/react` parts;

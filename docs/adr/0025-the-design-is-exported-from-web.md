@@ -1,6 +1,6 @@
 # ADR-0025: The design is exported from the web library
 
-**Status:** Accepted (what Rust reads, and the fonts folder: ADR-0027)
+**Status:** Accepted (what Rust reads, and the fonts folder: ADR-0027; the CSS's literals: ADR-0028)
 **Date:** 2026-12-06
 
 ## Context

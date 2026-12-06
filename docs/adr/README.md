@@ -93,9 +93,10 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0022](0022-kon-keeps-its-promises-in-high-contrast.md) | kon keeps ADR-0014's contrast promises in high contrast | Accepted |
 | [0023](0023-one-repo-two-libraries.md) | One repo, two libraries: `web/` and `rust/` | Accepted |
 | [0024](0024-rust-on-gpui-base.md) | The Rust library draws on gpui-base, with gpui pinned through gpui-kit | Accepted (one dependency more: ADR-0027) |
-| [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted (what Rust reads, and the fonts folder: ADR-0027) |
+| [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted (what Rust reads, and the fonts folder: ADR-0027; literals: ADR-0028) |
 | [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
 | [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
+| [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
 
 ## Milestones
 
@@ -157,7 +158,7 @@ The Rust library is its own track (ADR-0024):
 | R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
 | R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | done |
 | R3 | Icons: both drawings, `Icon`, an Icons page | done |
-| R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | in progress |
+| R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | done |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
 | R7 | Text fields: TextField, TextArea, NumberField | planned |
@@ -882,7 +883,7 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
   beside the web Lab.
 - [x] 7. Tests: role, name and toggled state, heights and 24 px targets, clicks, a disabled button ignoring them,
   the chip's × with its name.
-- [ ] 8. Nari's call on the four.
+- [x] 8. Nari's call on the four: approved, with the CSS's literals as Rust constants (ADR-0028).
 
 Found on the way:
 
@@ -891,7 +892,7 @@ Found on the way:
   need it (`adopting-rust.md`, R9).
 - gpui-base's snapshot reports a toggle's pressed state as `checked`; test windows build no accessibility tree.
 - Values the web CSS writes as literals (the 35, 22 and 60 % mixes, `brightness(1.1)`, weights 500 and 600, the
-  ring's 2 px) are named constants beside the code that uses them, each citing its CSS file.
+  ring's 2 px) are named constants beside the code that uses them, each citing its CSS file (ADR-0028).
 - `badge-fill-mix` is 0 or 1 in every style, so Badge picks ink or fill instead of mixing in oklab.
 - Medium (500) text in kon's Segoe UI Variable Text measures within a pixel of the web's.
 - Not yet: the press scale (GPUI can't transform an element), color transitions (instant), the overlay's 2 px

@@ -13,8 +13,8 @@ paths:
 2. Create `iro-ui/src/components/<snake_name>.rs`: a `RenderOnce` element over the gpui-base control that has its
    behavior (Button, Checkbox, Switch, Input, Select, Dialog…). Draw every color, size, corner, shadow and timing
    from `cx.tokens()`, and text in `cx.iro().fonts()`. A value the web CSS writes as a literal (a mix percentage,
-   `brightness(1.1)`, a weight) is a named constant in the file's Constants, citing the CSS file. Icons are `Icon`,
-   given the component's text color (a GPUI svg doesn't inherit it).
+   `brightness(1.1)`, a weight) is a named constant in the file's Constants, citing the CSS file (ADR-0028). Icons
+   are `Icon`, given the component's text color (a GPUI svg doesn't inherit it).
 3. Export it from `lib.rs`; add a Lab page in `iro-lab/src/pages/` with the web page's rows.
 4. Add a test: role, name and state through gpui-base's snapshots, a click or key that changes it, and its target
    size.
