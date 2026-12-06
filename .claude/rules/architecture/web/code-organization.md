@@ -1,9 +1,9 @@
 ---
 paths:
-  - "src/**"
-  - "lab/**"
-  - "scripts/**"
-  - "tests/**"
+  - "web/src/**"
+  - "web/lab/**"
+  - "web/scripts/**"
+  - "web/tests/**"
 ---
 
 # Code organization

@@ -5,12 +5,18 @@ rules load from the `CLAUDE.md` files above this folder; this file covers only w
 
 ## What this is
 
-iro-ui is Nari's React component library with swappable styles. Apps pick a style with one attribute:
+iro-ui is Nari's component library with swappable styles, in two libraries that share one design (ADR-0023): a React
+library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps pick a style with one attribute:
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
-M0–M45 are done; the latest release is `v1.8.0`, and later work waits under `## Unreleased`. No app uses it yet.
+the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 spike is done; R1 to R9 build it. No app uses
+either yet.
 
 ## Commands
+
+The web library's commands run from `web/`. The Rust library's (`rust/check.ps1`, `cargo run -p iro-lab`) arrive with
+R1.
 
 | Command | What |
 |---|---|
@@ -28,6 +34,10 @@ M0–M45 are done; the latest release is `v1.8.0`, and later work waits under `#
 
 | Path | What |
 |---|---|
+| `web/` | The React library; every path below is inside it |
+| `rust/` | The Rust library (R1): `iro-ui/` the crate, `iro-lab/` its Lab (ADR-0024) |
+| `docs/` | `adopting-web.md`; `adr/`, the decisions and the tracker for both libraries |
+| `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`) |
 | `src/index.ts` | The public API, the only entry apps import |
 | `src/styles/<style>/` | One style's values, themes, accents, fonts (`kami/`, `sumi/`, `kon/`) |
 | `src/styles/contract.ts` | Every `--iro-*` token name, with what it's for |
@@ -44,35 +54,40 @@ M0–M45 are done; the latest release is `v1.8.0`, and later work waits under `#
 | `lab/` | The Design Lab (ADR-0010): `shell/` the kami frame (header, sidebar, columns, discovery), `pages/` its own pages (Tokens, Base, Motion, Effects, Icons), `templates/` example screens, `kit.css` helpers for pages; `lab.css` only imports |
 | `tests/` | Contract, API snapshot and tooling tests; `visual/` screenshots; `ui/` the UI checks (ADR-0015) |
 | `scripts/check-size.ts` | Fails on source files over 1200 lines |
-| `docs/adr/` | Architecture overview and decisions |
-| `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`) |
 
 ## Architecture
 
-One package: styles are CSS files of `--iro-*` values, components read only those values, and Base UI supplies the
-behavior. Read `docs/adr/README.md` first.
+Two libraries, one design: the web library's CSS is the source of every value, and `pnpm export:design` carries it to
+the Rust library (ADR-0025). Read `docs/adr/README.md` first.
 
 | Rules | Applies to |
 |---|---|
 | `.claude/rules/architecture/overview.md` | everything |
-| `.claude/rules/architecture/code-organization.md` | `src/**`, `lab/**`, `scripts/**`, `tests/**` |
-| `.claude/rules/architecture/components.md` | `src/components/**`, `src/index.ts` |
-| `.claude/rules/architecture/styles.md` | `src/styles/**`, `src/tailwind.css` |
-| `.claude/rules/architecture/lab.md` | `lab/**`, `src/components/**/*.lab.tsx` |
-| `.claude/rules/architecture/ui-checks.md` | `src/components/**`, `lab/**`, `scripts/check-css.ts`, `tests/ui/**` |
+| `.claude/rules/architecture/web/modules.md` | `web/**` |
+| `.claude/rules/architecture/web/code-organization.md` | `web/src/**`, `web/lab/**`, `web/scripts/**`, `web/tests/**` |
+| `.claude/rules/architecture/web/components.md` | `web/src/components/**`, `web/src/index.ts` |
+| `.claude/rules/architecture/web/styles.md` | `web/src/styles/**`, `web/src/tailwind.css` |
+| `.claude/rules/architecture/web/lab.md` | `web/lab/**`, `web/src/components/**/*.lab.tsx` |
+| `.claude/rules/architecture/web/ui-checks.md` | `web/src/components/**`, `web/lab/**`, `web/scripts/check-css.ts`, `web/tests/ui/**` |
+| `.claude/rules/architecture/rust/modules.md` | `rust/**` |
+| `.claude/rules/architecture/rust/components.md` | `rust/iro-ui/src/components/**`, `rust/iro-lab/**` |
+| `.claude/rules/architecture/rust/code-organization.md` | `rust/**/*.rs` |
 
 ## Releasing
 
-`dist/` is tracked and rebuilt only for a release (ADR-0006):
+The web library, from `web/`. `dist/` is tracked and rebuilt only for a release (ADR-0006):
 
-1. Move the `## Unreleased` lines in `CHANGELOG.md` under `## X.Y.Z (date)` and set `version` in `package.json`
-   (semver on the public surface: `overview.md` → Public surface).
-2. `pnpm build`, `pnpm check`, `pnpm test:visual`.
+1. Move the `## Unreleased` lines in `web/CHANGELOG.md` under `## X.Y.Z (date)` and set `version` in `package.json`
+   (semver on the public surface: `web/modules.md` → Public surface).
+2. `pnpm build`, `pnpm check`, `pnpm test:visual`; once the Rust library exists, `pnpm export:design` (ADR-0025).
 3. Commit `Release vX.Y.Z` with the new `dist/`, then tag `vX.Y.Z`.
 4. Pushing the commit and the tag waits for Nari's yes.
+
+The Rust library tags `rust-v*` from `rust/CHANGELOG.md`; its steps arrive with R9.
 
 ## Rules
 
 - Every public change (exports, props, tokens, attributes, style paths) gets a changelog line and a version decision
-  (`overview.md` → Public surface). Releases are `v*` tags; pushing and tagging wait for Nari's yes.
-- Biome formats code but not Markdown (`biome.json`); Markdown tables follow the workspace style (`|---|---|`).
+  (`web/modules.md` or `rust/modules.md` → Public surface). The web library tags `v*`, the Rust library `rust-v*`;
+  pushing and tagging wait for Nari's yes.
+- Biome formats code but not Markdown (`web/biome.json`); Markdown tables follow the workspace style (`|---|---|`).

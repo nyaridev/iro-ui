@@ -1,18 +1,19 @@
-# Using iro-ui in an app
+# Using iro-ui in a web app
 
-How to start a new app on iro-ui, how to bring an existing app over, and how to update. The decisions behind it are
-in [adr/](adr/README.md).
+How to start a new React app on iro-ui's web library, how to bring an existing app over, and how to update. The
+decisions behind it are in [adr/](adr/README.md).
 
 ## Install
 
-iro-ui is installed from a release tag, never from a path on disk:
+iro-ui is installed from a release tag, never from a path on disk. The web library lives in the repo's `web/` folder
+(ADR-0023), so the install names it:
 
 ```bash
-pnpm add github:nyaridev/iro-ui#v1.0.0
+pnpm add "github:nyaridev/iro-ui#v2.0.0&path:/web"
 ```
 
 The tag holds the built package, so nothing builds on install and the app needs no extra pnpm settings. Install tags
-only: `main` between releases isn't a supported install. iro-ui brings Base UI and its fonts with it; the app needs
+only: `main` between releases isn't a supported install. Tags before `v2.0.0` install without `&path:/web`. iro-ui brings Base UI and its fonts with it; the app needs
 React 19.
 
 ## A new app
@@ -217,6 +218,6 @@ Change the tag in `package.json` and run `pnpm install`. The version says what t
 - **Patch** (1.0.x): fixes only.
 - **Minor** (1.x.0): new components, props, tokens, styles, themes or accents, and intended look changes; nothing is
   removed. Renamed things keep their old name for now and warn in the browser console during development.
-- **Major** (x.0.0): something was removed or renamed for good. `CHANGELOG.md` says how to update.
+- **Major** (x.0.0): something was removed or renamed for good. `web/CHANGELOG.md` says how to update.
 
-Read `CHANGELOG.md` before updating, and fix any deprecation warnings before the next major.
+Read `web/CHANGELOG.md` before updating, and fix any deprecation warnings before the next major.

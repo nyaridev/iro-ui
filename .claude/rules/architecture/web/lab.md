@@ -1,7 +1,7 @@
 ---
 paths:
-  - "lab/**"
-  - "src/components/**/*.lab.tsx"
+  - "web/lab/**"
+  - "web/src/components/**/*.lab.tsx"
 ---
 
 # The Design Lab

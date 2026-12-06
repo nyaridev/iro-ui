@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/components/**"
-  - "src/index.ts"
+  - "web/src/components/**"
+  - "web/src/index.ts"
 ---
 
 # Components

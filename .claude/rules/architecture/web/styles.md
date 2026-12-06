@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/styles/**"
-  - "src/tailwind.css"
+  - "web/src/styles/**"
+  - "web/src/tailwind.css"
 ---
 
 # Styles
@@ -56,7 +56,7 @@ paths:
 1. Add the name to `src/styles/contract.ts`, with a one-line comment on what uses it.
 2. Define it in every style in the same change, and add it to `src/tailwind.css` if it maps to a Tailwind name.
 3. Update the API snapshot (`tests/api.test.ts`) and add a changelog line. Renaming a token is a major change
-   (`overview.md` → Public surface).
+   (`modules.md` → Public surface).
 
 A **hook** (`--iro-index`) is a name the app sets for iro-ui's CSS to read. It goes in `HOOKS` in the contract,
 and styles don't define it.

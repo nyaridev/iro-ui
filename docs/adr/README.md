@@ -1,9 +1,20 @@
 # Architecture
 
-iro-ui is Nari's React component library with swappable styles. One package: styles are CSS files of `--iro-*`
-values, components read only those values, and Base UI supplies the behavior.
+iro-ui is Nari's component library with swappable styles (kami, sumi, kon), in two libraries that share one design
+(ADR-0023): **`web/`**, the React package, where styles are CSS files of `--iro-*` values, components read only those
+values, and Base UI supplies the behavior; and **`rust/`**, the same looks drawn natively on GPUI, where gpui-base
+supplies the behavior (ADR-0024) and the values are exported from the web CSS (ADR-0025).
 
 ## Shape
+
+```text
+web/                   the React package (paths below in Shape and Modules are inside web/)
+rust/                  Cargo workspace: iro-ui/ (the crate), iro-lab/ (its Lab), check.ps1, rust-toolchain.toml
+docs/                  adopting-web.md, adopting-rust.md; adr/ (this overview and the decisions, both libraries)
+assets/brand/          the README plaque and the app icon
+```
+
+### web/
 
 ```text
 src/
@@ -22,12 +33,17 @@ src/
 lab/                   Design Lab (Vite, `pnpm lab`, ADR-0010): shell/ the kami frame, pages/ its own pages,
                        templates/ example screens; every component in every style, up to four side by side
 tests/                 contract, API snapshot and tooling tests; visual/ (Playwright screenshots, contrast)
-scripts/               repo checks (check-size.ts)
+scripts/               repo checks (check-size.ts, check-css.ts)
 dist/                  the built package, rebuilt only for releases (ADR-0006)
-docs/                  adopting.md; adr/ (this overview and the decisions)
 ```
 
-## Modules
+### rust/
+
+Planned in R1 to R3 (ADR-0024): `iro-ui/` holds `tokens/` (the `Tokens` struct `build.rs` makes from
+`design/tokens.json`), `root/` (the `Iro` global), `components/`, `icons/`, `fonts/` and `design/` (exported by
+`pnpm export:design`, never edited by hand); `iro-lab/` is the Lab app with a capture mode for checks.
+
+## Modules (web/)
 
 | Module | Owns | May depend on |
 |---|---|---|
@@ -58,7 +74,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0003](0003-base-ui-for-behavior.md) | Base UI for behavior | Accepted (trees: ADR-0013; rates: ADR-0018; picture tools: ADR-0019; the prompt editor: ADR-0021) |
 | [0004](0004-releases-and-compatibility.md) | Releases that don't break apps | Accepted; install step superseded by 0006 |
 | [0005](0005-design-lab-discovery.md) | The Design Lab finds styles and pages itself | Accepted; neutral frame superseded by 0010 |
-| [0006](0006-releases-carry-their-build.md) | Release tags carry the built package | Accepted |
+| [0006](0006-releases-carry-their-build.md) | Release tags carry the built package | Accepted (install line in `web/`: ADR-0023) |
 | [0007](0007-motion-modes-and-shared-base.md) | Motion modes, shared animations and a base layer | Accepted |
 | [0008](0008-effects-entry.md) | Effects as a second entry, `iro-ui/effects` | Accepted |
 | [0009](0009-icons.md) | One icon set, drawn two ways | Accepted |
@@ -75,6 +91,10 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0020](0020-contrast-and-font-are-root-settings.md) | High contrast and the UI font are root settings | Accepted (kon's blocks: ADR-0022) |
 | [0021](0021-the-prompt-editor-runs-on-codemirror.md) | The prompt editor runs on CodeMirror, in its own entry | Accepted |
 | [0022](0022-kon-keeps-its-promises-in-high-contrast.md) | kon keeps ADR-0014's contrast promises in high contrast | Accepted |
+| [0023](0023-one-repo-two-libraries.md) | One repo, two libraries: `web/` and `rust/` | Accepted |
+| [0024](0024-rust-on-gpui-base.md) | The Rust library draws on gpui-base, with gpui pinned through gpui-kit | Accepted |
+| [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted |
+| [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
 
 ## Milestones
 
@@ -126,6 +146,22 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | M43 | kon = BlomboUI, cards: the model card and its empty face, Avatar as a card | done |
 | M44 | kon = BlomboUI, app-bound: a main-action tone (the Generate orange), high contrast, the font choice, prompt syntax colors and the prompt editor, the batch view | done |
 | M45 | kon = BlomboUI, contrast: BlomboUI's exact look at normal contrast in every theme, ADR-0014's promises in high contrast (ADR-0022) | done |
+| M46 | Two libraries in one repo: the web package moves into `web/` (ADR-0023) | in progress |
+
+The Rust library is its own track (ADR-0024):
+
+| Milestone | Goal | Status |
+|---|---|---|
+| R0 | GPUI spike: builds here, hidden capture, gpui-base input and semantics, AccessKit in the pin | done |
+| R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | planned |
+| R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | planned |
+| R3 | Icons: both drawings, `Icon`, an Icons page | planned |
+| R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
+| R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
+| R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
+| R7 | Text fields: TextField, TextArea, NumberField | planned |
+| R8 | Overlays: Popover, Menu, Select, Dialog, Toast | planned |
+| R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | planned |
 
 ### M5: v1.0
 
@@ -818,6 +854,24 @@ parts as the template shows.
 
 Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the same in every style).
 
+### M46: Two libraries in one repo
+
+- [x] 1. Baseline: `pnpm check` and `pnpm test:visual` pass before anything moves.
+- [x] 2. ADR-0023 to ADR-0026, this overview, the rules in `architecture/web/` and `architecture/rust/`.
+- [x] 3. `git mv` the package into `web/`; `.gitignore`, `launch.json` and the rules' `paths:` follow.
+- [x] 4. The screenshot baselines move with it; `node_modules` is installed fresh in `web/`.
+- [x] 5. README, `docs/adopting-web.md` (the `path:/web` install), `web/CHANGELOG.md`, `AGENTS.md`, `.workstation`.
+- [ ] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
+  git URL with `&path:/web` in a scratch app, with nothing built on install.
+
+### R0: GPUI spike
+
+Done in a scratch crate, nothing in the repo. gpui-kit 0.12 (`gpui-pre` 0.3.15) builds with nightly 1.102 but not
+stable 1.97 (a newer standard-library function), hence the pin in R1. A hidden window draws into an image in about
+1.6 s once resized and drawn by hand (ADR-0024 → Capturing). gpui-base's Input passes typing, Backspace and set_value
+headless; its Checkbox reports `CheckBox`, its name and checked state, and a click flips it. AccessKit is in the pin
+on Windows (`accesskit_windows` under `gpui-pre-windows`).
+
 ### Later
 
 - An app that offers both styles bundles the component CSS twice (about 15 kB), because each style's `index.css`
@@ -834,8 +888,13 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 
 `.claude/rules/architecture/`:
 
-- `overview.md`: the direction, modules, where new things go and the public surface (always loaded).
-- `code-organization.md`: file size, section order and dividers for `src/`, `lab/`, `scripts/`, `tests/`.
-- `components.md`: how a component is built and added (`src/components/**`).
-- `styles.md`: the token contract and how to add a style, theme, accent or token (`src/styles/**`).
-- `lab.md`: the Design Lab's layout, imports and how to add a Lab page, template or frame feature (`lab/**`).
+- `overview.md`: the two libraries, the design export, where top-level things go (always loaded).
+- `web/modules.md`: the web package's modules, where new things go and its public surface (`web/**`).
+- `web/code-organization.md`: file size, section order and dividers for `web/src/`, `lab/`, `scripts/`, `tests/`.
+- `web/components.md`: how a component is built and added (`web/src/components/**`).
+- `web/styles.md`: the token contract and how to add a style, theme, accent or token (`web/src/styles/**`).
+- `web/lab.md`: the Design Lab's layout, imports and how to add a Lab page, template or frame feature (`web/lab/**`).
+- `web/ui-checks.md`: the promises and the checkers (always loaded).
+- `rust/modules.md`: the Rust crates' modules, where new things go and their public surface (`rust/**`).
+- `rust/components.md`: how a Rust component is built and added (`rust/iro-ui/src/components/**`, `rust/iro-lab/**`).
+- `rust/code-organization.md`: file size, section order and dividers for Rust files.

@@ -1,4 +1,4 @@
-// Size check: fails on source files over 1200 lines and warns over 1000 (.claude/rules/architecture/code-organization.md).
+// Size check: fails on source files over 1200 lines and warns over 1000 (architecture/web/code-organization.md).
 
 // ── Dependencies ──────────────────────────
 import { readdirSync, readFileSync } from "node:fs";

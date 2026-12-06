@@ -1,10 +1,10 @@
 {
   "name": "IroUI",
   "kind": "framework",
-  "stack": ["React", "TypeScript", "Base UI", "Vite"],
+  "stack": ["React", "TypeScript", "Base UI", "Vite", "Rust", "GPUI"],
   "owner": "nyaridev",
   "status": "released",
-  "description": "React component library with swappable styles (kami, sumi, kon), effects, icons and a Design Lab.",
-  "tags": ["public", "ui", "design-system", "web", "desktop"],
-  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 released 2026-11-10. Plan and milestones in `docs/adr/README.md`."
+  "description": "Component library with swappable styles (kami, sumi, kon): React in web/, native Rust on GPUI in rust/, one shared design.",
+  "tags": ["public", "ui", "design-system", "web", "desktop", "rust"],
+  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 released 2026-11-10. The web library lives in `web/`, the Rust library in `rust/` (from 2026-12). Plan and milestones in `docs/adr/README.md`."
 }

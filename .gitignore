@@ -5,10 +5,12 @@ venv/
 __pycache__/
 build/
 target/
-/test-results/
-/playwright-report/
+/web/test-results/
+/web/playwright-report/
 # Screenshot baselines match only the machine that made them: `pnpm test:visual --update-snapshots` makes them
-/tests/visual/screenshots/
+/web/tests/visual/screenshots/
+# What the project no longer uses, for Nari to empty
+/_dump/
 
 # Local settings and secrets
 .env

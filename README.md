@@ -9,14 +9,19 @@
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="#components">Components</a> ·
   <a href="#design-lab">Design Lab</a> ·
-  <a href="docs/adopting.md">Adopting</a> ·
+  <a href="docs/adopting-web.md">Adopting</a> ·
   <a href="AGENTS.md">Agents</a> ·
   <a href="docs/adr/README.md">Decisions</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-React components with swappable styles. An app picks its look with one prop, and more styles can be added without
-touching a component.
+Components with swappable styles. An app picks its look with one prop, and more styles can be added without
+touching a component. Two libraries share one design:
+
+| Folder | Library |
+|---|---|
+| [`web/`](web/) | React components, released (`v*` tags) |
+| [`rust/`](rust/) | The same styles drawn natively in Rust on GPUI, for standalone desktop apps: in progress (`rust-v*` tags) |
 
 | Style | Look |
 |---|---|
@@ -30,7 +35,7 @@ CSS that reads `--iro-*` tokens, so it works with or without Tailwind and never 
 ## Quick start
 
 ```bash
-pnpm add github:nyaridev/iro-ui#v1.0.0
+pnpm add "github:nyaridev/iro-ui#v2.0.0&path:/web"
 ```
 
 ```tsx
@@ -49,7 +54,7 @@ export function App() {
 }
 ```
 
-Bringing an existing app over, switching looks, Tailwind and updating: [docs/adopting.md](docs/adopting.md).
+Bringing an existing app over, switching looks, Tailwind and updating: [docs/adopting-web.md](docs/adopting-web.md).
 
 ## Components
 
@@ -85,9 +90,10 @@ Bringing an existing app over, switching looks, Tailwind and updating: [docs/ado
 
 ## Design Lab
 
-Every component in every style, theme and accent, all the tokens, and example screens. Double-click `start.bat`, or:
+Every component in every style, theme and accent, all the tokens, and example screens. Double-click `web/start.bat`, or:
 
 ```bash
+cd web
 pnpm install
 pnpm lab
 ```
@@ -103,6 +109,8 @@ from what an app imports, so you can see how an app would look in any style befo
 (`?style=kami,sumi&theme=light,light&view=templates&page=dashboard`).
 
 ## Develop
+
+The web library's commands run from `web/`:
 
 | Command | What |
 |---|---|
