@@ -27,7 +27,9 @@ drawn natively on GPUI. Read `docs/adr/README.md` first; the reasons are in `doc
 
 ## Versions
 
-- Each library has its own version and `CHANGELOG.md`. The web library tags `v*`, the Rust library `rust-v*`.
+- Both libraries share one version and release together under one tag, `vX.Y.Z` (ADR-0033): `web/package.json`
+  and `rust/Cargo.toml` always match, and a break in either library is a major for both. Each keeps its own
+  `CHANGELOG.md`.
 - Releasing is in `AGENTS.md` → Releasing. Pushing and tagging wait for Nari's yes.
 
 ## Changing the architecture

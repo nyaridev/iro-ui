@@ -4,6 +4,8 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 
 ## Unreleased
 
+- The first release is `2.0.0`: the Rust library shares the web library's version and its `vX.Y.Z` tags
+  (ADR-0033). Apps install it with `iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v2.0.0" }`.
 - The `iro-ui` crate: `init` and `iro_ui::gpui` (gpui-kit 0.12, `gpui-pre`), so apps take GPUI from iro-ui (ADR-0024).
 - The `iro-lab` app, with a `capture` feature that draws every page to a PNG without showing a window.
 - `Tokens`: every design token of a look, typed (`Hsla`, `Pixels`, `Vec<BoxShadow>`, `Duration`, `EmLength`,

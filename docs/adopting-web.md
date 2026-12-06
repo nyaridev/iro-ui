@@ -220,4 +220,7 @@ Change the tag in `package.json` and run `pnpm install`. The version says what t
   removed. Renamed things keep their old name for now and warn in the browser console during development.
 - **Major** (x.0.0): something was removed or renamed for good. `web/CHANGELOG.md` says how to update.
 
+From `2.0.0` the web and Rust libraries share one version (ADR-0033), so a release can leave the web library
+unchanged, or be a major for a break in the Rust one; `web/CHANGELOG.md` says so.
+
 Read `web/CHANGELOG.md` before updating, and fix any deprecation warnings before the next major.

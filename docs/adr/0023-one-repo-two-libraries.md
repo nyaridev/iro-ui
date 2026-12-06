@@ -1,6 +1,6 @@
 # ADR-0023: One repo, two libraries: `web/` and `rust/`
 
-**Status:** Accepted (moves ADR-0006's install line into `web/`)
+**Status:** Accepted (moves ADR-0006's install line into `web/`; one version and one tag for both: ADR-0033)
 **Date:** 2026-12-06
 
 ## Context

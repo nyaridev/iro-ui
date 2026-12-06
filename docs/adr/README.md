@@ -91,7 +91,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0020](0020-contrast-and-font-are-root-settings.md) | High contrast and the UI font are root settings | Accepted (kon's blocks: ADR-0022) |
 | [0021](0021-the-prompt-editor-runs-on-codemirror.md) | The prompt editor runs on CodeMirror, in its own entry | Accepted |
 | [0022](0022-kon-keeps-its-promises-in-high-contrast.md) | kon keeps ADR-0014's contrast promises in high contrast | Accepted |
-| [0023](0023-one-repo-two-libraries.md) | One repo, two libraries: `web/` and `rust/` | Accepted |
+| [0023](0023-one-repo-two-libraries.md) | One repo, two libraries: `web/` and `rust/` | Accepted (versions and tags: ADR-0033) |
 | [0024](0024-rust-on-gpui-base.md) | The Rust library draws on gpui-base, with gpui pinned through gpui-kit | Accepted (one dependency more: ADR-0027) |
 | [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted (what Rust reads, and the fonts folder: ADR-0027; literals: ADR-0028) |
 | [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
@@ -101,7 +101,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
 | [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Accepted |
 | [0032](0032-rust-overlays-glue.md) | iro-ui adds what gpui-base's overlays leave out | Accepted |
-| [0033](0033-rust-installs-from-a-tag.md) | Rust apps install iro-ui from a `rust-v*` tag | Proposed |
+| [0033](0033-one-version-one-tag.md) | One version and one tag for both libraries, and Rust apps install from it | Accepted |
 
 ## Milestones
 
@@ -168,7 +168,7 @@ The Rust library is its own track (ADR-0024):
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
 | R7 | Text fields: TextField, TextArea, NumberField | done |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | done |
-| R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | in progress |
+| R9 | First release, with the web library: `adopting-rust.md`, changelog, tag `v2.0.0` | in progress |
 
 ### M5: v1.0
 
@@ -874,13 +874,14 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 
 ### R9: First release
 
-- [x] 1. How apps install it: a git dependency on a `rust-v*` tag, Rust 1.100 or newer, not on crates.io
-  (ADR-0033).
+- [x] 1. One version and one tag for both libraries, `2.0.0` first; Rust apps install from it with a git
+  dependency, Rust 1.100 or newer, not on crates.io (ADR-0033).
 - [x] 2. `docs/adopting-rust.md`: install, a new app (assets, `init`, `Root`, the page from the tokens, a
   `Toaster`, text in the app), switching looks, motion and contrast, icons, what's here, an existing GPUI app,
   updating. Its code builds in a fresh app that installs iro-ui from git, with its own lock and toolchain.
 - [x] 3. The Rust release steps in `AGENTS.md` → Releasing.
-- [ ] 4. `rust/CHANGELOG.md` under `## 0.1.0`, the README and `.workstation` say released, tag `rust-v0.1.0`.
+- [ ] 4. Release `v2.0.0` with the web library (`AGENTS.md` → Releasing): both changelogs under `## 2.0.0`, the
+  README and `.workstation` say released, tag `v2.0.0`.
 
 Found on the way:
 

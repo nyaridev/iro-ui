@@ -20,8 +20,8 @@ touching a component. Two libraries share one design:
 
 | Folder | Library |
 |---|---|
-| [`web/`](web/) | React components, released (`v*` tags) |
-| [`rust/`](rust/) | The same styles drawn natively in Rust on GPUI, for standalone desktop apps: in progress (`rust-v*` tags, [docs/adopting-rust.md](docs/adopting-rust.md)) |
+| [`web/`](web/) | React components, released |
+| [`rust/`](rust/) | The same styles drawn natively in Rust on GPUI, for standalone desktop apps: in progress, first release in `v2.0.0` ([docs/adopting-rust.md](docs/adopting-rust.md)) |
 
 | Style | Look |
 |---|---|

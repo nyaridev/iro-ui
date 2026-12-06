@@ -10,7 +10,7 @@ library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps 
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
 the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
-under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R8 are done; R9 makes its first release. No app uses
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R8 are done; R9 makes its first release, `v2.0.0` with the web library: both share one version and tag (ADR-0033). No app uses
 either yet.
 
 ## Commands
@@ -83,25 +83,22 @@ the Rust library (ADR-0025). Read `docs/adr/README.md` first.
 
 ## Releasing
 
-The web library, from `web/`. `dist/` is tracked and rebuilt only for a release (ADR-0006):
+Both libraries share one version and one tag, `vX.Y.Z` (ADR-0033). The web library's `dist/` is tracked and
+rebuilt only for a release (ADR-0006); Rust apps build from the tag.
 
-1. Move the `## Unreleased` lines in `web/CHANGELOG.md` under `## X.Y.Z (date)` and set `version` in `package.json`
-   (semver on the public surface: `web/modules.md` → Public surface).
-2. `pnpm build`, `pnpm check`, `pnpm test:visual`, `pnpm export:design` (ADR-0025).
-3. Commit `Release vX.Y.Z` with the new `dist/`, then tag `vX.Y.Z`.
-4. Pushing the commit and the tag waits for Nari's yes.
-
-The Rust library, from `rust/`. Apps build it from the tag (ADR-0033), so nothing is built ahead:
-
-1. Move the `## Unreleased` lines in `rust/CHANGELOG.md` under `## X.Y.Z (date)`, set `version` in `Cargo.toml`'s
-   `[workspace.package]` (semver: `rust/modules.md` → Public surface) and the tag in `docs/adopting-rust.md`.
-2. `pwsh -NoProfile -File check.ps1`, and the Lab captures compared with the web Lab's.
-3. Commit `Release rust-vX.Y.Z`, then tag `rust-vX.Y.Z`.
-4. Pushing the commit and the tag waits for Nari's yes.
+1. Pick the version from both public surfaces (`web/modules.md` and `rust/modules.md` → Public surface): a break in
+   either is a major. Set it in `web/package.json` and in `rust/Cargo.toml`'s `[workspace.package]`, and the tags
+   in `docs/adopting-web.md`, `docs/adopting-rust.md` and `README.md`.
+2. Move the `## Unreleased` lines of `web/CHANGELOG.md` and `rust/CHANGELOG.md` under `## X.Y.Z (date)`; a library
+   with none gets "No changes.".
+3. In `web/`: `pnpm build`, `pnpm check`, `pnpm test:visual`, `pnpm export:design` (ADR-0025). In `rust/`:
+   `pwsh -NoProfile -File check.ps1`, and the Lab captures compared with the web Lab's.
+4. Commit `Release vX.Y.Z` with the new `dist/`, then tag `vX.Y.Z`.
+5. Pushing the commit and the tag waits for Nari's yes.
 
 ## Rules
 
 - Every public change (exports, props, tokens, attributes, style paths) gets a changelog line and a version decision
-  (`web/modules.md` or `rust/modules.md` → Public surface). The web library tags `v*`, the Rust library `rust-v*`;
+  (`web/modules.md` or `rust/modules.md` → Public surface). Both libraries release together as `vX.Y.Z`;
   pushing and tagging wait for Nari's yes.
 - Biome formats code but not Markdown (`web/biome.json`); Markdown tables follow the workspace style (`|---|---|`).

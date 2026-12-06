@@ -5,11 +5,12 @@ decisions behind it are in [adr/](adr/README.md) (ADR-0024, ADR-0033).
 
 ## Install
 
-iro-ui is installed from a release tag, never from a path on disk or from `main` (ADR-0033):
+iro-ui is installed from a release tag, never from a path on disk or from `main`. The web and Rust libraries share
+one version and one tag (ADR-0033); the Rust library is in tags from `v2.0.0` on:
 
 ```toml
 [dependencies]
-iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "rust-v0.1.0" }
+iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v2.0.0" }
 ```
 
 - **Rust 1.100 or newer.** Pin it in the app's own `rust-toolchain.toml` (`channel = "1.100.1"`); iro-ui's pin
