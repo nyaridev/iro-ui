@@ -41,8 +41,8 @@ which are exported from the web CSS (ADR-0025). Paths below are inside `rust/`.
 
 ## Public surface
 
-- Public: `lib.rs` exports and their builder methods, the `Iro` global and its settings, `Tokens` field names (the
-  contract's names in snake case), icon names.
+- Public: `lib.rs` exports and their builder methods, the components' modules and their enums (`button::Variant`),
+  the `Iro` global and its settings, `Tokens` field names (the contract's names in snake case), icon names.
 - Adding is a minor version. Renaming or removing is a major: keep the old name with `#[deprecated]` for at least one
   minor first.
 - Every public change gets a line under `## Unreleased` in `rust/CHANGELOG.md`.

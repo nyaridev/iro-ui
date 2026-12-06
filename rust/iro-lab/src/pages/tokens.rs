@@ -26,7 +26,10 @@ fn font_sample(token: &Token, fonts: &Fonts, tokens: &Tokens) -> Option<Div> {
             .gap(px(8.))
             .font_family(family.clone())
             .text_size(tokens.text_lg)
-            .children([400., 500., 600.].map(weight)),
+            .items_baseline()
+            .children([400., 500., 600.].map(weight))
+            // The family the font list resolved to on this machine: the first one installed.
+            .child(div().text_size(tokens.text_xs).child(family.clone())),
     )
 }
 
@@ -166,12 +169,6 @@ pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(16.))
-        .child(
-            div()
-                .font_family(fonts.display.clone())
-                .text_size(tokens.text_2xl)
-                .child("Tokens"),
-        )
         .child(div().text_color(tokens.fg_2).child(caption))
         .children(groups.into_iter().map(|group| {
             div()

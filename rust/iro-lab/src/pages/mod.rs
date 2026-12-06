@@ -3,7 +3,12 @@
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::{AnyElement, App, Window};
 
+mod badge;
+mod button;
+mod chip;
+mod icon_button;
 mod icons;
+mod kit;
 mod tokens;
 
 // ── Types ─────────────────────────────────
@@ -23,5 +28,21 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Icons",
         render: icons::render,
+    },
+    Page {
+        name: "Button",
+        render: button::render,
+    },
+    Page {
+        name: "IconButton",
+        render: icon_button::render,
+    },
+    Page {
+        name: "Badge",
+        render: badge::render,
+    },
+    Page {
+        name: "Chip",
+        render: chip::render,
     },
 ];

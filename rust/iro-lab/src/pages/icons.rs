@@ -21,12 +21,6 @@ pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(16.))
-        .child(
-            div()
-                .font_family(fonts.display.clone())
-                .text_size(tokens.text_2xl)
-                .child("Icons"),
-        )
         .children(ICON_CATEGORIES.iter().map(|(category, icons)| {
             div()
                 .flex()

@@ -7,7 +7,7 @@ mod icons;
 mod root;
 mod tokens;
 
-pub use components::Icon;
+pub use components::{Badge, Button, Chip, Icon, IconButton, badge, button, chip, icon_button};
 pub use fonts::Fonts;
 /// The GPUI this library is built on. Apps take GPUI from here, so they never mix two versions.
 pub use gpui_kit as gpui;

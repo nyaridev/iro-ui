@@ -157,7 +157,7 @@ The Rust library is its own track (ADR-0024):
 | R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
 | R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | done |
 | R3 | Icons: both drawings, `Icon`, an Icons page | done |
-| R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
+| R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | in progress |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
 | R7 | Text fields: TextField, TextArea, NumberField | planned |
@@ -865,6 +865,39 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R4: First controls
+
+- [x] 1. `Button` (`iro_ui::button`): six variants, three sizes, icons before and after the text, `pressed`
+  toggles in the accent or action tone, `invalid`, `disabled`; `Styled` overrides its size (the Lab's Generate).
+- [x] 2. `IconButton` (`iro_ui::icon_button`): six variants with `Overlay` and `Scrim`, five sizes with
+  `ExtraSmall` and `Tall`, `active`.
+- [x] 3. `Badge` (`iro_ui::badge`): seven tones and an icon.
+- [x] 4. `Chip` (`iro_ui::chip`): three sizes, an icon, a count, `selected` filter toggles, a named × (`on_remove`).
+- [x] 5. `components/shared/`: `control()` draws every clickable part over gpui-base's Button (colors, hover,
+  edge, corners) with the keyboard focus ring: 2 px with a see-through gap, its corners following, since GPUI has
+  no outline. A control's icons follow its hover color.
+- [x] 6. The Lab: a sidebar of pages and style, theme and accent pickers built from Button, in gpui-base's
+  `Root`; captures leave them out. A page for each of the four with the web page's rows, captured in each style
+  beside the web Lab.
+- [x] 7. Tests: role, name and toggled state, heights and 24 px targets, clicks, a disabled button ignoring them,
+  the chip's × with its name.
+- [ ] 8. Nari's call on the four.
+
+Found on the way:
+
+- gpui-base's Button already drops hover and active styles while disabled.
+- Tab and Shift-Tab between controls come from gpui-base's `Root`: a window without it moves no focus. Apps
+  need it (`adopting-rust.md`, R9).
+- gpui-base's snapshot reports a toggle's pressed state as `checked`; test windows build no accessibility tree.
+- Values the web CSS writes as literals (the 35, 22 and 60 % mixes, `brightness(1.1)`, weights 500 and 600, the
+  ring's 2 px) are named constants beside the code that uses them, each citing its CSS file.
+- `badge-fill-mix` is 0 or 1 in every style, so Badge picks ink or fill instead of mixing in oklab.
+- kon's font, Segoe UI Variable Text, has no 500 instance, so GPUI draws its medium text at a neighbouring
+  weight; the web sets the weight axis.
+- Not yet: the press scale (GPUI can't transform an element), color transitions (instant), the overlay's 2 px
+  backdrop blur, `loading` (Spinner, R5), IconButton's tooltip, shortcut and badge (Tooltip and Kbd, R5;
+  CountBubble), and an invalid flag for screen readers (GPUI's accessibility has none).
 
 ### R3: Icons
 

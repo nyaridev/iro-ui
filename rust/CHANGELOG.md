@@ -16,4 +16,8 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 - Icons: `Icon` and `IconName` (the web set's 193 icons), drawn in the style's drawing; `ICON_CATEGORIES`;
   `iro_ui::Assets`, the asset source that serves them (`application().with_assets(iro_ui::Assets::default())`, or
   `Assets::with(app_assets)`).
-- The Lab's Tokens and Icons pages, captured in each style.
+- `Button` (`iro_ui::button::{Variant, Size, Tone}`), `IconButton` (`iro_ui::icon_button::{Variant, Size}`),
+  `Badge` (`iro_ui::badge::Tone`) and `Chip` (`iro_ui::chip::Size`), drawn from the tokens over gpui-base's
+  Button, with the style's keyboard focus ring.
+- The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
+  Badge and Chip, captured in each style.

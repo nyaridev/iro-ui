@@ -2,6 +2,7 @@
 //! `cargo run -p iro-lab --features capture -- --capture <dir>` draws every page to PNGs without showing a window.
 
 // ── Dependencies ──────────────────────────
+use iro_ui::gpui::base::Root;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
 
@@ -17,10 +18,13 @@ fn open_lab(cx: &mut App) {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         ..Default::default()
     };
-    cx.open_window(options, |_, cx| {
-        cx.new(|_| lab::Lab {
+    // gpui-base's Root gives the window Tab and Shift-Tab between controls.
+    cx.open_window(options, |window, cx| {
+        let lab = cx.new(|_| lab::Lab {
             page: &pages::PAGES[0],
-        })
+            shell: true,
+        });
+        cx.new(|cx| Root::new(lab, window, cx))
     })
     .expect("open the Lab window");
 }

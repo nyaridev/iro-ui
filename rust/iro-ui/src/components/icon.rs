@@ -21,6 +21,7 @@ pub struct Icon {
     color: Option<Hsla>,
     stroke: Option<f32>,
     label: Option<SharedString>,
+    group_hover: Option<(SharedString, Hsla)>,
 }
 
 // ── Public API ────────────────────────────
@@ -33,6 +34,7 @@ impl Icon {
             color: None,
             stroke: None,
             label: None,
+            group_hover: None,
         }
     }
 
@@ -62,6 +64,12 @@ impl Icon {
 }
 
 impl Icon {
+    /// Its color while the pointer is over the element named `group`: a control's hover color reaches its icon.
+    pub(crate) fn group_hover_color(mut self, group: &'static str, color: Hsla) -> Self {
+        self.group_hover = Some((group.into(), color));
+        self
+    }
+
     /// The asset path of the drawing the style shows (`icon-line` is `none` in a solid style), at its stroke.
     fn path(&self, tokens: &Tokens) -> SharedString {
         let solid = tokens.icon_line.as_ref() == "none";
@@ -76,7 +84,10 @@ impl RenderOnce for Icon {
             .path(self.path(tokens))
             .size(self.size)
             .flex_none()
-            .text_color(self.color.unwrap_or(tokens.fg));
+            .text_color(self.color.unwrap_or(tokens.fg))
+            .when_some(self.group_hover, |drawing, (group, color)| {
+                drawing.group_hover(group, move |style| style.text_color(color))
+            });
         match self.label {
             Some(label) => drawing
                 .id(ElementId::Name(

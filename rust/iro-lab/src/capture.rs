@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use iro_ui::gpui::base::Root;
 use iro_ui::gpui::{
     AnyWindowHandle, App, AppContext, AsyncApp, Bounds, Entity, WindowBounds, WindowOptions, px,
     size,
@@ -16,7 +17,7 @@ use crate::pages::{PAGES, Page};
 
 // ── Constants ─────────────────────────────
 const WIDTH: f32 = 960.;
-const HEIGHT: f32 = 640.;
+const HEIGHT: f32 = 840.;
 /// Long enough for fonts and layout to settle before the frame is drawn.
 const SETTLE: Duration = Duration::from_millis(300);
 
@@ -31,10 +32,13 @@ fn open_hidden(cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<Lab>)> {
         ..Default::default()
     };
     let mut lab = None;
-    let window = cx.open_window(options, |_, cx| {
-        let entity = cx.new(|_| Lab { page: &PAGES[0] });
+    let window = cx.open_window(options, |window, cx| {
+        let entity = cx.new(|_| Lab {
+            page: &PAGES[0],
+            shell: false,
+        });
         lab = Some(entity.clone());
-        entity
+        cx.new(|cx| Root::new(entity, window, cx))
     })?;
     let lab = lab.expect("open_window builds the root");
     // A hidden window keeps a 1×1 px target until it's resized, and gets no frame callbacks, so frames are drawn by
