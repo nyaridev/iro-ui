@@ -23,6 +23,7 @@ mod popover;
 mod radio_group;
 mod section_title;
 mod segmented;
+mod select;
 mod slider;
 mod spinner;
 mod switch;
@@ -144,5 +145,9 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "ContextMenu",
         render: context_menu::render,
+    },
+    Page {
+        name: "Select",
+        render: select::render,
     },
 ];

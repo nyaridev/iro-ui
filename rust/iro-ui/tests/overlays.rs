@@ -10,9 +10,10 @@ use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::test::{TestQueryExt, TestWindowExt};
 use iro_ui::gpui::{
     self, Context, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent,
-    MouseUpEvent, Pixels, Point, Role, TestAppContext, VisualTestContext, Window, div, point, px,
+    MouseUpEvent, Pixels, Point, Role, SharedString, TestAppContext, VisualTestContext, Window,
+    div, point, px,
 };
-use iro_ui::{Button, ContextMenu, Menu, MenuItem, Popover};
+use iro_ui::{Button, ContextMenu, Menu, MenuItem, Popover, Select, SelectOption};
 
 // ── Private helpers ───────────────────────
 /// A press and release at `at`.
@@ -239,4 +240,105 @@ fn a_context_menu_opens_at_the_pointer(cx: &mut TestAppContext) {
         assert!(window.find_all_by_role(Role::Menu).is_empty());
         assert_eq!(window.find_by_label("Card").focused(), Some(true));
     });
+}
+
+// ── Select ────────────────────────────────
+struct Fonts {
+    value: Rc<RefCell<SharedString>>,
+}
+
+impl Render for Fonts {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let value = self.value.clone();
+        div().p_4().w(px(240.)).child(
+            Select::new("font")
+                .accessibility_label("Font")
+                .options([
+                    SelectOption::new("sans", "Sans serif"),
+                    SelectOption::new("serif", "Serif").disabled(true),
+                    SelectOption::new("mono", "Monospace"),
+                    SelectOption::new("rounded", "Rounded"),
+                ])
+                .value(self.value.borrow().clone())
+                .on_change(move |picked, _, _| *value.borrow_mut() = picked),
+        )
+    }
+}
+
+#[gpui::test]
+fn a_select_filters_and_picks_from_keys_and_clicks(cx: &mut TestAppContext) {
+    let value = Rc::new(RefCell::new(SharedString::from("mono")));
+    let page_value = value.clone();
+    let cx = open(cx, move |_, _| Fonts { value: page_value });
+    let combobox = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label("Font")
+        })
+    };
+    let options = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            let rows = window.find_all_by_role(Role::ListBoxOption);
+            rows.iter()
+                .filter_map(|row| row.label().map(str::to_string))
+                .collect::<Vec<_>>()
+        })
+    };
+
+    cx.simulate_keystrokes("tab");
+    let field = combobox(cx);
+    assert_eq!(field.role(), Some(Role::ComboBox));
+    assert_eq!(field.expanded(), Some(false));
+    assert_eq!(field.value(), Some("Monospace"));
+
+    cx.simulate_input("rou");
+    assert_eq!(combobox(cx).expanded(), Some(true), "typing opens it");
+    assert_eq!(
+        options(cx),
+        ["Rounded"],
+        "and replaces the label Tab selected"
+    );
+    cx.simulate_keystrokes("enter");
+    assert_eq!(
+        &*value.borrow().clone(),
+        "rounded",
+        "Enter picks the first match"
+    );
+    assert_eq!(combobox(cx).expanded(), Some(false), "picking closes it");
+
+    cx.simulate_keystrokes("down");
+    assert_eq!(combobox(cx).expanded(), Some(true), "Down opens it");
+    assert_eq!(options(cx), ["Sans serif", "Serif", "Monospace", "Rounded"]);
+    cx.simulate_keystrokes("down enter");
+    assert_eq!(
+        &*value.borrow().clone(),
+        "sans",
+        "from the picked option, wrapping"
+    );
+
+    cx.simulate_keystrokes("down down enter");
+    assert_eq!(
+        &*value.borrow().clone(),
+        "mono",
+        "the disabled Serif is skipped"
+    );
+
+    cx.simulate_keystrokes("down escape");
+    assert_eq!(combobox(cx).expanded(), Some(false), "Escape closes it");
+    assert_eq!(&*value.borrow().clone(), "mono");
+
+    press(combobox(cx).bounds().center(), cx);
+    assert_eq!(combobox(cx).expanded(), Some(true), "a click opens it");
+    let rounded = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Rounded").bounds()
+    });
+    press(rounded.center(), cx);
+    assert_eq!(
+        &*value.borrow().clone(),
+        "rounded",
+        "a click on an option picks it"
+    );
+    assert_eq!(combobox(cx).expanded(), Some(false));
 }

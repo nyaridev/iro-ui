@@ -38,7 +38,9 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   (icons, shortcuts, hints, headings, separators, danger, disabled and checked items, a header, `width`) and
   `ContextMenu` (the same items at the pointer, or Shift+F10), over gpui-base's Popover; the menus' keys are
   iro-ui's (ADR-0032).
+- `Select` with `SelectOption` (`iro_ui::select::Size`): a searchable dropdown over gpui-base's Select root; typing
+  filters by every word, options can have groups, icons and hints (ADR-0032).
 - The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
   Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState, Tooltip, Checkbox, Switch,
-  RadioGroup, Segmented, Slider, Field, NumberField, TextArea, TextField, Popover, Menu and ContextMenu, captured in
-  each style.
+  RadioGroup, Segmented, Slider, Field, NumberField, TextArea, TextField, Popover, Menu, ContextMenu and Select,
+  captured in each style.
