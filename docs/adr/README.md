@@ -893,8 +893,7 @@ Found on the way:
 - Values the web CSS writes as literals (the 35, 22 and 60 % mixes, `brightness(1.1)`, weights 500 and 600, the
   ring's 2 px) are named constants beside the code that uses them, each citing its CSS file.
 - `badge-fill-mix` is 0 or 1 in every style, so Badge picks ink or fill instead of mixing in oklab.
-- kon's font, Segoe UI Variable Text, has no 500 instance, so GPUI draws its medium text at a neighbouring
-  weight; the web sets the weight axis.
+- Medium (500) text in kon's Segoe UI Variable Text measures within a pixel of the web's.
 - Not yet: the press scale (GPUI can't transform an element), color transitions (instant), the overlay's 2 px
   backdrop blur, `loading` (Spinner, R5), IconButton's tooltip, shortcut and badge (Tooltip and Kbd, R5;
   CountBubble), and an invalid flag for screen readers (GPUI's accessibility has none).

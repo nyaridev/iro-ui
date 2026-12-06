@@ -232,6 +232,7 @@ impl RenderOnce for Chip {
                     Toggled::False
                 })
                 .relative()
+                .cursor_pointer()
                 .rounded(t.radius_sm)
                 .on_click(move |event, window, cx| handler(event, window, cx))
                 .children(content)

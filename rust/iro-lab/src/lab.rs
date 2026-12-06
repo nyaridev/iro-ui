@@ -97,7 +97,7 @@ impl Render for Lab {
             .children(PAGES.iter().map(|each| {
                 Button::new(format!("page-{}", each.name), each.name)
                     .variant(Variant::Ghost)
-                    .pressed(std::ptr::eq(each, self.page))
+                    .pressed(each.name == self.page.name)
                     .w_full()
                     .justify_start()
                     .on_click(cx.listener(move |lab, _, _, cx| {
@@ -121,9 +121,12 @@ impl Render for Lab {
                     .flex_col()
                     .when(self.shell, |main| main.child(header(cx)))
                     .child(
+                        // The padded box scrolls, so a first-column control's focus ring isn't clipped.
                         div()
+                            .id("page")
                             .flex_1()
                             .min_h_0()
+                            .overflow_y_scroll()
                             .flex()
                             .flex_col()
                             .gap(px(TITLE_GAP))
@@ -136,7 +139,7 @@ impl Render for Lab {
                                     .text_size(tokens.text_2xl)
                                     .child(self.page.name),
                             )
-                            .child(div().flex_1().min_h_0().child(page)),
+                            .child(page),
                     ),
             )
     }

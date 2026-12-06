@@ -68,6 +68,7 @@ pub(crate) fn control(
         .group(GROUP)
         .track_focus(&focus)
         .disabled(disabled)
+        .when(!disabled, |control| control.cursor_pointer())
         .relative()
         .flex_none()
         .text_color(rest.fg)

@@ -164,8 +164,6 @@ pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
     );
     div()
         .id("tokens")
-        .size_full()
-        .overflow_y_scroll()
         .flex()
         .flex_col()
         .gap(px(16.))
