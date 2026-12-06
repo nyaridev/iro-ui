@@ -881,7 +881,9 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 Found on the way:
 
 - Font-relative lengths (`1.15em`, `calc(1.6em + 2px)`) are read at two font sizes and kept as `px` plus `em`
-  (`EmLength`); the rest of the export freezes nothing relative.
+  (`EmLength`). Window-relative lengths fail the export, except `dialog-max-height` and `sheet-width`, frozen at
+  the export's 1280 × 720 page until the Rust Dialog and Sheet need them (R8).
+- Checked against the CSS by hand: durations, radii, shadows, paddings and sizes in all three styles.
 - `motion="off"` sets the same tokens as `reduced` and also kills transitions in CSS; Rust reads `Motion::Off`
   in code.
 - Easings come out structured (`Bezier`, `Linear` stops), so no CSS parsing in Rust.

@@ -17,6 +17,9 @@ const CONTRASTS = ["normal", "more"];
 /** Motion modes that change tokens (src/motion.css). `full` is the style's own values; `off` sets what `reduced` sets and
  *  also stops every transition (base.css), which the Rust library does in code. */
 const MOTIONS = ["smooth", "reduced"];
+/** Lengths that depend on the window (vw, dvh…), read at the export's 1280 × 720 px page.
+ *  shortcut: frozen at that size; give them their own kind when the Rust Dialog and Sheet need them (R8). */
+const FROZEN = ["dialog-max-height", "sheet-width"];
 
 // ── Types ─────────────────────────────────
 /** What a token holds. `paint` is a color or a gradient; `edges` a padding (top, right, bottom, left); `em-length` a
@@ -75,7 +78,7 @@ function looksOf(style: string): { themes: string[]; accents: string[] } {
 }
 
 /** Reads every token in every look. Runs in the page, where every style's CSS is loaded. */
-function readLooks([looks, names]: [Look[], string[]]): Record<string, Read>[] {
+function readLooks([looks, names, frozen]: [Look[], string[], string[]]): Record<string, Read>[] {
   const SENTINEL = "rgb(1, 2, 3)";
   const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   if (!canvas) throw new Error("No 2D canvas");
@@ -155,6 +158,9 @@ function readLooks([looks, names]: [Look[], string[]]): Record<string, Read>[] {
       else if (/^-?[\d.]+$/.test(raw)) read = { kind: "number", value: parseFloat(raw) };
       // outline-offset takes one length, negative ones included, and nothing else; margin-left reads it unrounded.
       else if (CSS.supports("outline-offset", raw)) {
+        // Units the probe can't separate out (the window's, the container's, the font's x-height) would be frozen.
+        if (/[\d.](vw|vh|vmin|vmax|[dsl]v[hw]|ch|ex|lh|cq[whib])\b/.test(raw) && !frozen.includes(name))
+          throw new Error(`--iro-${name} is ${raw}: a length relative to the window or container can't be exported`);
         const at100 = parseFloat(probed.marginLeft);
         const twice = parseFloat(getComputedStyle(probes[i].firstElementChild as Element).marginLeft);
         const em = Math.round((twice - at100) * 100) / 10000;
@@ -234,7 +240,11 @@ try {
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls?.local[0] ?? `http://localhost:${PORT}/`);
   await page.locator(".lab-column").first().waitFor();
-  const reads = await page.evaluate(readLooks, [[...looks, ...motionLooks], names] as [Look[], string[]]);
+  const reads = await page.evaluate(readLooks, [[...looks, ...motionLooks], names, FROZEN] as [
+    Look[],
+    string[],
+    string[],
+  ]);
 
   const kinds = new Map(
     names.map((name) => [
@@ -270,15 +280,16 @@ try {
           return [motion, delta(valuesOf(i), base)];
         }),
       );
-      // A motion delta is laid over any look, so no look may change what a mode sets, or `ease` that modes copy.
-      const moved = new Set(["ease", ...Object.values(motions).flatMap(Object.keys)]);
-      for (const [key, values] of Object.entries(deltas)) {
-        const clash = Object.keys(values).filter((token) => moved.has(token));
-        if (clash.length) throw new Error(`${name} ${key} changes motion tokens: ${clash.join(", ")}`);
-      }
       return { name, themes, accents, contrasts: CONTRASTS, base, looks: deltas, motions };
     }),
   };
+  // A motion delta is laid over any look, so no look may change a token any style's modes set, or `ease` they copy.
+  const moved = new Set(["ease", ...out.styles.flatMap(({ motions }) => Object.values(motions).flatMap(Object.keys))]);
+  for (const style of out.styles)
+    for (const [key, values] of Object.entries(style.looks)) {
+      const clash = Object.keys(values).filter((token) => moved.has(token));
+      if (clash.length) throw new Error(`${style.name} ${key} changes motion tokens: ${clash.join(", ")}`);
+    }
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(join(OUT_DIR, "tokens.json"), `${JSON.stringify(out, null, 1)}\n`);
   const counts = [...kinds.values()].reduce<Record<string, number>>((all, kind) => {
