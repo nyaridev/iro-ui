@@ -1,13 +1,18 @@
 //! `Checkbox` and `Switch` in a window: each says its role, name and state, a click sends the next value, an
-//! indeterminate box checks, and a disabled one ignores clicks.
+//! indeterminate box checks, and a disabled one ignores clicks; in gpui-base's `Root`, Tab reaches the first box and
+//! Space checks it.
 
 // ── Dependencies ──────────────────────────
 use std::cell::Cell;
 use std::rc::Rc;
 
+use iro_ui::gpui::base::Root;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::test::TestWindowExt;
-use iro_ui::gpui::{self, Context, IntoElement, Render, Role, TestAppContext, Window, div};
+use iro_ui::gpui::{
+    self, Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Render, Role, TestAppContext,
+    Window, div,
+};
 use iro_ui::{Checkbox, Switch};
 
 // ── Types ─────────────────────────────────
@@ -108,4 +113,26 @@ fn say_their_state_and_send_the_next(cx: &mut TestAppContext) {
         })
         .unwrap()
     });
+}
+
+#[gpui::test]
+fn tab_and_space_check_a_box(cx: &mut TestAppContext) {
+    cx.update(iro_ui::init);
+    let sent = Rc::new(Sent::default());
+    let page_sent = sent.clone();
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let page = cx.new(|_| Toggles { sent: page_sent });
+        Root::new(page, window, cx)
+    });
+    cx.run_until_parked();
+    cx.simulate_keystrokes("tab");
+    // Space checks on its release, so the key goes down and up.
+    let space = Keystroke::parse("space").unwrap();
+    cx.simulate_event(KeyDownEvent {
+        keystroke: space.clone(),
+        is_held: false,
+        prefer_character_input: false,
+    });
+    cx.simulate_event(KeyUpEvent { keystroke: space });
+    assert_eq!(sent.backup.get(), Some(true));
 }

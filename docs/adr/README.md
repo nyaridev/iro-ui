@@ -883,17 +883,24 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 4. The Lab: a page for each of the five with the web page's rows (a `heading` helper for the web's `h3`),
   captured in each style beside the web Lab.
 - [x] 5. Tests: role, name and state of checkboxes, switches, radios and segments, clicks sending the next value,
-  disabled ones ignoring them, the slider's name and width, its value text.
+  disabled ones ignoring them, Tab and Space checking a box in `Root`; the slider's name, width and value text,
+  Tab and an arrow stepping it, a press on the track moving it there, and a double click resetting it with one
+  `Change` and one `Release`.
 
 Found on the way:
 
 - gpui-base's RadioGroup collects every `Radio` drawn inside it during layout, so an option can be a whole row.
 - gpui-base maps the pointer through `SliderIndicator`'s bounds, so in iro-ui that is the whole 4 px bar; the fill
   and thumb sit inside it at the state's `percentage()`, which keeps a mapping the app set.
+- gpui-base's Slider takes the caller's focus handle as it is, so Tab skipped it until the handle was made a tab
+  stop; its Checkbox, Switch and Radio set their own.
+- A toggle checks on Space's release: a test sends the key down and up, since `simulate_keystrokes` didn't.
 - GPUI's spread shadow keeps its element's corners, so the thumb's 3 px ring is a round box behind it.
 - On the web a hovered label lights a checked box's edge too (the label rule outranks the checked one); Rust does
   the same.
 - The disabled look (`opacity: 0.45`) is one constant in `components/shared/` for the four toggles.
+- Not checked by a test: target sizes, focus rings in captures, a Segmented option's tooltip, and the Lab's linked
+  sliders while dragged. The thumb lights while pressed on it, not in a drag that starts on the track.
 - Not yet: the knob, thumb and pop motions (GPUI can't move or scale an element by a transform, so they jump), the
   thumb growing under the pointer (kon's `thumb-grow`), the value's fixed `7ch` width, typing a value and `field`
   (NumberField, R7), `SliderDefaults`, and RadioGroup inside a Field (R7). The Lab's sliders that share a value

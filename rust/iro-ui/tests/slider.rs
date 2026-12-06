@@ -1,12 +1,20 @@
-//! `Slider` in a window: it is a named slider as wide as its column, and a disabled one says so. Dragging, keys and
-//! the reported value are gpui-base's, tested there; the value text is tested in `slider.rs`.
+//! `Slider` in a window: it is a named slider as wide as its column and a disabled one says so; in gpui-base's `Root`,
+//! Tab reaches it, an arrow steps it, a press on the track moves it there and a double click resets it. The value
+//! text is tested in `slider.rs`.
 
 // ── Dependencies ──────────────────────────
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use iro_ui::Slider;
+use iro_ui::gpui::base::Root;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::test::TestWindowExt;
-use iro_ui::gpui::{self, Context, Entity, IntoElement, Render, Role, TestAppContext, Window, div};
-use iro_ui::slider::SliderState;
+use iro_ui::gpui::{
+    self, Context, Entity, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
+    Render, Role, TestAppContext, Window, div, point,
+};
+use iro_ui::slider::{SliderEvent, SliderState};
 
 // ── Types ─────────────────────────────────
 struct Sliders {
@@ -68,4 +76,87 @@ fn names_itself_and_reports_its_value(cx: &mut TestAppContext) {
         })
         .unwrap()
     });
+}
+
+/// A page with one slider in gpui-base's `Root`, which gives the window Tab.
+struct Volume {
+    state: Entity<SliderState>,
+}
+
+impl Render for Volume {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .p_4()
+            .w(gpui::px(320.))
+            .child(Slider::new(&self.state).label("Volume").reset_value(70.))
+    }
+}
+
+/// Tab reaches the slider and an arrow steps it; a press on the track moves it there; a double click resets it,
+/// each sending `Change` then one `Release`.
+#[gpui::test]
+fn takes_tab_presses_and_resets(cx: &mut TestAppContext) {
+    cx.update(iro_ui::init);
+    let state = cx.new(|_| SliderState::new().step(1.).default_value(70.));
+    let events = Rc::new(RefCell::new(Vec::new()));
+    cx.update(|cx| {
+        let events = events.clone();
+        cx.subscribe(&state, move |_, event: &SliderEvent, _| {
+            events.borrow_mut().push(match event {
+                SliderEvent::Change(value) => ("change", value.end()),
+                SliderEvent::Release(value) => ("release", value.end()),
+            })
+        })
+        .detach();
+    });
+    let page_state = state.clone();
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let page = cx.new(|_| Volume { state: page_state });
+        Root::new(page, window, cx)
+    });
+    let take = || std::mem::take(&mut *events.borrow_mut());
+
+    cx.run_until_parked();
+    cx.simulate_keystrokes("tab right");
+    assert_eq!(take(), [("change", 71.), ("release", 71.)]);
+
+    // The track's bar is the middle of the 20 px control at the slider's bottom.
+    let id = state.entity_id();
+    let bounds = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find(("slider", id)).bounds()
+    });
+    let y = bounds.bottom() - gpui::px(10.);
+    let at = |fraction: f32| point(bounds.left() + bounds.size.width * fraction, y);
+    let press = |cx: &mut gpui::VisualTestContext, x, click_count| {
+        cx.simulate_event(MouseDownEvent {
+            button: MouseButton::Left,
+            position: x,
+            modifiers: Modifiers::default(),
+            click_count,
+            first_mouse: false,
+        });
+        cx.simulate_event(MouseUpEvent {
+            button: MouseButton::Left,
+            position: x,
+            modifiers: Modifiers::default(),
+            click_count,
+        });
+    };
+
+    press(cx, at(0.5), 1);
+    assert_eq!(take(), [("change", 50.), ("release", 50.)]);
+
+    press(cx, at(0.25), 1);
+    press(cx, at(0.25), 2);
+    assert_eq!(
+        take(),
+        [
+            ("change", 25.),
+            ("release", 25.),
+            ("change", 70.),
+            ("release", 70.),
+        ]
+    );
+    assert_eq!(state.read_with(cx, |state, _| state.value().end()), 70.);
 }

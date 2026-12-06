@@ -199,6 +199,8 @@ impl RenderOnce for Slider {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let id = ElementId::NamedInteger("iro-slider".into(), self.state.entity_id().as_u64());
         let (focus, focused) = keyboard_focus(&id, window, cx);
+        // gpui-base's slider takes the handle as it is, so it joins Tab's order only as a tab stop.
+        let focus = focus.tab_stop(true);
         let t = cx.tokens().clone();
         let state = self.state.read(cx);
         let (min, max, step) = (state.min_value(), state.max_value(), state.step_value());

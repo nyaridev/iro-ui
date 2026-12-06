@@ -17,7 +17,9 @@ paths:
    are `Icon`, given the component's text color (a GPUI svg doesn't inherit it).
 3. Export it from `lib.rs`; add a Lab page in `iro-lab/src/pages/` with the web page's rows.
 4. Add a test: role, name and state through gpui-base's snapshots, a click or key that changes it, and its target
-   size. The harness finds only elements with listeners; check the rest in the Lab's captures.
+   size. The harness finds only elements with listeners; check the rest in the Lab's captures. Keys need
+   gpui-base's `Root` in the test window (`add_window_view`), and a key that acts on release (Space on a toggle)
+   needs a `KeyDownEvent` and a `KeyUpEvent`.
 5. Compare its capture in kami, sumi and kon with the web Lab's, and say what differs.
 
 ## Behavior
