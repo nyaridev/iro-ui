@@ -6,6 +6,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use iro_ui::gpui::Focusable;
 use iro_ui::gpui::base::Root;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::test::TestWindowExt;
@@ -91,7 +92,9 @@ fn names_itself_takes_typing_and_clears(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("tab");
     cx.simulate_input("Ada");
     assert_eq!(name.read_with(cx, |name, _| name.value()), "Ada");
-    // The disabled field took nothing.
+    // The disabled field takes nothing, even when focus is put on it.
+    cx.update(|window, cx| locked.update(cx, |locked, cx| locked.focus(window, cx)));
+    cx.simulate_input("X");
     assert_eq!(locked.read_with(cx, |locked, _| locked.value()), "Fixed");
 
     // The clear button shows once there's text.
@@ -105,9 +108,10 @@ fn names_itself_takes_typing_and_clears(cx: &mut TestAppContext) {
     assert_eq!(cleared.get(), 1);
 }
 
-/// A page with one text area.
+/// A page with a text area and a field after it.
 struct Notes {
     state: Entity<TextareaState>,
+    next: Entity<InputState>,
 }
 
 impl Render for Notes {
@@ -116,6 +120,7 @@ impl Render for Notes {
             .p_4()
             .w(gpui::px(320.))
             .child(TextArea::new(&self.state).accessibility_label("Notes"))
+            .child(TextField::new(&self.next).accessibility_label("Next"))
     }
 }
 
@@ -126,6 +131,7 @@ fn a_text_area_takes_lines_and_grows(cx: &mut TestAppContext) {
     let (root, cx) = cx.add_window_view(|window, cx| {
         let page = cx.new(|cx| Notes {
             state: cx.new(|cx| TextareaState::new(window, cx)),
+            next: cx.new(|cx| InputState::new(window, cx)),
         });
         Root::new(page, window, cx)
     });
@@ -163,6 +169,11 @@ fn a_text_area_takes_lines_and_grows(cx: &mut TestAppContext) {
         height(cx) > empty,
         "six lines should be taller than the least height"
     );
+
+    // Tab leaves the text area rather than indenting.
+    cx.simulate_keystrokes("tab");
+    assert!(!state.read_with(cx, |state, _| state.value()).contains('\t'));
+    assert!(!cx.update(|window, cx| state.read(cx).focus_handle(cx).is_focused(window)));
 }
 
 /// A page with a quantity from 1 to 3 and a disabled number.

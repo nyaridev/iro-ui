@@ -178,9 +178,10 @@ pub(crate) fn value_row(row: ValueRow, window: &mut Window, cx: &mut App) -> imp
     let value = slider.read(cx).value().end();
     let typed = entry.read(cx).value();
     let focused = entry.read(cx).focus_handle(cx).is_focused(window);
-    // The box follows the slider unless someone is typing in it; numbers are compared, so the echo stops.
-    if !focused && parse_typed(&typed, range(slider.read(cx))) != Some(value) {
-        let text = super::slider::plain(value, slider.read(cx).step_value());
+    // The box follows the slider unless someone is typing in it. Its text is compared with what would be written, so
+    // a value off the step grid (0.33 at 0.05) is written once rather than every frame.
+    let text = super::slider::plain(value, slider.read(cx).step_value());
+    if !focused && typed != text {
         entry.update(cx, |entry, cx| entry.set_value(text, window, cx));
     }
 

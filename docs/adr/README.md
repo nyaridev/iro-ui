@@ -886,10 +886,11 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
   a Field.
 - [x] 6. The Lab: Field, TextField, TextArea and NumberField pages, and the Slider's number-box rows, captured in
   each style beside the web Lab; a focused field's edge, ring and caret checked in a capture.
-- [x] 7. Tests: each field named, reached by Tab and edited by keys, the clear button, a text area growing with its
-  lines, a number field stepping by keys and its + inside its limits and ignoring clicks when disabled, no redraw
-  loop from setting the editor each frame; the slider's typed value (Enter commits once, snapped; Escape keeps it)
-  and its number box's arrows; the label column's and the steppers' widths read from the tokens.
+- [x] 7. Tests: each field named, reached by Tab and edited by keys, a disabled field taking no typing, the clear
+  button, a text area growing with its lines and Tab leaving it, a number field stepping by keys and its + inside
+  its limits and ignoring clicks when disabled, no redraw loop from setting the editor each frame; the slider's typed
+  value (Enter commits once, snapped; Escape keeps it) and its number box's arrows; the label column's and the
+  steppers' widths read from the tokens.
 
 Found on the way:
 
