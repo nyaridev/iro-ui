@@ -99,7 +99,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
 | [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
-| [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Proposed |
+| [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Accepted |
 
 ## Milestones
 
@@ -912,6 +912,7 @@ Found on the way:
 - Not yet: the web TextArea's resize grip (ResizeGrip has no Rust twin), the token row's Backspace, NumberField's
   rate mode (`exp`), `format` (percent) and `largeStep`, wheel scrubbing, `SliderDefaults`. A number field with a
   unit is narrower than the web's.
+- Nari approved R7 with ADR-0031.
 
 ### R6: Toggles
 
