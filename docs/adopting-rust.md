@@ -15,7 +15,8 @@ iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "rust-v0.1.0" }
 - **Rust 1.100 or newer.** Pin it in the app's own `rust-toolchain.toml` (`channel = "1.100.1"`); iro-ui's pin
   doesn't reach the app.
 - **GPUI comes from iro-ui,** as `iro_ui::gpui` (gpui-kit 0.12, `gpui-pre`). Don't add `gpui` or `gpui-kit` to the
-  app: two GPUIs can't share a window.
+  app's dependencies: two GPUIs can't share a window. Tests that need gpui's `test-support` name gpui-kit in
+  `[dev-dependencies]` at iro-ui's exact version (`=0.12.0`), as the Lab does.
 - The first build clones the repo and builds GPUI, which takes several minutes. It's been checked on Windows only so
   far; macOS and Linux build through GPUI but haven't been tried.
 
