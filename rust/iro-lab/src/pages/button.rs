@@ -1,5 +1,5 @@
 //! The Button page: every variant at every size, then the web Lab's rows of icons, disabled, invalid, toggles and the
-//! main action. Loading waits for Spinner (R5).
+//! main action.
 
 // ── Dependencies ──────────────────────────
 use iro_ui::button::{Size, Tone, Variant};
@@ -80,11 +80,17 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                 .child(Button::new("i-options", "Options").icon_end(IconName::ChevronDown)),
         )
         .child(hint(
-            "Disabled: filled ones turn a solid quiet fill, bare ones only dim",
+            "Loading and disabled: filled ones turn a solid quiet fill, bare ones only dim",
             cx,
         ))
         .child(
             row()
+                .child(Button::new("loading", "Loading").loading(true))
+                .child(
+                    Button::new("saving", "Saving")
+                        .variant(Variant::Primary)
+                        .loading(true),
+                )
                 .children(VARIANTS.map(|(variant, name)| {
                     Button::new(format!("off-{name}"), name)
                         .variant(variant)

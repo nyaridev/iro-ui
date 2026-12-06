@@ -2,6 +2,8 @@
 
 mod iro;
 mod look;
+mod tooltips;
 
 pub use iro::{Iro, IroExt, init, set_look};
 pub use look::{Contrast, Look, Motion, UnknownLook};
+pub(crate) use tooltips::tooltip_overlay;

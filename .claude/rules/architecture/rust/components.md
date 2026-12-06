@@ -17,7 +17,7 @@ paths:
    are `Icon`, given the component's text color (a GPUI svg doesn't inherit it).
 3. Export it from `lib.rs`; add a Lab page in `iro-lab/src/pages/` with the web page's rows.
 4. Add a test: role, name and state through gpui-base's snapshots, a click or key that changes it, and its target
-   size.
+   size. The harness finds only elements with listeners; check the rest in the Lab's captures.
 5. Compare its capture in kami, sumi and kon with the web Lab's, and say what differs.
 
 ## Behavior
@@ -27,7 +27,14 @@ paths:
   focus ring. gpui-base drops its hover and active styles while disabled.
 - Variants and sizes are enums in the component's public module (`iro_ui::button::{Variant, Size}`); the component
   is also at the crate's root. It implements `Styled`, refined over its own style last, so an app can resize it.
-- Keyboard focus needs gpui-base's `Root` as the window's root view: it owns Tab and Shift-Tab.
+- Keyboard focus and tooltips need gpui-base's `Root` as the window's root view: it owns Tab and Shift-Tab, and
+  `init` gives it the tooltip layer (`root/tooltips.rs`).
+- A role on a plain element (a status, a heading, an alert) needs an id: take one from the component's text
+  (`SectionTitle`, a labelled `Spinner`), or an `id` argument when it has none to use (`Notice`).
+- An absolute child sits where it would flow unless it has insets: pin overlays and measuring canvases with
+  `.top_0().left_0()`.
+- Text a component shows is its children (`ParentElement`) where the web takes `children`; extra controls are
+  `.action(..)`.
 - Stateful parts (an input's text, an open menu) live in the app's entity, passed in; the component stays
   `RenderOnce` where gpui-base allows it.
 

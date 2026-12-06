@@ -13,6 +13,9 @@ use super::generated::IconName;
 /// Where the icons live among the assets: `iro-ui/icons/<name>/<line|solid>/<stroke>.svg`.
 const PREFIX: &str = "iro-ui/icons/";
 /// What wraps the line drawing (`web/scripts/export-icons.ts`); its stroke width becomes the one asked for.
+/// The spinner's arc (the web `Spinner`): a faint ring with a quarter drawn over it.
+pub(crate) const SPINNER_PATH: &str = "iro-ui/spinner.svg";
+const SPINNER: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>"#;
 const LINE_OPEN: &str = r#"<g class="iro-line" stroke-width="1.75">"#;
 
 // ── Types ─────────────────────────────────
@@ -75,6 +78,9 @@ pub(crate) fn icon_path(icon: IconName, solid: bool, stroke: f32) -> SharedStrin
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        if path == SPINNER_PATH {
+            return Ok(Some(Cow::Borrowed(SPINNER.as_bytes())));
+        }
         match (path.strip_prefix(PREFIX), &self.app) {
             (Some(icon), _) => Ok(Some(Cow::Owned(icon_svg(icon)?.into_bytes()))),
             (None, Some(app)) => app.load(path),
@@ -117,6 +123,7 @@ mod tests {
             }
         }
         assert!(assets.load("iro-ui/icons/nope/line/2.svg").is_err());
+        assert!(assets.load(SPINNER_PATH).unwrap().is_some());
         assert!(assets.load("app/logo.svg").unwrap().is_none());
     }
 }

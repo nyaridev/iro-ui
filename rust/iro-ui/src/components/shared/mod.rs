@@ -5,6 +5,6 @@ mod color;
 mod control;
 mod focus;
 
-pub(crate) use color::Colors;
+pub(crate) use color::{Colors, Space, mix};
 pub(crate) use control::{ClickHandler, GROUP, Look, control};
 pub(crate) use focus::{focus_ring, keyboard_focus};

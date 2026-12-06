@@ -11,6 +11,7 @@ use gpui_kit::{
 
 use super::icon::Icon;
 use super::shared::{ClickHandler, Colors, GROUP, Look, control};
+use super::spinner::Spinner;
 use crate::icons::IconName;
 use crate::root::IroExt;
 use crate::tokens::Tokens;
@@ -77,6 +78,7 @@ pub struct Button {
     pressed: Option<bool>,
     invalid: bool,
     disabled: bool,
+    loading: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
 }
@@ -185,6 +187,7 @@ impl Button {
             pressed: None,
             invalid: false,
             disabled: false,
+            loading: false,
             on_click: None,
             style: StyleRefinement::default(),
         }
@@ -238,6 +241,12 @@ impl Button {
         self
     }
 
+    /// Busy: a spinner in place of the icon, and disabled until it's done.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
+        self
+    }
+
     /// Runs on a click, Enter or Space.
     pub fn on_click(
         mut self,
@@ -255,7 +264,8 @@ impl Styled for Button {
 }
 
 impl RenderOnce for Button {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.disabled |= self.loading;
         let t = cx.tokens();
         let (rest, hover) = self.colors(t);
         let (height, pad, text, radius, icon, weight) = match self.size {
@@ -310,7 +320,10 @@ impl RenderOnce for Button {
             .when_some(self.on_click, |button, handler| {
                 button.on_click(move |event, window, cx| handler(event, window, cx))
             })
-            .children(self.icon.map(draw))
+            .map(|button| match (self.loading, self.icon) {
+                (true, _) => button.child(Spinner::new().size(size)),
+                (false, icon) => button.children(icon.map(draw)),
+            })
             .child(self.label)
             .children(
                 self.icon_end

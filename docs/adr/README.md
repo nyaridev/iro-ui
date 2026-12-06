@@ -159,7 +159,7 @@ The Rust library is its own track (ADR-0024):
 | R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | done |
 | R3 | Icons: both drawings, `Icon`, an Icons page | done |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | done |
-| R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
+| R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | done |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
 | R7 | Text fields: TextField, TextArea, NumberField | planned |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | planned |
@@ -866,6 +866,36 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R5: Surfaces and feedback
+
+- [x] 1. `Spinner` (the web arc, served by `Assets`): sized by `spinner-size` at the surrounding text size, in its
+  color; it turns, or only pulses when motion is reduced, and stands still with `Motion::Off`. A label makes it a
+  status.
+- [x] 2. `Kbd` (with `on_fill`), `Divider` (`iro_ui::divider::Orientation`), `SectionTitle` (an icon, a heading
+  level, actions).
+- [x] 3. `Panel` (`iro_ui::panel::Tone`), `Notice` (`iro_ui::notice::Tone`: the style's icon for errors, title,
+  text as children, actions), `EmptyState` (`iro_ui::empty_state::Tone`), with CSS's `color-mix()` in oklab and
+  srgb (`components/shared/color.rs`, checked against CSS Color 4's formulas).
+- [x] 4. `Tooltip` (`iro_ui::tooltip::Side`, a shortcut, a delay, `disabled`) over gpui-base's `TooltipOverlay`,
+  which `init` registers on `Root`; IconButton shows its label as a tooltip with `shortcut`, and Button and
+  IconButton take `loading`.
+- [x] 5. The Lab: a page for each of the eight with the web page's rows, Button's loading row and IconButton's
+  shortcut and loading, captured in each style beside the web Lab; the tooltip on hover, top and bottom.
+- [x] 6. Tests: the color mixes, the spinner's fade, every surface drawn in one window, a loading button ignoring
+  clicks, a tooltip hovered past its delay with its trigger still clickable.
+
+Found on the way:
+
+- gpui-base has the tooltip's overlay, timing and placement but no trigger; `Tooltip` wires hover to it and reads
+  the trigger's bounds while painting. It doesn't open on keyboard focus yet.
+- An absolute child without insets sits where it would flow, not at its parent's corner: the bounds the tooltip
+  first read were one trigger lower.
+- The test harness finds only elements with listeners, so roles on plain elements (a notice's alert, a heading)
+  and the tooltip's popup are checked in captures.
+- Not yet: letter spacing (SectionTitle's caps; GPUI's text has none), `text-wrap: balance` (EmptyState),
+  Panel's landmark element, and a role for Divider (an id per divider would be needed). Notice's progress row
+  waits for ProgressBar. The Lab's 960 px window wraps sumi's third empty state onto its own line.
 
 ### R4: First controls
 

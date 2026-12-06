@@ -5,6 +5,7 @@ use gpui_kit::base::{ReduceMotionPreference, set_reduce_motion_preference};
 use gpui_kit::{App, Global};
 
 use super::look::{Contrast, Look, Motion, UnknownLook};
+use super::tooltips;
 use crate::fonts::{self, Fonts};
 use crate::tokens::{Tokens, resolve, styles};
 
@@ -86,6 +87,7 @@ impl IroExt for App {
 /// Sets up iro-ui and the gpui-base behavior under it, in the default look. Call once, before opening a window.
 pub fn init(cx: &mut App) {
     gpui_kit::base::init(cx);
+    tooltips::register(cx);
     fonts::register(cx);
     set_look(Look::default(), cx).expect("the design's first style resolves");
 }

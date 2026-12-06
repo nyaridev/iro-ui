@@ -11,6 +11,8 @@ use gpui_kit::{
 
 use super::icon::Icon;
 use super::shared::{ClickHandler, Colors, GROUP, Look, control};
+use super::spinner::Spinner;
+use super::tooltip::Tooltip;
 use crate::icons::IconName;
 use crate::root::IroExt;
 use crate::tokens::Tokens;
@@ -70,6 +72,9 @@ pub struct IconButton {
     size: Size,
     active: Option<bool>,
     disabled: bool,
+    loading: bool,
+    tooltip: bool,
+    shortcut: Option<SharedString>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
 }
@@ -166,6 +171,9 @@ impl IconButton {
             size: Size::default(),
             active: None,
             disabled: false,
+            loading: false,
+            tooltip: true,
+            shortcut: None,
             on_click: None,
             style: StyleRefinement::default(),
         }
@@ -195,6 +203,24 @@ impl IconButton {
         self
     }
 
+    /// Busy: a spinner in place of the icon, and disabled until it's done.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
+        self
+    }
+
+    /// Shows the label as a tooltip on hover (on by default).
+    pub fn tooltip(mut self, tooltip: bool) -> Self {
+        self.tooltip = tooltip;
+        self
+    }
+
+    /// A keyboard shortcut shown in the tooltip: `"Ctrl K"`.
+    pub fn shortcut(mut self, keys: impl Into<SharedString>) -> Self {
+        self.shortcut = Some(keys.into());
+        self
+    }
+
     /// Runs on a click, Enter or Space.
     pub fn on_click(
         mut self,
@@ -212,7 +238,8 @@ impl Styled for IconButton {
 }
 
 impl RenderOnce for IconButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.disabled |= self.loading;
         let t = cx.tokens();
         let (rest, hover, ring) = self.look_of(t);
         let (width, height, text, radius) = match self.size {
@@ -232,8 +259,13 @@ impl RenderOnce for IconButton {
             .color(rest.fg)
             .when_some(hover, |icon, hover| icon.group_hover_color(GROUP, hover.fg));
         let look = Look::new(rest, hover, radius, ring);
+        let tip = (self.tooltip && !self.disabled).then(|| {
+            let id = ElementId::NamedChild(self.id.clone().into(), "tooltip".into());
+            Tooltip::new(id, self.label.clone()).when_some(self.shortcut, Tooltip::shortcut)
+        });
         let mut button = control(self.id, look, self.disabled, window, cx)
             .accessibility_label(self.label)
+            .text_size(text)
             .w(width)
             .map(|button| match height {
                 Some(height) => button.h(height),
@@ -249,8 +281,14 @@ impl RenderOnce for IconButton {
             .when_some(self.on_click, |button, handler| {
                 button.on_click(move |event, window, cx| handler(event, window, cx))
             })
-            .child(icon);
+            .map(|button| match self.loading {
+                true => button.child(Spinner::new()),
+                false => button.child(icon),
+            });
         button.style().refine(&self.style);
-        button
+        match tip {
+            Some(tip) => tip.child(button).into_any_element(),
+            None => button.into_any_element(),
+        }
     }
 }

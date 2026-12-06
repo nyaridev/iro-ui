@@ -1,5 +1,5 @@
 //! The IconButton page: every variant at every size, then the web Lab's toolbar, disabled row, and the tall size, a
-//! picture and a dark backdrop. Tooltips, shortcuts, the badge and loading wait for Tooltip, Kbd and Spinner (R5).
+//! picture and a dark backdrop. The badge waits for CountBubble.
 
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::prelude::*;
@@ -49,7 +49,10 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                 .size(size)
             }))
         }))
-        .child(hint("A toolbar: on (active)", cx))
+        .child(hint(
+            "A toolbar: a shortcut in the tooltip, on (active), loading",
+            cx,
+        ))
         .child(
             row()
                 .child(IconButton::new(
@@ -58,11 +61,7 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                     "Unload models",
                 ))
                 .child(IconButton::new("free", IconName::Broom, "Free cache"))
-                .child(IconButton::new(
-                    "rescan",
-                    IconName::Refresh,
-                    "Rescan models",
-                ))
+                .child(IconButton::new("rescan", IconName::Refresh, "Rescan models").shortcut("R"))
                 .child(
                     IconButton::new("compare", IconName::Compare, "Compare")
                         .active(compare_on)
@@ -82,6 +81,11 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                     IconButton::new("delete", IconName::Trash, "Delete").variant(Variant::Danger),
                 )
                 .child(IconButton::new("errors", IconName::Bell, "3 errors"))
+                .child(
+                    IconButton::new("adding", IconName::Download, "Adding")
+                        .variant(Variant::Secondary)
+                        .loading(true),
+                )
                 .child(IconButton::new("close", IconName::Close, "Close").size(Size::ExtraSmall)),
         )
         .child(hint("Disabled", cx))

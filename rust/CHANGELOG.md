@@ -19,5 +19,10 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 - `Button` (`iro_ui::button::{Variant, Size, Tone}`), `IconButton` (`iro_ui::icon_button::{Variant, Size}`),
   `Badge` (`iro_ui::badge::Tone`) and `Chip` (`iro_ui::chip::Size`), drawn from the tokens over gpui-base's
   Button, with the style's keyboard focus ring.
+- `Spinner`, `Kbd`, `Divider` (`iro_ui::divider::Orientation`), `SectionTitle`, `Panel` (`iro_ui::panel::Tone`),
+  `Notice` (`iro_ui::notice::Tone`), `EmptyState` (`iro_ui::empty_state::Tone`) and `Tooltip`
+  (`iro_ui::tooltip::Side`); `init` gives every gpui-base `Root` a tooltip layer.
+- `Button::loading` and `IconButton::loading`; IconButton shows its label as a tooltip (`tooltip(false)` turns it
+  off) with an optional `shortcut`.
 - The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
-  Badge and Chip, captured in each style.
+  Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState and Tooltip, captured in each style.

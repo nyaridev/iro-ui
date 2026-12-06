@@ -6,10 +6,18 @@ use iro_ui::gpui::{AnyElement, App, Window};
 mod badge;
 mod button;
 mod chip;
+mod divider;
+mod empty_state;
 mod icon_button;
 mod icons;
+mod kbd;
 mod kit;
+mod notice;
+mod panel;
+mod section_title;
+mod spinner;
 mod tokens;
+mod tooltip;
 
 // ── Types ─────────────────────────────────
 /// One Lab page: its name and how it draws.
@@ -44,5 +52,37 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Chip",
         render: chip::render,
+    },
+    Page {
+        name: "Spinner",
+        render: spinner::render,
+    },
+    Page {
+        name: "Kbd",
+        render: kbd::render,
+    },
+    Page {
+        name: "Divider",
+        render: divider::render,
+    },
+    Page {
+        name: "SectionTitle",
+        render: section_title::render,
+    },
+    Page {
+        name: "Panel",
+        render: panel::render,
+    },
+    Page {
+        name: "Notice",
+        render: notice::render,
+    },
+    Page {
+        name: "EmptyState",
+        render: empty_state::render,
+    },
+    Page {
+        name: "Tooltip",
+        render: tooltip::render,
     },
 ];
