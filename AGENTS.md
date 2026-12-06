@@ -10,13 +10,12 @@ library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps 
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
 the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
-under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 spike is done; R1 to R9 build it. No app uses
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 and R1 are done; R2 to R9 build it. No app uses
 either yet.
 
 ## Commands
 
-The web library's commands run from `web/`. The Rust library's (`rust/check.ps1`, `cargo run -p iro-lab`) arrive with
-R1.
+The web library's commands run from `web/`:
 
 | Command | What |
 |---|---|
@@ -30,12 +29,20 @@ R1.
 | `pnpm check` | **typecheck + Biome + Vitest + size and CSS checks. Run before you finish** |
 | `pnpm typecheck` / `lint` / `format` / `test` / `check:size` / `check:css` | Individually |
 
+The Rust library's run from `rust/`, on the Rust pinned in `rust/rust-toolchain.toml` (1.100.1):
+
+| Command | What |
+|---|---|
+| `pwsh -NoProfile -File check.ps1` | **fmt, clippy, every test and the size limit in one run: the failures, then one summary line. Run before you finish** |
+| `cargo run -p iro-lab` | The Rust Design Lab in a window |
+| `cargo run -p iro-lab --features capture -- --capture target/captures` | Every Lab page to a PNG, without showing a window |
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `web/` | The React library; every path below is inside it |
-| `rust/` | The Rust library (R1): `iro-ui/` the crate, `iro-lab/` its Lab (ADR-0024) |
+| `rust/` | The Rust library (ADR-0024): `iro-ui/` the crate, `iro-lab/` its Lab, `check.ps1`, `rust-toolchain.toml` |
 | `docs/` | `adopting-web.md`; `adr/`, the decisions and the tracker for both libraries |
 | `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`) |
 | `src/index.ts` | The public API, the only entry apps import |

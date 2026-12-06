@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["iro-ui", "iro-lab"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/nyaridev/iro-ui"
+publish = false
+
+[workspace.dependencies]
+# GPUI comes only through gpui-kit, at one exact version: moving it is its own change (ADR-0024).
+gpui-kit = { version = "=0.12.0", default-features = false, features = ["gpui-pre"] }
+anyhow = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+iro-ui = { path = "iro-ui" }

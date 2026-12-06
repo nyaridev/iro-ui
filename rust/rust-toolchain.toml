@@ -1,0 +1,5 @@
+[toolchain]
+# The gpui pin needs a newer Rust than 1.97 (ADR-0024); rustup installs this beside the default.
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

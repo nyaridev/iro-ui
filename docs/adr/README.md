@@ -153,7 +153,7 @@ The Rust library is its own track (ADR-0024):
 | Milestone | Goal | Status |
 |---|---|---|
 | R0 | GPUI spike: builds here, hidden capture, gpui-base input and semantics, AccessKit in the pin | done |
-| R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | planned |
+| R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
 | R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | planned |
 | R3 | Icons: both drawings, `Icon`, an Icons page | planned |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
@@ -864,6 +864,17 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R1: Scaffold
+
+- [x] 1. `rust/rust-toolchain.toml`: Rust 1.100.1 (minimal, clippy, rustfmt) beside the PC's default.
+- [x] 2. The workspace: `gpui-kit =0.12.0` (`gpui-pre`), `Cargo.lock` committed.
+- [x] 3. `iro-ui`: `init`, `iro_ui::gpui`; a test that gpui-base controls work after `init`.
+- [x] 4. `iro-lab`: one placeholder page; `--capture <dir>` behind the `capture` feature.
+- [x] 5. `rust/check.ps1`: fmt, clippy, tests and sizes in one run.
+- [x] 6. `rust/CHANGELOG.md`, the Rust commands in `AGENTS.md`, this tracker.
+- [x] 7. Done checks: `check.ps1` passes (5 s once built; the first build on 1.100.1 took 1 min 15 s), and a capture
+  of every page takes 5 s with no window on screen. The visible Lab (`cargo run -p iro-lab`) is Nari's to open.
 
 ### R0: GPUI spike
 
