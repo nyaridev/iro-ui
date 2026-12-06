@@ -100,6 +100,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
 | [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
 | [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Accepted |
+| [0032](0032-rust-overlays-glue.md) | iro-ui adds what gpui-base's overlays leave out | Proposed |
 
 ## Milestones
 
