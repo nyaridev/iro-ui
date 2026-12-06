@@ -146,7 +146,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | M43 | kon = BlomboUI, cards: the model card and its empty face, Avatar as a card | done |
 | M44 | kon = BlomboUI, app-bound: a main-action tone (the Generate orange), high contrast, the font choice, prompt syntax colors and the prompt editor, the batch view | done |
 | M45 | kon = BlomboUI, contrast: BlomboUI's exact look at normal contrast in every theme, ADR-0014's promises in high contrast (ADR-0022) | done |
-| M46 | Two libraries in one repo: the web package moves into `web/` (ADR-0023) | in progress |
+| M46 | Two libraries in one repo: the web package moves into `web/` (ADR-0023) | done |
 
 The Rust library is its own track (ADR-0024):
 
@@ -861,8 +861,9 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 3. `git mv` the package into `web/`; `.gitignore`, `launch.json` and the rules' `paths:` follow.
 - [x] 4. The screenshot baselines move with it; `node_modules` is installed fresh in `web/`.
 - [x] 5. README, `docs/adopting-web.md` (the `path:/web` install), `web/CHANGELOG.md`, `AGENTS.md`, `.workstation`.
-- [ ] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
-  git URL with `&path:/web` in a scratch app, with nothing built on install.
+- [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
+  git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
+  Biome now reads `.gitignore` from the repo root (`vcs.root`).
 
 ### R0: GPUI spike
 
