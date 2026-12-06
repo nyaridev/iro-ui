@@ -327,6 +327,18 @@ fn a_select_filters_and_picks_from_keys_and_clicks(cx: &mut TestAppContext) {
         "mono",
         "the disabled Serif is skipped"
     );
+    cx.simulate_input("sans");
+    assert_eq!(
+        options(cx),
+        ["Sans serif"],
+        "after a pick, typing replaces the label"
+    );
+    cx.simulate_keystrokes("escape");
+    assert_eq!(
+        combobox(cx).value(),
+        Some("Monospace"),
+        "Escape keeps the pick"
+    );
 
     cx.simulate_keystrokes("down escape");
     assert_eq!(combobox(cx).expanded(), Some(false), "Escape closes it");

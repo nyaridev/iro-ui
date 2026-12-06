@@ -266,6 +266,10 @@ impl RenderOnce for Select {
             input.update(cx, |input, cx| {
                 if !open {
                     input.set_value(label.clone(), window, cx);
+                    // Closed with focus kept (a pick, Escape): typing replaces the label, as after Tab.
+                    if was_open {
+                        input.select_all(window, cx);
+                    }
                 } else if !typed && !was_open {
                     input.set_value("", window, cx);
                 }

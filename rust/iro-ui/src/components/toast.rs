@@ -380,16 +380,15 @@ impl RenderOnce for Toaster {
         // Time moves only while something looks at it: a check every tick, until the last toast goes.
         if !kept.ticking {
             kept.ticking = true;
-            window
-                .spawn(cx, async move |cx| {
-                    cx.background_executor().timer(TICK).await;
-                    cx.update(|window, cx| {
-                        toasts(cx).ticking = false;
-                        window.refresh();
-                    })
-                    .ok();
-                })
-                .detach();
+            // On the app, not this window: closing it mustn't stop the other windows' toasts.
+            cx.spawn(async move |cx| {
+                cx.background_executor().timer(TICK).await;
+                cx.update(|cx| {
+                    toasts(cx).ticking = false;
+                    cx.refresh_windows();
+                });
+            })
+            .detach();
         }
 
         let t = cx.tokens().clone();
@@ -405,11 +404,13 @@ impl RenderOnce for Toaster {
             .id("iro-toaster")
             .role(Role::Group)
             .flex()
+            // The web's list is newest first and the manager's oldest first, so each flow runs the other way here:
+            // `column` puts the newest on top, `column-reverse` at the bottom.
             .map(|column| {
                 if t.toaster_flow.as_ref() == "column-reverse" {
-                    column.flex_col_reverse()
-                } else {
                     column.flex_col()
+                } else {
+                    column.flex_col_reverse()
                 }
             })
             .gap(t.space_2)
