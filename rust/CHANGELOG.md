@@ -34,6 +34,11 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   button), `TextArea` (growing up to `max_rows`, `mono`, `invalid`) and `NumberField` (`iro_ui::number_field::Size`,
   a unit, the style's steppers), over the app's `InputState` or `TextareaState`, re-exported with `InputEvent` from
   `iro_ui::text_field`, `iro_ui::text_area` and `iro_ui::number_field`.
+- `Popover` (`iro_ui::popover::{Side, Align}`, a title, open by itself or by the app), `Menu` with `MenuItem`
+  (icons, shortcuts, hints, headings, separators, danger, disabled and checked items, a header, `width`) and
+  `ContextMenu` (the same items at the pointer, or Shift+F10), over gpui-base's Popover; the menus' keys are
+  iro-ui's (ADR-0032).
 - The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
   Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState, Tooltip, Checkbox, Switch,
-  RadioGroup, Segmented, Slider, Field, NumberField, TextArea and TextField, captured in each style.
+  RadioGroup, Segmented, Slider, Field, NumberField, TextArea, TextField, Popover, Menu and ContextMenu, captured in
+  each style.

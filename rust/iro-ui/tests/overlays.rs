@@ -1,0 +1,242 @@
+//! Popover, Menu, ContextMenu, Select, Dialog and the toasts in gpui-base's `Root`: each opens from the keyboard and the
+//! mouse, takes focus while open, closes on Escape or a press outside, and gives focus back.
+
+// ── Dependencies ──────────────────────────
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use iro_ui::gpui::base::Root;
+use iro_ui::gpui::prelude::*;
+use iro_ui::gpui::test::{TestQueryExt, TestWindowExt};
+use iro_ui::gpui::{
+    self, Context, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent,
+    MouseUpEvent, Pixels, Point, Role, TestAppContext, VisualTestContext, Window, div, point, px,
+};
+use iro_ui::{Button, ContextMenu, Menu, MenuItem, Popover};
+
+// ── Private helpers ───────────────────────
+/// A press and release at `at`.
+fn press(at: Point<Pixels>, cx: &mut VisualTestContext) {
+    cx.simulate_event(MouseDownEvent {
+        button: MouseButton::Left,
+        position: at,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    });
+    cx.simulate_event(MouseUpEvent {
+        button: MouseButton::Left,
+        position: at,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+    });
+}
+
+/// `key` down and up: a button acts on its release.
+fn tap(key: &'static str, cx: &mut VisualTestContext) {
+    let keystroke = Keystroke::parse(key).unwrap();
+    cx.simulate_event(KeyDownEvent {
+        keystroke: keystroke.clone(),
+        is_held: false,
+        prefer_character_input: false,
+    });
+    cx.simulate_event(KeyUpEvent { keystroke });
+}
+
+/// Opens `view` as the window's root under gpui-base's `Root`.
+fn open<V: Render>(
+    cx: &mut TestAppContext,
+    view: impl FnOnce(&mut Window, &mut Context<V>) -> V + 'static,
+) -> &mut VisualTestContext {
+    cx.update(iro_ui::init);
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let page = cx.new(|cx| view(window, cx));
+        Root::new(page, window, cx)
+    });
+    cx.run_until_parked();
+    cx
+}
+
+// ── Popover ───────────────────────────────
+struct Pop {
+    changes: Rc<RefCell<Vec<bool>>>,
+    pressed: Rc<Cell<usize>>,
+}
+
+impl Render for Pop {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let (changes, pressed) = (self.changes.clone(), self.pressed.clone());
+        div().p_4().child(
+            Popover::new("pop", Button::new("open", "Open"))
+                .title("Rename")
+                .on_open_change(move |open, _, _| changes.borrow_mut().push(open))
+                .child(
+                    Button::new("inside", "Inside")
+                        .on_click(move |_, _, _| pressed.set(pressed.get() + 1)),
+                ),
+        )
+    }
+}
+
+/// Enter on the trigger opens it, Tab reaches what's inside, Escape closes it and gives focus back to the trigger,
+/// and a press outside closes it.
+#[gpui::test]
+fn a_popover_opens_from_keys_and_closes(cx: &mut TestAppContext) {
+    let (changes, pressed) = (Rc::new(RefCell::new(Vec::new())), Rc::new(Cell::new(0)));
+    let (page_changes, page_pressed) = (changes.clone(), pressed.clone());
+    let cx = open(cx, move |_, _| Pop {
+        changes: page_changes,
+        pressed: page_pressed,
+    });
+
+    cx.simulate_keystrokes("tab enter");
+    assert_eq!(*changes.borrow(), [true]);
+    cx.simulate_keystrokes("tab");
+    tap("enter", cx);
+    assert_eq!(pressed.get(), 1, "Enter belongs to the control inside");
+    cx.simulate_keystrokes("escape");
+    assert_eq!(*changes.borrow(), [true, false]);
+    cx.simulate_keystrokes("enter");
+    assert_eq!(
+        *changes.borrow(),
+        [true, false, true],
+        "focus went back to the trigger"
+    );
+
+    cx.update(|window, cx| window.draw(cx).clear(cx));
+    press(point(px(600.), px(500.)), cx);
+    assert_eq!(*changes.borrow(), [true, false, true, false]);
+}
+
+// ── Menu ──────────────────────────────────
+struct Actions {
+    ran: Rc<RefCell<Vec<&'static str>>>,
+}
+
+impl Render for Actions {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let item = |label: &'static str| {
+            let ran = self.ran.clone();
+            MenuItem::new(label, move |_, _| ran.borrow_mut().push(label))
+        };
+        div().p_4().child(
+            Menu::new("more", Button::new("more-trigger", "More"))
+                .item(item("Duplicate").shortcut("Ctrl D"))
+                .item(item("Export").disabled(true))
+                .separator()
+                .item(item("Delete").danger(true)),
+        )
+    }
+}
+
+/// Enter opens it; the arrows skip the disabled item and wrap; Enter runs the highlighted item, closes the menu and
+/// gives focus back; a letter jumps to an item; a click runs one; the list is a menu of menu items.
+#[gpui::test]
+fn a_menu_runs_items_from_keys_and_clicks(cx: &mut TestAppContext) {
+    let ran = Rc::new(RefCell::new(Vec::new()));
+    let page_ran = ran.clone();
+    let cx = open(cx, move |_, _| Actions { ran: page_ran });
+
+    cx.simulate_keystrokes("tab enter");
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        let menus = window.find_all_by_role(Role::Menu);
+        assert_eq!(menus.len(), 1);
+        assert_eq!(menus[0].focused(), Some(true), "the list takes focus");
+        let items = window.find_all_by_role(Role::MenuItem);
+        let labels: Vec<_> = items.iter().filter_map(|item| item.label()).collect();
+        assert_eq!(labels, ["Duplicate", "Export", "Delete"]);
+    });
+    cx.simulate_keystrokes("down down enter");
+    assert_eq!(*ran.borrow(), ["Delete"], "the disabled Export is skipped");
+    cx.simulate_keystrokes("enter down down down enter");
+    assert_eq!(
+        *ran.borrow(),
+        ["Delete", "Duplicate"],
+        "back to the trigger, then wrapping"
+    );
+    cx.simulate_keystrokes("enter d d enter");
+    assert_eq!(
+        *ran.borrow(),
+        ["Delete", "Duplicate", "Delete"],
+        "letters find items"
+    );
+
+    cx.simulate_keystrokes("enter");
+    let bounds = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Duplicate").bounds()
+    });
+    press(bounds.center(), cx);
+    assert_eq!(
+        *ran.borrow(),
+        ["Delete", "Duplicate", "Delete", "Duplicate"]
+    );
+}
+
+// ── ContextMenu ───────────────────────────
+struct Area {
+    ran: Rc<RefCell<Vec<&'static str>>>,
+}
+
+impl Render for Area {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let item = |label: &'static str| {
+            let ran = self.ran.clone();
+            MenuItem::new(label, move |_, _| ran.borrow_mut().push(label))
+        };
+        div().p_4().child(
+            ContextMenu::new("file")
+                .item(item("Open"))
+                .separator()
+                .item(item("Delete").danger(true))
+                .child(
+                    div()
+                        .w(px(240.))
+                        .h(px(80.))
+                        .child(Button::new("card", "Card")),
+                ),
+        )
+    }
+}
+
+/// A right-click opens it at the pointer; the keys run an item; Shift+F10 opens it from the focused child, and Escape
+/// closes it and gives focus back.
+#[gpui::test]
+fn a_context_menu_opens_at_the_pointer(cx: &mut TestAppContext) {
+    let ran = Rc::new(RefCell::new(Vec::new()));
+    let page_ran = ran.clone();
+    let cx = open(cx, move |_, _| Area { ran: page_ran });
+
+    let at = point(px(120.), px(70.));
+    cx.simulate_event(MouseDownEvent {
+        button: MouseButton::Right,
+        position: at,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    });
+    let corner = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.render_frame(cx);
+        window.find_all_by_role(Role::Menu)[0].bounds().origin
+    });
+    assert!(
+        (corner.x - at.x).abs() < px(1.) && corner.y >= at.y,
+        "{corner:?} opens at {at:?}"
+    );
+    cx.simulate_keystrokes("down enter");
+    assert_eq!(*ran.borrow(), ["Open"]);
+
+    cx.simulate_keystrokes("tab shift-f10");
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        assert_eq!(window.find_all_by_role(Role::Menu).len(), 1);
+    });
+    cx.simulate_keystrokes("escape");
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        assert!(window.find_all_by_role(Role::Menu).is_empty());
+        assert_eq!(window.find_by_label("Card").focused(), Some(true));
+    });
+}

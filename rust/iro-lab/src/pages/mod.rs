@@ -7,6 +7,7 @@ mod badge;
 mod button;
 mod checkbox;
 mod chip;
+mod context_menu;
 mod divider;
 mod empty_state;
 mod field;
@@ -14,9 +15,11 @@ mod icon_button;
 mod icons;
 mod kbd;
 mod kit;
+mod menu;
 mod notice;
 mod number_field;
 mod panel;
+mod popover;
 mod radio_group;
 mod section_title;
 mod segmented;
@@ -129,5 +132,17 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "TextField",
         render: text_field::render,
+    },
+    Page {
+        name: "Popover",
+        render: popover::render,
+    },
+    Page {
+        name: "Menu",
+        render: menu::render,
+    },
+    Page {
+        name: "ContextMenu",
+        render: context_menu::render,
     },
 ];
