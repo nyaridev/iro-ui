@@ -25,7 +25,7 @@ paths:
 ## Behavior
 
 - Behavior is gpui-base's. Hand-built behavior needs an ADR first, as on the web (ADR-0003): so far the tooltip
-  trigger (ADR-0029) and the Slider's reset (ADR-0030).
+  trigger (ADR-0029), the Slider's reset (ADR-0030) and its typed value (ADR-0031).
 - A clickable part is `shared::control()`: gpui-base's Button with the colors, hover, edge, corners and keyboard
   focus ring. gpui-base drops its hover and active styles while disabled.
 - Variants and sizes are enums in the component's public module (`iro_ui::button::{Variant, Size}`); the component
@@ -45,7 +45,6 @@ paths:
   `.action(..)`.
 - Stateful parts (an input's text, an open menu) live in the app's entity, passed in; the component stays
   `RenderOnce` where gpui-base allows it.
-
 - A text control (TextField, TextArea, NumberField) draws the app's state entity itself inside gpui-base's
   `InputBase` frame, linked with `semantic_owner`; gpui-base's `Input` and `Textarea` wrappers add their own name to
   the element path and break that link. `shared::field_box` draws the box and `shared::project` gives the editor

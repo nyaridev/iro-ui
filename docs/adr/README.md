@@ -99,6 +99,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
 | [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
+| [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Proposed |
 
 ## Milestones
 
@@ -163,7 +164,7 @@ The Rust library is its own track (ADR-0024):
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | done |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | done |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
-| R7 | Text fields: TextField, TextArea, NumberField | planned |
+| R7 | Text fields: TextField, TextArea, NumberField | done |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | planned |
 | R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | planned |
 
@@ -868,6 +869,48 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R7: Text fields
+
+- [x] 1. `Field` (`iro_ui::field::Layout`: on top or a settings row in the style's label column or `label_width`, a
+  hint, an error with its icon, an action beside the label, `disabled`). It only lays out: the app names the control
+  and sets its `invalid`.
+- [x] 2. `TextField` (`iro_ui::text_field::Size`, start and end content or icons, `invalid`, `valid`, `mono`, a
+  clear button) over the app's `InputState`, its look shared in `components/shared/field.rs`; `InputState` and
+  `InputEvent` re-exported from `iro_ui::text_field`.
+- [x] 3. `TextArea` (growing up to `max_rows`, or a fixed height; `mono`, `invalid`) over the app's
+  `TextareaState`.
+- [x] 4. `NumberField` (`iro_ui::number_field::Size`, a unit, the style's steppers: − and + at the ends, or arrows
+  stacked after the unit) over gpui-base's `NumberInput`, which clamps to the state's range and steps by its step.
+- [x] 5. The Slider's value can be typed, and `field` shows a number box (ADR-0031); RadioGroup's second row sits in
+  a Field.
+- [x] 6. The Lab: Field, TextField, TextArea and NumberField pages, and the Slider's number-box rows, captured in
+  each style beside the web Lab; a focused field's edge, ring and caret checked in a capture.
+- [x] 7. Tests: each field named, reached by Tab and edited by keys, the clear button, a text area growing with its
+  lines, a number field stepping by keys and its + inside its limits and ignoring clicks when disabled, no redraw
+  loop from setting the editor each frame; the slider's typed value (Enter commits once, snapped; Escape keeps it)
+  and its number box's arrows; the label column's and the steppers' widths read from the tokens.
+
+Found on the way:
+
+- gpui-base's `Input` and `Textarea` add their own name to the element path, which hides the editor from its frame's
+  `semantic_owner`; iro-ui draws the state itself, as they do.
+- A disabled editor halves its own text, so disabled fields read fainter than the web's.
+- gpui-base's editor doesn't tell accessibility it's disabled; it only ignores typing.
+- `set_auto_grow` and `set_rows` always ask for a redraw, so TextArea applies them only when they change; the other
+  setters it calls each frame (`set_disabled`, `set_text_align`) return early when nothing changes.
+- A number box steps through `NumberInputEvent::Step` when its state has no step of its own, which is how the
+  Slider's box moves the slider.
+- gpui's `ch_width` measures the bundled mono fonts at 0.44 em, though their '0' is 0.6 em; the number's `6ch` uses
+  0.6 em.
+- GPUI takes one hover style per element, so NumberField's edge-only hover is a flag on the shared field look.
+- The web's number box with a unit (`field` with `unit`) is too narrow in kami and sumi: "px" runs into the number.
+  Rust draws it the same way.
+- Not checked by a test: hover looks, the invalid ring and disabled fade in captures beyond kami's focused rows,
+  target sizes (kon's stacked arrows are 20 × 16, as on the web).
+- Not yet: the web TextArea's resize grip (ResizeGrip has no Rust twin), the token row's Backspace, NumberField's
+  rate mode (`exp`), `format` (percent) and `largeStep`, wheel scrubbing, `SliderDefaults`. A number field with a
+  unit is narrower than the web's.
 
 ### R6: Toggles
 

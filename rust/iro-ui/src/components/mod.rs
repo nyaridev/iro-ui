@@ -19,6 +19,7 @@ mod section_title;
 pub mod segmented;
 mod shared;
 pub mod slider;
+mod slider_value;
 mod spinner;
 pub mod switch;
 pub mod text_area;

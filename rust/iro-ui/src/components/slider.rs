@@ -1,5 +1,5 @@
 //! Slider: pick a number by dragging along a thin track or with the arrow keys, under a label row that shows the
-//! value. Double-clicking the track resets it. The web `Slider`, over gpui-base's (its `SliderState` holds the value,
+//! value; clicking the value types one, and `field` shows a number box instead. Double-clicking the track resets it. The web `Slider`, over gpui-base's (its `SliderState` holds the value,
 //! range and step; the app listens for its `SliderEvent`s).
 
 // ── Dependencies ──────────────────────────
@@ -15,8 +15,9 @@ use gpui_kit::{
 };
 
 use super::shared::{DISABLED_OPACITY, keyboard_focus};
+use super::slider_value::{ValueRow, value_row};
 use crate::root::IroExt;
-use crate::tokens::{Measure, Tokens};
+use crate::tokens::Tokens;
 
 // ── Constants ─────────────────────────────
 // Literals in slider.css rather than tokens.
@@ -32,8 +33,6 @@ const RING: f32 = 3.;
 const RING_MIX: f32 = 0.4;
 /// The slider's narrowest: `min-width: 8rem`.
 const MIN_WIDTH: f32 = 8.;
-/// The unit's gap after the value: `margin-left: 0.15em`.
-const UNIT_GAP_EM: f32 = 0.15;
 
 // ── Types ─────────────────────────────────
 /// The thumb's size and the height that takes the pointer; the track stays thin.
@@ -67,6 +66,7 @@ pub struct Slider {
     unit: Option<SharedString>,
     marks: Vec<f32>,
     reset_value: Option<f32>,
+    field: bool,
     size: Size,
     tone: Tone,
     disabled: bool,
@@ -75,7 +75,7 @@ pub struct Slider {
 
 // ── Private helpers ───────────────────────
 /// The value as the web's `String(value)` shows it, without the float noise a step leaves (0.35000002).
-fn plain(value: f32, step: f32) -> SharedString {
+pub(crate) fn plain(value: f32, step: f32) -> SharedString {
     let decimals = step
         .to_string()
         .split_once('.')
@@ -88,15 +88,6 @@ fn plain(value: f32, step: f32) -> SharedString {
             .to_owned()
             .into(),
         false => text.into(),
-    }
-}
-
-/// The value text's line height: a length in its own size, or a multiple of it.
-fn value_leading<E: Styled>(element: E, t: &Tokens) -> E {
-    match &t.slider_value_leading {
-        Measure::Length(length) => element.line_height(length.at(t.text_xs)),
-        Measure::Number(number) => element.line_height(relative(*number)),
-        _ => element,
     }
 }
 
@@ -127,6 +118,7 @@ impl Slider {
             unit: None,
             marks: Vec::new(),
             reset_value: None,
+            field: false,
             size: Size::default(),
             tone: Tone::default(),
             disabled: false,
@@ -167,6 +159,12 @@ impl Slider {
     /// Double-clicking the track goes back to this value.
     pub fn reset_value(mut self, value: f32) -> Self {
         self.reset_value = Some(value);
+        self
+    }
+
+    /// The value as a number box with steppers, in place of text to click and type.
+    pub fn field(mut self, field: bool) -> Self {
+        self.field = field;
         self
     }
 
@@ -234,21 +232,19 @@ impl RenderOnce for Slider {
                 Some(format) => format(value),
                 None => plain(value, step),
             };
-            let unit = self.unit.clone().map(|unit| {
-                div()
-                    .ml(t.text_xs * UNIT_GAP_EM)
-                    .text_color(t.fg_3)
-                    .child(unit)
-            });
-            // shortcut: the value is text; clicking it to type one, and `field`, arrive with NumberField (R7).
-            let value = value_leading(div(), &t)
-                .flex()
-                .px(t.space_1)
-                .text_color(t.slider_value_ink)
-                .font_family(cx.iro().fonts().mono.clone())
-                .text_size(t.text_xs)
-                .child(shown)
-                .children(unit);
+            let value = value_row(
+                ValueRow {
+                    id: id.clone(),
+                    state: self.state.clone(),
+                    shown,
+                    unit: self.unit.clone(),
+                    label: label.clone(),
+                    field: self.field,
+                    disabled: self.disabled,
+                },
+                window,
+                cx,
+            );
             div()
                 .flex()
                 .gap(t.space_2)

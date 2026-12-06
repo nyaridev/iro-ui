@@ -1,6 +1,6 @@
 //! The Slider page: with a label, marks and a reset, a formatted value, without a label, and disabled; then BlomboUI's
-//! rows: marks, the small and large sizes, the action tone, as on the web Lab. The web's number-box rows (`field`,
-//! `SliderDefaults`) show their value as text until NumberField arrives (R7).
+//! rows: marks, the small and large sizes, the action tone and number boxes, as on the web Lab. Rust has no
+//! `SliderDefaults`, so the last two sliders set their size and number box themselves.
 
 // ── Dependencies ──────────────────────────
 use iro_ui::Slider;
@@ -103,7 +103,7 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                         .marks([50., 70.]),
                 )
                 .child(hint(
-                    format!("Saved: {saved}. Double-click the track to reset to 70."),
+                    format!("Saved: {saved}. Click the value to type one; double-click the track to reset to 70."),
                     cx,
                 ))
                 .child(
@@ -139,30 +139,34 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                 .child(column(
                     Slider::new(&steps_box)
                         .label("Large with a number box · Steps")
-                        .size(Size::Large),
+                        .size(Size::Large)
+                        .field(true),
                 ))
                 .child(column(
                     Slider::new(&strength)
                         .label("Number box · Strength")
-                        .size(Size::Large),
+                        .size(Size::Large)
+                        .field(true),
                 )),
         )
         .child(
             stack()
                 .w_full()
                 .max_w(px(NARROW))
-                .child(hint("Two large sliders (number boxes arrive with R7).", cx))
+                .child(hint("Two sliders, each large with a number box.", cx))
                 .child(
                     Slider::new(&width)
                         .label("Width")
                         .unit("px")
-                        .size(Size::Large),
+                        .size(Size::Large)
+                        .field(true),
                 )
                 .child(
                     Slider::new(&height)
                         .label("Height")
                         .unit("px")
-                        .size(Size::Large),
+                        .size(Size::Large)
+                        .field(true),
                 ),
         )
         .into_any_element()

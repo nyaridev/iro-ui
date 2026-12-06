@@ -27,7 +27,8 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 - `Checkbox`, `Switch` (`iro_ui::switch::{Size, Tone}`), `RadioGroup` with `RadioOption`
   (`iro_ui::radio_group::Orientation`), `Segmented` with `SegmentedOption` (`iro_ui::segmented::Size`) and `Slider`
   (`iro_ui::slider::{Size, Tone}`, over the app's `SliderState`; `SliderState`, `SliderEvent` and `SliderValue` are
-  re-exported from `iro_ui::slider`), with `reset_value` on a double-click (ADR-0030).
+  re-exported from `iro_ui::slider`), with `reset_value` on a double-click (ADR-0030). Its value can be clicked and
+  typed, and `field` shows a number box (ADR-0031).
 - `Field` (`iro_ui::field::Layout`: on top or as a settings row, a hint, an error, an action, `label_width`),
   `TextField` (`iro_ui::text_field::Size`, start and end content or icons, `invalid`, `valid`, `mono`, a clear
   button), `TextArea` (growing up to `max_rows`, `mono`, `invalid`) and `NumberField` (`iro_ui::number_field::Size`,

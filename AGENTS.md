@@ -10,7 +10,7 @@ library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps 
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
 the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
-under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R6 are done; R7 to R9 build the rest. No app uses
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R7 are done; R8 and R9 build the rest. No app uses
 either yet.
 
 ## Commands
