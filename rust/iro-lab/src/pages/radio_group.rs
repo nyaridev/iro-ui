@@ -1,11 +1,11 @@
-//! The RadioGroup page: down with descriptions and an option turned off, and across, as on the web Lab (whose second
-//! group sits in a Field; the Rust library has none yet, so it's named for screen readers only).
+//! The RadioGroup page: down with descriptions and an option turned off, and across in a Field, as on the web Lab. The
+//! Field's label doesn't name the group, so it keeps its own name too.
 
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::{AnyElement, App, Entity, SharedString, Window};
 use iro_ui::radio_group::Orientation;
-use iro_ui::{RadioGroup, RadioOption};
+use iro_ui::{Field, RadioGroup, RadioOption};
 
 use super::kit::{heading, kept, stack};
 
@@ -42,16 +42,18 @@ pub fn render(window: &mut Window, cx: &mut App) -> AnyElement {
                         .disabled(true),
                 ]),
         )
-        .child(heading("Across", cx))
+        .child(heading("Across, in a Field", cx))
         .child(
-            bound("notify", &notify, cx)
-                .accessibility_label("Notify me")
-                .orientation(Orientation::Horizontal)
-                .options([
-                    RadioOption::new("all", "Everything"),
-                    RadioOption::new("mentions", "Mentions"),
-                    RadioOption::new("none", "Nothing"),
-                ]),
+            Field::new("Notify me").child(
+                bound("notify", &notify, cx)
+                    .accessibility_label("Notify me")
+                    .orientation(Orientation::Horizontal)
+                    .options([
+                        RadioOption::new("all", "Everything"),
+                        RadioOption::new("mentions", "Mentions"),
+                        RadioOption::new("none", "Nothing"),
+                    ]),
+            ),
         )
         .into_any_element()
 }

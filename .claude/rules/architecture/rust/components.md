@@ -46,6 +46,13 @@ paths:
 - Stateful parts (an input's text, an open menu) live in the app's entity, passed in; the component stays
   `RenderOnce` where gpui-base allows it.
 
+- A text control (TextField, TextArea, NumberField) draws the app's state entity itself inside gpui-base's
+  `InputBase` frame, linked with `semantic_owner`; gpui-base's `Input` and `Textarea` wrappers add their own name to
+  the element path and break that link. `shared::field_box` draws the box and `shared::project` gives the editor
+  its colors, name and the component's `disabled` every frame. The state keeps the text, placeholder, read-only,
+  range and step. A state setter that always redraws (`set_auto_grow`, `set_rows`) is applied only when it changes.
+- `Field` only lays out a label, a hint or error and its control: the app names the control and sets its `invalid`.
+
 ## Promises (ADR-0026)
 
 - Targets at least 24 × 24 px; focus shows the style's ring; everything works from the keyboard.

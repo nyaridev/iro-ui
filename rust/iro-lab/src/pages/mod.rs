@@ -9,11 +9,13 @@ mod checkbox;
 mod chip;
 mod divider;
 mod empty_state;
+mod field;
 mod icon_button;
 mod icons;
 mod kbd;
 mod kit;
 mod notice;
+mod number_field;
 mod panel;
 mod radio_group;
 mod section_title;
@@ -21,6 +23,8 @@ mod segmented;
 mod slider;
 mod spinner;
 mod switch;
+mod text_area;
+mod text_field;
 mod tokens;
 mod tooltip;
 
@@ -109,5 +113,21 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Slider",
         render: slider::render,
+    },
+    Page {
+        name: "Field",
+        render: field::render,
+    },
+    Page {
+        name: "NumberField",
+        render: number_field::render,
+    },
+    Page {
+        name: "TextArea",
+        render: text_area::render,
+    },
+    Page {
+        name: "TextField",
+        render: text_field::render,
     },
 ];

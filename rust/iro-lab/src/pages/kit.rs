@@ -1,10 +1,13 @@
 //! The web Lab's page helpers (`lab/kit.css`): a stack of rows, a wrapping row, a section heading and a quiet hint
-//! line; and `kept`, the state a web page's uncontrolled control (`defaultChecked`) keeps by itself.
+//! line; `kept`, the state a web page's uncontrolled control (`defaultChecked`) keeps by itself, and `input`, `area`
+//! and `number`, a text field's, a text area's and a number field's.
 
 // ── Dependencies ──────────────────────────
 use iro_ui::IroExt;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::{App, Div, ElementId, Entity, FontWeight, SharedString, Window, div, px};
+use iro_ui::text_area::TextareaState;
+use iro_ui::text_field::InputState;
 
 // ── Constants ─────────────────────────────
 /// `.lab-stack` and `.lab-row`'s gap.
@@ -54,4 +57,57 @@ pub fn kept<T: 'static>(
     cx: &mut App,
 ) -> Entity<T> {
     window.use_keyed_state(key, cx, |_, _| initial)
+}
+
+/// A text field's state kept under `key`, showing `placeholder` when empty and starting with `value`.
+pub fn input(
+    key: impl Into<ElementId>,
+    placeholder: &'static str,
+    value: &'static str,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<InputState> {
+    window.use_keyed_state(key, cx, |window, cx| {
+        InputState::new(window, cx)
+            .placeholder(placeholder)
+            .default_value(value)
+    })
+}
+
+/// A text area's state kept under `key`, showing `placeholder` when empty and starting with `value`.
+pub fn area(
+    key: impl Into<ElementId>,
+    placeholder: &'static str,
+    value: &'static str,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<TextareaState> {
+    window.use_keyed_state(key, cx, |window, cx| {
+        TextareaState::new(window, cx)
+            .placeholder(placeholder)
+            .default_value(value)
+    })
+}
+
+/// A number field's state kept under `key`: `value`, from `min` to `max` in `step`s (`None` for no limit).
+pub fn number(
+    key: impl Into<ElementId>,
+    value: f64,
+    (min, max, step): (Option<f64>, Option<f64>, f64),
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<InputState> {
+    window.use_keyed_state(key, cx, |window, cx| {
+        let state = InputState::new(window, cx)
+            .default_value(value.to_string())
+            .step(step);
+        let state = match min {
+            Some(min) => state.min(min),
+            None => state,
+        };
+        match max {
+            Some(max) => state.max(max),
+            None => state,
+        }
+    })
 }
