@@ -1,8 +1,10 @@
-//! The Lab window's root: draws one page. The sidebar and look pickers arrive with the tokens (R2).
+//! The Lab window's root: draws one page in the app's look. The sidebar and look pickers arrive with the first
+//! controls they're built from (R4).
 
 // ── Dependencies ──────────────────────────
+use iro_ui::IroExt;
 use iro_ui::gpui::prelude::*;
-use iro_ui::gpui::{Context, IntoElement, Render, Window, div, px, rgb};
+use iro_ui::gpui::{Context, IntoElement, Render, Window, div, px};
 
 use crate::pages::Page;
 
@@ -15,13 +17,13 @@ pub struct Lab {
 // ── Public API ────────────────────────────
 impl Render for Lab {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // shortcut: plain colors until R2 brings the tokens.
+        let tokens = cx.tokens();
         div()
             .size_full()
             .p(px(24.))
-            .bg(rgb(0xffffff))
-            .text_color(rgb(0x15181c))
-            .text_size(px(14.))
+            .bg(tokens.bg)
+            .text_color(tokens.fg)
+            .text_size(tokens.text_base)
             .child((self.page.render)(window, cx))
     }
 }

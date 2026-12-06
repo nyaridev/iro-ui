@@ -10,7 +10,7 @@ library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps 
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
 the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
-under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 and R1 are done; R2 to R9 build it. No app uses
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 and R1 are done, R2 waits for its fonts, and R3 to R9 build the rest. No app uses
 either yet.
 
 ## Commands
@@ -28,6 +28,7 @@ The web library's commands run from `web/`:
 | `pnpm check:ui:browsers` | The same in Firefox and WebKit |
 | `pnpm check` | **typecheck + Biome + Vitest + size and CSS checks. Run before you finish** |
 | `pnpm typecheck` / `lint` / `format` / `test` / `check:size` / `check:css` | Individually |
+| `pnpm export:design` | Every token in every look, read in Chromium, to `../rust/iro-ui/design/tokens.json` (ADR-0025); after any value changes in `src/styles/` |
 
 The Rust library's run from `rust/`, on the Rust pinned in `rust/rust-toolchain.toml` (1.100.1):
 
@@ -35,7 +36,7 @@ The Rust library's run from `rust/`, on the Rust pinned in `rust/rust-toolchain.
 |---|---|
 | `pwsh -NoProfile -File check.ps1` | **fmt, clippy, every test and the size limit in one run: the failures, then one summary line. Run before you finish** |
 | `cargo run -p iro-lab` | The Rust Design Lab in a window |
-| `cargo run -p iro-lab --features capture -- --capture target/captures` | Every Lab page to a PNG, without showing a window |
+| `cargo run -p iro-lab --features capture -- --capture target/captures` | Every Lab page in each style to `<page>-<style>.png`, without showing a window |
 
 ## Layout
 
@@ -86,7 +87,7 @@ The web library, from `web/`. `dist/` is tracked and rebuilt only for a release 
 
 1. Move the `## Unreleased` lines in `web/CHANGELOG.md` under `## X.Y.Z (date)` and set `version` in `package.json`
    (semver on the public surface: `web/modules.md` → Public surface).
-2. `pnpm build`, `pnpm check`, `pnpm test:visual`; once the Rust library exists, `pnpm export:design` (ADR-0025).
+2. `pnpm build`, `pnpm check`, `pnpm test:visual`, `pnpm export:design` (ADR-0025).
 3. Commit `Release vX.Y.Z` with the new `dist/`, then tag `vX.Y.Z`.
 4. Pushing the commit and the tag waits for Nari's yes.
 

@@ -16,3 +16,4 @@ gpui-kit = { version = "=0.12.0", default-features = false, features = ["gpui-pr
 anyhow = "1"
 image = { version = "0.25", default-features = false, features = ["png"] }
 iro-ui = { path = "iro-ui" }
+serde_json = "1"

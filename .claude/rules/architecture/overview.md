@@ -18,8 +18,6 @@ drawn natively on GPUI. Read `docs/adr/README.md` first; the reasons are in `doc
 
 ## One design, two libraries
 
-From R2, when the export exists:
-
 - A value (color, size, shadow, timing) changes only in `web/src/styles/`. Then run `pnpm export:design` and commit
   the new `rust/iro-ui/design/` with it. Never edit `rust/iro-ui/design/` by hand.
 - A new token, style, theme or accent lands in the web library first (`web/styles.md`); the export carries it to

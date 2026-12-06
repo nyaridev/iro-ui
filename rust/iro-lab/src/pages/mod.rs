@@ -3,7 +3,7 @@
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::{AnyElement, App, Window};
 
-mod welcome;
+mod tokens;
 
 // ── Types ─────────────────────────────────
 /// One Lab page: its name and how it draws.
@@ -15,6 +15,6 @@ pub struct Page {
 // ── Public API ────────────────────────────
 /// Every page, in order.
 pub const PAGES: &[Page] = &[Page {
-    name: "Welcome",
-    render: welcome::render,
+    name: "Tokens",
+    render: tokens::render,
 }];

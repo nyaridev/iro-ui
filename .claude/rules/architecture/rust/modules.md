@@ -13,9 +13,9 @@ which are exported from the web CSS (ADR-0025). Paths below are inside `rust/`.
 | Module | May depend on |
 |---|---|
 | `iro-ui/design/` | nothing: exported data (`tokens.json`, `icons/`), never edited by hand |
-| `iro-ui/build.rs` | `design/tokens.json` (it writes the `Tokens` struct) |
-| `iro-ui/src/tokens/` | the generated `Tokens`; gpui's color and length types |
-| `iro-ui/src/root/` | `tokens/`; gpui-base's init and theme: the `Iro` global (style, theme, accent, motion, contrast) |
+| `iro-ui/build.rs` | `design/tokens.json`, `serde_json` (it checks the file and writes the `Tokens` struct) |
+| `iro-ui/src/tokens/` | the generated `Tokens`; gpui's color and length types; `serde_json` to read the embedded `design/tokens.json` |
+| `iro-ui/src/root/` | `tokens/`; gpui-base's init and reduced-motion setting: `init`, the `Iro` global (style, theme, accent, motion, contrast), `set_look`, `cx.tokens()` |
 | `iro-ui/src/icons/` | `design/icons/`, gpui's `svg()` and asset source |
 | `iro-ui/src/fonts/` | the TTF files beside it |
 | `iro-ui/src/components/<name>.rs` | gpui-base controls, `root/`, `icons/`, `components/shared/`, another component's file |

@@ -154,7 +154,7 @@ The Rust library is its own track (ADR-0024):
 |---|---|---|
 | R0 | GPUI spike: builds here, hidden capture, gpui-base input and semantics, AccessKit in the pin | done |
 | R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
-| R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | planned |
+| R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | in progress |
 | R3 | Icons: both drawings, `Icon`, an Icons page | planned |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
@@ -864,6 +864,30 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R2: Tokens
+
+- [x] 1. `pnpm export:design` in `web/`: 388 tokens in 140 looks, plus each style's `smooth` and `reduced` motion
+  modes, to `rust/iro-ui/design/tokens.json` in about 4 s; two runs give the same bytes.
+- [x] 2. `build.rs` writes `Tokens` (one field per contract token, its description as the doc) and fails on a
+  missing or unknown name or kind; `src/tokens/` reads each kind into gpui types.
+- [x] 3. The `Iro` global: `Look` (style, theme, accent, `Motion`, `Contrast`), `set_look`, `cx.tokens()`, and
+  gpui-base's reduced motion set to match. A test walks every look in every motion mode.
+- [x] 4. The Lab draws from the tokens; a Tokens page; captures of every page in each style.
+- [ ] 5. Fonts: Geist, Geist Mono, JetBrains Mono, Nunito Sans and Cinzel (OFL, variable TTF) in
+  `iro-ui/src/fonts/`, registered by `init`, and the Tokens page in the styles' own fonts.
+- [ ] 6. Done checks, with the fonts.
+
+Found on the way:
+
+- Font-relative lengths (`1.15em`, `calc(1.6em + 2px)`) are read at two font sizes and kept as `px` plus `em`
+  (`EmLength`); the rest of the export freezes nothing relative.
+- `motion="off"` sets the same tokens as `reduced` and also kills transitions in CSS; Rust reads `Motion::Off`
+  in code.
+- Easings come out structured (`Bezier`, `Linear` stops), so no CSS parsing in Rust.
+- gpui quits when its last window closes, so the capture keeps one hidden window and swaps the page and look in
+  it.
+- Left as text for now: the one gradient (`scrollbar-grab`) and layout keywords (`auto`, grid templates).
 
 ### R1: Scaffold
 
