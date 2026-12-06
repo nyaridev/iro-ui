@@ -3,14 +3,33 @@
 
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::prelude::*;
-use iro_ui::gpui::{AnyElement, App, Div, Rgba, Window, div, px};
-use iro_ui::{Easing, IroExt, Measure, Paint, Token, TokenValue, Tokens};
+use iro_ui::gpui::{AnyElement, App, Div, FontWeight, Rgba, SharedString, Window, div, px};
+use iro_ui::{Easing, Fonts, IroExt, Measure, Paint, Token, TokenValue, Tokens};
 
 // ── Constants ─────────────────────────────
 const FIGURE_WIDTH: f32 = 150.;
 const SAMPLE_HEIGHT: f32 = 48.;
 
 // ── Private helpers ───────────────────────
+/// The family a font token picks, in the weights the styles use (400, 500, 600): they show the weight axis works.
+fn font_sample(token: &Token, fonts: &Fonts, tokens: &Tokens) -> Option<Div> {
+    let family: &SharedString = match token.name {
+        "font-ui" => &fonts.ui,
+        "font-mono" => &fonts.mono,
+        "font-display" => &fonts.display,
+        _ => return None,
+    };
+    let weight = |weight: f32| div().font_weight(FontWeight(weight)).child("Ag");
+    Some(
+        div()
+            .flex()
+            .gap(px(8.))
+            .font_family(family.clone())
+            .text_size(tokens.text_lg)
+            .children([400., 500., 600.].map(weight)),
+    )
+}
+
 fn hex(color: iro_ui::gpui::Hsla) -> String {
     let Rgba { r, g, b, a } = color.into();
     let byte = |channel: f32| (channel * 255.).round() as u8;
@@ -54,7 +73,10 @@ fn describe(value: &TokenValue) -> String {
 }
 
 /// A picture of the value, when it has one: a swatch, a corner, a shadow, a bar.
-fn sample(token: &Token, tokens: &Tokens) -> Option<Div> {
+fn sample(token: &Token, fonts: &Fonts, tokens: &Tokens) -> Option<Div> {
+    if let Some(sample) = font_sample(token, fonts, tokens) {
+        return Some(sample);
+    }
     let tile = || {
         div()
             .w_full()
@@ -87,20 +109,26 @@ fn sample(token: &Token, tokens: &Tokens) -> Option<Div> {
     }
 }
 
-fn figure(token: &Token, tokens: &Tokens) -> Div {
+fn figure(token: &Token, fonts: &Fonts, tokens: &Tokens) -> Div {
     div()
         .w(px(FIGURE_WIDTH))
         .flex()
         .flex_col()
         .gap(px(4.))
-        .children(sample(token, tokens).map(|sample| {
+        .children(sample(token, fonts, tokens).map(|sample| {
             div()
                 .h(px(SAMPLE_HEIGHT))
                 .flex()
                 .items_center()
                 .child(sample)
         }))
-        .child(div().text_color(tokens.fg).truncate().child(token.name))
+        .child(
+            div()
+                .font_family(fonts.mono.clone())
+                .text_color(tokens.fg)
+                .truncate()
+                .child(token.name),
+        )
         .child(
             div()
                 .text_color(tokens.fg_3)
@@ -120,6 +148,7 @@ fn figure(token: &Token, tokens: &Tokens) -> Div {
 /// Draws the page.
 pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
     let tokens = cx.tokens();
+    let fonts = cx.iro().fonts();
     let each = tokens.each();
     let mut groups: Vec<&str> = each.iter().map(|token| token.group).collect();
     groups.dedup();
@@ -137,7 +166,12 @@ pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(16.))
-        .child(div().text_size(tokens.text_2xl).child("Tokens"))
+        .child(
+            div()
+                .font_family(fonts.display.clone())
+                .text_size(tokens.text_2xl)
+                .child("Tokens"),
+        )
         .child(div().text_color(tokens.fg_2).child(caption))
         .children(groups.into_iter().map(|group| {
             div()
@@ -154,7 +188,7 @@ pub fn render(_: &mut Window, cx: &mut App) -> AnyElement {
                     div().flex().flex_wrap().gap(px(16.)).children(
                         each.iter()
                             .filter(|token| token.group == group)
-                            .map(|token| figure(token, tokens)),
+                            .map(|token| figure(token, fonts, tokens)),
                     ),
                 )
         }))

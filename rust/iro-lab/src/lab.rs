@@ -24,6 +24,7 @@ impl Render for Lab {
             .bg(tokens.bg)
             .text_color(tokens.fg)
             .text_size(tokens.text_base)
+            .font_family(cx.iro().fonts().ui.clone())
             .child((self.page.render)(window, cx))
     }
 }

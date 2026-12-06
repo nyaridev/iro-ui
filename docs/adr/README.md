@@ -92,9 +92,10 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0021](0021-the-prompt-editor-runs-on-codemirror.md) | The prompt editor runs on CodeMirror, in its own entry | Accepted |
 | [0022](0022-kon-keeps-its-promises-in-high-contrast.md) | kon keeps ADR-0014's contrast promises in high contrast | Accepted |
 | [0023](0023-one-repo-two-libraries.md) | One repo, two libraries: `web/` and `rust/` | Accepted |
-| [0024](0024-rust-on-gpui-base.md) | The Rust library draws on gpui-base, with gpui pinned through gpui-kit | Accepted |
-| [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted |
+| [0024](0024-rust-on-gpui-base.md) | The Rust library draws on gpui-base, with gpui pinned through gpui-kit | Accepted (one dependency more: ADR-0027) |
+| [0025](0025-the-design-is-exported-from-web.md) | The design is exported from the web library | Accepted (what Rust reads, and the fonts folder: ADR-0027) |
 | [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
+| [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
 
 ## Milestones
 
@@ -154,7 +155,7 @@ The Rust library is its own track (ADR-0024):
 |---|---|---|
 | R0 | GPUI spike: builds here, hidden capture, gpui-base input and semantics, AccessKit in the pin | done |
 | R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
-| R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | in progress |
+| R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | done |
 | R3 | Icons: both drawings, `Icon`, an Icons page | planned |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
@@ -874,9 +875,10 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 3. The `Iro` global: `Look` (style, theme, accent, `Motion`, `Contrast`), `set_look`, `cx.tokens()`, and
   gpui-base's reduced motion set to match. A test walks every look in every motion mode.
 - [x] 4. The Lab draws from the tokens; a Tokens page; captures of every page in each style.
-- [ ] 5. Fonts: Geist, Geist Mono, JetBrains Mono, Nunito Sans and Cinzel (OFL, variable TTF) in
-  `iro-ui/src/fonts/`, registered by `init`, and the Tokens page in the styles' own fonts.
-- [ ] 6. Done checks, with the fonts.
+- [x] 5. Fonts: Geist, Geist Mono, JetBrains Mono, Nunito Sans and Cinzel (OFL, upright variable TTF, 1.2 MB) in
+  `iro-ui/src/fonts/`, registered by `init`; `Fonts` picks each look's families; the Lab draws in them, with
+  400, 500 and 600 shown for each font token.
+- [x] 6. Done checks: `check.ps1` and `pnpm check` pass; captures of the Tokens page in each style; ADR-0027.
 
 Found on the way:
 
@@ -890,6 +892,8 @@ Found on the way:
 - gpui quits when its last window closes, so the capture keeps one hidden window and swaps the page and look in
   it.
 - Left as text for now: the one gradient (`scrollbar-grab`) and layout keywords (`auto`, grid templates).
+- DirectWrite names Nunito Sans (width axis) "Nunito Sans Normal"; the variable fonts' weights draw correctly.
+  Geist sans is only reached where Segoe UI is missing, so it isn't checked on Windows.
 
 ### R1: Scaffold
 

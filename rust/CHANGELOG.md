@@ -11,4 +11,6 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   `Tokens::each` lists them with their contract entries.
 - Looks: `Look`, `Motion`, `Contrast`, `set_look`, the `Iro` global and `cx.tokens()` (through `IroExt`);
   `styles()` lists each style's themes and accents. `init` starts in kami.
+- Fonts: Geist, Geist Mono, JetBrains Mono, Nunito Sans and Cinzel are built in and registered by `init`;
+  `cx.iro().fonts()` gives the look's families (`Fonts`: `ui`, `mono`, `display`) (ADR-0027).
 - The Lab's Tokens page, captured in each style.

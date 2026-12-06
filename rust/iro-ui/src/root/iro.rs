@@ -5,6 +5,7 @@ use gpui_kit::base::{ReduceMotionPreference, set_reduce_motion_preference};
 use gpui_kit::{App, Global};
 
 use super::look::{Contrast, Look, Motion, UnknownLook};
+use crate::fonts::{self, Fonts};
 use crate::tokens::{Tokens, resolve, styles};
 
 // ── Types ─────────────────────────────────
@@ -15,6 +16,7 @@ pub struct Iro {
     moving: Tokens,
     /// The tokens under reduced motion.
     still: Tokens,
+    fonts: Fonts,
 }
 
 impl Global for Iro {}
@@ -59,6 +61,11 @@ impl Iro {
     pub fn look(&self) -> &Look {
         &self.look
     }
+
+    /// The look's font families.
+    pub fn fonts(&self) -> &Fonts {
+        &self.fonts
+    }
 }
 
 impl IroExt for App {
@@ -79,6 +86,7 @@ impl IroExt for App {
 /// Sets up iro-ui and the gpui-base behavior under it, in the default look. Call once, before opening a window.
 pub fn init(cx: &mut App) {
     gpui_kit::base::init(cx);
+    fonts::register(cx);
     set_look(Look::default(), cx).expect("the design's first style resolves");
 }
 
@@ -109,9 +117,17 @@ pub fn set_look(look: Look, cx: &mut App) -> Result<(), UnknownLook> {
         Motion::Smooth => (Some("smooth"), ReduceMotionPreference::Allow),
         Motion::Reduced | Motion::Off => (Some("reduced"), ReduceMotionPreference::Reduce),
     };
+    let moving = resolve(style.name, &key, moving);
+    let installed = cx.text_system().all_font_names();
+    let fonts = Fonts {
+        ui: fonts::pick_family(&moving.font_ui, &installed),
+        mono: fonts::pick_family(&moving.font_mono, &installed),
+        display: fonts::pick_family(&moving.font_display, &installed),
+    };
     cx.set_global(Iro {
-        moving: resolve(style.name, &key, moving),
+        moving,
         still: resolve(style.name, &key, Some("reduced")),
+        fonts,
         look: Look {
             theme: Some(theme.into()),
             accent: Some(accent.into()),

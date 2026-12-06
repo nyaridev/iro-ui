@@ -1,6 +1,6 @@
 # ADR-0024: The Rust library draws on gpui-base, with gpui pinned through gpui-kit
 
-**Status:** Accepted
+**Status:** Accepted (one dependency more: ADR-0027)
 **Date:** 2026-12-06
 
 ## Context
