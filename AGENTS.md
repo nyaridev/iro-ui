@@ -44,7 +44,7 @@ The Rust library's run from `rust/`, on the Rust pinned in `rust/rust-toolchain.
 |---|---|
 | `web/` | The React library; every path below is inside it |
 | `rust/` | The Rust library (ADR-0024): `iro-ui/` the crate, `iro-lab/` its Lab, `check.ps1`, `rust-toolchain.toml` |
-| `docs/` | `adopting-web.md`; `adr/`, the decisions and the tracker for both libraries |
+| `docs/` | `adopting-web.md`, `adopting-rust.md`; `adr/`, the decisions and the tracker for both libraries |
 | `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`) |
 | `src/index.ts` | The public API, the only entry apps import |
 | `src/styles/<style>/` | One style's values, themes, accents, fonts (`kami/`, `sumi/`, `kon/`) |
@@ -91,7 +91,13 @@ The web library, from `web/`. `dist/` is tracked and rebuilt only for a release 
 3. Commit `Release vX.Y.Z` with the new `dist/`, then tag `vX.Y.Z`.
 4. Pushing the commit and the tag waits for Nari's yes.
 
-The Rust library tags `rust-v*` from `rust/CHANGELOG.md`; its steps arrive with R9.
+The Rust library, from `rust/`. Apps build it from the tag (ADR-0033), so nothing is built ahead:
+
+1. Move the `## Unreleased` lines in `rust/CHANGELOG.md` under `## X.Y.Z (date)`, set `version` in `Cargo.toml`'s
+   `[workspace.package]` (semver: `rust/modules.md` → Public surface) and the tag in `docs/adopting-rust.md`.
+2. `pwsh -NoProfile -File check.ps1`, and the Lab captures compared with the web Lab's.
+3. Commit `Release rust-vX.Y.Z`, then tag `rust-vX.Y.Z`.
+4. Pushing the commit and the tag waits for Nari's yes.
 
 ## Rules
 

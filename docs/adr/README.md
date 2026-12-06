@@ -100,7 +100,8 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
 | [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
 | [0031](0031-rust-slider-typed-value.md) | iro-ui keeps the Rust Slider's typed value in step | Accepted |
-| [0032](0032-rust-overlays-glue.md) | iro-ui adds what gpui-base's overlays leave out | Proposed |
+| [0032](0032-rust-overlays-glue.md) | iro-ui adds what gpui-base's overlays leave out | Accepted |
+| [0033](0033-rust-installs-from-a-tag.md) | Rust apps install iro-ui from a `rust-v*` tag | Proposed |
 
 ## Milestones
 
@@ -167,7 +168,7 @@ The Rust library is its own track (ADR-0024):
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
 | R7 | Text fields: TextField, TextArea, NumberField | done |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | done |
-| R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | planned |
+| R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | in progress |
 
 ### M5: v1.0
 
@@ -870,6 +871,22 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R9: First release
+
+- [x] 1. How apps install it: a git dependency on a `rust-v*` tag, Rust 1.100 or newer, not on crates.io
+  (ADR-0033).
+- [x] 2. `docs/adopting-rust.md`: install, a new app (assets, `init`, `Root`, the page from the tokens, a
+  `Toaster`, text in the app), switching looks, motion and contrast, icons, what's here, an existing GPUI app,
+  updating. Its code builds in a fresh app that installs iro-ui from git, with its own lock and toolchain.
+- [x] 3. The Rust release steps in `AGENTS.md` → Releasing.
+- [ ] 4. `rust/CHANGELOG.md` under `## 0.1.0`, the README and `.workstation` say released, tag `rust-v0.1.0`.
+
+Found on the way:
+
+- Cargo finds `rust/iro-ui/` in the repo by itself, and the `*.workspace = true` fields, `build.rs`'s design export
+  and the fonts all resolve from the checkout. A fresh lock builds gpui-kit 0.12.0 as the workspace's does.
+- The guide's example is checked by hand in a scratch app, not by `check.ps1`.
 
 ### R8: Overlays
 
