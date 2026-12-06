@@ -98,6 +98,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
+| [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Proposed |
 
 ## Milestones
 
@@ -161,7 +162,7 @@ The Rust library is its own track (ADR-0024):
 | R3 | Icons: both drawings, `Icon`, an Icons page | done |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | done |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | done |
-| R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
+| R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
 | R7 | Text fields: TextField, TextArea, NumberField | planned |
 | R8 | Overlays: Popover, Menu, Select, Dialog, Toast | planned |
 | R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | planned |
@@ -867,6 +868,36 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R6: Toggles
+
+- [x] 1. `Checkbox` (a label and description that click it too, `indeterminate`) and `Switch`
+  (`iro_ui::switch::{Size, Tone}`) over gpui-base's, each the whole row so the text clicks it; `on_change` sends
+  the next value.
+- [x] 2. `RadioGroup` (`RadioOption`, `iro_ui::radio_group::Orientation`) and `Segmented` (`SegmentedOption`,
+  `iro_ui::segmented::Size`, `full`, icon-only options named and tipped by their `title`) over gpui-base's
+  RadioGroup: one tab stop, arrows move the pick, values are `SharedString`s.
+- [x] 3. `Slider` (`iro_ui::slider::{Size, Tone}`, a label row with the value, `format`, `unit`, `marks`,
+  `reset_value`) over the app's `SliderState`, re-exported with `SliderEvent` and `SliderValue` from
+  `iro_ui::slider`; the double-click reset is iro-ui's (ADR-0030, proposed).
+- [x] 4. The Lab: a page for each of the five with the web page's rows (a `heading` helper for the web's `h3`),
+  captured in each style beside the web Lab.
+- [x] 5. Tests: role, name and state of checkboxes, switches, radios and segments, clicks sending the next value,
+  disabled ones ignoring them, the slider's name and width, its value text.
+
+Found on the way:
+
+- gpui-base's RadioGroup collects every `Radio` drawn inside it during layout, so an option can be a whole row.
+- gpui-base maps the pointer through `SliderIndicator`'s bounds, so in iro-ui that is the whole 4 px bar; the fill
+  and thumb sit inside it at the state's `percentage()`, which keeps a mapping the app set.
+- GPUI's spread shadow keeps its element's corners, so the thumb's 3 px ring is a round box behind it.
+- On the web a hovered label lights a checked box's edge too (the label rule outranks the checked one); Rust does
+  the same.
+- The disabled look (`opacity: 0.45`) is one constant in `components/shared/` for the four toggles.
+- Not yet: the knob, thumb and pop motions (GPUI can't move or scale an element by a transform, so they jump), the
+  thumb growing under the pointer (kon's `thumb-grow`), the value's fixed `7ch` width, typing a value and `field`
+  (NumberField, R7), `SliderDefaults`, and RadioGroup inside a Field (R7). The Lab's sliders that share a value
+  follow each other through their states, since one `SliderState` can't drive two sliders.
 
 ### R5: Surfaces and feedback
 

@@ -24,5 +24,10 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   (`iro_ui::tooltip::Side`); `init` gives every gpui-base `Root` a tooltip layer.
 - `Button::loading` and `IconButton::loading`; IconButton shows its label as a tooltip (`tooltip(false)` turns it
   off) with an optional `shortcut`.
+- `Checkbox`, `Switch` (`iro_ui::switch::{Size, Tone}`), `RadioGroup` with `RadioOption`
+  (`iro_ui::radio_group::Orientation`), `Segmented` with `SegmentedOption` (`iro_ui::segmented::Size`) and `Slider`
+  (`iro_ui::slider::{Size, Tone}`, over the app's `SliderState`; `SliderState`, `SliderEvent` and `SliderValue` are
+  re-exported from `iro_ui::slider`), with `reset_value` on a double-click (ADR-0030).
 - The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
-  Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState and Tooltip, captured in each style.
+  Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState, Tooltip, Checkbox, Switch,
+  RadioGroup, Segmented and Slider, captured in each style.

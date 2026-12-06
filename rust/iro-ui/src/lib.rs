@@ -8,9 +8,10 @@ mod root;
 mod tokens;
 
 pub use components::{
-    Badge, Button, Chip, Divider, EmptyState, Icon, IconButton, Kbd, Notice, Panel, SectionTitle,
-    Spinner, Tooltip, badge, button, chip, divider, empty_state, icon_button, notice, panel,
-    tooltip,
+    Badge, Button, Checkbox, Chip, Divider, EmptyState, Icon, IconButton, Kbd, Notice, Panel,
+    RadioGroup, RadioOption, SectionTitle, Segmented, SegmentedOption, Slider, Spinner, Switch,
+    Tooltip, badge, button, chip, divider, empty_state, icon_button, notice, panel, radio_group,
+    segmented, slider, switch, tooltip,
 };
 pub use fonts::Fonts;
 /// The GPUI this library is built on. Apps take GPUI from here, so they never mix two versions.

@@ -5,6 +5,7 @@ use iro_ui::gpui::{AnyElement, App, Window};
 
 mod badge;
 mod button;
+mod checkbox;
 mod chip;
 mod divider;
 mod empty_state;
@@ -14,8 +15,12 @@ mod kbd;
 mod kit;
 mod notice;
 mod panel;
+mod radio_group;
 mod section_title;
+mod segmented;
+mod slider;
 mod spinner;
+mod switch;
 mod tokens;
 mod tooltip;
 
@@ -84,5 +89,25 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Tooltip",
         render: tooltip::render,
+    },
+    Page {
+        name: "Checkbox",
+        render: checkbox::render,
+    },
+    Page {
+        name: "Switch",
+        render: switch::render,
+    },
+    Page {
+        name: "RadioGroup",
+        render: radio_group::render,
+    },
+    Page {
+        name: "Segmented",
+        render: segmented::render,
+    },
+    Page {
+        name: "Slider",
+        render: slider::render,
     },
 ];

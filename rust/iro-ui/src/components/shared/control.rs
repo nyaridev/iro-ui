@@ -15,6 +15,8 @@ use crate::root::IroExt;
 // ── Constants ─────────────────────────────
 /// The hover group a control's icons follow (`Icon::group_hover_color`).
 pub(crate) const GROUP: &str = "iro-control";
+/// How faded a disabled toggle (checkbox, radio, switch, slider) is: `opacity: 0.45` in their CSS.
+pub(crate) const DISABLED_OPACITY: f32 = 0.45;
 
 // ── Types ─────────────────────────────────
 /// What a control runs on a click, Enter or Space.

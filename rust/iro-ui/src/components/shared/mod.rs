@@ -1,10 +1,12 @@
-//! Helpers the components share: the control every clickable part is built on, its colors, the keyboard focus ring and
-//! the color math CSS does with filters. Never exported.
+//! Helpers the components share: the control every clickable part is built on, its colors, the keyboard focus ring, the
+//! text beside a checkbox or radio, and the color math CSS does with filters. Never exported.
 
 mod color;
 mod control;
 mod focus;
+mod label;
 
 pub(crate) use color::{Colors, Space, mix};
-pub(crate) use control::{ClickHandler, GROUP, Look, control};
+pub(crate) use control::{ClickHandler, DISABLED_OPACITY, GROUP, Look, control};
 pub(crate) use focus::{focus_ring, keyboard_focus};
+pub(crate) use label::{box_drop, label_text};

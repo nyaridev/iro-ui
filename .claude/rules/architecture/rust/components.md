@@ -22,7 +22,8 @@ paths:
 
 ## Behavior
 
-- Behavior is gpui-base's. Hand-built behavior needs an ADR first, as on the web (ADR-0003).
+- Behavior is gpui-base's. Hand-built behavior needs an ADR first, as on the web (ADR-0003): so far the tooltip
+  trigger (ADR-0029) and the Slider's reset (ADR-0030).
 - A clickable part is `shared::control()`: gpui-base's Button with the colors, hover, edge, corners and keyboard
   focus ring. gpui-base drops its hover and active styles while disabled.
 - Variants and sizes are enums in the component's public module (`iro_ui::button::{Variant, Size}`); the component
@@ -34,6 +35,10 @@ paths:
   (`SectionTitle`, a labelled `Spinner`), or an `id` argument when it has none to use (`Notice`).
 - An absolute child sits where it would flow unless it has insets: pin overlays and measuring canvases with
   `.top_0().left_0()`.
+- A box with text beside it (Checkbox, Switch, a radio) is one gpui-base control holding both, so the text clicks
+  it; `shared::label_text` and `box_drop` draw the text and line the box up with its first line.
+- A pick-one group (RadioGroup, Segmented) is gpui-base's `RadioGroup` with a `Radio` per option; options are
+  `<Name>Option` builders and values are `SharedString`s.
 - Text a component shows is its children (`ParentElement`) where the web takes `children`; extra controls are
   `.action(..)`.
 - Stateful parts (an input's text, an open menu) live in the app's entity, passed in; the component stays
