@@ -5,7 +5,7 @@
 use iro_ui::button::{Size, Variant};
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::{App, Context, Div, FontWeight, IntoElement, Render, Window, div, px};
-use iro_ui::{Button, IroExt, Look, set_look, styles};
+use iro_ui::{Button, IroExt, Look, Toaster, set_look, styles};
 
 use crate::pages::{PAGES, Page};
 
@@ -142,5 +142,6 @@ impl Render for Lab {
                             .child(page),
                     ),
             )
+            .child(Toaster::new())
     }
 }

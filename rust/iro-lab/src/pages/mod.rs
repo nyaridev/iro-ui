@@ -30,6 +30,7 @@ mod spinner;
 mod switch;
 mod text_area;
 mod text_field;
+mod toaster;
 mod tokens;
 mod tooltip;
 
@@ -154,5 +155,9 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Dialog",
         render: dialog::render,
+    },
+    Page {
+        name: "Toaster",
+        render: toaster::render,
     },
 ];

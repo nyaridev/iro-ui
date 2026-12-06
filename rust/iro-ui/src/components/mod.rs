@@ -29,6 +29,7 @@ mod spinner;
 pub mod switch;
 pub mod text_area;
 pub mod text_field;
+pub mod toast;
 pub mod tooltip;
 
 pub use badge::Badge;
@@ -57,4 +58,5 @@ pub use spinner::Spinner;
 pub use switch::Switch;
 pub use text_area::TextArea;
 pub use text_field::TextField;
+pub use toast::{Toast, ToastId, Toaster, dismiss_toast, toast};
 pub use tooltip::Tooltip;

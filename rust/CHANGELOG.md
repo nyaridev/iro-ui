@@ -42,7 +42,10 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   filters by every word, options can have groups, icons and hints (ADR-0032).
 - `Dialog` (`iro_ui::dialog::Size`): a modal window the app opens, with a title and ×, a description, a body that
   scrolls, footer actions, `width` and `bare`, over gpui-base's Dialog; it moves focus in and back (ADR-0032).
+- Toasts: `toast(Toast, cx)` and `dismiss_toast`, drawn by a `Toaster` in each window (`iro_ui::toast::Tone`, an
+  action, a description, `timeout`); they close after 3.8 s (errors 7 s), wait while the pointer is on them, and
+  show four at a time, kept by gpui-base's ToastManager (ADR-0032).
 - The Lab: a sidebar of pages and style, theme and accent pickers; pages for Tokens, Icons, Button, IconButton,
   Badge, Chip, Spinner, Kbd, Divider, SectionTitle, Panel, Notice, EmptyState, Tooltip, Checkbox, Switch,
-  RadioGroup, Segmented, Slider, Field, NumberField, TextArea, TextField, Popover, Menu, ContextMenu, Select and
-  Dialog, captured in each style.
+  RadioGroup, Segmented, Slider, Field, NumberField, TextArea, TextField, Popover, Menu, ContextMenu, Select,
+  Dialog and Toaster, captured in each style.

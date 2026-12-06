@@ -4,16 +4,20 @@
 // ── Dependencies ──────────────────────────
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
 
 use iro_ui::gpui::base::Root;
 use iro_ui::gpui::prelude::*;
 use iro_ui::gpui::test::{TestQueryExt, TestWindowExt};
 use iro_ui::gpui::{
     self, Context, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent,
-    MouseUpEvent, Pixels, Point, Role, SharedString, TestAppContext, VisualTestContext, Window,
-    div, point, px,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, Role, SharedString, TestAppContext,
+    VisualTestContext, Window, div, point, px,
 };
-use iro_ui::{Button, ContextMenu, Dialog, Menu, MenuItem, Popover, Select, SelectOption};
+use iro_ui::{
+    Button, ContextMenu, Dialog, Menu, MenuItem, Popover, Select, SelectOption, Toast, Toaster,
+    toast,
+};
 
 // ── Private helpers ───────────────────────
 /// A press and release at `at`.
@@ -448,4 +452,88 @@ fn a_dialog_takes_focus_keeps_enter_and_gives_focus_back(cx: &mut TestAppContext
     press(point(px(2.), px(2.)), cx);
     frame(cx);
     assert_eq!(shown(cx), 0, "a press on the backdrop closes it");
+}
+
+// ── Toasts ────────────────────────────────
+struct Toasts {
+    retried: Rc<Cell<usize>>,
+}
+
+impl Render for Toasts {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let retried = self.retried.clone();
+        div()
+            .size_full()
+            .p_4()
+            .child(Button::new("save", "Save").on_click(|_, _, cx| {
+                toast(Toast::new("Saved").tone(iro_ui::toast::Tone::Success), cx);
+            }))
+            .child(Button::new("fail", "Fail").on_click(move |_, _, cx| {
+                let retried = retried.clone();
+                toast(
+                    Toast::new("Upload failed")
+                        .tone(iro_ui::toast::Tone::Danger)
+                        .action("Retry", move |_, _| retried.set(retried.get() + 1)),
+                    cx,
+                );
+            }))
+            .child(Toaster::new())
+    }
+}
+
+#[gpui::test]
+fn toasts_close_on_time_unless_hovered_and_run_their_action(cx: &mut TestAppContext) {
+    let retried = Rc::new(Cell::new(0));
+    let page_retried = retried.clone();
+    let cx = open(cx, move |_, _| Toasts {
+        retried: page_retried,
+    });
+    let shown = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window
+                .find_all_by_role(Role::Alert)
+                .iter()
+                .filter_map(|card| card.label().map(str::to_string))
+                .collect::<Vec<_>>()
+        })
+    };
+    let wait = |ms: u64, cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(Duration::from_millis(ms));
+        cx.run_until_parked();
+        cx.update(|window, cx| window.render_frame(cx));
+    };
+    let center = |label: &'static str, cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label(label).bounds().center()
+        })
+    };
+
+    press(center("Save", cx), cx);
+    assert_eq!(shown(cx), ["Saved"]);
+    wait(3000, cx);
+    assert_eq!(shown(cx), ["Saved"], "it stays 3.8 s");
+    wait(1200, cx);
+    assert!(shown(cx).is_empty(), "then closes on its own");
+
+    press(center("Fail", cx), cx);
+    let card = center("Upload failed", cx);
+    cx.simulate_event(MouseMoveEvent {
+        position: card,
+        pressed_button: None,
+        modifiers: Modifiers::default(),
+    });
+    wait(9000, cx);
+    assert_eq!(shown(cx), ["Upload failed"], "the pointer on it holds it");
+    press(center("Retry", cx), cx);
+    assert_eq!(retried.get(), 1, "its action runs");
+    press(center("Dismiss", cx), cx);
+    assert!(shown(cx).is_empty(), "the × closes it");
+
+    for _ in 0..6 {
+        press(center("Save", cx), cx);
+    }
+    assert_eq!(shown(cx).len(), 4, "four at a time");
 }

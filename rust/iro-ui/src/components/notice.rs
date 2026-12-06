@@ -64,10 +64,12 @@ impl Notice {
             mix(from, t.notice_edge_under, t.notice_edge, Space::Oklab),
         )
     }
+}
 
-    /// The tone's icon; an error shows the mark its style picks.
-    fn tone_icon(&self, t: &Tokens) -> IconName {
-        match self.tone {
+impl Tone {
+    /// The tone's icon; an error shows the mark its style picks. Toasts show the same.
+    pub(crate) fn icon(self, t: &Tokens) -> IconName {
+        match self {
             Tone::Info => IconName::Info,
             Tone::Success => IconName::CheckCircle,
             Tone::Warning => IconName::AlertTriangle,
@@ -133,7 +135,7 @@ impl RenderOnce for Notice {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.tokens();
         let (ink, fill, edge) = self.colors(t);
-        let icon = self.icon.unwrap_or_else(|| self.tone_icon(t));
+        let icon = self.icon.unwrap_or_else(|| self.tone.icon(t));
         let line = t.text_xs * t.notice_leading;
         let pad = &t.notice_pad;
         let body = div()
