@@ -97,7 +97,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
 | [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
-| [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Proposed |
+| [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
 
 ## Milestones
 
@@ -889,7 +889,7 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 Found on the way:
 
 - gpui-base has the tooltip's overlay, timing and placement but no trigger; iro-ui wires hover to it and reads
-  the trigger's bounds while painting (ADR-0029, proposed). IconButton attaches it to the button itself, so its
+  the trigger's bounds while painting (ADR-0029). IconButton attaches it to the button itself, so its
   tree and styles stay the same when it's disabled. It doesn't open on keyboard focus yet.
 - An absolute child without insets sits where it would flow, not at its parent's corner: the bounds the tooltip
   first read were one trigger lower.
@@ -898,6 +898,7 @@ Found on the way:
 - Not yet: letter spacing (SectionTitle's caps; GPUI's text has none), `text-wrap: balance` (EmptyState),
   Panel's landmark element, and a role for Divider (an id per divider would be needed). Notice's progress row
   waits for ProgressBar. The Lab's 960 px window wraps sumi's third empty state onto its own line.
+- Nari approved R5 with ADR-0029.
 
 ### R4: First controls
 

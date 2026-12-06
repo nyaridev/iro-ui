@@ -1,6 +1,6 @@
 # ADR-0029: iro-ui wires Rust tooltip triggers to gpui-base's overlay
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-06
 
 ## Context
