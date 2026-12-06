@@ -1,0 +1,310 @@
+[
+ {
+  "category": "Basics",
+  "icons": [
+   "check",
+   "close",
+   "grip",
+   "menu",
+   "minus",
+   "more-horizontal",
+   "more-vertical",
+   "plus"
+  ]
+ },
+ {
+  "category": "Arrows",
+  "icons": [
+   "arrow-down",
+   "arrow-left",
+   "arrow-right",
+   "arrow-up",
+   "arrow-up-circle",
+   "download",
+   "expand",
+   "external-link",
+   "log-in",
+   "log-out",
+   "shrink",
+   "swap-horizontal",
+   "swap-vertical",
+   "tray-in",
+   "tray-out",
+   "upload"
+  ]
+ },
+ {
+  "category": "Chevrons",
+  "icons": [
+   "caret-down",
+   "chevron-down",
+   "chevron-left",
+   "chevron-right",
+   "chevron-up",
+   "chevrons-left",
+   "chevrons-right",
+   "chevrons-up-down"
+  ]
+ },
+ {
+  "category": "History and order",
+  "icons": [
+   "history",
+   "redo",
+   "refresh",
+   "shuffle",
+   "sort-asc",
+   "sort-desc",
+   "undo"
+  ]
+ },
+ {
+  "category": "Status",
+  "icons": [
+   "alert-circle",
+   "alert-triangle",
+   "ban",
+   "bell",
+   "bell-off",
+   "check-circle",
+   "close-circle",
+   "help",
+   "info",
+   "loader",
+   "minus-circle",
+   "plus-circle"
+  ]
+ },
+ {
+  "category": "Marks",
+  "icons": [
+   "bolt",
+   "bookmark",
+   "crown",
+   "flag",
+   "gem",
+   "hash",
+   "heart",
+   "lightbulb",
+   "sparkle",
+   "star",
+   "tag",
+   "trophy",
+   "wand"
+  ]
+ },
+ {
+  "category": "Controls",
+  "icons": [
+   "eye",
+   "eye-off",
+   "filter",
+   "pin",
+   "power",
+   "search",
+   "settings",
+   "sliders",
+   "zoom-in",
+   "zoom-out"
+  ]
+ },
+ {
+  "category": "Security",
+  "icons": [
+   "key",
+   "lock",
+   "shield",
+   "shield-check",
+   "unlock"
+  ]
+ },
+ {
+  "category": "Files",
+  "icons": [
+   "book",
+   "clipboard",
+   "file",
+   "file-code",
+   "file-info",
+   "file-plus",
+   "file-text",
+   "paperclip"
+  ]
+ },
+ {
+  "category": "Folders and storage",
+  "icons": [
+   "archive",
+   "database",
+   "folder",
+   "folder-move",
+   "folder-open",
+   "folder-plus",
+   "folders",
+   "inbox"
+  ]
+ },
+ {
+  "category": "Editing",
+  "icons": [
+   "copy",
+   "duplicate",
+   "eraser",
+   "link",
+   "pencil",
+   "save",
+   "scissors",
+   "trash",
+   "trash-restore",
+   "unlink"
+  ]
+ },
+ {
+  "category": "Text and code",
+  "icons": [
+   "braces",
+   "bug",
+   "code",
+   "font",
+   "terminal",
+   "type"
+  ]
+ },
+ {
+  "category": "Media",
+  "icons": [
+   "audio-bars",
+   "camera",
+   "contrast",
+   "image",
+   "images",
+   "mic",
+   "palette",
+   "pause",
+   "pixel",
+   "play",
+   "skip-back",
+   "skip-forward",
+   "stop",
+   "volume",
+   "volume-off",
+   "wave"
+  ]
+ },
+ {
+  "category": "Layout",
+  "icons": [
+   "app-window",
+   "aspect-ratio",
+   "columns",
+   "compare",
+   "grid",
+   "layout-edit",
+   "list",
+   "mosaic",
+   "rows",
+   "scale-up",
+   "sidebar",
+   "table"
+  ]
+ },
+ {
+  "category": "Structure",
+  "icons": [
+   "branch",
+   "cube",
+   "flow",
+   "layers",
+   "puzzle",
+   "stack",
+   "stairs",
+   "target"
+  ]
+ },
+ {
+  "category": "People",
+  "icons": [
+   "face-scan",
+   "figure",
+   "signature",
+   "user",
+   "user-plus",
+   "users"
+  ]
+ },
+ {
+  "category": "Communication",
+  "icons": [
+   "broadcast",
+   "chat",
+   "mail",
+   "send",
+   "share",
+   "wifi",
+   "wifi-off"
+  ]
+ },
+ {
+  "category": "Devices",
+  "icons": [
+   "chip",
+   "chip-down",
+   "cursor",
+   "gamepad",
+   "keyboard",
+   "monitor",
+   "plug",
+   "robot",
+   "server",
+   "smartphone"
+  ]
+ },
+ {
+  "category": "Charts",
+  "icons": [
+   "activity",
+   "chart",
+   "gauge"
+  ]
+ },
+ {
+  "category": "Time and places",
+  "icons": [
+   "calendar",
+   "clock",
+   "globe",
+   "home",
+   "map-pin",
+   "store"
+  ]
+ },
+ {
+  "category": "Weather and nature",
+  "icons": [
+   "cloud",
+   "droplet",
+   "moon",
+   "sprout",
+   "sun",
+   "thermometer"
+  ]
+ },
+ {
+  "category": "Tools",
+  "icons": [
+   "broom",
+   "dice",
+   "flask",
+   "rocket",
+   "scale",
+   "toolbox",
+   "wrench"
+  ]
+ },
+ {
+  "category": "Brands",
+  "icons": [
+   "github"
+  ]
+ }
+]

@@ -13,4 +13,7 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
   `styles()` lists each style's themes and accents. `init` starts in kami.
 - Fonts: Geist, Geist Mono, JetBrains Mono, Nunito Sans and Cinzel are built in and registered by `init`;
   `cx.iro().fonts()` gives the look's families (`Fonts`: `ui`, `mono`, `display`) (ADR-0027).
-- The Lab's Tokens page, captured in each style.
+- Icons: `Icon` and `IconName` (the web set's 193 icons), drawn in the style's drawing; `ICON_CATEGORIES`;
+  `iro_ui::Assets`, the asset source that serves them (`application().with_assets(iro_ui::Assets::default())`, or
+  `Assets::with(app_assets)`).
+- The Lab's Tokens and Icons pages, captured in each style.

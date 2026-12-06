@@ -12,7 +12,8 @@ paths:
    name (`TextField`) and props as builder methods (`.size(Size::Small)`, `.disabled(true)`).
 2. Create `iro-ui/src/components/<snake_name>.rs`: a `RenderOnce` element over the gpui-base control that has its
    behavior (Button, Checkbox, Switch, Input, Select, Dialog…). Draw every color, size, corner, shadow and timing
-   from `cx.tokens()`, never a literal, and text in `cx.iro().fonts()`.
+   from `cx.tokens()`, never a literal, and text in `cx.iro().fonts()`. Icons are `Icon`, given the component's
+   text color (a GPUI svg doesn't inherit it).
 3. Export it from `lib.rs`; add a Lab page in `iro-lab/src/pages/` with the web page's rows.
 4. Add a test: role, name and state through gpui-base's snapshots, a click or key that changes it, and its target
    size.

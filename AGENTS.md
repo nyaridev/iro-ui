@@ -10,7 +10,7 @@ library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps 
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
 the web library's M0–M45 are done and M46 moves it into `web/`; its latest release is `v1.8.0`, and later work waits
-under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R2 are done; R3 to R9 build the rest. No app uses
+under `## Unreleased` in `web/CHANGELOG.md`. The Rust library's R0 to R3 are done; R4 to R9 build the rest. No app uses
 either yet.
 
 ## Commands
@@ -28,7 +28,7 @@ The web library's commands run from `web/`:
 | `pnpm check:ui:browsers` | The same in Firefox and WebKit |
 | `pnpm check` | **typecheck + Biome + Vitest + size and CSS checks. Run before you finish** |
 | `pnpm typecheck` / `lint` / `format` / `test` / `check:size` / `check:css` | Individually |
-| `pnpm export:design` | Every token in every look, read in Chromium, to `../rust/iro-ui/design/tokens.json` (ADR-0025); after any value changes in `src/styles/` |
+| `pnpm export:design` | Every token in every look, read in Chromium, to `../rust/iro-ui/design/tokens.json`, and every icon's two drawings to `design/icons/` (ADR-0025); after any change in `src/styles/` or `src/icons/` |
 
 The Rust library's run from `rust/`, on the Rust pinned in `rust/rust-toolchain.toml` (1.100.1):
 

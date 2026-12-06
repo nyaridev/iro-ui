@@ -1,6 +1,7 @@
 // Design export (ADR-0025): reads every contract token in every look (style × theme × accent × contrast) from the
 // browser, so mixed, calculated and inherited values arrive resolved, and writes them for the Rust library to
-// `../rust/iro-ui/design/tokens.json`. Run with `pnpm export:design`.
+// `../rust/iro-ui/design/tokens.json`, with the icons in `design/icons/` (export-icons.ts). Run with
+// `pnpm export:design`.
 
 // ── Dependencies ──────────────────────────
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,6 +9,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 import { TOKENS } from "../src/styles/contract.ts";
+import { exportIcons } from "./export-icons.ts";
 
 // ── Constants ─────────────────────────────
 const STYLES = "src/styles";
@@ -297,6 +299,8 @@ try {
     return all;
   }, {});
   console.log(`export: ${names.length} tokens in ${looks.length} looks → ${OUT_DIR}/tokens.json`, counts);
+  const icons = await exportIcons(server, join(OUT_DIR, "icons"));
+  console.log(`export: ${icons} icons, two drawings each → ${OUT_DIR}/icons/`);
 } finally {
   await browser.close();
   await server.close();

@@ -36,7 +36,8 @@ fn main() {
             std::process::exit(2);
         }
     };
-    iro_ui::gpui::application().run(move |cx| {
+    let app = iro_ui::gpui::application().with_assets(iro_ui::Assets::default());
+    app.run(move |cx| {
         iro_ui::init(cx);
         match capture_dir {
             None => open_lab(cx),

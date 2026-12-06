@@ -3,6 +3,7 @@
 // ── Dependencies ──────────────────────────
 use iro_ui::gpui::{AnyElement, App, Window};
 
+mod icons;
 mod tokens;
 
 // ── Types ─────────────────────────────────
@@ -14,7 +15,13 @@ pub struct Page {
 
 // ── Public API ────────────────────────────
 /// Every page, in order.
-pub const PAGES: &[Page] = &[Page {
-    name: "Tokens",
-    render: tokens::render,
-}];
+pub const PAGES: &[Page] = &[
+    Page {
+        name: "Tokens",
+        render: tokens::render,
+    },
+    Page {
+        name: "Icons",
+        render: icons::render,
+    },
+];

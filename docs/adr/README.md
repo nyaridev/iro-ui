@@ -156,7 +156,7 @@ The Rust library is its own track (ADR-0024):
 | R0 | GPUI spike: builds here, hidden capture, gpui-base input and semantics, AccessKit in the pin | done |
 | R1 | Scaffold: the workspace, `iro-ui` and `iro-lab`, Rust 1.100.1, `check.ps1` with a size test | done |
 | R2 | Tokens: `pnpm export:design`, `Tokens` from `build.rs`, the `Iro` global, fonts, a Tokens page | done |
-| R3 | Icons: both drawings, `Icon`, an Icons page | planned |
+| R3 | Icons: both drawings, `Icon`, an Icons page | done |
 | R4 | First controls: Button, IconButton, Badge, Chip in all three styles, beside the web Lab; then Nari's call | planned |
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | planned |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | planned |
@@ -865,6 +865,28 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R3: Icons
+
+- [x] 1. `pnpm export:design` also writes `rust/iro-ui/design/icons/`: each of the 193 icons as
+  `<name>.line.svg` and `<name>.solid.svg`, and `index.json` with the categories (`web/scripts/export-icons.ts`).
+- [x] 2. `build.rs` writes `IconName` (one variant per icon), its drawings and `ICON_CATEGORIES`, and fails on an
+  icon missing a drawing.
+- [x] 3. `iro_ui::Assets`, the asset source an app hands to GPUI (`Assets::with(app_assets)` keeps the app's
+  own); it serves `iro-ui/icons/<name>/<line|solid>/<stroke>.svg`, with the style's `icon-stroke` in the line
+  drawing.
+- [x] 4. `Icon::new(IconName::Search)`: the style's drawing (line in kami and kon, solid in sumi), `.size`,
+  `.color`, `.stroke`, `.label`. Tests: every icon loads in both drawings; each style picks its drawing and stroke.
+- [x] 5. The Lab's Icons page, captured in each style; the drawings match the web Lab's shape for shape.
+
+Found on the way:
+
+- The web set's files import each other without extensions, so the export loads them through Vite
+  (`ssrLoadModule`), with no browser.
+- resvg draws the solid drawings' masks (cut-outs, slashes) as the web does.
+- A GPUI svg takes no color from its parent, so `Icon` defaults to `fg`; a component passes its own.
+- gpui-kit's test lookup sees only gpui-base controls, so `Icon`'s label (role `Image`) isn't checked by a test.
+- Not yet in the Lab: the web page's filter, size and both-drawings controls; they need the first controls (R4).
 
 ### R2: Tokens
 

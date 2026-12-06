@@ -1,5 +1,6 @@
-//! Turns `design/tokens.json` (exported from the web CSS, ADR-0025) into the `Tokens` struct, and fails the build when
-//! the file is incomplete: a contract name with no value in a style, an unknown name or kind.
+//! Turns `design/tokens.json` (exported from the web CSS, ADR-0025) into the `Tokens` struct, and `design/icons/` into
+//! `IconName`; fails the build when the export is incomplete: a contract name with no value in a style, an unknown
+//! name or kind, an icon missing a drawing.
 
 // ── Dependencies ──────────────────────────
 use std::fmt::Write as _;
@@ -9,6 +10,7 @@ use serde_json::{Map, Value};
 
 // ── Constants ─────────────────────────────
 const DESIGN: &str = "design/tokens.json";
+const ICONS: &str = "design/icons";
 /// Each kind the export writes: the Rust type it becomes, its reader in `src/tokens/value.rs`, its `TokenValue`, and
 /// whether that borrows the field.
 const KINDS: &[(&str, &str, &str, &str, bool)] = &[
@@ -37,7 +39,7 @@ const NOT_RAW: &[&str] = &["crate", "self", "super", "Self"];
 
 // ── Private helpers ───────────────────────
 fn fail(message: String) -> ! {
-    panic!("{DESIGN}: {message}. Rerun `pnpm export:design` in web/ (ADR-0025).");
+    panic!("design/: {message}. Rerun `pnpm export:design` in web/ (ADR-0025).");
 }
 
 fn object<'a>(value: &'a Value, what: &str) -> &'a Map<String, Value> {
@@ -72,8 +74,8 @@ fn check_known(values: &Map<String, Value>, known: &[&str], what: &str) {
     }
 }
 
-// ── Entry point ───────────────────────────
-fn main() {
+/// Checks `tokens.json` and writes `tokens.rs`: the `Tokens` struct and its reader.
+fn tokens() {
     println!("cargo:rerun-if-changed={DESIGN}");
     let text = std::fs::read_to_string(DESIGN).unwrap_or_else(|e| fail(e.to_string()));
     let design: Value = serde_json::from_str(&text).unwrap_or_else(|e| fail(e.to_string()));
@@ -154,4 +156,96 @@ fn main() {
     );
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("tokens.rs");
     std::fs::write(out, code).unwrap();
+}
+
+/// `more-horizontal` → `MoreHorizontal`.
+fn pascal_case(name: &str) -> String {
+    name.split('-')
+        .map(|part| {
+            let mut chars = part.chars();
+            chars.next().map_or(String::new(), |first| {
+                first.to_ascii_uppercase().to_string() + chars.as_str()
+            })
+        })
+        .collect()
+}
+
+/// Checks `design/icons/` and writes `icons.rs`: the `IconName` enum, its drawings and the categories.
+fn icons() {
+    println!("cargo:rerun-if-changed={ICONS}");
+    let index = std::fs::read_to_string(format!("{ICONS}/index.json"))
+        .unwrap_or_else(|e| fail(e.to_string()));
+    let index: Value = serde_json::from_str(&index).unwrap_or_else(|e| fail(e.to_string()));
+    let dir = std::env::var("CARGO_MANIFEST_DIR")
+        .unwrap()
+        .replace('\\', "/");
+    let (mut variants, mut names, mut drawings, mut categories) =
+        (String::new(), String::new(), String::new(), String::new());
+    let mut all = Vec::new();
+    for category in index
+        .as_array()
+        .unwrap_or_else(|| fail("icons/index.json isn't a list".into()))
+    {
+        let title = category["category"]
+            .as_str()
+            .unwrap_or_else(|| fail("an icon category has no name".into()));
+        let mut members = Vec::new();
+        for name in category["icons"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            field_name(name);
+            let variant = pascal_case(name);
+            for drawing in ["line", "solid"] {
+                if !PathBuf::from(format!("{ICONS}/{name}.{drawing}.svg")).is_file() {
+                    fail(format!("the icon `{name}` has no {drawing} drawing"));
+                }
+            }
+            let doc = format!("`{name}`, in {title}.");
+            writeln!(variants, "    #[doc = {doc:?}]\n    {variant},").unwrap();
+            writeln!(names, "            Self::{variant} => {name:?},").unwrap();
+            writeln!(
+                drawings,
+                "            Self::{variant} => (include_str!(\"{dir}/{ICONS}/{name}.line.svg\"), \
+                 include_str!(\"{dir}/{ICONS}/{name}.solid.svg\")),"
+            )
+            .unwrap();
+            members.push(format!("IconName::{variant}"));
+            all.push(format!("Self::{variant}"));
+        }
+        writeln!(categories, "    ({title:?}, &[{}]),", members.join(", ")).unwrap();
+    }
+    let code = format!(
+        "/// Every icon in the set (ADR-0009), named as on the web (`more-horizontal` is `MoreHorizontal`).\n\
+         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         pub enum IconName {{\n{variants}}}\n\n\
+         impl IconName {{\n\
+         \x20   /// Every icon, in the categories' order.\n\
+         \x20   pub const ALL: &[IconName] = &[{all}];\n\n\
+         \x20   /// Its name on the web: `more-horizontal`.\n\
+         \x20   pub fn name(self) -> &'static str {{\n\
+         \x20       match self {{\n{names}        }}\n\
+         \x20   }}\n\n\
+         \x20   /// Its line and solid drawings, as SVG.\n\
+         \x20   pub(crate) fn drawings(self) -> (&'static str, &'static str) {{\n\
+         \x20       match self {{\n{drawings}        }}\n\
+         \x20   }}\n\
+         }}\n\n\
+         /// The set by category, in the web Lab's order, each sorted by name.\n\
+         pub const ICON_CATEGORIES: &[(&str, &[IconName])] = &[\n{categories}];\n",
+        all = all.join(", ")
+    );
+    std::fs::write(
+        PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("icons.rs"),
+        code,
+    )
+    .unwrap();
+}
+
+// ── Entry point ───────────────────────────
+fn main() {
+    tokens();
+    icons();
 }
