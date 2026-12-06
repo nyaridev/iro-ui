@@ -1,6 +1,6 @@
 # ADR-0030: iro-ui adds the Rust Slider's double-click reset
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-06
 
 ## Context

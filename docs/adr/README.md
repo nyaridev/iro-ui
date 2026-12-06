@@ -98,7 +98,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
 | [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Accepted |
-| [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Proposed |
+| [0030](0030-rust-slider-reset.md) | iro-ui adds the Rust Slider's double-click reset | Accepted |
 
 ## Milestones
 
@@ -879,7 +879,7 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
   RadioGroup: one tab stop, arrows move the pick, values are `SharedString`s.
 - [x] 3. `Slider` (`iro_ui::slider::{Size, Tone}`, a label row with the value, `format`, `unit`, `marks`,
   `reset_value`) over the app's `SliderState`, re-exported with `SliderEvent` and `SliderValue` from
-  `iro_ui::slider`; the double-click reset is iro-ui's (ADR-0030, proposed).
+  `iro_ui::slider`; the double-click reset is iro-ui's (ADR-0030).
 - [x] 4. The Lab: a page for each of the five with the web page's rows (a `heading` helper for the web's `h3`),
   captured in each style beside the web Lab.
 - [x] 5. Tests: role, name and state of checkboxes, switches, radios and segments, clicks sending the next value,
@@ -901,6 +901,7 @@ Found on the way:
 - The disabled look (`opacity: 0.45`) is one constant in `components/shared/` for the four toggles.
 - Not checked by a test: target sizes, focus rings in captures, a Segmented option's tooltip, and the Lab's linked
   sliders while dragged. The thumb lights while pressed on it, not in a drag that starts on the track.
+- Nari approved R6 with ADR-0030.
 - Not yet: the knob, thumb and pop motions (GPUI can't move or scale an element by a transform, so they jump), the
   thumb growing under the pointer (kon's `thumb-grow`), the value's fixed `7ch` width, typing a value and `field`
   (NumberField, R7), `SliderDefaults`, and RadioGroup inside a Field (R7). The Lab's sliders that share a value
