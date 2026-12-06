@@ -17,15 +17,16 @@ paths:
    are `Icon`, given the component's text color (a GPUI svg doesn't inherit it).
 3. Export it from `lib.rs`; add a Lab page in `iro-lab/src/pages/` with the web page's rows.
 4. Add a test: role, name and state through gpui-base's snapshots, a click or key that changes it, and its target
-   size. The harness finds only elements with listeners; check the rest in the Lab's captures. Keys need
-   gpui-base's `Root` in the test window (`add_window_view`), and a key that acts on release (Space on a toggle)
-   needs a `KeyDownEvent` and a `KeyUpEvent`.
+   size. The harness finds only gpui-base controls and elements marked `.test_support()`; check the rest in the
+   Lab's captures. Keys need gpui-base's `Root` in the test window (`add_window_view`), and a key that acts on
+   release (Space on a toggle) needs a `KeyDownEvent` and a `KeyUpEvent`.
 5. Compare its capture in kami, sumi and kon with the web Lab's, and say what differs.
 
 ## Behavior
 
 - Behavior is gpui-base's. Hand-built behavior needs an ADR first, as on the web (ADR-0003): so far the tooltip
-  trigger (ADR-0029), the Slider's reset (ADR-0030) and its typed value (ADR-0031).
+  trigger (ADR-0029), the Slider's reset (ADR-0030) and its typed value (ADR-0031), and the overlays' menus, Select
+  list, Dialog focus and toast clock (ADR-0032).
 - A clickable part is `shared::control()`: gpui-base's Button with the colors, hover, edge, corners and keyboard
   focus ring. gpui-base drops its hover and active styles while disabled.
 - Variants and sizes are enums in the component's public module (`iro_ui::button::{Variant, Size}`); the component
@@ -43,8 +44,15 @@ paths:
   `<Name>Option` builders and values are `SharedString`s.
 - Text a component shows is its children (`ParentElement`) where the web takes `children`; extra controls are
   `.action(..)`.
-- Stateful parts (an input's text, an open menu) live in the app's entity, passed in; the component stays
-  `RenderOnce` where gpui-base allows it.
+- An input's text lives in the app's entity, passed in. A component's own UI state (a popover that's open, a
+  highlight, a Select's query) is keyed element state under its id (`window.use_keyed_state`), as gpui-base's
+  Popover keeps it; `open` and `on_open_change` let the app hold it instead. The component stays `RenderOnce`.
+- Hand-built interactive parts (a list, its rows, a right-click area) call `.test_support()`: gpui-kit's test
+  lookup finds nothing else.
+- A popup's panel (a popover, a menu, a Select's list) is `shared::surface`, placed by gpui-base's `Popover` or
+  `Popup` `shared::gap` from its trigger. Something drawn over the whole window is `deferred` with a priority above
+  gpui-base's dialogs (10 and up), as the toaster's 60. Work that needs the frame just drawn (focus into a new
+  panel) goes in `window.defer`: `on_next_frame` never runs in test windows.
 - A text control (TextField, TextArea, NumberField) draws the app's state entity itself inside gpui-base's
   `InputBase` frame, linked with `semantic_owner`; gpui-base's `Input` and `Textarea` wrappers add their own name to
   the element path and break that link. `shared::field_box` draws the box and `shared::project` gives the editor

@@ -166,7 +166,7 @@ The Rust library is its own track (ADR-0024):
 | R5 | Surfaces and feedback: Panel, Divider, SectionTitle, Notice, EmptyState, Spinner, Kbd, Tooltip | done |
 | R6 | Toggles: Checkbox, Switch, RadioGroup, Segmented, Slider | done |
 | R7 | Text fields: TextField, TextArea, NumberField | done |
-| R8 | Overlays: Popover, Menu, Select, Dialog, Toast | planned |
+| R8 | Overlays: Popover, Menu, Select, Dialog, Toast | done |
 | R9 | First release: `adopting-rust.md`, changelog, tag `rust-v0.1.0` | planned |
 
 ### M5: v1.0
@@ -870,6 +870,49 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
 - [x] 6. Checks: `pnpm check`, the screenshots unchanged, `UI_PAGE=Button pnpm check:ui`, and an install from a local
   git URL with `&path:/web` in a scratch app (pnpm 11.14): `dist/`, `src/` and `LICENSE` arrive, nothing builds.
   Biome now reads `.gitignore` from the repo root (`vcs.root`).
+
+### R8: Overlays
+
+- [x] 1. `Popover` (`iro_ui::popover::{Side, Align}`, a title, open by itself or by the app) over gpui-base's
+  Popover, on the shared popup surface (`components/shared/popup.rs`).
+- [x] 2. `Menu` with `MenuItem` (icons, shortcuts, hints, headings, separators, danger, disabled and checked items, a
+  header, `width`) and `ContextMenu` (the same list at the pointer, or Shift+F10): a Popover holding iro-ui's list
+  and keys (ADR-0032).
+- [x] 3. `Select` with `SelectOption` (`iro_ui::select::Size`, groups, icons, hints, disabled options, `invalid`,
+  `disabled`, `empty_text`) over gpui-base's Select root, its list in gpui-base's Popup (ADR-0032).
+- [x] 4. `Dialog` (`iro_ui::dialog::Size`, `width`, `bare`, a title and ×, a description, footer actions) over
+  gpui-base's Dialog, opened by the app; focus moves in and back, Enter stays with the controls (ADR-0032).
+- [x] 5. Toasts: `toast(Toast, cx)`, `dismiss_toast`, a `Toaster` per window (`iro_ui::toast::Tone`, an action, a
+  description, `timeout`), kept by one gpui-base ToastManager per app (ADR-0032).
+- [x] 6. The Lab: Popover, Menu, ContextMenu, Select, Dialog and Toaster pages with the web pages' rows, captured
+  open in each style beside the web Lab; a Select's list over a Dialog checked in a capture.
+- [x] 7. Tests (`tests/overlays.rs`): each overlay opened from the keyboard and the mouse, its roles and names, keys
+  moving through items past disabled ones, Escape and a press outside closing it, focus given back; the Select
+  filtering by typed words and picking by Enter and click; the Dialog keeping Enter and closing a Select's list
+  before itself; toasts closing on time on gpui's test clock, held under the pointer, four at a time.
+
+Found on the way:
+
+- gpui-kit's test lookup sees only elements marked `.test_support()`; hand-built rows, lists and areas need it.
+- gpui-base's Popover focuses its panel when it opens, where the web focuses the first field. A right-side popover
+  is centered beside its trigger: `Anchor` has no side-and-start corner.
+- A single-line input keeps Up and Down for itself, so the Select catches them with `capture_action`. Its `Focus`
+  event didn't arrive in test windows, so the Select notices focus as it draws. `set_value` sends no `Change`.
+- `on_next_frame` doesn't run in test windows; `window.defer` runs once the frame is drawn, which is when the
+  Dialog's controls are in the tab order.
+- The Dialog's first control gets focus through a Tab, so the × shows the keyboard ring even when a click opened it;
+  the web shows none then.
+- `dialog-max-height` was frozen at a 720 px page (R2); the Dialog moves it by the window's extra height, exact for
+  kami and sumi and near for kon's `min(88vh, 900px)`.
+- gpui's executor clock (`now`, `advance_clock`) runs the toasts' timeouts in a test without waiting. The Lab's
+  captures share one app, so a toast from one style's picture still shows in the next.
+- A disabled Select's text is fainter than the web's, as a disabled text field's is (R7).
+- Not checked by a test: hover looks and the focus rings outside the captures, a Select's list scrolling, the toast
+  ×'s size (21 px in kami and sumi, as on the web).
+- Not yet: open and close motion for every overlay (they appear and go at once), a Select that scrolls to its
+  highlighted option and its separate open button (`openLabel`), a Menu's minimum width from its trigger and
+  typeahead past one letter, disabled menu items marked for screen readers, a Dialog `trigger`, submenus, Sheet,
+  AlertDialog, Combobox and MultiSelect.
 
 ### R7: Text fields
 

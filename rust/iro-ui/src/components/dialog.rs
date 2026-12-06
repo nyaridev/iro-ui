@@ -9,7 +9,7 @@ use gpui_kit::base::Dialog as Base;
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, Keystroke, ParentElement,
-    Pixels, SharedString, StyleRefinement, Window, div, relative, rems,
+    Pixels, SharedString, StyleRefinement, Window, div, px, relative, rems,
 };
 
 use super::icon_button::{self, IconButton};
@@ -25,6 +25,8 @@ const SMALL: f32 = 24.;
 const LARGE: f32 = 48.;
 /// The title's weight: `font-weight: 600`.
 const TITLE_WEIGHT: f32 = 600.;
+/// The page height `dialog-max-height` was exported at (ADR-0025).
+const EXPORT_HEIGHT: f32 = 720.;
 
 // ── Types ─────────────────────────────────
 /// The window's width.
@@ -313,7 +315,11 @@ impl RenderOnce for Dialog {
             Size::Medium => t.dialog_width,
             Size::Large => rems(LARGE).to_pixels(rem),
         });
-        let room = window.viewport_size().width - t.space_4 * 2.;
+        let viewport = window.viewport_size();
+        let room = viewport.width - t.space_4 * 2.;
+        // shortcut: the token is the window's height less a margin (kami, sumi) or 88 % of it up to 900 px (kon),
+        // frozen at a 720 px page; moving it by the window's extra height is exact for the first, near for kon.
+        let tallest = (t.dialog_max_height + viewport.height - px(EXPORT_HEIGHT)).max(px(0.));
         let mut panel = div()
             .id(key("window"))
             // A press on the window mustn't reach the backdrop under it, which closes it.
@@ -321,7 +327,7 @@ impl RenderOnce for Dialog {
             .flex()
             .flex_col()
             .w(width.min(room))
-            .max_h(t.dialog_max_height)
+            .max_h(tallest)
             .text_color(t.fg)
             .font_family(fonts.ui.clone())
             .text_size(t.text_sm)
