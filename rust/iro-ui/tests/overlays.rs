@@ -1,5 +1,5 @@
-//! Popover, Menu, ContextMenu, Select, Dialog and the toasts in gpui-base's `Root`: each opens from the keyboard and the
-//! mouse, takes focus while open, closes on Escape or a press outside, and gives focus back.
+//! Popover, Menu, ContextMenu, Select, Dialog and the toasts in gpui-base's `Root`: each opens from the keyboard and
+//! the mouse, takes focus while open, closes on Escape or a press outside, and gives focus back.
 
 // ── Dependencies ──────────────────────────
 use std::cell::{Cell, RefCell};
@@ -13,7 +13,7 @@ use iro_ui::gpui::{
     MouseUpEvent, Pixels, Point, Role, SharedString, TestAppContext, VisualTestContext, Window,
     div, point, px,
 };
-use iro_ui::{Button, ContextMenu, Menu, MenuItem, Popover, Select, SelectOption};
+use iro_ui::{Button, ContextMenu, Dialog, Menu, MenuItem, Popover, Select, SelectOption};
 
 // ── Private helpers ───────────────────────
 /// A press and release at `at`.
@@ -341,4 +341,111 @@ fn a_select_filters_and_picks_from_keys_and_clicks(cx: &mut TestAppContext) {
         "a click on an option picks it"
     );
     assert_eq!(combobox(cx).expanded(), Some(false));
+}
+
+// ── Dialog ────────────────────────────────
+struct Export {
+    open: bool,
+}
+
+impl Render for Export {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+        let set = move |open: bool| {
+            let view = view.clone();
+            move |cx: &mut gpui::App| {
+                view.update(cx, |page, cx| (page.open, _) = (open, cx.notify()))
+            }
+        };
+        let (show, change) = (set(true), set(false));
+        div()
+            .p_4()
+            .child(Button::new("show", "Show").on_click(move |_, _, cx| show(cx)))
+            .child(
+                Dialog::new("export")
+                    .open(self.open)
+                    .on_open_change({
+                        let view = cx.entity();
+                        move |open, _, cx| {
+                            view.update(cx, |page, cx| (page.open, _) = (open, cx.notify()))
+                        }
+                    })
+                    .title("Export")
+                    .child(
+                        Select::new("kind")
+                            .accessibility_label("Save as")
+                            .options([
+                                SelectOption::new("pdf", "PDF"),
+                                SelectOption::new("docx", "Word document"),
+                            ])
+                            .value("pdf"),
+                    )
+                    .footer(Button::new("done", "Done").on_click(move |_, _, cx| change(cx))),
+            )
+    }
+}
+
+#[gpui::test]
+fn a_dialog_takes_focus_keeps_enter_and_gives_focus_back(cx: &mut TestAppContext) {
+    let cx = open(cx, |_, _| Export { open: false });
+    let frame = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| window.render_frame(cx));
+        cx.run_until_parked();
+        cx.update(|window, cx| window.render_frame(cx));
+    };
+    let shown = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_all_by_role(Role::Dialog).len()
+        })
+    };
+    let focused = |label: &'static str, cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label(label).focused()
+        })
+    };
+
+    cx.simulate_keystrokes("tab");
+    tap("enter", cx);
+    frame(cx);
+    assert_eq!(shown(cx), 1, "the button opens it");
+    assert_eq!(
+        focused("Close", cx),
+        Some(true),
+        "its first control takes focus"
+    );
+
+    cx.simulate_keystrokes("tab enter");
+    frame(cx);
+    assert_eq!(shown(cx), 1, "Enter in a control doesn't close it");
+    let expanded = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Save as").expanded()
+    });
+    assert_eq!(expanded, Some(true), "the Select inside opens");
+    cx.simulate_keystrokes("escape");
+    frame(cx);
+    assert_eq!(shown(cx), 1, "Escape closes the Select's list first");
+
+    cx.simulate_keystrokes("escape");
+    frame(cx);
+    assert_eq!(shown(cx), 0, "then the dialog");
+    assert_eq!(
+        focused("Show", cx),
+        Some(true),
+        "focus goes back to the button"
+    );
+
+    let show = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Show").bounds()
+    });
+    press(show.center(), cx);
+    frame(cx);
+    assert_eq!(shown(cx), 1);
+    press(point(px(2.), px(2.)), cx);
+    frame(cx);
+    assert_eq!(shown(cx), 0, "a press on the backdrop closes it");
 }

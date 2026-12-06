@@ -8,12 +8,12 @@ mod root;
 mod tokens;
 
 pub use components::{
-    Badge, Button, Checkbox, Chip, ContextMenu, Divider, EmptyState, Field, Icon, IconButton, Kbd,
-    Menu, MenuItem, Notice, NumberField, Panel, Popover, RadioGroup, RadioOption, SectionTitle,
-    Segmented, SegmentedOption, Select, SelectOption, Slider, Spinner, Switch, TextArea, TextField,
-    Tooltip, badge, button, chip, divider, empty_state, field, icon_button, menu, notice,
-    number_field, panel, popover, radio_group, segmented, select, slider, switch, text_area,
-    text_field, tooltip,
+    Badge, Button, Checkbox, Chip, ContextMenu, Dialog, Divider, EmptyState, Field, Icon,
+    IconButton, Kbd, Menu, MenuItem, Notice, NumberField, Panel, Popover, RadioGroup, RadioOption,
+    SectionTitle, Segmented, SegmentedOption, Select, SelectOption, Slider, Spinner, Switch,
+    TextArea, TextField, Tooltip, badge, button, chip, dialog, divider, empty_state, field,
+    icon_button, menu, notice, number_field, panel, popover, radio_group, segmented, select,
+    slider, switch, text_area, text_field, tooltip,
 };
 pub use fonts::Fonts;
 /// The GPUI this library is built on. Apps take GPUI from here, so they never mix two versions.

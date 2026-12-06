@@ -8,6 +8,7 @@ mod button;
 mod checkbox;
 mod chip;
 mod context_menu;
+mod dialog;
 mod divider;
 mod empty_state;
 mod field;
@@ -149,5 +150,9 @@ pub const PAGES: &[Page] = &[
     Page {
         name: "Select",
         render: select::render,
+    },
+    Page {
+        name: "Dialog",
+        render: dialog::render,
     },
 ];
