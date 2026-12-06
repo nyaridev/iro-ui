@@ -12,7 +12,7 @@ use gpui_kit::{
 use super::icon::Icon;
 use super::shared::{ClickHandler, Colors, GROUP, Look, control};
 use super::spinner::Spinner;
-use super::tooltip::Tooltip;
+use super::tooltip::Tip;
 use crate::icons::IconName;
 use crate::root::IroExt;
 use crate::tokens::Tokens;
@@ -259,9 +259,10 @@ impl RenderOnce for IconButton {
             .color(rest.fg)
             .when_some(hover, |icon, hover| icon.group_hover_color(GROUP, hover.fg));
         let look = Look::new(rest, hover, radius, ring);
-        let tip = (self.tooltip && !self.disabled).then(|| {
-            let id = ElementId::NamedChild(self.id.clone().into(), "tooltip".into());
-            Tooltip::new(id, self.label.clone()).when_some(self.shortcut, Tooltip::shortcut)
+        let tip = self.tooltip.then(|| {
+            Tip::new(&self.id, self.label.clone())
+                .shortcut(self.shortcut)
+                .disabled(self.disabled)
         });
         let mut button = control(self.id, look, self.disabled, window, cx)
             .accessibility_label(self.label)
@@ -287,8 +288,8 @@ impl RenderOnce for IconButton {
             });
         button.style().refine(&self.style);
         match tip {
-            Some(tip) => tip.child(button).into_any_element(),
-            None => button.into_any_element(),
+            Some(tip) => tip.attach(button),
+            None => button,
         }
     }
 }

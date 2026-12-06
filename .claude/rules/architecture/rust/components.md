@@ -28,7 +28,8 @@ paths:
 - Variants and sizes are enums in the component's public module (`iro_ui::button::{Variant, Size}`); the component
   is also at the crate's root. It implements `Styled`, refined over its own style last, so an app can resize it.
 - Keyboard focus and tooltips need gpui-base's `Root` as the window's root view: it owns Tab and Shift-Tab, and
-  `init` gives it the tooltip layer (`root/tooltips.rs`).
+  `init` gives it the tooltip layer (`root/tooltips.rs`). A control with a tooltip of its own attaches it to
+  itself (`Tip::attach`, ADR-0029), never a box around it, so its tree and styles don't change with its state.
 - A role on a plain element (a status, a heading, an alert) needs an id: take one from the component's text
   (`SectionTitle`, a labelled `Spinner`), or an `id` argument when it has none to use (`Notice`).
 - An absolute child sits where it would flow unless it has insets: pin overlays and measuring canvases with

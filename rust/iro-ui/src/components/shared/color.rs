@@ -139,6 +139,8 @@ mod tests {
     use super::*;
     use gpui_kit::{rgb, white};
 
+    use crate::tokens::{resolve, styles};
+
     /// `color-mix(in oklab, #2563eb 8%, #ffffff)` is `rgb(237, 243, 255)` by CSS Color 4's Oklab formulas, and in srgb
     /// 50% of red and blue is `rgb(128, 0, 128)`.
     #[test]
@@ -159,6 +161,35 @@ mod tests {
             )),
             [128, 0, 128, 255]
         );
+    }
+
+    /// kami's `notice-info-wash` and `notice-info-edge` are `color-mix(in oklab, info 8%, surface-2)` and
+    /// `(info 35%, line)`, resolved by Chromium in the export: `mix` lands within one step of each channel.
+    #[test]
+    fn matches_the_browsers_mixes() {
+        let kami = styles().iter().find(|style| style.name == "kami").unwrap();
+        for theme in &kami.themes {
+            let t = resolve(
+                kami.name,
+                &format!("{theme}/{}/normal", kami.accents[0]),
+                None,
+            );
+            let pairs = [
+                (
+                    mix(t.info, t.surface_2, 0.08, Space::Oklab),
+                    t.notice_info_wash,
+                ),
+                (mix(t.info, t.line, 0.35, Space::Oklab), t.notice_info_edge),
+            ];
+            for (ours, browser) in pairs {
+                let (ours, browser): (Rgba, Rgba) = (ours.into(), browser.into());
+                let near = |a: f32, b: f32| (a - b).abs() <= 1.5 / 255.;
+                assert!(
+                    near(ours.r, browser.r) && near(ours.g, browser.g) && near(ours.b, browser.b),
+                    "{theme}: {ours:?} vs {browser:?}"
+                );
+            }
+        }
     }
 
     #[test]

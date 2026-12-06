@@ -9,8 +9,9 @@ use std::time::Duration;
 use gpui_kit::base::{Placement, Tooltip as Popup, TooltipRequest};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, AnyView, App, Bounds, Context, ElementId, FontWeight, IntoElement, MouseButton,
-    ParentElement, Pixels, Render, SharedString, Window, canvas, div, px, relative, rems,
+    AnyElement, AnyView, App, AppContext, Bounds, Context, ElementId, FontWeight, IntoElement,
+    MouseButton, ParentElement, Pixels, Refineable, Render, SharedString,
+    StatefulInteractiveElement, StyleRefinement, Window, canvas, div, px, relative, rems,
 };
 
 use super::kbd::Kbd;
@@ -36,16 +37,24 @@ pub enum Side {
     Right,
 }
 
-/// A hint on a trigger: `Tooltip::new("unload", "Unload models from VRAM").child(Button::new(..))`.
-#[derive(IntoElement)]
-pub struct Tooltip {
+/// What a trigger shows and when: shared by `Tooltip` and controls with a tooltip of their own (IconButton).
+#[derive(Clone)]
+pub(crate) struct Tip {
     id: ElementId,
     content: SharedString,
     shortcut: Option<SharedString>,
     side: Side,
     delay: Duration,
     disabled: bool,
+}
+
+/// A hint on a trigger: `Tooltip::new("unload", "Unload models from VRAM").child(Button::new(..))`.
+#[derive(IntoElement)]
+pub struct Tooltip {
+    id: ElementId,
+    tip: Tip,
     trigger: Option<AnyElement>,
+    style: StyleRefinement,
 }
 
 /// The popup's content, as the view gpui-base's overlay asks for.
@@ -92,65 +101,38 @@ impl Side {
     }
 }
 
-// ── Public API ────────────────────────────
-impl Tooltip {
-    /// A tooltip saying `content` over its child; `id` is unique among its siblings.
-    pub fn new(id: impl Into<ElementId>, content: impl Into<SharedString>) -> Self {
+impl Tip {
+    /// A tip saying `content`, on top after the usual delay; `trigger` is the id of the element it hangs on.
+    pub(crate) fn new(trigger: &ElementId, content: impl Into<SharedString>) -> Self {
         Self {
-            id: id.into(),
+            id: ElementId::NamedChild(trigger.clone().into(), "tooltip".into()),
             content: content.into(),
             shortcut: None,
             side: Side::default(),
             delay: DELAY,
             disabled: false,
-            trigger: None,
         }
     }
 
-    /// A key cap after the text: the trigger's keyboard shortcut ("Ctrl N").
-    pub fn shortcut(mut self, keys: impl Into<SharedString>) -> Self {
-        self.shortcut = Some(keys.into());
+    pub(crate) fn shortcut(mut self, keys: Option<SharedString>) -> Self {
+        self.shortcut = keys;
         self
     }
 
-    /// Which side it opens on.
-    pub fn side(mut self, side: Side) -> Self {
-        self.side = side;
-        self
-    }
-
-    /// How long the pointer rests on the trigger before it opens.
-    pub fn delay(mut self, delay: Duration) -> Self {
-        self.delay = delay;
-        self
-    }
-
-    /// Never opens.
-    pub fn disabled(mut self, disabled: bool) -> Self {
+    pub(crate) fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
-}
 
-impl ParentElement for Tooltip {
-    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        // One trigger: the last child wins, as the web's single `children` element.
-        self.trigger = elements.into_iter().last().or(self.trigger.take());
-    }
-}
-
-impl RenderOnce for Tooltip {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    /// Hangs the tip on `trigger`: opens on hover, closes on leave or a press. The trigger's tree is the same whether
+    /// the tip can open or not.
+    pub(crate) fn attach<E>(self, trigger: E) -> E
+    where
+        E: StatefulInteractiveElement + ParentElement,
+    {
         let bounds: Rc<Cell<Bounds<Pixels>>> = Rc::default();
         let painted = bounds.clone();
-        let popup_id = ElementId::NamedChild(self.id.clone().into(), "popup".into());
-        let (text, shortcut) = (self.content, self.shortcut);
-        let (side, delay, disabled) = (self.side, self.delay, self.disabled);
-        div()
-            .id(self.id)
-            .relative()
-            .flex_none()
-            .children(self.trigger)
+        trigger
             .child(
                 // Pinned to the corner: an absolute box without insets sits where it would flow, under the trigger.
                 canvas(move |at, _, _| painted.set(at), |_, _, _, _| {})
@@ -163,22 +145,20 @@ impl RenderOnce for Tooltip {
                 let Some(overlay) = tooltip_overlay(window, cx) else {
                     return;
                 };
-                if !*hovered || disabled {
+                if !*hovered || self.disabled {
                     overlay.update(cx, |overlay, cx| overlay.request_hide(window, cx));
                     return;
                 }
-                let (id, text, shortcut) = (popup_id.clone(), text.clone(), shortcut.clone());
-                let request = TooltipRequest::new(bounds.get(), move |_, cx| {
-                    let content = Content {
-                        id: id.clone(),
-                        text: text.clone(),
-                        shortcut: shortcut.clone(),
-                    };
-                    AnyView::from(cx.new(|_| content))
-                })
-                .with_placement(side.placement())
-                .with_offset(px(OFFSET))
-                .with_show_delay(delay);
+                let content = Content {
+                    id: self.id.clone(),
+                    text: self.content.clone(),
+                    shortcut: self.shortcut.clone(),
+                };
+                let view = AnyView::from(cx.new(|_| content));
+                let request = TooltipRequest::new(bounds.get(), move |_, _| view.clone())
+                    .with_placement(self.side.placement())
+                    .with_offset(px(OFFSET))
+                    .with_show_delay(self.delay);
                 overlay.update(cx, |overlay, cx| overlay.request_show(request, window, cx));
             })
             .on_mouse_down(MouseButton::Left, |_, window, cx| {
@@ -186,5 +166,69 @@ impl RenderOnce for Tooltip {
                     overlay.update(cx, |overlay, cx| overlay.hide(cx));
                 }
             })
+    }
+}
+
+// ── Public API ────────────────────────────
+impl Tooltip {
+    /// A tooltip saying `content` over its child; `id` is unique among its siblings.
+    pub fn new(id: impl Into<ElementId>, content: impl Into<SharedString>) -> Self {
+        let id = id.into();
+        Self {
+            tip: Tip::new(&id, content),
+            id,
+            trigger: None,
+            style: StyleRefinement::default(),
+        }
+    }
+
+    /// A key cap after the text: the trigger's keyboard shortcut ("Ctrl N").
+    pub fn shortcut(mut self, keys: impl Into<SharedString>) -> Self {
+        self.tip.shortcut = Some(keys.into());
+        self
+    }
+
+    /// Which side it opens on.
+    pub fn side(mut self, side: Side) -> Self {
+        self.tip.side = side;
+        self
+    }
+
+    /// How long the pointer rests on the trigger before it opens.
+    pub fn delay(mut self, delay: Duration) -> Self {
+        self.tip.delay = delay;
+        self
+    }
+
+    /// Never opens.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.tip.disabled = disabled;
+        self
+    }
+}
+
+impl ParentElement for Tooltip {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        // One trigger: the last child wins, as the web's single `children` element.
+        self.trigger = elements.into_iter().last().or(self.trigger.take());
+    }
+}
+
+/// Styles the box around the trigger, so a trigger that grows (`flex_1`) can.
+impl Styled for Tooltip {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl RenderOnce for Tooltip {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let mut wrapper = div()
+            .id(self.id)
+            .relative()
+            .flex_none()
+            .children(self.trigger);
+        wrapper.style().refine(&self.style);
+        self.tip.attach(wrapper)
     }
 }

@@ -97,6 +97,7 @@ Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 | [0026](0026-what-the-rust-library-promises.md) | What the Rust library promises | Accepted (a subset of ADR-0014) |
 | [0027](0027-how-rust-reads-the-design.md) | How the Rust library reads the design | Accepted |
 | [0028](0028-css-literals-are-rust-constants.md) | The CSS's literal values are constants in Rust | Accepted |
+| [0029](0029-rust-tooltip-triggers.md) | iro-ui wires Rust tooltip triggers to gpui-base's overlay | Proposed |
 
 ## Milestones
 
@@ -882,13 +883,14 @@ Kept on purpose: the Batch template's name pill stays on 60 % (Lab demo CSS, the
   IconButton take `loading`.
 - [x] 5. The Lab: a page for each of the eight with the web page's rows, Button's loading row and IconButton's
   shortcut and loading, captured in each style beside the web Lab; the tooltip on hover, top and bottom.
-- [x] 6. Tests: the color mixes, the spinner's fade, every surface drawn in one window, a loading button ignoring
+- [x] 6. Tests: the color mixes (against the browser's, from the export), the spinner's fade, every surface drawn in one window, a loading button ignoring
   clicks, a tooltip hovered past its delay with its trigger still clickable.
 
 Found on the way:
 
-- gpui-base has the tooltip's overlay, timing and placement but no trigger; `Tooltip` wires hover to it and reads
-  the trigger's bounds while painting. It doesn't open on keyboard focus yet.
+- gpui-base has the tooltip's overlay, timing and placement but no trigger; iro-ui wires hover to it and reads
+  the trigger's bounds while painting (ADR-0029, proposed). IconButton attaches it to the button itself, so its
+  tree and styles stay the same when it's disabled. It doesn't open on keyboard focus yet.
 - An absolute child without insets sits where it would flow, not at its parent's corner: the bounds the tooltip
   first read were one trigger lower.
 - The test harness finds only elements with listeners, so roles on plain elements (a notice's alert, a heading)
