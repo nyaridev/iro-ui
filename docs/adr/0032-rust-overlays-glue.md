@@ -39,8 +39,8 @@ iro-ui adds those five, each on gpui-base's parts:
   right-click, or on Shift+F10 at the area's corner. Dismissing it and moving focus stay gpui-base's.
 - **Select** is gpui-base's `Select` root around iro-ui's field. iro-ui keeps the typed query and the highlighted
   option, and draws the list in gpui-base's `Popup`.
-  - The field's text input is the tab stop, as on the web. Tab into it selects the picked label, so typing replaces
-    it; typing opens the list and filters it as the web's `matchesAllWords` does: every word typed, in any order.
+  - The field's text input is the tab stop, as on the web. Tab into it, a pick or Escape selects the picked label,
+    so typing replaces it; typing opens the list and filters it as the web's `matchesAllWords` does: every word typed, in any order.
   - The input keeps Up and Down for itself, so iro-ui catches them on the way down: they open the list, then move
     the highlight past disabled options. Enter picks through the root's confirm; Escape closes through its cancel.
   - A press anywhere on the field opens or closes the list; leaving the field closes it.

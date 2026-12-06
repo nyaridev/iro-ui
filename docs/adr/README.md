@@ -906,9 +906,11 @@ Found on the way:
   kami and sumi and near for kon's `min(88vh, 900px)`.
 - gpui's executor clock (`now`, `advance_clock`) runs the toasts' timeouts in a test without waiting. The Lab's
   captures share one app, so a toast from one style's picture still shows in the next.
+- The manager keeps toasts oldest first and the web's list is newest first, so each `toaster-flow` runs the other
+  way in Rust. Only the captures caught the first, reversed version.
 - A disabled Select's text is fainter than the web's, as a disabled text field's is (R7).
-- Not checked by a test: hover looks and the focus rings outside the captures, a Select's list scrolling, the toast
-  ×'s size (21 px in kami and sumi, as on the web).
+- Not checked by a test: hover looks and the focus rings outside the captures, a Select's list scrolling, the toasts' order, a
+  Dialog opened from a Menu item (where focus returns), the toast ×'s size (21 px in kami and sumi, as on the web).
 - Not yet: open and close motion for every overlay (they appear and go at once), a Select that scrolls to its
   highlighted option and its separate open button (`openLabel`), a Menu's minimum width from its trigger and
   typeahead past one letter, disabled menu items marked for screen readers, a Dialog `trigger`, submenus, Sheet,
