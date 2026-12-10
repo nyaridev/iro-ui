@@ -8043,15 +8043,16 @@ function el({ title: e, description: t, tone: n = "info", action: r, timeout: i 
 function tl(e) {
 	Qc.close(e);
 }
-function nl({ closeLabel: e = "Dismiss" }) {
-	let t = J();
+function nl({ closeLabel: e = "Dismiss", offset: t = 0 }) {
+	let n = J();
 	return /* @__PURE__ */ R(ct.Provider, {
 		toastManager: Qc,
 		limit: Xc,
 		children: /* @__PURE__ */ R(ct.Portal, {
-			container: t,
+			container: n,
 			children: /* @__PURE__ */ R(ct.Viewport, {
 				className: "iro-toaster",
+				style: { "--toaster-offset": `${t}px` },
 				children: /* @__PURE__ */ R($c, { closeLabel: e })
 			})
 		})

@@ -35,7 +35,7 @@ CSS that reads `--iro-*` tokens, so it works with or without Tailwind and never 
 ## Quick start
 
 ```bash
-pnpm add "github:nyaridev/iro-ui#v2.0.0&path:/web"
+pnpm add "github:nyaridev/iro-ui#v2.1.0&path:/web"
 ```
 
 ```tsx

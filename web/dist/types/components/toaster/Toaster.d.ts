@@ -20,11 +20,14 @@ export interface ToastOptions {
 export interface ToasterProps {
     /** Accessible name of each toast's × button. */
     closeLabel?: string;
+    /** How much further in, in px, the toasts sit from the bottom and their corner's side: for a window that draws its
+     * body inside a see-through margin. */
+    offset?: number;
 }
 /** Shows a toast; returns its id for `dismissToast`. */
 export declare function toast({ title, description, tone, action, timeout }: ToastOptions): string;
 /** Closes a toast early. */
 export declare function dismissToast(id: string): void;
 /** Draws the toasts. Mount it once, inside the app's IroRoot. */
-export declare function Toaster({ closeLabel }: ToasterProps): import("react").JSX.Element;
+export declare function Toaster({ closeLabel, offset }: ToasterProps): import("react").JSX.Element;
 export {};

@@ -1,6 +1,6 @@
 {
   "name": "iro-ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "React components with swappable styles (kami, sumi and kon) and a Design Lab.",
   "license": "MIT",
   "type": "module",

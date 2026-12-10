@@ -4,6 +4,8 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 
 ## Unreleased
 
+## 2.1.0 (2026-12-10)
+
 - `Toaster::offset`: how much further in the toasts sit from the window's bottom and their corner's side, for a
   window that draws its body inside a see-through margin (the web `offset`).
 
