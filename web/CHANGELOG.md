@@ -4,6 +4,10 @@ The web library's changes. The Rust library has its own `rust/CHANGELOG.md`.
 
 ## Unreleased
 
+## 2.2.0 (2026-12-10)
+
+No changes.
+
 ## 2.1.0 (2026-12-10)
 
 - `Toaster` takes `offset`: how much further in, in px, the toasts sit from the bottom and their corner's side,

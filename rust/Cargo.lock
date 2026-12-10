@@ -3769,7 +3769,7 @@ checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "iro-lab"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -3779,7 +3779,7 @@ dependencies = [
 
 [[package]]
 name = "iro-ui"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "gpui-kit",
  "serde_json",

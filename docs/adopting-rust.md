@@ -10,7 +10,7 @@ one version and one tag (ADR-0033); the Rust library is in tags from `v2.0.0` on
 
 ```toml
 [dependencies]
-iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v2.1.0" }
+iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v2.2.0" }
 ```
 
 - **Rust 1.100 or newer.** Pin it in the app's own `rust-toolchain.toml` (`channel = "1.100.1"`); iro-ui's pin

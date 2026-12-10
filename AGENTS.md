@@ -9,7 +9,7 @@ iro-ui is Nari's component library with swappable styles, in two libraries that 
 library in `web/` and a native Rust library on GPUI in `rust/` (ADR-0024). Apps pick a style with one attribute:
 **kami** (light and plain, for simple apps that should read easily), **sumi** (the game-forge look of UmeSync and
 PrepKit) or **kon** (BlomboUI's look). It comes with a Design Lab that shows every component in every style, up to four looks side by side. Public, MIT. Status:
-the web library's M0–M46 and the Rust library's R0–R9 are done. The latest release, `v2.1.0`, holds both: they share
+the web library's M0–M46 and the Rust library's R0–R9 are done. The latest release, `v2.2.0`, holds both: they share
 one version and tag (ADR-0033). Later work waits under `## Unreleased` in each library's `CHANGELOG.md`. UmeSync uses
 the Rust library.
 
