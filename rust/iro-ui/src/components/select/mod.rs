@@ -17,7 +17,10 @@ use gpui_kit::{
 };
 
 use super::icon::Icon;
-use super::shared::{FieldState, LIST_OFFSET, editor_focused, field_box, gap, project, surface};
+use super::shared::{
+    FieldState, LIST_OFFSET, Toward, closing, closing_state, editor_focused, field_box, gap,
+    opening, project, surface,
+};
 use crate::icons::IconName;
 use crate::root::IroExt;
 use crate::tokens::Tokens;
@@ -431,18 +434,17 @@ impl RenderOnce for Select {
             })
         });
 
-        let list = open.then(|| {
+        // The list while it's open, or a copy fading out where it was once it closes.
+        let leave = closing_state(key("closing"), Some(open), window, cx);
+        let placed = leave.read(cx).bounds.clone();
+        let draw = |inert: bool, window: &mut Window, cx: &mut App| {
             let rem = window.rem_size();
-            let close = (kept.clone(), highlight.clone());
             surface(cx)
                 .id(key("list"))
-                .test_support()
-                .role(Role::ListBox)
                 .min_w(width.get().max(rems(MIN_WIDTH).to_pixels(rem)))
                 .max_h(rems(MAX_HEIGHT))
                 .overflow_y_scroll()
                 .p(t.space_1)
-                .on_mouse_down_out(move |_, _, cx| set_open(false, &close.0, &close.1, cx))
                 .children(rows(
                     Rows {
                         id: &key("list"),
@@ -453,10 +455,27 @@ impl RenderOnce for Select {
                         highlight: &highlight,
                         pick: pick.clone(),
                         empty: self.empty_text.clone(),
+                        inert,
                     },
                     cx,
                 ))
+        };
+        let list = open.then(|| {
+            let close = (kept.clone(), highlight.clone());
+            let list = draw(false, window, cx)
+                .test_support()
+                .role(Role::ListBox)
+                .on_mouse_down_out(move |_, _, cx| set_open(false, &close.0, &close.1, cx));
+            opening(key("opening"), Toward::Down, list, window, cx)
         });
+        let state = leave.read(cx).clone();
+        let copy = closing(
+            &state,
+            Toward::Down,
+            |window, cx| draw(true, window, cx).into_any_element(),
+            window,
+            cx,
+        );
 
         let focus = input.read(cx).focus_handle(cx);
         let base = Base::new(self.id)
@@ -486,8 +505,10 @@ impl RenderOnce for Select {
                 Popup::new(key("popup"), field)
                     .anchor(Anchor::TopLeft)
                     .offset(gap(LIST_OFFSET, cx))
+                    .on_position(move |position, _| placed.set(Some(position.bounds)))
                     .when_some(list, |popup, list| popup.content(list)),
-            );
+            )
+            .children(copy);
 
         // The input takes Up and Down for itself, so they're caught on the way down: they open the list, then move
         // the highlight.

@@ -205,8 +205,8 @@ impl Render for Area {
     }
 }
 
-/// A right-click opens it at the pointer; the keys run an item; Shift+F10 opens it from the focused child, and Escape
-/// closes it and gives focus back.
+/// A right-click opens it at the pointer, sliding into place; the keys run an item; Shift+F10 opens it from the focused
+/// child, and Escape closes it and gives focus back, its fading copy taking no clicks.
 #[gpui::test]
 fn a_context_menu_opens_at_the_pointer(cx: &mut TestAppContext) {
     let ran = Rc::new(RefCell::new(Vec::new()));
@@ -221,22 +221,29 @@ fn a_context_menu_opens_at_the_pointer(cx: &mut TestAppContext) {
         click_count: 1,
         first_mouse: false,
     });
-    let corner = cx.update(|window, cx| {
-        window.render_frame(cx);
-        window.render_frame(cx);
-        window.find_all_by_role(Role::Menu)[0].bounds().origin
-    });
+    let corner = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.render_frame(cx);
+            window.find_all_by_role(Role::Menu)[0].bounds().origin
+        })
+    };
+    let start = corner(cx);
+    cx.executor().advance_clock(Duration::from_secs(1));
+    let end = corner(cx);
+    assert!(start.y < end.y, "it slides down into place from {start:?}");
     assert!(
-        (corner.x - at.x).abs() < px(1.) && corner.y >= at.y,
-        "{corner:?} opens at {at:?}"
+        (end.x - at.x).abs() < px(1.) && end.y >= at.y,
+        "{end:?} opens at {at:?}"
     );
     cx.simulate_keystrokes("down enter");
     assert_eq!(*ran.borrow(), ["Open"]);
 
     cx.simulate_keystrokes("tab shift-f10");
-    cx.update(|window, cx| {
+    let open = cx.update(|window, cx| {
         window.render_frame(cx);
         assert_eq!(window.find_all_by_role(Role::Menu).len(), 1);
+        window.find_by_label("Open").bounds().center()
     });
     cx.simulate_keystrokes("escape");
     cx.update(|window, cx| {
@@ -244,6 +251,8 @@ fn a_context_menu_opens_at_the_pointer(cx: &mut TestAppContext) {
         assert!(window.find_all_by_role(Role::Menu).is_empty());
         assert_eq!(window.find_by_label("Card").focused(), Some(true));
     });
+    press(open, cx);
+    assert_eq!(*ran.borrow(), ["Open"], "the fading copy takes no clicks");
 }
 
 // ── Select ────────────────────────────────

@@ -9,11 +9,11 @@ use std::rc::Rc;
 use gpui_kit::base::Popover;
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, App, ElementId, IntoElement, Pixels, SharedString, StyleRefinement, Window,
+    AnyElement, App, ElementId, IntoElement, Pixels, SharedString, StyleRefinement, Window, div,
 };
 
 pub use super::popover::{Align, Side};
-use super::shared::{LIST_OFFSET, Trigger, gap};
+use super::shared::{LIST_OFFSET, Trigger, closing, closing_state, gap, opening};
 use crate::icons::IconName;
 pub(crate) use list::{List, Run, render_list};
 
@@ -172,32 +172,59 @@ impl Styled for Menu {
 
 impl RenderOnce for Menu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let list_id = ElementId::NamedChild(self.id.clone().into(), "list".into());
-        let focus = window.use_keyed_state(
-            ElementId::NamedChild(self.id.clone().into(), "focus".into()),
-            cx,
-            |_, cx| cx.focus_handle(),
-        );
+        let key = |name: &'static str| ElementId::NamedChild(self.id.clone().into(), name.into());
+        let focus = window.use_keyed_state(key("focus"), cx, |_, cx| cx.focus_handle());
         let focus = focus.read(cx).clone();
+        // gpui-base keeps whether it's open, and says when it changes.
+        let leave = closing_state(key("closing"), None, window, cx);
+        let (open, way) = (leave.read(cx).open, super::popover::toward(self.side));
         let list = List {
-            id: list_id,
+            id: key("list"),
             entries: self.entries,
             header: self.header,
             width: self.width,
             context: false,
+            inert: !open,
         };
-        let held = focus.clone();
+        let (live, gone) = if open {
+            (Some(list), None)
+        } else {
+            (None, Some(list))
+        };
+        let copy = gone.and_then(|list| {
+            let (state, held) = (leave.read(cx).clone(), focus.clone());
+            let draw = move |window: &mut Window, cx: &mut App| {
+                render_list(list, &held, Rc::new(|_, _| {}), window, cx)
+            };
+            closing(&state, way, draw, window, cx)
+        });
+        // The copy needs a place in the tree while it fades, and the trigger's is the one iro-ui draws.
+        let trigger = match copy {
+            Some(copy) => div().child(self.trigger).child(copy).into_any_element(),
+            None => self.trigger,
+        };
+
+        let (held, motion) = (focus.clone(), key("opening"));
+        let (placed, seen) = (leave.read(cx).bounds.clone(), leave);
         let mut menu = Popover::new(self.id)
             .anchor(super::popover::anchor(self.side, self.align))
             .offset(gap(LIST_OFFSET, cx))
-            .trigger(Trigger(self.trigger))
+            .trigger(Trigger(trigger))
             .track_focus(&focus)
+            .on_position(move |position, _| placed.set(Some(position.bounds)))
+            .on_open_change(move |open, _, cx| {
+                seen.update(cx, |state, cx| state.set_open(*open, cx))
+            })
             .content(move |_, window, cx| {
+                let Some(list) = live else {
+                    return div().into_any_element();
+                };
                 let popover = cx.entity();
                 let dismiss: Run = Rc::new(move |window, cx| {
                     popover.update(cx, |popover, cx| popover.dismiss(window, cx))
                 });
-                render_list(list, &held, dismiss, window, cx)
+                let list = render_list(list, &held, dismiss, window, cx);
+                opening(motion, way, list, window, cx).into_any_element()
             });
         menu.style().refine(&self.style);
         menu

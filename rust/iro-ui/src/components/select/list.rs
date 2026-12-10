@@ -51,10 +51,12 @@ pub(crate) struct Rows<'a> {
     pub(crate) highlight: &'a Entity<Option<usize>>,
     pub(crate) pick: Pick,
     pub(crate) empty: SharedString,
+    /// A closing copy: no clicks or roles.
+    pub(crate) inert: bool,
 }
 
 // ── Private helpers ───────────────────────
-/// One option's row.
+/// One option's row; with `rows.inert`, without clicks or roles.
 fn row(rows: &Rows, at: usize, indent: bool, t: &Tokens) -> AnyElement {
     let option = rows.options[rows.shown[at]].clone();
     let lit = rows.lit == Some(at);
@@ -83,16 +85,11 @@ fn row(rows: &Rows, at: usize, indent: bool, t: &Tokens) -> AnyElement {
             })
     };
     let check_first = t.option_check_order == 0.;
-    div()
+    let row = div()
         .id(ElementId::NamedChild(
             rows.id.clone().into(),
             format!("option-{}", option.value).into(),
         ))
-        .test_support()
-        .role(Role::ListBoxOption)
-        .aria_label(option.label.clone())
-        .aria_selected(selected)
-        .when(lit, |row| row.aria_active_descendant())
         .flex()
         .items_center()
         .gap(t.space_2)
@@ -107,6 +104,38 @@ fn row(rows: &Rows, at: usize, indent: bool, t: &Tokens) -> AnyElement {
         .rounded(t.radius_sm)
         .when(lit, |row| row.bg(t.option_active))
         .when(option.disabled, |row| row.opacity(t.disabled_opacity))
+        .when(check_first, |row| row.child(check()))
+        .children(
+            option
+                .icon
+                .map(|name| Icon::new(name).size(size).color(accent)),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .child(option.label.clone()),
+        )
+        .children(option.hint.map(|hint| {
+            div()
+                .flex_none()
+                .ml_auto()
+                .pl(t.space_3)
+                .text_color(t.fg_4)
+                .text_size(t.option_hint_size)
+                .child(hint)
+        }))
+        .when(!check_first, |row| row.child(check()));
+    if rows.inert {
+        return row.into_any_element();
+    }
+
+    row.test_support()
+        .role(Role::ListBoxOption)
+        .aria_label(option.label)
+        .aria_selected(selected)
+        .when(lit, |row| row.aria_active_descendant())
         .when(
             !option.disabled && t.option_cursor.as_ref() == "pointer",
             |row| row.cursor_pointer(),
@@ -124,23 +153,6 @@ fn row(rows: &Rows, at: usize, indent: bool, t: &Tokens) -> AnyElement {
                 pick(&chosen, window, cx);
             })
         })
-        .when(check_first, |row| row.child(check()))
-        .children(
-            option
-                .icon
-                .map(|name| Icon::new(name).size(size).color(accent)),
-        )
-        .child(div().flex_1().min_w_0().truncate().child(option.label))
-        .children(option.hint.map(|hint| {
-            div()
-                .flex_none()
-                .ml_auto()
-                .pl(t.space_3)
-                .text_color(t.fg_4)
-                .text_size(t.option_hint_size)
-                .child(hint)
-        }))
-        .when(!check_first, |row| row.child(check()))
         .into_any_element()
 }
 

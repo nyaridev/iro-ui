@@ -49,10 +49,13 @@ paths:
   Popover keeps it; `open` and `on_open_change` let the app hold it instead. The component stays `RenderOnce`.
 - Hand-built interactive parts (a list, its rows, a right-click area) call `.test_support()`: gpui-kit's test
   lookup finds nothing else.
-- A popup's panel (a popover, a menu, a Select's list) is `shared::surface`, placed by gpui-base's `Popover` or
-  `Popup` `shared::gap` from its trigger. Something drawn over the whole window is `deferred` with a priority above
-  gpui-base's dialogs (10 and up), as the toaster's 60. Work that needs the frame just drawn (focus into a new
-  panel) goes in `window.defer`: `on_next_frame` never runs in test windows.
+- A popup's panel (a popover, a menu, a Select's list) is `shared::surface`, placed by gpui-base's `Popover` or `Popup`
+  `shared::gap` from its trigger. It opens through `shared::opening`. It closes through `shared::closing`: gpui-base
+  drops a closed panel at once, so the component keeps a `closing_state`, notes where `on_position` placed the panel,
+  and draws a copy there while it fades that takes no input: a list drawn without handlers, roles or focus, or a
+  Popover's children under a cover. Something drawn over the whole window is `deferred` with a priority above
+  gpui-base's dialogs (10 and up), as the toaster's 60. Work that needs the frame just drawn (focus into a new panel)
+  goes in `window.defer`: `on_next_frame` never runs in test windows.
 - A text control (TextField, TextArea, NumberField) draws the app's state entity itself inside gpui-base's
   `InputBase` frame, linked with `semantic_owner`; gpui-base's `Input` and `Textarea` wrappers add their own name to
   the element path and break that link. `shared::field_box` draws the box and `shared::project` gives the editor

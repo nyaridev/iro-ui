@@ -49,6 +49,8 @@ pub(crate) struct List {
     pub(crate) width: Option<Pixels>,
     /// Opened at the pointer: the style's context-menu width.
     pub(crate) context: bool,
+    /// A closing copy: no keys, clicks, focus or roles.
+    pub(crate) inert: bool,
 }
 
 // ── Private helpers ───────────────────────
@@ -132,16 +134,15 @@ fn separator(t: &Tokens) -> AnyElement {
         .into_any_element()
 }
 
-/// One item's row: its icon column, label, hint, shortcut and check.
-#[allow(clippy::too_many_arguments)]
+/// One item's row: its icon column, label, hint, shortcut and check. `live` holds the highlight and what closes the
+/// menu; without it the row takes no input and has no role.
 fn row(
     id: ElementId,
     item: MenuItem,
     at: usize,
     with_icons: bool,
     lit: bool,
-    highlight: &Entity<Option<usize>>,
-    dismiss: &Run,
+    live: Option<(&Entity<Option<usize>>, &Run)>,
     t: &Tokens,
 ) -> AnyElement {
     let MenuItem {
@@ -167,24 +168,8 @@ fn row(
     };
     let lead = if danger { ink } else { t.menu_icon_ink };
     let icon_size = t.menu_icon.at(t.text_sm);
-    let (hover, run) = (highlight.clone(), dismiss.clone());
-    div()
+    let row = div()
         .id(id)
-        .test_support()
-        .role(if checked.is_some() {
-            Role::MenuItemRadio
-        } else {
-            Role::MenuItem
-        })
-        .aria_label(label.clone())
-        .when_some(checked, |row, checked| {
-            row.aria_toggled(if checked {
-                Toggled::True
-            } else {
-                Toggled::False
-            })
-        })
-        .when(lit, |row| row.aria_active_descendant())
         .flex()
         .items_center()
         .gap(t.menu_item_gap)
@@ -194,23 +179,6 @@ fn row(
         .rounded(t.radius_sm)
         .when_some(fill, |row, fill| row.bg(fill))
         .when(disabled, |row| row.opacity(t.disabled_opacity))
-        .when(!disabled && t.option_cursor.as_ref() == "pointer", |row| {
-            row.cursor_pointer()
-        })
-        .when(!disabled, |row| {
-            row.on_mouse_move(move |_, _, cx| {
-                if *hover.read(cx) != Some(at) {
-                    hover.update(cx, |highlight, cx| {
-                        *highlight = Some(at);
-                        cx.notify();
-                    });
-                }
-            })
-            .on_click(move |_, window, cx| {
-                on_select(window, cx);
-                run(window, cx);
-            })
-        })
         .when(with_icons, |row| {
             row.child(
                 div()
@@ -222,7 +190,7 @@ fn row(
                     .children(icon.map(|name| Icon::new(name).size(icon_size).color(lead))),
             )
         })
-        .child(div().flex_1().min_w_0().truncate().child(label))
+        .child(div().flex_1().min_w_0().truncate().child(label.clone()))
         .children(hint)
         .when_some(shortcut, |row, keys| {
             row.child(
@@ -244,6 +212,43 @@ fn row(
         .when(checked == Some(true), |row| {
             let size = t.control_icon_sm.at(t.text_sm);
             row.child(Icon::new(IconName::Check).size(size).color(t.accent_ink))
+        });
+    let Some((highlight, dismiss)) = live else {
+        return row.into_any_element();
+    };
+
+    let (hover, run) = (highlight.clone(), dismiss.clone());
+    row.test_support()
+        .role(if checked.is_some() {
+            Role::MenuItemRadio
+        } else {
+            Role::MenuItem
+        })
+        .aria_label(label)
+        .when_some(checked, |row, checked| {
+            row.aria_toggled(if checked {
+                Toggled::True
+            } else {
+                Toggled::False
+            })
+        })
+        .when(lit, |row| row.aria_active_descendant())
+        .when(!disabled && t.option_cursor.as_ref() == "pointer", |row| {
+            row.cursor_pointer()
+        })
+        .when(!disabled, |row| {
+            row.on_mouse_move(move |_, _, cx| {
+                if *hover.read(cx) != Some(at) {
+                    hover.update(cx, |highlight, cx| {
+                        *highlight = Some(at);
+                        cx.notify();
+                    });
+                }
+            })
+            .on_click(move |_, window, cx| {
+                on_select(window, cx);
+                run(window, cx);
+            })
         })
         .into_any_element()
 }
@@ -254,7 +259,7 @@ pub(crate) fn item_id(list: &ElementId, at: usize) -> ElementId {
     ElementId::NamedChild(list.clone().into(), format!("item-{at}").into())
 }
 
-/// The list drawn on the popup surface, taking keys while `focus` has focus.
+/// The list drawn on the popup surface, taking keys while `focus` has focus (unless it's `inert`).
 pub(crate) fn render_list(
     list: List,
     focus: &FocusHandle,
@@ -269,6 +274,7 @@ pub(crate) fn render_list(
         header,
         width,
         context,
+        inert,
     } = list;
     let highlight = window.use_keyed_state(
         ElementId::NamedChild(id.clone().into(), "highlight".into()),
@@ -313,8 +319,7 @@ pub(crate) fn render_list(
                     at,
                     with_icons,
                     lit == Some(at),
-                    &highlight,
-                    &dismiss,
+                    (!inert).then_some((&highlight, &dismiss)),
                     &t,
                 );
                 at += 1;
@@ -323,12 +328,8 @@ pub(crate) fn render_list(
         })
         .collect();
 
-    let keys = highlight.clone();
-    surface(cx)
+    let panel = surface(cx)
         .id(id)
-        .test_support()
-        .role(Role::Menu)
-        .track_focus(focus)
         .flex()
         .flex_col()
         .min_w(rems(MIN_WIDTH))
@@ -336,13 +337,22 @@ pub(crate) fn render_list(
         .max_h(rems(MAX_HEIGHT))
         .overflow_y_scroll()
         .p(t.space_1)
+        .children(header)
+        .children(rows);
+    if inert {
+        return panel.into_any_element();
+    }
+
+    let keys = highlight.clone();
+    panel
+        .test_support()
+        .role(Role::Menu)
+        .track_focus(focus)
         .on_key_down(move |event, window, cx| {
             if on_key(event, &picks, &keys, &dismiss, window, cx) {
                 cx.stop_propagation();
             }
         })
-        .children(header)
-        .children(rows)
         .into_any_element()
 }
 

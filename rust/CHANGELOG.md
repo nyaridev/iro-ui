@@ -4,6 +4,11 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 
 ## Unreleased
 
+- Popover, Menu, ContextMenu and Select open as the web's popups do: they fade in over `dur-fast` with `ease` and
+  slide 4 px out from their trigger over `dur` with `ease-pop`. GPUI can't scale a box, so the slide stands for the
+  web's `scale(0.96)`. As one closes, a copy that takes no clicks fades out where it was over `dur-fast`, sliding
+  back toward the trigger. At reduced motion they only fade; at `Motion::Off` nothing moves.
+
 ## 2.1.0 (2026-12-10)
 
 - `Toaster::offset`: how much further in the toasts sit from the window's bottom and their corner's side, for a

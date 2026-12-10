@@ -14,7 +14,7 @@ use gpui_kit::{
 };
 
 use super::menu::{List, MenuEntry, MenuItem, Run, render_list};
-use super::shared::Trigger;
+use super::shared::{Toward, Trigger, closing, closing_state, opening};
 use crate::root::IroExt;
 
 // ── Types ─────────────────────────────────
@@ -79,6 +79,7 @@ impl RenderOnce for ContextMenu {
         let focus = focus.read(cx).clone();
         let area: Rc<Cell<Bounds<Pixels>>> = Rc::default();
         let opened = *at.read(cx);
+        let leave = closing_state(key("closing"), Some(opened.is_some()), window, cx);
 
         let list = List {
             id: key("list"),
@@ -86,8 +87,24 @@ impl RenderOnce for ContextMenu {
             header: None,
             width: None,
             context: true,
+            inert: opened.is_none(),
         };
-        let (closed, held) = (at.clone(), focus.clone());
+        // The popover draws the list while it's open; once it closes, a copy fades out where it was.
+        let (live, gone) = if opened.is_some() {
+            (Some(list), None)
+        } else {
+            (None, Some(list))
+        };
+        let copy = gone.and_then(|list| {
+            let (state, held) = (leave.read(cx).clone(), focus.clone());
+            let draw = move |window: &mut Window, cx: &mut App| {
+                render_list(list, &held, Rc::new(|_, _| {}), window, cx)
+            };
+            closing(&state, Toward::Down, draw, window, cx)
+        });
+
+        let (closed, held, motion) = (at.clone(), focus.clone(), key("opening"));
+        let placed = leave.read(cx).bounds.clone();
         let point = opened.unwrap_or_default();
         let menu = Popover::new(key("popover"))
             .absolute()
@@ -99,17 +116,22 @@ impl RenderOnce for ContextMenu {
             .trigger(Trigger(div().into_any_element()))
             .track_focus(&focus)
             .open(opened.is_some())
+            .on_position(move |position, _| placed.set(Some(position.bounds)))
             .on_open_change(move |open, _, cx| {
                 if !*open {
                     closed.update(cx, |at, cx| (*at, _) = (None, cx.notify()));
                 }
             })
             .content(move |_, window, cx| {
+                let Some(list) = live else {
+                    return div().into_any_element();
+                };
                 let popover = cx.entity();
                 let dismiss: Run = Rc::new(move |window, cx| {
                     popover.update(cx, |popover, cx| popover.dismiss(window, cx))
                 });
-                render_list(list, &held, dismiss, window, cx)
+                let list = render_list(list, &held, dismiss, window, cx);
+                opening(motion, Toward::Down, list, window, cx).into_any_element()
             });
 
         let (pressed, keyed, measured) = (at.clone(), at, area.clone());
@@ -141,7 +163,8 @@ impl RenderOnce for ContextMenu {
                     .left_0()
                     .size_full(),
             )
-            .child(menu);
+            .child(menu)
+            .children(copy);
         wrapper.style().refine(&self.style);
         wrapper
     }

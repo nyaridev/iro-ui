@@ -11,7 +11,9 @@ use gpui_kit::{
     StyleRefinement, Window, div, rems,
 };
 
-use super::shared::{POPOVER_OFFSET, Trigger, gap, surface};
+use super::shared::{
+    POPOVER_OFFSET, Toward, Trigger, closing, closing_state, gap, opening, surface,
+};
 use crate::root::IroExt;
 
 // ── Constants ─────────────────────────────
@@ -61,6 +63,16 @@ pub struct Popover {
 }
 
 // ── Private helpers ───────────────────────
+/// Which way the panel lies from its trigger on `side`, for its opening slide.
+pub(crate) fn toward(side: Side) -> Toward {
+    match side {
+        Side::Top => Toward::Up,
+        Side::Bottom => Toward::Down,
+        Side::Left => Toward::Left,
+        Side::Right => Toward::Right,
+    }
+}
+
 /// The corner of the panel that meets the trigger, for gpui-base's placement.
 pub(crate) fn anchor(side: Side, align: Align) -> Anchor {
     match (side, align) {
@@ -139,7 +151,7 @@ impl Styled for Popover {
 }
 
 impl RenderOnce for Popover {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.tokens().clone();
         let panel = surface(cx)
             .flex()
@@ -157,15 +169,52 @@ impl RenderOnce for Popover {
                 )
             })
             .children(self.children);
+        let key = |name: &'static str| ElementId::NamedChild(self.id.clone().into(), name.into());
+        // An app holding the open state says it; otherwise gpui-base keeps it and says when it changes.
+        let leave = closing_state(key("closing"), self.open, window, cx);
+        let (open, way) = (leave.read(cx).open, toward(self.side));
+        let (live, gone) = if open {
+            (Some(panel), None)
+        } else {
+            (None, Some(panel))
+        };
+        let copy = gone.and_then(|panel| {
+            let state = leave.read(cx).clone();
+            // The panel holds the app's own controls: a cover keeps presses from them while it fades.
+            let draw = move |_: &mut Window, _: &mut App| {
+                let cover = div().absolute().inset_0().occlude();
+                div()
+                    .relative()
+                    .child(panel)
+                    .child(cover)
+                    .into_any_element()
+            };
+            closing(&state, way, draw, window, cx)
+        });
+        // The copy needs a place in the tree while it fades, and the trigger's is the one iro-ui draws.
+        let trigger = match copy {
+            Some(copy) => div().child(self.trigger).child(copy).into_any_element(),
+            None => self.trigger,
+        };
+
+        let (motion, placed) = (key("opening"), leave.read(cx).bounds.clone());
+        let (seen, handler) = (leave, self.on_open_change);
         let mut popover = Base::new(self.id)
             .anchor(anchor(self.side, self.align))
             .offset(gap(POPOVER_OFFSET, cx))
-            .trigger(Trigger(self.trigger))
+            .trigger(Trigger(trigger))
             .when_some(self.open, |popover, open| popover.open(open))
-            .when_some(self.on_open_change, |popover, handler| {
-                popover.on_open_change(move |open, window, cx| handler(*open, window, cx))
+            .on_position(move |position, _| placed.set(Some(position.bounds)))
+            .on_open_change(move |open, window, cx| {
+                seen.update(cx, |state, cx| state.set_open(*open, cx));
+                if let Some(handler) = &handler {
+                    handler(*open, window, cx);
+                }
             })
-            .content(move |_, _, _| panel);
+            .content(move |_, window, cx| match live {
+                Some(panel) => opening(motion, way, panel, window, cx).into_any_element(),
+                None => div().into_any_element(),
+            });
         popover.style().refine(&self.style);
         popover
     }
