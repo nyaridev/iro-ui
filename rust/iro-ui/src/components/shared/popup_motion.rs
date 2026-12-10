@@ -103,12 +103,10 @@ pub(crate) fn opening(
     let opened = *window.use_keyed_state(id, cx, |_, _| now).read(cx);
     let elapsed = now.saturating_duration_since(opened);
     let t = cx.tokens();
-    let (fade, gap) = if cx.iro().look().motion == Motion::Off {
-        (1., px(0.))
-    } else {
-        at(elapsed, t)
-    };
-    if fade < 1. || gap != px(0.) {
+    // Done by the clock, not by where the curve lands: a curve that ends a hair off 1 would ask for frames forever.
+    let still = cx.iro().look().motion == Motion::Off || elapsed >= t.dur.max(t.dur_fast);
+    let (fade, gap) = if still { (1., px(0.)) } else { at(elapsed, t) };
+    if !still {
         window.request_animation_frame();
     }
     placed(panel, toward, fade, gap)
