@@ -11,8 +11,8 @@ use gpui_kit::base::{
 };
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, App, ElementId, FontWeight, Global, IntoElement, Role, SharedString, Window,
-    anchored, deferred, div, point, px, relative,
+    AnyElement, App, ElementId, FontWeight, Global, IntoElement, Pixels, Role, SharedString,
+    Window, anchored, deferred, div, point, px, relative,
 };
 
 use super::button::{self, Button};
@@ -75,6 +75,7 @@ impl Global for Toasts {}
 #[derive(IntoElement)]
 pub struct Toaster {
     close_label: SharedString,
+    offset: Pixels,
 }
 
 // ── Private helpers ───────────────────────
@@ -318,12 +319,20 @@ impl Toaster {
     pub fn new() -> Self {
         Self {
             close_label: "Dismiss".into(),
+            offset: px(0.),
         }
     }
 
     /// The name of each toast's ×.
     pub fn close_label(mut self, label: impl Into<SharedString>) -> Self {
         self.close_label = label.into();
+        self
+    }
+
+    /// How much further in the toasts sit from the window's bottom and their corner's side: for a window that draws
+    /// its body inside a see-through margin.
+    pub fn offset(mut self, offset: Pixels) -> Self {
+        self.offset = offset;
         self
     }
 }
@@ -395,7 +404,9 @@ impl RenderOnce for Toaster {
         let mut sides = t.toaster_inset.split_whitespace();
         let (start, end) = (inset(sides.next()), inset(sides.next()));
         let viewport = window.viewport_size();
-        let width = t.toaster_width.min(viewport.width - t.space_4 * 2.);
+        let width = t
+            .toaster_width
+            .min(viewport.width - (t.space_4 + self.offset) * 2.);
         let cards: Vec<_> = shown
             .into_iter()
             .map(|(id, toast)| card(id, toast, self.close_label.clone(), window, cx))
@@ -429,10 +440,10 @@ impl RenderOnce for Toaster {
                     .flex()
                     .flex_col()
                     .justify_end()
-                    .pb(t.space_4)
+                    .pb(t.space_4 + self.offset)
                     .map(|host| match (start, end) {
-                        (Some(start), _) => host.items_start().pl(px(start)),
-                        (_, Some(end)) => host.items_end().pr(px(end)),
+                        (Some(start), _) => host.items_start().pl(px(start) + self.offset),
+                        (_, Some(end)) => host.items_end().pr(px(end) + self.offset),
                         _ => host.items_center(),
                     })
                     .child(column),

@@ -4,6 +4,9 @@ The Rust library's changes. The web library has its own `web/CHANGELOG.md`.
 
 ## Unreleased
 
+- `Toaster::offset`: how much further in the toasts sit from the window's bottom and their corner's side, for a
+  window that draws its body inside a see-through margin (the web `offset`).
+
 ## 2.0.0 (2026-12-06)
 
 - The first release is `2.0.0`: the Rust library shares the web library's version and its `vX.Y.Z` tags

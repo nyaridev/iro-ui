@@ -4,7 +4,7 @@
 
 // ── Dependencies ──────────────────────────
 import { Toast } from "@base-ui/react/toast";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useIroLayer } from "../../root/IroRoot";
 import { Button } from "../button/Button";
 import { CloseCircleGlyph, CloseGlyph, DangerGlyph, InfoGlyph, SuccessGlyph, WarningGlyph } from "../shared/glyphs";
@@ -47,6 +47,9 @@ export interface ToastOptions {
 export interface ToasterProps {
   /** Accessible name of each toast's × button. */
   closeLabel?: string;
+  /** How much further in, in px, the toasts sit from the bottom and their corner's side: for a window that draws its
+   * body inside a see-through margin. */
+  offset?: number;
 }
 
 // ── State ─────────────────────────────────
@@ -97,12 +100,12 @@ export function dismissToast(id: string): void {
 }
 
 /** Draws the toasts. Mount it once, inside the app's IroRoot. */
-export function Toaster({ closeLabel = "Dismiss" }: ToasterProps) {
+export function Toaster({ closeLabel = "Dismiss", offset = 0 }: ToasterProps) {
   const layer = useIroLayer();
   return (
     <Toast.Provider toastManager={manager} limit={LIMIT}>
       <Toast.Portal container={layer}>
-        <Toast.Viewport className="iro-toaster">
+        <Toast.Viewport className="iro-toaster" style={{ "--toaster-offset": `${offset}px` } as CSSProperties}>
           <ToastList closeLabel={closeLabel} />
         </Toast.Viewport>
       </Toast.Portal>

@@ -7,10 +7,12 @@
   inset-inline: var(--iro-toaster-inset);
   bottom: var(--iro-space-4);
   z-index: 60;
+  /* The offset adds to the bottom and to the corner's side; the auto side takes the rest. */
+  margin: var(--toaster-offset, 0px);
   display: flex;
   flex-direction: var(--iro-toaster-flow);
   gap: var(--iro-space-2);
-  width: min(calc(100vw - 2 * var(--iro-space-4)), var(--iro-toaster-width));
+  width: min(calc(100vw - 2 * (var(--iro-space-4) + var(--toaster-offset, 0px))), var(--iro-toaster-width));
   outline: 0;
 }
 

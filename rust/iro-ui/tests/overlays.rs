@@ -469,6 +469,7 @@ fn a_dialog_takes_focus_keeps_enter_and_gives_focus_back(cx: &mut TestAppContext
 // ── Toasts ────────────────────────────────
 struct Toasts {
     retried: Rc<Cell<usize>>,
+    offset: Pixels,
 }
 
 impl Render for Toasts {
@@ -489,7 +490,7 @@ impl Render for Toasts {
                     cx,
                 );
             }))
-            .child(Toaster::new())
+            .child(Toaster::new().offset(self.offset))
     }
 }
 
@@ -499,6 +500,7 @@ fn toasts_close_on_time_unless_hovered_and_run_their_action(cx: &mut TestAppCont
     let page_retried = retried.clone();
     let cx = open(cx, move |_, _| Toasts {
         retried: page_retried,
+        offset: px(0.),
     });
     let shown = |cx: &mut VisualTestContext| {
         cx.run_until_parked();
@@ -548,4 +550,40 @@ fn toasts_close_on_time_unless_hovered_and_run_their_action(cx: &mut TestAppCont
         press(center("Save", cx), cx);
     }
     assert_eq!(shown(cx).len(), 4, "four at a time");
+}
+
+#[gpui::test]
+fn an_offset_moves_the_toasts_in_from_the_corner(cx: &mut TestAppContext) {
+    let place = |offset: f32, cx: &mut TestAppContext| {
+        let cx = open(cx, move |_, _| Toasts {
+            retried: Rc::new(Cell::new(0)),
+            offset: px(offset),
+        });
+        let save = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label("Save").bounds().center()
+        });
+        press(save, cx);
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            // Toasts show in every window, so the first window's is here too: the corner is the lowest card's.
+            let viewport = window.viewport_size();
+            let nearest = |gap: Pixels, edge: Pixels| if edge < gap { edge } else { gap };
+            window
+                .find_all_by_role(Role::Alert)
+                .iter()
+                .map(|card| card.bounds())
+                .fold((viewport.width, viewport.height), |(side, bottom), card| {
+                    (
+                        nearest(side, viewport.width - card.right()),
+                        nearest(bottom, viewport.height - card.bottom()),
+                    )
+                })
+        })
+    };
+    let (side, bottom) = place(0., cx);
+    let (side_in, bottom_in) = place(30., cx);
+    assert_eq!(side_in - side, px(30.), "kami's corner is on the right");
+    assert_eq!(bottom_in - bottom, px(30.));
 }
