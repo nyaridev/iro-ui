@@ -1,0 +1,71 @@
+/* run-bar in clean: a slim gray pill with a graphite one growing inside it, its text at the end. The stages still to come
+   are cut into the track, and a faint light passes along the fill for as long as the run is alive. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-run-bar {
+  height: 24px;
+  background: var(--iro-track);
+  border-radius: 999px;
+}
+
+/* A stage's own bar right under the run's. */
+[data-iro-style="clean"] .iro-run-bar + .iro-run-bar {
+  margin-top: var(--iro-space-1);
+}
+
+/* Over the stage cuts, so a cut never runs through the text; the pointer still reaches the stages' names. */
+[data-iro-style="clean"] .iro-run-bar-track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-iro-style="clean"] .iro-run-bar-fill {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-run-bar-label {
+  position: relative;
+  z-index: 1;
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-run-bar-part {
+  border-right: 2px solid var(--iro-bg);
+}
+
+[data-iro-style="clean"] .iro-run-bar-part:last-child {
+  border-right: 0;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-run-bar-fill {
+  transition: width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+/* A steady light with a fixed timing, slow enough to be felt rather than watched. A finished run is still. */
+[data-iro-style="clean"] .iro-run-bar-fill:not([data-complete])::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--iro-on-accent) calc(12% * var(--iro-move)), transparent),
+    transparent
+  );
+  animation: clean-run-light 2600ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes clean-run-light {
+  from {
+    transform: translateX(calc(-100% * var(--iro-move)));
+  }
+
+  to {
+    transform: translateX(calc(100% * var(--iro-move)));
+  }
+}

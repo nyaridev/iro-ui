@@ -1,0 +1,16 @@
+/* counter in clean: calm digits. A new value blurs a little, counts and comes back into focus; it never swells or
+   glows. */
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-counter[data-bump] {
+  animation: clean-counter-settle var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* It starts readable, so a number that changes often doesn't flicker. */
+@keyframes clean-counter-settle {
+  from {
+    opacity: 0.55;
+    filter: blur(calc(2.5px * var(--iro-travel)));
+    translate: 0 calc(0.12em * var(--iro-travel));
+  }
+}

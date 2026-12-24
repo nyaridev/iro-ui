@@ -1,0 +1,46 @@
+/* image in clean: the picture alone, with soft corners and no frame. While it loads, its place holds a breathing field of
+   dots; the picture then comes into focus over it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-frame {
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-image-caption {
+  color: var(--iro-fg-4);
+}
+
+/* Dots that thin out toward the edges: something is on its way here. */
+[data-iro-style="clean"] .iro-image-placeholder.iro-skeleton {
+  background: var(--clean-dots) center;
+  background-size: var(--clean-dots-size);
+  mask-image: radial-gradient(closest-side, var(--iro-image-scrim), transparent);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-failed {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-image:not([data-preview])[data-state="loading"] .iro-image-img {
+  filter: blur(calc(14px * var(--iro-travel)));
+  transform: scale(calc(1 + 0.04 * var(--iro-travel)));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-image:not([data-preview]) .iro-image-img {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* Back to waiting: at once, so the old picture doesn't melt away. */
+[data-iro-style="clean"] .iro-image:not([data-preview])[data-state="loading"] .iro-image-img {
+  transition-duration: 0s;
+}
+
+/* The large picture sharpens over the small one, which stays under it. */
+[data-iro-style="clean"] .iro-image-sharp {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) both;
+}

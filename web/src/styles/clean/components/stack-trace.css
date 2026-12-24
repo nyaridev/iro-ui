@@ -1,0 +1,149 @@
+/* stack-trace in clean: the error in plain text on the code block's gray sheet, red only on its icon, with the frames in
+   line under it. A frame that opens is a whole row to press, not an underlined path. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-stack-trace {
+  --trace-indent: calc(2 * var(--iro-space-2) + var(--iro-text-base));
+  background: var(--iro-sunken);
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-stack-trace-head {
+  padding: var(--iro-space-1) var(--iro-space-1) 0 var(--iro-space-3);
+  font-size: var(--iro-text-base);
+  background: none;
+  border-bottom: 0;
+}
+
+[data-iro-style="clean"] .iro-stack-trace-message {
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-stack-trace .iro-copy-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-stack-trace-frames {
+  gap: var(--iro-space-1);
+  padding: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-stack-trace-frame {
+  position: relative;
+  align-items: baseline;
+  padding: 2px var(--iro-space-2) 2px var(--trace-indent);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-stack-trace-fn {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-stack-trace-place {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] button.iro-stack-trace-place {
+  text-decoration: none;
+}
+
+/* The place answers for its whole row. */
+[data-iro-style="clean"] button.iro-stack-trace-place::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+}
+
+/* The last row of the list, not a button of its own. */
+[data-iro-style="clean"] .iro-stack-trace-toggle {
+  display: block;
+  width: calc(100% - 2 * var(--iro-space-1));
+  min-height: var(--iro-control-sm);
+  margin: calc(-1 * var(--iro-space-1)) var(--iro-space-1) var(--iro-space-1);
+  padding: 0 var(--iro-space-2) 0 var(--trace-indent);
+  color: var(--iro-fg-4);
+  text-align: start;
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-stack-trace-frame[data-internal] {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-stack-trace-frame:where([data-internal]) > .iro-stack-trace-fn {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-stack-trace .iro-copy-button:hover:not(:disabled),
+[data-iro-style="clean"] .iro-stack-trace-toggle:hover,
+[data-iro-style="clean"] .iro-stack-trace-frame:has(> button):hover {
+  background-color: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-stack-trace-toggle:hover,
+[data-iro-style="clean"] .iro-stack-trace-frame:has(> button):hover > :is(.iro-stack-trace-fn, .iro-stack-trace-place) {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] button.iro-stack-trace-place:focus-visible {
+  outline: none;
+}
+
+[data-iro-style="clean"] .iro-stack-trace-frame:has(> :focus-visible) {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+[data-iro-style="clean"] .iro-stack-trace-toggle:focus-visible {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+  outline-offset: -2px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] :is(.iro-stack-trace-frame, .iro-stack-trace-toggle) {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-stack-trace-frame > * {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] :is(.iro-stack-trace-frame, .iro-stack-trace-toggle):hover,
+[data-iro-style="clean"] .iro-stack-trace-frame:hover > * {
+  transition-duration: 0s;
+}
+
+/* Unfolded frames come into focus one after the other. */
+[data-iro-style="clean"] .iro-stack-trace-frame[data-internal] {
+  animation:
+    iro-fade-in var(--iro-dur) var(--iro-ease) backwards,
+    clean-trace-unfold var(--iro-dur-slow) var(--iro-ease) backwards;
+  animation-delay: calc(var(--trace-at, 0) * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] [data-internal] + .iro-stack-trace-frame[data-internal] {
+  --trace-at: 1;
+}
+
+[data-iro-style="clean"] [data-internal] + [data-internal] + .iro-stack-trace-frame[data-internal] {
+  --trace-at: 2;
+}
+
+[data-iro-style="clean"] [data-internal] + [data-internal] + [data-internal] + .iro-stack-trace-frame[data-internal] {
+  --trace-at: 3;
+}
+
+@keyframes clean-trace-unfold {
+  from {
+    filter: blur(calc(4px * var(--iro-travel)));
+    translate: 0 calc(-4px * var(--iro-travel));
+  }
+}

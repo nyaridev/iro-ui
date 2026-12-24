@@ -1,0 +1,84 @@
+/* InlineInput: transparent until hovered (a hairline) or focused (the field look). */
+
+/* ── Layout ────────────────────────────── */
+.iro-inline-input {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--iro-control-sm);
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--iro-radius-sm);
+  outline: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-inline-input[data-mono] {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-inline-mono-size);
+}
+
+.iro-inline-input[data-size="lg"] {
+  max-width: 100%;
+  height: var(--iro-control-md);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+/* As wide as its text where browsers can; elsewhere an input's usual width. */
+@supports (field-sizing: content) {
+  .iro-inline-input {
+    field-sizing: content;
+  }
+
+  .iro-inline-input[data-variant="bar"] {
+    field-sizing: fixed;
+  }
+}
+
+.iro-inline-input[data-muted] {
+  color: var(--iro-fg-4);
+  font-style: italic;
+}
+
+/* A raised bar the width of its row, always looking like a field. */
+.iro-inline-input[data-variant="bar"] {
+  width: 100%;
+  height: calc(var(--iro-control-md) + var(--iro-space-1));
+  padding: 0 var(--iro-space-3);
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+/* ── States ────────────────────────────── */
+.iro-inline-input:hover {
+  border-color: var(--iro-inline-hover-edge);
+}
+
+.iro-inline-input[data-variant="bar"]:hover {
+  border-color: var(--iro-line-strong);
+}
+
+.iro-inline-input[data-variant="bar"]:focus {
+  background: var(--iro-surface-2);
+}
+
+.iro-inline-input:focus {
+  background: var(--iro-input);
+  border-color: var(--iro-inline-focus-edge);
+}
+
+.iro-inline-input:disabled {
+  opacity: 0.45;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-inline-input {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease);
+}

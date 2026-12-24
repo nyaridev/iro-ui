@@ -1,0 +1,110 @@
+/* image-compare in clean: a fine white line with a round grip that gets out of the way while it's dragged, and small
+   translucent pills that say which picture is which. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-compare-line {
+  width: 1.5px;
+  background: var(--iro-on-image);
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 24%, transparent);
+}
+
+[data-iro-style="clean"] .iro-image-compare-grip {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 16%, transparent),
+    0 1px 4px color-mix(in oklab, var(--iro-image-scrim) 28%, transparent);
+}
+
+[data-iro-style="clean"] .iro-image-compare-tag {
+  height: 20px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-2xs);
+  font-weight: 450;
+  line-height: 20px;
+  background: var(--clean-over);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+/* The how-to is quieter than the name beside it. */
+[data-iro-style="clean"] .iro-image-compare-flip > .iro-image-compare-tag[data-end] {
+  color: var(--iro-fg-3);
+}
+
+/* In the dialog the pictures lie in a soft well, so both share an edge and the pills have a ground. */
+[data-iro-style="clean"] .iro-image-compare-dialog-box {
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-lg);
+}
+
+/* ── States ────────────────────────────── */
+/* The ring goes on the grip, with a dark hair between, so it shows on any picture. */
+[data-iro-style="clean"] .iro-image-compare-handle:focus-visible {
+  outline: none;
+}
+
+[data-iro-style="clean"] .iro-image-compare-handle:focus-visible .iro-image-compare-grip {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--iro-image-scrim);
+}
+
+[data-iro-style="clean"] .iro-image-compare-slider:hover .iro-image-compare-grip {
+  color: var(--iro-image-scrim);
+  transform: scale(calc(1 + 0.08 * var(--iro-travel)));
+}
+
+/* Dragged: the grip narrows to a slip, so the picture under the pointer can be seen. */
+[data-iro-style="clean"] .iro-image-compare-slider[data-dragging] .iro-image-compare-grip {
+  width: 6px;
+  transform: none;
+}
+
+[data-iro-style="clean"] .iro-image-compare-slider[data-dragging] .iro-image-compare-grip > svg {
+  opacity: 0;
+}
+
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-image-compare {
+  box-shadow: inset 0 0 0 1px var(--iro-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-compare-grip {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-image-compare-grip > svg {
+  flex: none;
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}
+
+/* The arrow keys glide the line; a drag follows the pointer exactly. */
+[data-iro-style="clean"] .iro-image-compare-slider:not([data-dragging]) > .iro-image-compare-handle {
+  transition: left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-image-compare-slider:not([data-dragging]) > img {
+  transition: clip-path calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+/* Flip: B dissolves over A, and A leaves only once covered, so what's the same in both never dims. */
+[data-iro-style="clean"] .iro-image-compare-flip > img[data-hidden] {
+  transition: visibility 0s linear var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-image-compare-flip > img + img {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-image-compare-flip > img + img[data-hidden] {
+  opacity: 0;
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    visibility 0s linear var(--iro-dur-fast);
+}

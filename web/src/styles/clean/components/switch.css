@@ -1,0 +1,88 @@
+/* switch in clean: a white knob on a soft gray track that turns graphite. No edge: the gray says where it is, the knob says
+   which way. The knob stretches under the finger and stays a little long as it glides over. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-switch {
+  --switch-w: 36px;
+  --switch-h: 20px;
+  --switch-track: color-mix(in oklab, var(--iro-fg) 15%, var(--clean-base));
+  --switch-fill: var(--iro-accent);
+  background-color: var(--switch-track);
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-switch-thumb {
+  background: var(--iro-thumb);
+}
+
+/* On dark a white knob would shout "on" while it's off. */
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-switch-thumb {
+  background: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-switch-label {
+  gap: var(--iro-check-gap);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-switch[data-size="sm"] {
+  --switch-w: 28px;
+  --switch-h: 16px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] :is(.iro-switch:hover, .iro-switch-label:hover > .iro-switch):not([data-disabled]) {
+  --switch-track: color-mix(in oklab, var(--iro-fg) 22%, var(--clean-base));
+  --switch-fill: color-mix(in oklab, var(--iro-accent) 90%, var(--iro-bg));
+}
+
+[data-iro-style="clean"] .iro-switch[data-checked] {
+  background-color: var(--switch-fill);
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-switch[data-checked] .iro-switch-thumb {
+  background: var(--iro-on-accent);
+}
+
+/* High contrast draws the off track's edge, which its gray leaves out. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-switch:not([data-checked]) {
+  border-color: var(--iro-toggle-edge);
+}
+
+[data-iro-style="clean"] .iro-switch[data-disabled] {
+  --switch-track: var(--iro-disabled);
+  --switch-fill: color-mix(in oklab, var(--iro-on-disabled) 45%, var(--iro-disabled));
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-switch[data-disabled] .iro-switch-thumb {
+  background: color-mix(in oklab, var(--iro-surface-3) 80%, var(--iro-disabled));
+  box-shadow: none;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-switch {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease);
+}
+
+/* Slide and length share one timing, so the front edge never runs past the end of the track. */
+[data-iro-style="clean"] .iro-switch-thumb {
+  transition:
+    transform calc(var(--iro-switch-dur) * var(--iro-move)) var(--iro-switch-ease),
+    width calc(var(--iro-switch-dur) * var(--iro-move)) var(--iro-switch-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+/* The label gives too: pressing it is pressing the switch. */
+[data-iro-style="clean"] :is(.iro-switch:active, .iro-switch-label:active > .iro-switch):not([data-disabled]) {
+  --switch-give: calc(var(--iro-switch-stretch) * var(--iro-move));
+}
+
+[data-iro-style="clean"] :is(.iro-switch:active, .iro-switch-label:active > .iro-switch) .iro-switch-thumb {
+  transition-duration: calc(var(--iro-dur-fast) * var(--iro-move));
+}

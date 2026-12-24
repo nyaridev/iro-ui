@@ -1,0 +1,51 @@
+/* splitter in clean: nothing but space until the pointer nears, then a thin gray line grows out of the middle, darker while
+   it's dragged. Touch, high contrast and the keyboard always see it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-splitter-line {
+  width: 3px;
+  margin-block: var(--iro-space-2);
+  background: var(--iro-line-strong);
+  border-radius: 999px;
+  opacity: 0;
+  transform: scaleY(calc(1 - 0.4 * var(--iro-travel)));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-splitter:is(:hover, :active, :focus-visible) .iro-splitter-line,
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-splitter-line {
+  opacity: 1;
+  transform: none;
+}
+
+[data-iro-style="clean"] .iro-splitter:hover .iro-splitter-line {
+  background: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-splitter:active .iro-splitter-line {
+  background: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-splitter:focus-visible .iro-splitter-line {
+  width: 3px;
+  background: var(--iro-focus);
+}
+
+@media (pointer: coarse) {
+  [data-iro-style="clean"] .iro-splitter-line {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-splitter-line {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-splitter:is(:hover, :active, :focus-visible) .iro-splitter-line {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-slow), var(--iro-dur-fast);
+}

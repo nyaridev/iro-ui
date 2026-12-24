@@ -1,0 +1,29 @@
+/* section-title in clean: the reference's "Workspace" and "Recents". Plain gray words, quieter than what they head, with
+   actions that end where the content ends. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-section-title-text {
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-section-title-icon {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-section-title-icon > :is(svg, .iro-glyph) {
+  width: 14px;
+  height: 14px;
+}
+
+/* A ghost button has no edge at rest, so its word lines up with the content's end instead of its padding. */
+[data-iro-style="clean"] .iro-section-title > .iro-button[data-variant="ghost"]:last-child {
+  margin-right: calc(-1 * var(--iro-space-2));
+}
+
+[data-iro-style="clean"] .iro-section-title > .iro-button[data-variant="ghost"]:not(:hover, :focus-visible, :disabled) {
+  color: var(--iro-fg-3);
+}

@@ -1,0 +1,12 @@
+export declare const ShirtIcon: import("..").IconData;
+export declare const PantsIcon: import("..").IconData;
+export declare const DressIcon: import("..").IconData;
+export declare const ShoeIcon: import("..").IconData;
+export declare const SockIcon: import("..").IconData;
+export declare const HatIcon: import("..").IconData;
+export declare const CapIcon: import("..").IconData;
+export declare const SunglassesIcon: import("..").IconData;
+export declare const TieIcon: import("..").IconData;
+export declare const RingIcon: import("..").IconData;
+export declare const HandbagIcon: import("..").IconData;
+export declare const MittenIcon: import("..").IconData;

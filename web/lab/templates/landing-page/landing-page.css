@@ -1,0 +1,511 @@
+/* Template: Landing page. The scene behind the header and the headline, the demo deploy standing in its water, then the
+   two tools beside their words, the prices as one panel and the questions. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-landing {
+  --landing-bar: calc(var(--iro-control-md) + var(--iro-space-3) * 2);
+  position: relative;
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+/* The scene is a night in every theme, and so is what's under it. */
+.tpl-landing-hero {
+  position: relative;
+  margin-top: calc(var(--landing-bar) * -1);
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(34rem, 84dvh, 48rem);
+  overflow: hidden;
+  color: var(--iro-on-image);
+  background: var(--iro-image-scrim);
+}
+
+.tpl-landing-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-landing-top,
+.tpl-landing-words,
+.tpl-landing-band {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--iro-space-5);
+}
+
+/* The header lies on the scene at the top of the page; once the page moves it's a bar of its own over it. */
+.tpl-landing-head {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  color: var(--iro-on-image);
+  border-bottom: 1px solid transparent;
+}
+
+/* What tells the header that the page has moved: a line at the very top, above the Lab's pickers too. */
+.tpl-landing-edge {
+  position: absolute;
+  top: calc(var(--lab-head, 0px) * -1);
+  width: 1px;
+  height: 1px;
+}
+
+.tpl-landing-top {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  height: var(--landing-bar);
+}
+
+.tpl-landing-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+/* Buttons over the picture take its light ink, the main one as its fill: the look's accent can be as dark as the night. */
+:is(.tpl-landing-hero, .tpl-landing-head:not([data-moved])) :is(.iro-button, .iro-icon-button) {
+  color: var(--iro-on-image);
+}
+
+:is(.tpl-landing-hero, .tpl-landing-head:not([data-moved])) :is(.iro-button, .iro-icon-button):hover {
+  background: color-mix(in srgb, var(--iro-on-image) 14%, transparent);
+}
+
+.tpl-landing-hero .iro-button.tpl-landing-start {
+  color: var(--iro-image-scrim);
+  background: var(--iro-on-image);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.tpl-landing-menu {
+  display: none;
+}
+
+.tpl-landing :is(.tpl-landing-link, .tpl-landing-foot a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tpl-landing-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--iro-control-md);
+  padding-inline: var(--iro-space-3);
+  font-size: var(--iro-text-sm);
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-landing-foot a {
+  padding-block: var(--iro-space-1);
+}
+
+/* The header's own "Start free" takes no room until it's there, and moves the links over as it comes. */
+.tpl-landing-again {
+  display: flex;
+  justify-content: end;
+  max-width: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.tpl-landing-again > .iro-button {
+  flex: none;
+}
+
+.tpl-landing-words {
+  padding-top: calc(var(--landing-bar) + clamp(var(--iro-space-5), 8cqi, 5rem));
+}
+
+.tpl-landing-words h1 {
+  max-width: 11em;
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: clamp(2.125rem, 5.2cqi, 3.75rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.tpl-landing-words p {
+  max-width: 27rem;
+  margin: var(--iro-space-4) 0 var(--iro-space-5);
+  font-size: var(--iro-text-lg);
+  line-height: 1.5;
+}
+
+.tpl-landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+}
+
+.tpl-landing-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(calc(var(--iro-space-6) * 1.5), 6cqi, 5rem);
+  padding-block: 0 clamp(calc(var(--iro-space-6) * 1.5), 8cqi, 6rem);
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--landing-bar) + var(--iro-space-5));
+}
+
+/* It stands in the scene's water and runs past its edge. */
+.tpl-landing-demo {
+  margin-top: calc(var(--iro-space-6) * -3.5);
+}
+
+.tpl-landing-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+}
+
+.tpl-landing-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-landing-panel h2 {
+  margin: 0;
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-landing-panel > header p {
+  margin: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+/* The route, drawn large: a stop per stage, the line between them filling as the deploy sails on. */
+.tpl-landing-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-landing-route li {
+  position: relative;
+  display: grid;
+  gap: var(--iro-space-1);
+  padding: var(--iro-space-5) var(--iro-space-2) 0 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-landing-route li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  background: var(--iro-surface);
+  border: 2px solid var(--iro-fg-4);
+  border-radius: 50%;
+  content: "";
+}
+
+.tpl-landing-route li:not(:last-child)::after {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  width: calc(100% - 14px);
+  height: 2px;
+  background: linear-gradient(var(--iro-chart-1), var(--iro-chart-1)) 0 / 0% no-repeat var(--iro-track);
+  content: "";
+}
+
+.tpl-landing-route strong {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-landing-route code {
+  font-family: var(--iro-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.tpl-landing-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  align-items: center;
+}
+
+.tpl-landing h2.tpl-landing-title {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: clamp(1.5rem, 3cqi, 2.125rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.tpl-landing-tool > div > p {
+  max-width: 28rem;
+  margin: var(--iro-space-3) 0 0;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-base);
+  line-height: 1.6;
+}
+
+.tpl-landing-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-landing-branch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-2);
+}
+
+.tpl-landing-branch + .tpl-landing-branch {
+  margin-top: var(--iro-space-4);
+}
+
+.tpl-landing-branch > span {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-landing-branch > span svg {
+  flex: none;
+  color: var(--iro-fg-3);
+}
+
+.tpl-landing-prices {
+  gap: var(--iro-space-5);
+}
+
+.tpl-landing-prices > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-landing-plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tpl-landing-plan {
+  display: grid;
+  gap: var(--iro-space-3);
+  align-content: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-landing-plan + .tpl-landing-plan {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-landing-plan :is(h3, p) {
+  margin: 0;
+}
+
+.tpl-landing-plan h3 {
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-landing-plan p {
+  color: var(--iro-fg-3);
+}
+
+.tpl-landing-plan strong {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-landing-plan ul {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--iro-fg-2);
+  list-style: none;
+}
+
+.tpl-landing-plan li {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-landing-plan li svg {
+  flex: none;
+  color: var(--iro-fg-3);
+}
+
+.tpl-landing-plan .iro-button {
+  justify-self: start;
+}
+
+.tpl-landing-questions {
+  gap: var(--iro-space-5);
+}
+
+.tpl-landing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3) var(--iro-space-5);
+  align-items: center;
+  padding-block: var(--iro-space-5);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-landing-foot .tpl-landing-brand {
+  color: var(--iro-fg);
+}
+
+/* ── States ────────────────────────────── */
+.tpl-landing-again[data-shown] {
+  max-width: 9rem;
+  visibility: visible;
+  opacity: 1;
+}
+
+.tpl-landing :is(.tpl-landing-link, .tpl-landing-foot a):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.tpl-landing-head[data-moved] {
+  color: var(--iro-fg);
+  background: var(--iro-surface);
+  border-bottom-color: var(--iro-line);
+}
+
+.tpl-landing-route li[data-reached]::before {
+  background: var(--iro-chart-1);
+  border-color: var(--iro-chart-1);
+}
+
+.tpl-landing-route li[data-reached]:last-child::before {
+  background: var(--iro-success);
+  border-color: var(--iro-success);
+}
+
+.tpl-landing-route li[data-passed]::after {
+  background-size: 100% 100%;
+}
+
+.tpl-landing-hero .iro-button.tpl-landing-start:hover {
+  background: color-mix(in srgb, var(--iro-on-image) 88%, var(--iro-image-scrim));
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 48rem) {
+  .tpl-landing-tool {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--iro-space-6);
+  }
+
+  /* The second tool swaps sides, so the two don't read as a list. */
+  .tpl-landing-tool[data-side="left"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .tpl-landing-tool[data-side="left"] > div:first-child {
+    order: 2;
+  }
+
+  .tpl-landing-plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tpl-landing-plan + .tpl-landing-plan {
+    border-top: 0;
+    border-left: 1px solid var(--iro-line);
+  }
+
+  .tpl-landing-questions {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+@container (width < 48rem) {
+  /* The words fill the width, so the scene starts under them; its top fades into the night. */
+  .tpl-landing-scene {
+    inset: auto 0 0;
+    height: 60%;
+    mask-image: linear-gradient(transparent, #000 25%);
+  }
+
+  .tpl-landing-top > :is(.iro-button, .tpl-landing-link) {
+    display: none;
+  }
+
+  .tpl-landing-menu {
+    display: inline-grid;
+  }
+
+  .tpl-landing-demo {
+    margin-top: calc(var(--iro-space-6) * -2);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-landing-top,
+  .tpl-landing-words,
+  .tpl-landing-band {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-landing-foot {
+    column-gap: var(--iro-space-3);
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-landing-again {
+  transition:
+    max-width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease),
+    visibility var(--iro-dur) var(--iro-ease);
+}
+
+.tpl-landing-head {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease);
+}
+
+.tpl-landing-route li::after {
+  transition: background-size calc(var(--iro-dur-slow) * 2 * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-landing-route li::before {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}

@@ -1,0 +1,69 @@
+/* button in clean: pills up to the largest size; a taller one keeps that corner. One graphite button per view says what to
+   do; the rest are hairlines and gray. It answers the pointer at once and lets go slowly. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-button {
+  letter-spacing: -0.005em;
+  border-radius: var(--clean-pill);
+}
+
+[data-iro-style="clean"] .iro-button[data-size="lg"] {
+  font-size: var(--iro-text-base);
+  font-weight: 500;
+}
+
+/* ── Variants ──────────────────────────── */
+/* A flat face that lifts a little toward the text's color, never a brightness filter: graphite has no hue to brighten. */
+[data-iro-style="clean"]
+  .iro-button:is([data-variant="primary"], [data-variant="action"], [data-variant="fill"]):hover:not(
+    :disabled,
+    [aria-pressed="true"],
+    [aria-invalid="true"]
+  ) {
+  background-color: color-mix(in oklab, var(--button-fill) 86%, var(--iro-bg));
+  filter: none;
+}
+
+[data-iro-style="clean"] .iro-button[data-variant="outline"] {
+  border-color: var(--iro-edge);
+}
+
+[data-iro-style="clean"] .iro-button[data-variant="outline"]:hover:not(:disabled) {
+  background-color: var(--iro-field-hover);
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-button[data-variant="ghost"]:hover:not(:disabled) {
+  background-color: var(--iro-field-hover);
+}
+
+[data-iro-style="clean"] .iro-button[data-variant="danger"] {
+  border-color: transparent;
+}
+
+/* ── States ────────────────────────────── */
+/* Pressed in: the soft gray of a picked row, without an edge. */
+[data-iro-style="clean"] .iro-button[aria-pressed="true"],
+[data-iro-style="clean"] .iro-button[aria-pressed="true"]:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 1.6), var(--clean-base));
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-button:disabled {
+  box-shadow: none;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-button {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-button:is(:hover, :active, :focus-visible) {
+  transition-duration: var(--iro-dur-fast);
+}

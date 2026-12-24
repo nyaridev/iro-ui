@@ -1,0 +1,156 @@
+/* app-sidebar in clean: the reference's. Dense rows of fine icons and gray text, sentence-case headings, and one soft gray
+   that slides to the current page. Folded, only its edge moves: every icon keeps its place. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-app-sidebar {
+  gap: var(--iro-space-4);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-sections {
+  gap: var(--iro-space-5);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-title {
+  padding-bottom: var(--iro-space-2);
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-item {
+  gap: calc(var(--iro-space-2) + 2px);
+  height: 30px;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-icon {
+  width: 16px;
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-icon > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Its icon stands in line with the rows' icons, folded or not. */
+[data-iro-style="clean"] .iro-app-sidebar-fold {
+  margin-left: 2px;
+}
+
+/* ── Variants ──────────────────────────── */
+/* Folding moves nothing but the edge: icons keep their place and the words fade as the edge passes over them. */
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] .iro-app-sidebar-item {
+  justify-content: flex-start;
+  padding: 0 var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] .iro-app-sidebar-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] :is(.iro-app-sidebar-title, .iro-app-sidebar-badge) {
+  display: block;
+}
+
+[data-iro-style="clean"]
+  .iro-app-sidebar[data-collapsed]
+  :is(.iro-app-sidebar-label, .iro-app-sidebar-title, .iro-app-sidebar-badge) {
+  opacity: 0;
+}
+
+/* A short line stands in for a folded heading, midway between the groups it parts. */
+[data-iro-style="clean"] .iro-app-sidebar-section {
+  position: relative;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-section:has(> .iro-app-sidebar-title)::before {
+  position: absolute;
+  top: 0;
+  left: var(--iro-space-2);
+  width: 16px;
+  height: 1px;
+  content: "";
+  background: var(--iro-line-strong);
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] .iro-app-sidebar-section::before {
+  opacity: 1;
+}
+
+/* ── States ────────────────────────────── */
+/* Folded isn't a state to point at: its button looks as it did. */
+[data-iro-style="clean"] .iro-app-sidebar-fold[aria-pressed="true"]:not(:hover) {
+  color: var(--iro-icon-button-ink);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-item:not([aria-current="page"]):hover {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-item[aria-current="page"] {
+  font-weight: 450;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-item:is(:hover, [aria-current="page"]) .iro-app-sidebar-icon {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The current row hands its fill over to the sliding tint, as in every style. */
+[data-iro-style="clean"] .iro-app-sidebar-item:not([aria-current="page"]) {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-item:not([aria-current="page"]):hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Words go before the edge reaches them and come back once there's room. */
+[data-iro-style="clean"] .iro-app-sidebar-title {
+  transition: opacity var(--iro-dur) var(--iro-ease) calc(var(--iro-dur-fast) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-app-sidebar-section::before {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] .iro-app-sidebar-title {
+  transition-delay: 0s;
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Folding gives each row a tooltip, which makes the row anew: an animation fades its words where a transition can't. */
+[data-iro-style="clean"] :is(.iro-app-sidebar-label, .iro-app-sidebar-badge) {
+  animation: clean-app-sidebar-words-in var(--iro-dur) var(--iro-ease) calc(var(--iro-dur-fast) * var(--iro-move))
+    backwards;
+}
+
+[data-iro-style="clean"] .iro-app-sidebar[data-collapsed] :is(.iro-app-sidebar-label, .iro-app-sidebar-badge) {
+  text-overflow: clip;
+  animation: clean-app-sidebar-words-out var(--iro-dur-fast) var(--iro-ease);
+}
+
+@keyframes clean-app-sidebar-words-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes clean-app-sidebar-words-out {
+  from {
+    opacity: 1;
+  }
+}

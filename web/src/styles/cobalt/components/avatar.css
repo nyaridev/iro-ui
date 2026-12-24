@@ -1,0 +1,16 @@
+/* avatar in cobalt: a flat disc, the person's color sunk into the dark with their initials lit in it. Light's inks only
+   just reach 4.5:1 on a bare surface, so there the tint is fainter and the ink deepened toward the text. */
+
+/* ── Layout ────────────────────────────── */
+/* Opaque, so avatars that overlap in a group hide each other. */
+[data-iro-style="cobalt"] .iro-avatar-initials {
+  color: var(--avatar-ink);
+  font-weight: 500;
+  background: color-mix(in oklab, var(--avatar-color) 26%, var(--iro-surface));
+  box-shadow: none;
+}
+
+[data-iro-style="cobalt"][data-iro-theme="light"] .iro-avatar-initials {
+  color: color-mix(in oklab, var(--avatar-ink) 80%, var(--iro-fg));
+  background: color-mix(in oklab, var(--avatar-color) 20%, var(--iro-surface));
+}

@@ -1,0 +1,79 @@
+/* package-info in clean: a white card where only the name is dark. Dependencies are gray pills under a plain caption, and
+   the links at its foot are quiet until pointed at. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-package-info-name {
+  font-family: var(--iro-font-ui);
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-package-info-description {
+  color: var(--iro-fg-3);
+}
+
+/* The name and what it does read as one. */
+[data-iro-style="clean"] .iro-package-info-head + .iro-package-info-description {
+  margin-top: calc(-1 * var(--iro-space-2));
+}
+
+/* A smaller sheet inside a card, so smaller corners. */
+[data-iro-style="clean"] .iro-package-info .iro-snippet {
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-package-info .iro-snippet .iro-copy-button {
+  border-radius: calc(var(--iro-radius-md) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-package-info-label {
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-package-info-dep {
+  padding: 2px calc(var(--iro-space-2) + 2px);
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-package-info-link {
+  min-height: 24px;
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-package-info-link > .iro-glyph {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-package-info-link:hover,
+[data-iro-style="clean"] .iro-package-info-link:hover > .iro-glyph {
+  color: var(--iro-fg);
+  text-decoration: none;
+}
+
+/* The arrow leans the way it leads. */
+[data-iro-style="clean"] .iro-package-info-link:hover > .iro-glyph {
+  translate: calc(1.5px * var(--iro-travel)) calc(-1.5px * var(--iro-travel));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-package-info-link {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-package-info-link > .iro-glyph {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-package-info-link:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-package-info-link:hover > .iro-glyph {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur);
+}

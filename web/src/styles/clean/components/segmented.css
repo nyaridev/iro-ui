@@ -1,0 +1,75 @@
+/* segmented in clean: a soft gray pill without an edge, and a white one floating in it under the picked option. The thumb's
+   front edge sets off first and the back one follows, so it stretches on the way and settles softly. */
+
+/* ── Layout ────────────────────────────── */
+/* A shade under `sunken`, or the white thumb at the end would melt into a white page. */
+[data-iro-style="clean"] .iro-segmented {
+  background: color-mix(in oklab, var(--iro-fg) 6%, var(--clean-base));
+  border: 0;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-segmented-thumb {
+  background: var(--iro-surface-3);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--iro-shadow-thumb);
+}
+
+/* Each layer is lighter on dark, and the floating sheet's gray is too close to the track's. */
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-segmented-thumb {
+  background: color-mix(in oklab, var(--iro-fg) 18%, var(--clean-base));
+}
+
+[data-iro-style="clean"] .iro-segmented-option {
+  border-radius: 999px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-segmented-option:hover:not([data-disabled], :disabled) {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-segmented-option:is([data-disabled], :disabled) {
+  color: var(--iro-on-disabled);
+}
+
+/* High contrast draws the edges the grays leave out. */
+[data-iro-style="clean"][data-iro-contrast="more"] :is(.iro-segmented, .iro-segmented-thumb) {
+  box-shadow: inset 0 0 0 1px var(--iro-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-segmented-thumb {
+  transition:
+    left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    right calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* The front edge glides to its place; the back one lets go a moment later and lands last. */
+[data-iro-style="clean"] .iro-segmented-thumb[data-toward="end"] {
+  transition:
+    right calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-segmented-thumb[data-toward="start"] {
+  transition:
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    right calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-segmented:active:not([data-disabled]) .iro-segmented-thumb {
+  transform: scale(var(--iro-press));
+}
+
+[data-iro-style="clean"] .iro-segmented-option {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-segmented-option:hover {
+  transition-duration: var(--iro-dur-fast);
+}

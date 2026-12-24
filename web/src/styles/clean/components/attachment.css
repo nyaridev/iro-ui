@@ -1,0 +1,60 @@
+/* attachment in clean: a hairline card with nested corners that takes the color of what it lies on. While a file uploads its
+   ring stands alone; then the file's own sign comes into focus. A failure colors the sign and the words, not the card. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-attachment {
+  gap: calc(var(--iro-space-2) + 2px);
+  background: none;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-attachment-thumb {
+  color: var(--iro-fg-3);
+  background: var(--clean-picked);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-attachment-text {
+  padding-right: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-attachment-meta {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-attachment-remove {
+  margin-left: calc(var(--iro-space-2) * -1);
+  color: var(--iro-fg-4);
+  border-radius: 999px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-attachment[data-status="error"] {
+  border-color: var(--iro-line);
+}
+
+[data-iro-style="clean"] .iro-attachment[data-status="error"] :is(.iro-attachment-thumb, .iro-attachment-meta) {
+  color: var(--iro-danger);
+}
+
+/* Only a picture needs a veil for the ring to show; a sign makes way for it. */
+[data-iro-style="clean"] .iro-attachment-thumb > svg ~ .iro-attachment-progress {
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-attachment[data-status="uploading"] .iro-attachment-thumb > svg {
+  filter: blur(calc(4px * var(--iro-travel)));
+  opacity: 0;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-attachment-thumb,
+[data-iro-style="clean"] .iro-attachment-meta {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-attachment-thumb > svg {
+  transition:
+    filter var(--iro-dur-slow) var(--iro-ease),
+    opacity var(--iro-dur-slow) var(--iro-ease);
+}

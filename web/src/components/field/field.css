@@ -1,0 +1,81 @@
+/* Field: label above (or beside) a control, with a hint or an error below it. */
+
+/* ── Layout ────────────────────────────── */
+.iro-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-field-gap);
+  min-width: 0;
+}
+
+.iro-field-label {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  line-height: var(--iro-field-label-leading);
+}
+
+/* The label and an action at the end of its line (a "Reset" link). */
+.iro-field-head {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.iro-field-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-field-gap);
+  min-width: 0;
+}
+
+.iro-field-hint,
+.iro-field-error {
+  margin: 0;
+  font-size: var(--iro-text-xs);
+  line-height: var(--iro-leading);
+}
+
+.iro-field-hint {
+  color: var(--iro-fg-3);
+}
+
+.iro-field-error {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  color: var(--iro-danger);
+}
+
+.iro-field-error .iro-glyph {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ── Variants ──────────────────────────── */
+/* A settings row: the label beside the control, lined up with the control's text. */
+.iro-field[data-layout="left"] {
+  display: grid;
+  grid-template-columns: var(--field-label-width, var(--iro-field-label-width)) minmax(0, 2fr);
+  column-gap: var(--iro-field-label-gap);
+  align-items: start;
+}
+
+.iro-field[data-layout="left"] > .iro-field-label {
+  padding-top: calc((var(--iro-control-md) - 1lh) / 2);
+  font-size: var(--iro-text-sm);
+  font-weight: 400;
+}
+
+/* ── States ────────────────────────────── */
+.iro-field[data-disabled] > .iro-field-label {
+  color: var(--iro-fg-4);
+}
+
+/* Over a dropdown the label is only text: the browser would pass a click on it to the control, and so open the list. */
+.iro-field:has(> .iro-field-body > :is(.iro-select, .iro-autocomplete)) .iro-field-label {
+  pointer-events: none;
+}

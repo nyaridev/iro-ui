@@ -1,0 +1,21 @@
+/* time-field in clean: text-field with even digits. The part being edited is marked as selected text is, not with a block
+   of graphite, and the colons stay back. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit {
+  padding: 0;
+}
+
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit-text {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+/* Safari's; Chromium takes no color from a page here and marks the part in the system's selection blue. */
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit-hour-field:focus,
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit-minute-field:focus,
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit-second-field:focus,
+[data-iro-style="clean"] .iro-time-field .iro-text-field-input::-webkit-datetime-edit-ampm-field:focus {
+  color: var(--iro-fg);
+  background: var(--iro-selection);
+}

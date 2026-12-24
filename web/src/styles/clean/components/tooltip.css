@@ -1,0 +1,43 @@
+/* tooltip in clean: a small white label with its key cap nested in the corner. Quick and light: it slides the last few
+   pixels away from its control, and leaves without moving. */
+
+/* ── Layout ────────────────────────────── */
+/* A key cap at the end sits as far from the side as from the top. */
+[data-iro-style="clean"] .iro-tooltip:has(> .iro-kbd:last-child) {
+  padding-right: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-tooltip > .iro-kbd:last-child {
+  border-radius: calc(var(--iro-tooltip-radius) - var(--iro-space-1));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-tooltip {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    filter var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-tooltip[data-starting-style] {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transform: translateY(calc(4px * var(--iro-travel))) scale(calc(1 - 0.03 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-tooltip[data-starting-style][data-side="bottom"] {
+  transform: translateY(calc(-4px * var(--iro-travel))) scale(calc(1 - 0.03 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-tooltip[data-starting-style]:is([data-side="right"], [data-side="inline-end"]) {
+  transform: translateX(calc(-4px * var(--iro-travel))) scale(calc(1 - 0.03 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-tooltip[data-starting-style]:is([data-side="left"], [data-side="inline-start"]) {
+  transform: translateX(calc(4px * var(--iro-travel))) scale(calc(1 - 0.03 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-tooltip[data-ending-style] {
+  filter: none;
+  transform: none;
+  transition-duration: var(--iro-dur-fast);
+}

@@ -1,0 +1,97 @@
+/* plan in clean: one hairline card whose bar is its only graphite. The steps say where they are with small gray marks (a
+   hollow dot, a spinner, a plain check), and the one being worked on has the full ink. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-plan {
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-4);
+  background: none;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-plan-title {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-plan-count {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-plan-steps {
+  margin-top: 0;
+}
+
+[data-iro-style="clean"] .iro-plan-steps > li {
+  gap: calc(var(--iro-space-2) + 2px);
+}
+
+[data-iro-style="clean"] .iro-plan-mark {
+  width: 16px;
+  height: 16px;
+  margin-top: calc((1lh - 16px) / 2);
+  border: 0;
+}
+
+[data-iro-style="clean"] .iro-plan-mark > * {
+  font-size: 14px;
+}
+
+[data-iro-style="clean"] .iro-plan-mark > .iro-spinner {
+  width: 14px;
+  height: 14px;
+}
+
+[data-iro-style="clean"] .iro-plan-label {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-plan-detail {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-plan-steps > li[data-status="waiting"] .iro-plan-mark::before {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--iro-fg-4);
+  border-radius: 50%;
+  content: "";
+}
+
+[data-iro-style="clean"] .iro-plan-steps > li:is([data-status="running"], [data-status="error"]) .iro-plan-label {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-plan-steps > li[data-status="done"] .iro-plan-mark {
+  color: var(--iro-fg-4);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-plan-steps > li[data-status="done"] .iro-plan-label {
+  color: var(--iro-fg-4);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The ink passes from step to step. */
+[data-iro-style="clean"] .iro-plan-label {
+  transition: color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-plan-mark > *,
+[data-iro-style="clean"] .iro-plan-mark::before {
+  animation: clean-plan-mark var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* A finished step is the small reward. */
+[data-iro-style="clean"] .iro-plan-steps > li[data-status="done"] .iro-plan-mark > * {
+  animation-timing-function: var(--iro-ease-bounce);
+}
+
+@keyframes clean-plan-mark {
+  from {
+    opacity: 0;
+    transform: scale(calc(1 - 0.6 * var(--iro-travel)));
+  }
+}

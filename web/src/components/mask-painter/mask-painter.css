@@ -1,0 +1,101 @@
+/* MaskPainter: a toolbar (tool, brush size, then the view and mask buttons at its end) over a sunken box of the given
+   height holding the picture and the tinted mask, fitted and zoomable, with a ring for the brush that follows the
+   pointer. The palette popover holds round color swatches (a ring around the picked one) and the opacity. */
+
+/* ── Layout ────────────────────────────── */
+.iro-mask-painter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-3);
+}
+
+.iro-mask-painter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.iro-slider.iro-mask-painter-brush {
+  width: calc(var(--iro-space-1) * 48);
+  max-width: 100%;
+}
+
+.iro-mask-painter-actions {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.iro-mask-painter-box {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-mask-painter-sheet {
+  position: relative;
+}
+
+.iro-mask-painter-sheet > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.iro-mask-painter-sheet > img {
+  user-select: none;
+}
+
+.iro-mask-painter-sheet > canvas {
+  cursor: none;
+  touch-action: none;
+}
+
+.iro-mask-painter-cursor {
+  position: absolute;
+  border: 1px solid var(--iro-fg);
+  border-radius: 50%;
+  box-shadow: var(--iro-shadow-pop);
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.iro-mask-painter-display {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-3);
+  width: calc(var(--iro-space-1) * 60);
+  max-width: 100%;
+}
+
+.iro-mask-painter-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--iro-space-1) * 1.5);
+}
+
+.iro-mask-painter-color {
+  width: calc(var(--iro-space-1) * 5);
+  height: calc(var(--iro-space-1) * 5);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ── States ────────────────────────────── */
+.iro-mask-painter-color[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--iro-surface-3),
+    0 0 0 4px var(--iro-fg);
+}

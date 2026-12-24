@@ -1,0 +1,63 @@
+/* Avatar: a circle with the picture cropped to fill it, or the initials in the avatar's color on a pale tint of it (a
+   style's flourish may dress it up). The ring is a gap in the background color, then the color. */
+
+/* ── Layout ────────────────────────────── */
+.iro-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  overflow: hidden;
+  vertical-align: middle;
+  border-radius: 50%;
+  user-select: none;
+}
+
+.iro-avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iro-avatar-initials {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--avatar-ink);
+  font-size: calc(var(--avatar-size) * 0.38);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  /* Badges' tint, but opaque, so avatars that overlap in a group hide each other. */
+  background: color-mix(in oklab, var(--avatar-ink) 14%, var(--iro-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--avatar-ink) 30%, transparent);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-avatar[data-shape="card"] {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
+.iro-avatar[data-ring] {
+  overflow: visible;
+  box-shadow:
+    0 0 0 2px var(--iro-bg),
+    0 0 0 4px var(--avatar-color);
+}
+
+.iro-avatar[data-ring] :is(.iro-avatar-image, .iro-avatar-initials) {
+  border-radius: 50%;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-avatar-image {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) both;
+}

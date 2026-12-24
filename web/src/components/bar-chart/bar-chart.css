@@ -1,0 +1,103 @@
+/* BarChart: bars in their series color, a faint band behind the shown label, row labels above lying-down bars and
+   each row's total at its tip. Bars grow from their base. */
+
+/* ── Layout ────────────────────────────── */
+.iro-bar-chart-bar {
+  fill: currentColor;
+}
+
+.iro-bar-chart-band {
+  fill: var(--iro-fg);
+  fill-opacity: 0.05;
+}
+
+.iro-bar-chart-row,
+.iro-bar-chart-tip {
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-xs);
+}
+
+.iro-bar-chart-row {
+  fill: var(--iro-fg-2);
+}
+
+.iro-bar-chart-tip {
+  fill: var(--iro-fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+}
+
+/* ── Motion ────────────────────────────── */
+/* Bars grow from their base; with no travel (reduced motion) they only fade. */
+.iro-bar-chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: iro-bar-chart-grow calc(var(--iro-dur-slow) * 3) var(--iro-ease) both;
+}
+
+/* under zero, it grows down from the zero line */
+.iro-bar-chart-bar[data-below] {
+  transform-origin: top;
+}
+
+.iro-chart-plot[data-horizontal] .iro-bar-chart-bar {
+  transform-origin: left;
+  animation-name: iro-bar-chart-grow-x;
+}
+
+/* The groups come last in the drawing, after the axis, so they're counted from the end: eight at most wait their
+   turn. */
+.iro-bar-chart-bar {
+  animation-delay: calc(var(--bar-turn, 0) * var(--iro-stagger));
+}
+
+.iro-bar-chart g:nth-last-of-type(1) {
+  --bar-turn: 7;
+}
+
+.iro-bar-chart g:nth-last-of-type(2) {
+  --bar-turn: 6;
+}
+
+.iro-bar-chart g:nth-last-of-type(3) {
+  --bar-turn: 5;
+}
+
+.iro-bar-chart g:nth-last-of-type(4) {
+  --bar-turn: 4;
+}
+
+.iro-bar-chart g:nth-last-of-type(5) {
+  --bar-turn: 3;
+}
+
+.iro-bar-chart g:nth-last-of-type(6) {
+  --bar-turn: 2;
+}
+
+.iro-bar-chart g:nth-last-of-type(7) {
+  --bar-turn: 1;
+}
+
+/* The band fades in where the pointer enters, then glides from label to label. */
+.iro-bar-chart-band {
+  transition:
+    x calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    y calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  animation: iro-fade-in var(--iro-dur-fast) var(--iro-ease) backwards;
+}
+
+@keyframes iro-bar-chart-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(calc(1 - var(--iro-travel)));
+  }
+}
+
+@keyframes iro-bar-chart-grow-x {
+  from {
+    opacity: 0;
+    transform: scaleX(calc(1 - var(--iro-travel)));
+  }
+}

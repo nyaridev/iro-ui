@@ -1,0 +1,33 @@
+/* FallbackFace: squares of 14 px in two tints of the palette color (over surface-2 and the face's second square), and
+   the icon in that color's ink on a tile of it, in the middle. */
+
+/* ── Layout ────────────────────────────── */
+.iro-fallback-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(
+      color-mix(in oklab, var(--face-color) 12%, var(--iro-surface-2)) 0 25%,
+      color-mix(in oklab, var(--face-color) 18%, var(--iro-card-face-alt)) 0 50%
+    )
+    0 0 / 28px 28px;
+}
+
+.iro-fallback-face-tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--face-ink);
+  background: color-mix(in oklab, var(--face-color) 22%, var(--iro-surface));
+  border: 1px solid color-mix(in oklab, var(--face-ink) 30%, transparent);
+  border-radius: var(--iro-radius-xl);
+}
+
+.iro-fallback-face-tile > svg {
+  width: 24px;
+  height: 24px;
+}

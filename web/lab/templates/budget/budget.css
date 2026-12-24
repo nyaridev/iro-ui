@@ -1,0 +1,711 @@
+/* Template: Budget. The figure beside the month's staircase, the categories beside the bills, and the spending under
+   them, on one sheet. A narrow column stacks them in that order. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-budget {
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-budget-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 2;
+  display: flex;
+  gap: var(--iro-space-4);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: var(--iro-space-3) var(--iro-space-6);
+  background: var(--iro-surface);
+}
+
+.tpl-budget-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-budget-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--iro-space-6) * 1.5);
+  box-sizing: border-box;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: var(--iro-space-3) var(--iro-space-6) var(--iro-space-6);
+}
+
+.tpl-budget :where(h1, h2, h3, p, ul, dl, dd, figure) {
+  margin: 0;
+}
+
+.tpl-budget ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* The month: the figure, and the stairs that land on it. */
+.tpl-budget-month {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: var(--iro-space-6);
+  align-items: center;
+}
+
+.tpl-budget-figure {
+  display: grid;
+  gap: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  line-height: var(--iro-leading);
+}
+
+.tpl-budget-figure h1 {
+  color: var(--iro-fg-2);
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-base);
+  font-weight: 500;
+}
+
+.tpl-budget-figure .tpl-budget-free {
+  color: var(--iro-fg);
+  font-family: var(--iro-font-display);
+  font-size: calc(var(--iro-text-3xl) * 2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.tpl-budget-figure .tpl-budget-until {
+  margin-bottom: var(--iro-space-3);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-base);
+}
+
+.tpl-budget-figure strong {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-budget-chart {
+  min-width: 0;
+}
+
+.tpl-budget-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--iro-space-3);
+  align-items: center;
+  /* Room for the button, and two lines on a phone, held open so the stairs don't jump under the pointer. */
+  min-height: var(--iro-control-sm);
+  margin-bottom: var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iro-leading);
+}
+
+.tpl-budget-chart strong {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-budget-told {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-budget-key {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-left: auto;
+}
+
+.tpl-budget-key::before {
+  width: 20px;
+  border-top: 2px dashed var(--iro-fg-3);
+  content: "";
+}
+
+/* Room for the axis at the left and for where the stairs land at the right. */
+.tpl-budget-chart {
+  --axis: 36px;
+  --landing: 84px;
+}
+
+.tpl-budget-plot {
+  position: relative;
+  height: 280px;
+  margin: 0 var(--landing) 0 var(--axis);
+}
+
+.tpl-budget-line {
+  position: absolute;
+  right: 0;
+  left: calc(-1 * var(--axis));
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-2xs);
+  line-height: 0;
+}
+
+.tpl-budget-line::after {
+  position: absolute;
+  right: 0;
+  left: var(--axis);
+  border-top: 1px solid var(--iro-line);
+  content: "";
+}
+
+.tpl-budget-days {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  border-radius: var(--iro-radius-xs);
+  touch-action: pan-y;
+}
+
+.tpl-budget-days svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-budget-left {
+  fill: color-mix(in oklab, var(--iro-fg) 9%, transparent);
+}
+
+.tpl-budget-block {
+  fill: var(--tint);
+  transition: fill var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-budget-at {
+  fill: color-mix(in oklab, var(--iro-fg) 10%, transparent);
+}
+
+.tpl-budget-plan {
+  fill: none;
+  stroke: var(--iro-fg-3);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tpl-budget-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--iro-line-strong);
+  pointer-events: none;
+}
+
+.tpl-budget-today span {
+  position: absolute;
+  top: 0;
+  left: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  line-height: 1;
+}
+
+/* The last stair's height, carried out to the figure it stands for. */
+.tpl-budget-end {
+  position: absolute;
+  top: var(--end);
+  right: calc(-1 * var(--landing));
+  display: grid;
+  box-sizing: border-box;
+  width: var(--landing);
+  padding: var(--iro-space-2) 0 0 var(--iro-space-3);
+  font-size: var(--iro-text-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+  white-space: nowrap;
+  border-top: 2px solid var(--iro-fg);
+}
+
+.tpl-budget-end span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+.tpl-budget-axis {
+  position: relative;
+  height: 1lh;
+  margin: var(--iro-space-2) var(--landing) 0 var(--axis);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-budget-axis span {
+  position: absolute;
+  translate: -50% 0;
+}
+
+/* Section heads. */
+.tpl-budget-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1) var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--iro-control-sm);
+  margin-bottom: var(--iro-space-3);
+}
+
+.tpl-budget-head h2 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-budget-head p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-budget-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--iro-space-6) calc(var(--iro-space-6) * 1.5);
+  align-items: start;
+}
+
+.tpl-budget-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--tint);
+  border-radius: 3px;
+}
+
+.tpl-budget-dot[data-none] {
+  box-sizing: border-box;
+  border: 1.5px solid var(--iro-fg-4);
+}
+
+.tpl-budget-cover {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--iro-space-2);
+  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-3);
+  font-size: var(--iro-text-sm);
+  background: var(--iro-danger-soft);
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-budget-categories {
+  display: grid;
+  gap: var(--iro-space-1);
+  margin-inline: calc(-1 * var(--iro-space-2));
+}
+
+.tpl-budget-categories button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 7.5rem minmax(0, 1fr) 5rem;
+  gap: var(--iro-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--iro-control-lg);
+  padding: var(--iro-space-1) var(--iro-space-2);
+  color: inherit;
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+  transition: background-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-budget-name {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.tpl-budget-of,
+.tpl-budget-rest {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tpl-budget-of {
+  color: var(--iro-fg-3);
+}
+
+.tpl-budget-rest {
+  order: 1;
+  text-align: end;
+}
+
+/* How full it is: what's spent, and behind it, paler, the bills still to come. */
+.tpl-budget-bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--iro-track);
+  border-radius: 3px;
+}
+
+.tpl-budget-bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  transform-origin: left;
+  transition: scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-budget-bar i:first-child {
+  opacity: 0.4;
+}
+
+/* The way to a picked category's payments, unfolding under its row. */
+.tpl-budget-found {
+  display: grid;
+  grid-template-rows: 0fr;
+  justify-items: start;
+  padding-left: var(--iro-space-3);
+  opacity: 0;
+  transition:
+    grid-template-rows calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}
+
+.tpl-budget-found > div {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tpl-budget-bills li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-height: 48px;
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-budget-bills li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-budget-bills li > span:first-child,
+.tpl-budget-place {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tpl-budget-bills li > span:first-child span,
+.tpl-budget-place span,
+.tpl-budget-done {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-budget-amount {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* The spending, a block a day. */
+.tpl-budget-spending {
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--iro-space-6) * 2.5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+}
+
+.tpl-budget-spending > .tpl-budget-head {
+  margin: 0;
+}
+
+.tpl-budget-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  margin-top: calc(-1 * var(--iro-space-3));
+}
+
+.tpl-budget-tools .iro-text-field {
+  flex: 0 1 18rem;
+}
+
+.tpl-budget-day h3 {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-budget-day li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 11rem 4rem;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-height: 48px;
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-budget-change {
+  justify-self: start;
+}
+
+.tpl-budget-earlier {
+  justify-self: start;
+}
+
+/* The dialogs. */
+.tpl-budget-form {
+  display: grid;
+  gap: var(--iro-space-4);
+}
+
+.tpl-budget-after {
+  display: grid;
+  gap: var(--iro-space-2);
+  padding-top: var(--iro-space-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-budget-after div {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+}
+
+.tpl-budget-after dt {
+  color: var(--iro-fg-3);
+}
+
+.tpl-budget-after dd {
+  margin: 0;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-budget [data-over] {
+  color: var(--iro-danger);
+}
+
+.tpl-budget-figure strong[data-behind] {
+  color: var(--iro-warning);
+}
+
+/* Still to come: paler than what's paid. */
+.tpl-budget-days [data-later] .tpl-budget-left {
+  opacity: 0.55;
+}
+
+.tpl-budget-days [data-later] .tpl-budget-block {
+  opacity: 0.55;
+}
+
+.tpl-budget-days .tpl-budget-block[data-out] {
+  fill: color-mix(in oklab, var(--iro-fg-3) 40%, var(--iro-track));
+}
+
+.tpl-budget-categories button:hover {
+  background: var(--iro-surface-2);
+}
+
+.tpl-budget-categories button[aria-pressed="true"] {
+  background: var(--iro-accent-soft);
+}
+
+.tpl-budget-found[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.tpl-budget-day li[data-own] :is(.tpl-budget-place, .tpl-budget-amount) {
+  color: var(--iro-fg-3);
+}
+
+.tpl-budget-day li[data-own] .tpl-budget-amount {
+  text-decoration: line-through;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The month builds up from the 1st to the 30th, each day's stair and its spending rising from the floor together;
+   then the plan, Today and the end figure arrive to read it by. */
+.tpl-budget-days g {
+  --wait: calc((var(--day) - 1) / 29 * 2 * var(--iro-dur));
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: tpl-budget-rise var(--iro-dur-slow) var(--iro-ease) var(--wait) backwards;
+}
+
+.tpl-budget-plan {
+  animation: tpl-budget-fade var(--iro-dur-slow) var(--iro-ease) calc(2 * var(--iro-dur)) backwards;
+}
+
+.tpl-budget-today {
+  transform-origin: top;
+  animation: tpl-budget-draw calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease) var(--iro-dur) backwards;
+}
+
+.tpl-budget-today span {
+  animation: tpl-budget-fade var(--iro-dur) var(--iro-ease) calc(var(--iro-dur) + var(--iro-dur-slow)) backwards;
+}
+
+.tpl-budget-end {
+  animation: tpl-budget-land var(--iro-dur-slow) var(--iro-ease-pop) calc(2 * var(--iro-dur) + var(--iro-dur-fast))
+    backwards;
+}
+
+@keyframes tpl-budget-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(calc(1 - var(--iro-travel)));
+  }
+}
+
+@keyframes tpl-budget-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tpl-budget-draw {
+  from {
+    transform: scaleY(calc(1 - var(--iro-travel)));
+  }
+}
+
+@keyframes tpl-budget-land {
+  from {
+    opacity: 0;
+    translate: calc(-8px * var(--iro-travel)) 0;
+  }
+}
+
+/* ── Narrow ────────────────────────────── */
+@container (width < 48rem) {
+  .tpl-budget-top,
+  .tpl-budget-main {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-budget-main {
+    gap: var(--iro-space-6);
+  }
+
+  .tpl-budget-month,
+  .tpl-budget-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-budget-month {
+    gap: var(--iro-space-5);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-budget-top {
+    gap: var(--iro-space-2);
+  }
+
+  .tpl-budget-top .iro-button {
+    padding-inline: var(--iro-control-pad-sm);
+  }
+
+  /* The figure is right above: no room is spent on saying it again. */
+  .tpl-budget-chart {
+    --axis: 28px;
+    --landing: 0px;
+  }
+
+  .tpl-budget-end {
+    display: none;
+  }
+
+  .tpl-budget-plot {
+    height: 220px;
+  }
+
+  .tpl-budget-chart figcaption {
+    align-content: start;
+    min-height: calc(var(--iro-control-sm) + 1lh);
+  }
+
+  .tpl-budget-told {
+    flex: 1 1 100%;
+    order: 1;
+  }
+
+  .tpl-budget-chart figcaption .iro-button {
+    margin-left: auto;
+  }
+
+  /* Name and what's left, then the bar and what it's out of. */
+  .tpl-budget-categories button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--iro-space-1) var(--iro-space-3);
+    padding-block: var(--iro-space-2);
+  }
+
+  .tpl-budget-rest {
+    grid-row: 1;
+    grid-column: 2;
+    order: 0;
+  }
+
+  .tpl-budget-of {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: var(--iro-text-xs);
+    text-align: end;
+  }
+
+  .tpl-budget-bar {
+    grid-row: 2;
+  }
+
+  .tpl-budget-day li {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 0 var(--iro-space-3);
+    padding-block: var(--iro-space-2);
+  }
+
+  .tpl-budget-change {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    margin-left: calc(-1 * var(--iro-control-pad-sm));
+  }
+
+  .tpl-budget-tools .iro-text-field {
+    flex: 1 1 100%;
+  }
+}

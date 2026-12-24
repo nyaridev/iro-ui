@@ -1,0 +1,60 @@
+/* How every template answers a click, as fast as the Lab's own sidebar (`dur`). Both stand still when the look does. */
+
+/* ── Motion ────────────────────────────── */
+/* What a click swapped in: another page, record or view. Give the part a `key` of what it shows, so it's new each time.
+   Its children move, so its own edges and fill stay. */
+.tpl-turn > * {
+  animation:
+    iro-fade-in var(--iro-dur) var(--iro-ease) backwards,
+    iro-fade-up var(--iro-dur) var(--iro-ease) backwards;
+}
+
+/* A list to pick from: one tint tied to the picked row, so it slides to the next. Without anchors each row keeps its
+   own. */
+@supports (anchor-name: --picked) and (anchor-scope: --picked) {
+  :where(.tpl-slides) {
+    position: relative;
+  }
+
+  .tpl-slides {
+    isolation: isolate;
+    anchor-scope: --tpl-picked;
+  }
+
+  .tpl-slides
+    :is(
+      :is(.iro-list-item, .iro-tree-row)[data-selected],
+      button[aria-current]:not(.iro-tree-row-main),
+      li[data-open]
+    ) {
+    anchor-name: --tpl-picked;
+  }
+
+  /* A row picked under the pointer keeps its hover fill until the tint gets there, then hands over. */
+  .tpl-slides
+    :is(:is(.iro-list-item, .iro-tree-row)[data-selected], button[aria-current]:not(.iro-tree-row-main), li[data-open]),
+  .tpl-slides .iro-list-item[data-selected] > :is(.iro-list-item-main, .iro-list-item-hit) {
+    background: none;
+    transition:
+      background-color calc(var(--iro-dur) * 0.3 * var(--iro-move)) var(--iro-ease)
+      calc(var(--iro-dur) * 0.5 * var(--iro-move)),
+      color var(--iro-dur-fast) var(--iro-ease);
+  }
+
+  .tpl-slides:has(
+    :is(:is(.iro-list-item, .iro-tree-row)[data-selected], button[aria-current]:not(.iro-tree-row-main), li[data-open])
+  )::before {
+    position: absolute;
+    top: anchor(--tpl-picked top);
+    right: anchor(--tpl-picked right);
+    left: anchor(--tpl-picked left);
+    z-index: -1;
+    height: anchor-size(--tpl-picked height);
+    content: "";
+    background: var(--iro-accent-soft);
+    border-radius: var(--iro-radius-md);
+    transition:
+      top calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+      height calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  }
+}

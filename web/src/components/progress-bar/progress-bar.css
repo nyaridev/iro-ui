@@ -1,0 +1,101 @@
+/* ProgressBar: a rounded track filled in its tone; unknown progress slides a short bar across. Segments are a row of
+   rounded ticks, filled up to the value. */
+
+/* ── Layout ────────────────────────────── */
+.iro-progress {
+  --progress-fill: var(--iro-accent);
+  width: 100%;
+}
+
+.iro-progress-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--iro-sunken);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--iro-line);
+}
+
+.iro-progress-indicator {
+  height: 100%;
+  background: var(--progress-fill);
+  border-radius: inherit;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-progress[data-size="sm"] .iro-progress-track {
+  height: 4px;
+}
+
+.iro-progress[data-tone="success"] {
+  --progress-fill: var(--iro-success);
+}
+
+.iro-progress[data-tone="danger"] {
+  --progress-fill: var(--iro-danger);
+}
+
+.iro-progress[data-segments] .iro-progress-track {
+  display: flex;
+  gap: 3px;
+  height: 20px;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.iro-progress[data-segments][data-size="sm"] .iro-progress-track {
+  gap: 2px;
+  height: 12px;
+}
+
+.iro-progress-segment {
+  flex: 1;
+  min-width: 2px;
+  background: var(--iro-track);
+  border-radius: 999px;
+}
+
+.iro-progress-segment[data-filled] {
+  background: var(--progress-fill);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-progress-indicator {
+  transition: width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+/* It fills from the left once as it arrives. */
+.iro-progress-indicator:not([data-indeterminate]) {
+  animation: iro-progress-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+.iro-progress-segment {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes iro-progress-in {
+  from {
+    translate: calc(-100% * var(--iro-travel)) 0;
+  }
+}
+
+/* A steady slide for unknown progress, with a fixed timing in every style (components.md → Motion). When motion only
+   fades, the bar fills the track and pulses. */
+.iro-progress-indicator[data-indeterminate] {
+  width: calc(100% - 65% * var(--iro-move));
+  animation: iro-progress-slide 1100ms ease-in-out infinite;
+}
+
+@keyframes iro-progress-slide {
+  from {
+    transform: translateX(calc(-100% * var(--iro-move)));
+  }
+  50% {
+    opacity: calc(1 - 0.5 * (1 - var(--iro-move)));
+  }
+  to {
+    transform: translateX(calc(300% * var(--iro-move)));
+  }
+}

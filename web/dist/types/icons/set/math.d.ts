@@ -1,0 +1,17 @@
+export declare const EqualIcon: import("..").IconData;
+export declare const NotEqualIcon: import("..").IconData;
+export declare const DivideIcon: import("..").IconData;
+export declare const PercentIcon: import("..").IconData;
+export declare const PlusMinusIcon: import("..").IconData;
+export declare const InfinityIcon: import("..").IconData;
+export declare const SigmaIcon: import("..").IconData;
+export declare const PiIcon: import("..").IconData;
+export declare const OmegaIcon: import("..").IconData;
+export declare const SquareRootIcon: import("..").IconData;
+export declare const FunctionIcon: import("..").IconData;
+export declare const LessThanIcon: import("..").IconData;
+export declare const GreaterThanIcon: import("..").IconData;
+export declare const ApproximatelyIcon: import("..").IconData;
+export declare const AngleIcon: import("..").IconData;
+export declare const SuperscriptIcon: import("..").IconData;
+export declare const SubscriptIcon: import("..").IconData;

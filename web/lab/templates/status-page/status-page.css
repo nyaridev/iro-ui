@@ -1,0 +1,480 @@
+/* Template: Status page. One column: the state of things as its headline, a row of bars per service, planned maintenance
+   and the past. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-status {
+  /* The header's height. */
+  --status-bar: calc(var(--iro-control-sm) + var(--iro-space-3) * 2);
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-status-top,
+.tpl-status-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding-inline: var(--iro-space-5);
+}
+
+.tpl-status-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  height: var(--status-bar);
+  background: var(--iro-surface);
+}
+
+.tpl-status-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-status-brand span {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+}
+
+.tpl-status-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(var(--iro-space-6), 7cqi, 4rem);
+  padding-block: clamp(var(--iro-space-5), 5cqi, 3.5rem) var(--iro-space-6);
+}
+
+.tpl-status :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.tpl-status h1 {
+  max-width: 16em;
+  font-family: var(--iro-font-display);
+  font-size: clamp(1.75rem, 4.4cqi, 2.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.tpl-status-main > section > h2 {
+  margin-bottom: var(--iro-space-4);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+/* The state in one color, down the side of the headline. */
+.tpl-status-now {
+  --status-ink: var(--iro-warning);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--status-bar) + var(--iro-space-4));
+}
+
+.tpl-status-now > p {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-lg);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tpl-status-now h1 {
+  padding-left: var(--iro-space-4);
+  border-left: var(--iro-space-1) solid var(--status-ink);
+}
+
+.tpl-status-checked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-3);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-status-trouble {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--iro-space-3);
+}
+
+.tpl-status-trouble > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  align-content: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-status-trouble > div + div {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-status-trouble h2 {
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-status-trouble p + h2 {
+  margin-top: var(--iro-space-3);
+}
+
+.tpl-status-trouble p {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  line-height: 1.55;
+}
+
+/* The whole command shows, on two lines if it must. */
+.tpl-status-trouble .iro-snippet-code {
+  white-space: normal;
+}
+
+.tpl-status .iro-timeline strong {
+  font-weight: 600;
+}
+
+/* The services. */
+.tpl-status-services {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-2);
+}
+
+/* As tall with a button in it as without, so the rows never move under the pointer. */
+.tpl-status-reading {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--iro-control-sm);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-status-reading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--iro-space-3);
+}
+
+.tpl-status-reading strong {
+  font-weight: 600;
+}
+
+.tpl-status-reading p > span {
+  color: var(--iro-fg-3);
+}
+
+.tpl-status-rows {
+  touch-action: pan-y;
+  user-select: none;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-status-row {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) 4.5rem;
+  gap: var(--iro-space-4);
+  align-items: center;
+  padding-block: var(--iro-space-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-status-rows > .tpl-status-row {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-status-name {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-weight: 500;
+}
+
+.tpl-status-name svg {
+  flex: none;
+  color: var(--iro-success);
+}
+
+.tpl-status-uptime {
+  color: var(--iro-fg-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* A bar per day, all as tall. */
+.tpl-status-track {
+  display: grid;
+  grid-template-columns: repeat(90, minmax(0, 1fr));
+  gap: 2px;
+  height: 28px;
+}
+
+.tpl-status-track > i {
+  background: color-mix(in oklab, var(--iro-success) 72%, var(--iro-surface));
+  border-radius: 2px;
+}
+
+.tpl-status-legend {
+  padding-block: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-status-legend .tpl-status-uptime {
+  color: inherit;
+}
+
+.tpl-status-key,
+.tpl-status-span {
+  display: flex;
+  gap: var(--iro-space-4);
+}
+
+.tpl-status-span {
+  justify-content: space-between;
+}
+
+.tpl-status-key > span {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-status-key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.tpl-status-planned {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-status-planned li {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: var(--iro-space-1) 0;
+  padding-block: var(--iro-space-4);
+  font-size: var(--iro-text-sm);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-status-planned li > p {
+  display: grid;
+  align-content: start;
+}
+
+.tpl-status-planned :is(strong, h3) {
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+}
+
+.tpl-status-planned :is(li > p span, div p) {
+  color: var(--iro-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-status-past {
+  display: grid;
+  grid-template-columns: 11.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--status-bar) + var(--iro-space-5));
+}
+
+.tpl-status-past > span:first-child,
+.tpl-status-past > span:last-child {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-status-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+}
+
+.tpl-status-form,
+.tpl-status-form > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-status-form > div {
+  gap: var(--iro-space-2);
+}
+
+.tpl-status-form p {
+  color: var(--iro-fg-3);
+}
+
+.tpl-status-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--iro-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tpl-status-form legend {
+  margin-bottom: var(--iro-space-3);
+  padding: 0;
+  color: var(--iro-fg-2);
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-status i[data-kind="late"] {
+  background: var(--iro-warning);
+}
+
+.tpl-status i[data-kind="down"] {
+  background: var(--iro-danger);
+}
+
+.tpl-status-name[data-kind] svg {
+  color: var(--iro-warning);
+}
+
+.tpl-status-name[data-kind="down"] svg {
+  color: var(--iro-danger);
+}
+
+/* Narrower, the command to copy would break in two beside the updates. */
+@container (width >= 52rem) {
+  .tpl-status-trouble {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+
+  .tpl-status-trouble > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--iro-line);
+  }
+}
+
+@container (width >= 48rem) {
+  /* The story starts under its title, past the dates. */
+  .tpl-status-story {
+    grid-template-columns: 11.25rem minmax(0, 40rem);
+    column-gap: 0;
+  }
+
+  .tpl-status-story > * {
+    grid-column: 2;
+  }
+}
+
+/* The bars take the whole width, under the name and the uptime. */
+@container (width < 48rem) {
+  .tpl-status-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--iro-space-2);
+  }
+
+  .tpl-status-row > :is(.tpl-status-track, .tpl-status-span) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .tpl-status-row > .tpl-status-span {
+    grid-row: 1;
+  }
+
+  .tpl-status-key {
+    grid-row: 2;
+  }
+
+  .tpl-status-legend .tpl-status-uptime {
+    display: none;
+  }
+
+  .tpl-status-planned li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-status-past {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--iro-space-3);
+  }
+
+  .tpl-status-past > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-status-top,
+  .tpl-status-main {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-status-brand {
+    font-size: var(--iro-text-base);
+  }
+
+  .tpl-status-track {
+    gap: 1px;
+  }
+
+  .tpl-status-track > i {
+    border-radius: 1px;
+  }
+
+  .tpl-status-trouble > div {
+    padding: var(--iro-space-4);
+  }
+
+  /* The day over what happened, so both keep their place whatever the day. */
+  .tpl-status-reading p {
+    display: grid;
+  }
+
+  .tpl-status-reading {
+    min-height: calc(var(--iro-control-sm) + var(--iro-space-4));
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-status-now[data-over] {
+  --status-ink: var(--iro-success);
+}
+
+.tpl-status-reading span[data-kind="late"] {
+  color: var(--iro-warning);
+}
+
+.tpl-status-reading span[data-kind="down"] {
+  color: var(--iro-danger);
+}
+
+/* The day being read, down every row. */
+.tpl-status-track > i[data-read] {
+  transform: scaleY(1.25);
+}
+
+.tpl-status-track > i[data-read]:not([data-kind]) {
+  background: var(--iro-success);
+}
+
+.tpl-status-rows:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 4px;
+}

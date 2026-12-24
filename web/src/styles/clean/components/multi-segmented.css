@@ -1,0 +1,69 @@
+/* multi-segmented in clean: segmented's gray pill, where every picked option has a white one of its own. Nothing slides,
+   since a pick has nowhere to come from: its pill grows into focus under the text. */
+
+/* ── Layout ────────────────────────────── */
+/* Wrapped onto two lines, a full pill's ends would cut into the corners. */
+[data-iro-style="clean"] .iro-segmented.iro-multi-segmented {
+  border-radius: calc(var(--iro-control-md) / 2);
+}
+
+/* The well has no border here, only 2 px of padding on each side. */
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option {
+  isolation: isolate;
+  min-height: calc(var(--segmented-h) - 4px);
+  border: 0;
+}
+
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--iro-surface-3);
+  border-radius: inherit;
+  box-shadow: var(--iro-shadow-thumb);
+  opacity: 0;
+  transform: scale(calc(1 - 0.12 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"])
+  .iro-multi-segmented
+  .iro-segmented-option::before {
+  background: color-mix(in oklab, var(--iro-fg) 18%, var(--clean-base));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option[aria-pressed="true"]::before {
+  opacity: 1;
+  transform: none;
+}
+
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option:active:not(:disabled)::before {
+  transform: scale(var(--iro-press));
+}
+
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option:disabled::before {
+  box-shadow: none;
+}
+
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-multi-segmented .iro-segmented-option::before {
+  box-shadow: inset 0 0 0 1px var(--iro-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option::before {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-multi-segmented .iro-segmented-option[aria-pressed="true"]::before {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}

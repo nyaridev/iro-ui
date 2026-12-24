@@ -1,0 +1,23 @@
+/* DatePicker: the Select field look (iro-select) as a button, and a popover with the calendar. */
+
+/* ── Layout ────────────────────────────── */
+.iro-date-picker {
+  cursor: pointer;
+}
+
+/* ── States ────────────────────────────── */
+/* A Select makes room for its search icon while open; this one has nothing to type. */
+.iro-select.iro-date-picker[data-popup-open] .iro-select-lead {
+  visibility: visible;
+}
+
+.iro-date-picker:focus-visible {
+  border-color: var(--iro-focus);
+  box-shadow: 0 0 0 1px var(--iro-focus);
+}
+
+.iro-date-picker:disabled {
+  color: var(--iro-fg-4);
+  background: var(--iro-sunken);
+  cursor: not-allowed;
+}

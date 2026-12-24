@@ -1,0 +1,48 @@
+/* avatar in clean: initials on a gray disc with a breath of the person's color, enough to tell people apart, and no edge.
+   A picture has a hairline inside it, so a pale one still ends somewhere, and comes into focus as it loads. */
+
+/* ── Layout ────────────────────────────── */
+/* Opaque, so avatars that overlap in a group hide each other. */
+[data-iro-style="clean"] .iro-avatar-initials {
+  color: color-mix(in oklab, var(--avatar-ink) 65%, var(--iro-fg));
+  font-size: calc(var(--avatar-size) * 0.36);
+  font-weight: 500;
+  letter-spacing: 0;
+  background: color-mix(in oklab, var(--avatar-ink) 11%, var(--iro-sunken));
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-avatar:not([data-shape="card"]) .iro-avatar-image {
+  outline: 1px solid color-mix(in oklab, var(--iro-fg) 10%, transparent);
+  outline-offset: -1px;
+  border-radius: 50%;
+}
+
+/* ── Variants ──────────────────────────── */
+/* Clipped, or a picture's blur would run over the gap in its ring. */
+[data-iro-style="clean"] .iro-avatar[data-ring] {
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px var(--iro-surface),
+    0 0 0 3.5px var(--avatar-color);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-avatar-image {
+  animation:
+    clean-avatar-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-avatar-settle var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-avatar-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-avatar-settle {
+  from {
+    scale: calc(1 + 0.08 * var(--iro-travel));
+  }
+}

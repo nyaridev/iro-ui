@@ -1,0 +1,219 @@
+/* Template: Settings. A section list beside a column of panels; on a narrow column a section select, stuck to the top,
+   takes the list's place and paired fields stack. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-settings {
+  container-type: inline-size;
+  display: flex;
+}
+
+.tpl-settings-nav {
+  display: flex;
+  flex: 0 0 12rem;
+  flex-direction: column;
+  gap: var(--iro-space-1);
+  /* It stays in view while the panels scroll. */
+  position: sticky;
+  top: var(--lab-head, 0px);
+  align-self: flex-start;
+  padding: var(--iro-space-5) var(--iro-space-3);
+}
+
+.tpl-settings-nav h1,
+.tpl-settings-jump h1 {
+  margin: 0 0 var(--iro-space-3) var(--iro-space-1);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-settings-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: var(--iro-space-4);
+  align-content: start;
+  max-width: 62rem;
+  min-width: 0;
+  padding: var(--iro-space-5);
+  border-left: 1px solid var(--iro-line);
+}
+
+.tpl-settings-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--iro-space-5));
+}
+
+.tpl-settings-jump {
+  display: none;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* In line with the rows' icons. */
+.tpl-settings-nav h1 {
+  margin-left: var(--iro-space-5);
+}
+
+.tpl-settings-jump h1 {
+  margin: 0;
+}
+
+.tpl-settings-end {
+  display: flex;
+  gap: var(--iro-space-2);
+  justify-content: flex-end;
+}
+
+.tpl-settings-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-settings-plan > div,
+.tpl-settings-list li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tpl-settings-plan strong {
+  display: inline-flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-size: var(--iro-text-base);
+}
+
+/* Plain spans only: a Badge in the row keeps its own colors. */
+.tpl-settings-plan span:not([class]),
+.tpl-settings-list span:not([class]) {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-settings-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-settings-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-2) 0;
+}
+
+.tpl-settings-list li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-settings-list li > svg {
+  color: var(--iro-fg-3);
+}
+
+.tpl-settings-photo {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-settings-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--iro-space-4);
+}
+
+.tpl-settings-toggle {
+  display: flex;
+  gap: var(--iro-space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-settings-toggle > div {
+  display: grid;
+  gap: 2px;
+}
+
+.tpl-settings-toggle strong {
+  font-weight: 600;
+}
+
+.tpl-settings-toggle span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-settings-danger {
+  border-color: var(--iro-danger);
+}
+
+/* Wide: a panel's name stands beside its settings instead of over them. */
+@container (width >= 62rem) {
+  .tpl-settings-panel {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    column-gap: var(--iro-space-6);
+  }
+
+  .tpl-settings-panel > :not(:first-child) {
+    grid-column: 2;
+  }
+
+  .tpl-settings-panel > :is(:first-child, :nth-child(2)) {
+    grid-row: 1;
+  }
+
+  .tpl-settings-panel > .iro-section-title {
+    flex-direction: column;
+    gap: var(--iro-space-2);
+    align-items: flex-start;
+    align-self: start;
+  }
+}
+
+@container (width < 44rem) {
+  .tpl-settings-nav {
+    display: none;
+  }
+
+  .tpl-settings-jump {
+    display: flex;
+    position: sticky;
+    top: var(--lab-head, 0px);
+    z-index: 5;
+    margin: calc(var(--iro-space-4) * -1) calc(var(--iro-space-4) * -1) 0;
+    padding: var(--iro-space-3) var(--iro-space-4);
+    background: var(--iro-bg);
+    border-bottom: 1px solid var(--iro-line);
+  }
+
+  .tpl-settings-panels {
+    padding: var(--iro-space-4);
+    border-left: 0;
+  }
+
+  .tpl-settings-panel {
+    scroll-margin-top: calc(var(--lab-head, 0px) + var(--iro-control-sm) + var(--iro-space-3) * 3);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-settings-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-settings-delete {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

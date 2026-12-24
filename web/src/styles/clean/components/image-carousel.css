@@ -1,0 +1,103 @@
+/* image-carousel in clean: one picture with soft corners and no frame. The counter is a small translucent pill, the
+   arrows are circles that come into focus when it's pointed at, and each next picture sharpens in. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-carousel {
+  gap: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] :is(.iro-image-carousel-stage, .iro-image-carousel-empty) {
+  --carousel-pill: var(--clean-over);
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-icon-button.iro-image-carousel-step {
+  color: var(--iro-fg-2);
+  background: var(--carousel-pill);
+  border-color: transparent;
+  border-radius: 50%;
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+[data-iro-style="clean"] :is(.iro-image-carousel-video, .iro-image-carousel-count) {
+  display: inline-flex;
+  gap: calc(var(--iro-space-1) * 1.25);
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font-family: inherit;
+  font-size: var(--iro-text-2xs);
+  font-weight: 450;
+  background: var(--carousel-pill);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+/* ── States ────────────────────────────── */
+/* `translate` again: an icon button's own hover would drop the vertical centering. */
+[data-iro-style="clean"] .iro-icon-button.iro-image-carousel-step:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: var(--iro-surface);
+  border-color: transparent;
+  translate: 0 -50%;
+}
+
+[data-iro-style="clean"] .iro-image-carousel-stage:focus-visible .iro-image-carousel-step {
+  opacity: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The arrows come in from the picture's sides, at once, and leave without hurry. */
+[data-iro-style="clean"] .iro-image-carousel-step {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-image-carousel-stage:is(:hover, :focus-within) .iro-image-carousel-step {
+  transition-duration:
+    var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur);
+}
+
+@media (pointer: fine) {
+  [data-iro-style="clean"] .iro-image-carousel-stage:not(:hover, :focus-within) .iro-image-carousel-step {
+    filter: blur(calc(4px * var(--iro-travel)));
+    transform: translateX(calc(6px * var(--iro-travel)));
+  }
+
+  [data-iro-style="clean"]
+    .iro-image-carousel-stage:not(:hover, :focus-within)
+    .iro-image-carousel-step[data-side="previous"] {
+    transform: translateX(calc(-6px * var(--iro-travel)));
+  }
+}
+
+/* Blurred at once and sharp a moment later: never a fade from the empty stage, which would blink. The blur also hides
+   the swap to the large picture. */
+[data-iro-style="clean"] .iro-image-carousel-picture[data-fade] {
+  animation:
+    iro-clean-carousel-sharpen var(--iro-dur-slow) var(--iro-ease),
+    iro-clean-carousel-settle var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-image-carousel-picture > img + img {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease) both;
+}
+
+@keyframes iro-clean-carousel-sharpen {
+  from {
+    filter: blur(calc(16px * var(--iro-travel)));
+  }
+}
+
+@keyframes iro-clean-carousel-settle {
+  from {
+    transform: scale(calc(1 + 0.06 * var(--iro-travel)));
+  }
+}

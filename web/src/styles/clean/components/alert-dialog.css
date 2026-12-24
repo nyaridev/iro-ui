@@ -1,0 +1,7 @@
+/* alert-dialog in clean: the dialog's sheet at its smallest, a question in ink and its consequence in gray. It arrives and
+   leaves as a dialog does (dialog.css). */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-alert-dialog-description {
+  color: var(--iro-fg-3);
+}

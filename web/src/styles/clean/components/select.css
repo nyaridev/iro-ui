@@ -1,0 +1,117 @@
+/* select in clean: text-field's twin with a quiet chevron. Opened, the text steps aside for a search icon that comes into
+   focus, so the field says it can be typed in. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-select {
+  --field-icon: var(--iro-control-icon-md);
+  caret-color: var(--iro-focus);
+}
+
+[data-iro-style="clean"] :is(.iro-select-lead, .iro-select-search) {
+  color: var(--iro-fg-4);
+}
+
+/* As far from the text as an icon in a text field. */
+[data-iro-style="clean"] .iro-select-lead {
+  margin-right: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-select-lead > svg,
+[data-iro-style="clean"] :is(.iro-select-lead, .iro-select-search) .iro-glyph {
+  width: var(--field-icon);
+  height: var(--field-icon);
+}
+
+[data-iro-style="clean"] .iro-select[data-popup-open]:not(:has(> .iro-select-lead)) .iro-select-input {
+  padding-left: calc(var(--field-icon) + var(--iro-space-2));
+}
+
+[data-iro-style="clean"] .iro-select-icon {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-select-icon .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: var(--iro-control-icon-sm);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-select[data-size="sm"] {
+  --field-icon: var(--iro-control-icon-sm);
+}
+
+[data-iro-style="clean"] .iro-select[data-size="lg"] {
+  --field-icon: var(--iro-control-icon-lg);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-select:is(:hover, :focus-within, [data-popup-open]) .iro-select-icon {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-select[data-popup-open] .iro-select-search {
+  color: var(--iro-fg-2);
+}
+
+/* Wrong and focused, the ring turns red with the edge. */
+[data-iro-style="clean"] .iro-select[data-invalid]:is(:focus-within, :focus-visible, [data-popup-open]) {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-field-invalid-ring);
+}
+
+/* A soft gray says it's locked; an edge around it would say it twice. */
+[data-iro-style="clean"] .iro-select:is([data-disabled], :has(:disabled)) {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-select:is([data-disabled], :has(:disabled)) .iro-select-icon {
+  color: var(--iro-on-disabled);
+}
+
+/* ── Motion ────────────────────────────── */
+/* text-field's timing: the ring leaves first, the edge a little after it. */
+[data-iro-style="clean"] .iro-select {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-select:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-select:is(:focus-within, [data-popup-open]) {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-select-input {
+  transition: padding-left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-select-search {
+  animation:
+    clean-select-search var(--iro-dur) var(--iro-ease) backwards,
+    clean-select-search-place var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+[data-iro-style="clean"] .iro-select-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-select-icon .iro-glyph {
+  transition: transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+@keyframes clean-select-search {
+  from {
+    opacity: 0;
+    filter: blur(calc(3px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-select-search-place {
+  from {
+    scale: calc(1 - 0.3 * var(--iro-travel));
+  }
+}

@@ -1,0 +1,7 @@
+/* PlaceholderArt: the picture is its background (set inline from the seed), over the sunken color while it paints. */
+
+.iro-placeholder-art {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--iro-sunken);
+}

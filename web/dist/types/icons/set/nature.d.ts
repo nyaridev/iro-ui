@@ -1,0 +1,17 @@
+export declare const SproutIcon: import("..").IconData;
+export declare const LeafIcon: import("..").IconData;
+export declare const TreeIcon: import("..").IconData;
+export declare const TreePineIcon: import("..").IconData;
+export declare const PalmTreeIcon: import("..").IconData;
+export declare const TreesIcon: import("..").IconData;
+export declare const FlowerIcon: import("..").IconData;
+export declare const TulipIcon: import("..").IconData;
+export declare const CloverIcon: import("..").IconData;
+export declare const CactusIcon: import("..").IconData;
+export declare const MushroomIcon: import("..").IconData;
+export declare const MountainIcon: import("..").IconData;
+export declare const VolcanoIcon: import("..").IconData;
+export declare const WheatIcon: import("..").IconData;
+export declare const ShellIcon: import("..").IconData;
+export declare const FeatherIcon: import("..").IconData;
+export declare const PottedPlantIcon: import("..").IconData;

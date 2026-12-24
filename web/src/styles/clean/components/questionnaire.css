@@ -1,0 +1,46 @@
+/* questionnaire in clean: one hairline card where questions are parted by room, not by rules. The field for an own answer
+   opens right under "Other", in line with its words. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-questionnaire {
+  gap: var(--iro-space-5);
+  background: none;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-questionnaire-question {
+  padding: 0;
+  border: 0;
+}
+
+[data-iro-style="clean"] .iro-questionnaire-legend {
+  margin-bottom: var(--iro-space-3);
+  font-weight: 500;
+}
+
+/* A question's own room to the next is much larger, so its choices can breathe a little too. */
+[data-iro-style="clean"] .iro-questionnaire-choices {
+  gap: calc(var(--iro-space-2) + 2px);
+}
+
+[data-iro-style="clean"] .iro-questionnaire-other {
+  margin-left: calc(var(--iro-check-box) + var(--iro-check-gap));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-questionnaire-other {
+  animation: clean-questionnaire-other var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+@keyframes clean-questionnaire-other {
+  from {
+    filter: blur(calc(4px * var(--iro-travel)));
+    opacity: 0;
+    transform: translateY(calc(-6px * var(--iro-travel)));
+  }
+
+  60% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}

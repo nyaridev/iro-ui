@@ -1,0 +1,96 @@
+/* banner in clean: one soft gray strip whatever the news, without an edge. The tone is on its icon; plain news has the
+   sky-blue dot of what's new instead. Only an outage tints the strip, barely. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-banner {
+  color: var(--iro-fg-2);
+  background: var(--iro-sunken);
+  border-bottom-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-banner-content {
+  gap: var(--iro-space-1) var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-banner-icon > :is(svg, .iro-glyph) {
+  width: 16px;
+  height: 16px;
+}
+
+/* Long text breaks beside its icon in a narrow app, never under it; the actions wrap when there's no room left. */
+[data-iro-style="clean"] .iro-banner-text {
+  flex: 1 1 12rem;
+  max-width: max-content;
+}
+
+[data-iro-style="clean"] .iro-banner-actions {
+  margin-left: var(--iro-space-1);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-banner[data-tone="accent"] {
+  --banner-ink: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-banner[data-tone="accent"] .iro-banner-text:first-child {
+  position: relative;
+  padding-left: calc(var(--iro-space-3) + 2px);
+}
+
+[data-iro-style="clean"] .iro-banner[data-tone="accent"] .iro-banner-text:first-child::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 3px);
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--clean-dot);
+  border-radius: 50%;
+}
+
+/* Amber: the ink alone, dark enough for text, reads as brown on an icon. */
+[data-iro-style="clean"] .iro-banner[data-tone="warning"] {
+  --banner-ink: var(--clean-amber);
+}
+
+[data-iro-style="clean"] .iro-banner[data-tone="danger"] {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-danger) 6%, var(--iro-surface-2));
+}
+
+/* Fills alone are too faint in high contrast. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-banner {
+  border-bottom-color: var(--iro-line);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The strip fades in and its message drops into focus from above. */
+[data-iro-style="clean"] .iro-banner {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease) backwards;
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-banner-content {
+  animation:
+    clean-banner-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-banner-drop var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+[data-iro-style="clean"] .iro-banner-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes clean-banner-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-banner-drop {
+  from {
+    translate: 0 calc(-10px * var(--iro-travel));
+  }
+}

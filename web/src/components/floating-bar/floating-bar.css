@@ -1,0 +1,32 @@
+/* FloatingBar: a floating-layer surface with a strong edge and the popup shadow, centred at the window's bottom; more
+   room before the count than after the buttons. */
+
+/* ── Layout ────────────────────────────── */
+.iro-floating-bar {
+  position: fixed;
+  bottom: var(--iro-space-5);
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2rem);
+  padding: calc(var(--iro-space-1) * 1.5) calc(var(--iro-space-1) * 1.5) calc(var(--iro-space-1) * 1.5)
+    var(--iro-space-4);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  background: var(--iro-surface-3);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-lg);
+  box-shadow: var(--iro-shadow-pop);
+  translate: -50% 0;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-floating-bar[data-inline] {
+  position: static;
+  max-width: 100%;
+  translate: none;
+}

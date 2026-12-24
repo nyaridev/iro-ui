@@ -1,0 +1,92 @@
+/* button-group in clean: one pill cut into parts. White parts share a hairline; graphite ones are held apart by a sliver of
+   the page instead of a line. With a field in it, the whole takes the field's corners. */
+
+/* ── Layout ────────────────────────────── */
+/* The outer corners, set once for the group and handed to its ends. */
+[data-iro-style="clean"] .iro-button-group {
+  --group-corner: var(--clean-pill);
+  --group-seam: 0px;
+}
+
+[data-iro-style="clean"] .iro-button-group:has(> :not(.iro-button, .iro-icon-button)) {
+  --group-corner: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-button-group[data-orientation="vertical"] {
+  --group-corner: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-button-group > :is(.iro-button, .iro-icon-button) {
+  border-radius: var(--group-seam);
+}
+
+[data-iro-style="clean"] .iro-button-group > :is(.iro-button, .iro-icon-button):first-child {
+  border-start-start-radius: var(--group-corner);
+}
+
+[data-iro-style="clean"] .iro-button-group > :is(.iro-button, .iro-icon-button):last-child {
+  border-end-end-radius: var(--group-corner);
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="horizontal"]
+  > :is(.iro-button, .iro-icon-button):first-child {
+  border-end-start-radius: var(--group-corner);
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="horizontal"]
+  > :is(.iro-button, .iro-icon-button):last-child {
+  border-start-end-radius: var(--group-corner);
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="vertical"]
+  > :is(.iro-button, .iro-icon-button):first-child {
+  border-start-end-radius: var(--group-corner);
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="vertical"]
+  > :is(.iro-button, .iro-icon-button):last-child {
+  border-end-start-radius: var(--group-corner);
+}
+
+/* An icon in the round end looks off center unless it leans toward the straight side. */
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="horizontal"]
+  > .iro-icon-button:last-child:not(:first-child) {
+  padding-inline-end: 2px;
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="horizontal"]
+  > .iro-icon-button:first-child:not(:last-child) {
+  padding-inline-start: 2px;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-button-group:has(> [data-variant="primary"] + [data-variant="primary"]) {
+  --group-seam: var(--iro-radius-xs);
+}
+
+[data-iro-style="clean"]
+  .iro-button-group[data-orientation="horizontal"]
+  > [data-variant="primary"]
+  + [data-variant="primary"] {
+  margin-left: 2px;
+  box-shadow: none;
+}
+
+/* ── States ────────────────────────────── */
+/* The picked part keeps the edge it shares with its neighbor. */
+[data-iro-style="clean"] .iro-button-group > [aria-pressed="true"],
+[data-iro-style="clean"] .iro-button-group > [aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--iro-button-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+/* A joined part can't shrink away from the others, so its shade alone shows the press. */
+[data-iro-style="clean"] .iro-button-group > :is(.iro-button, .iro-icon-button):active:not(:disabled) {
+  transform: none;
+}

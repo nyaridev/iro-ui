@@ -1,0 +1,14 @@
+export declare const PawIcon: import("..").IconData;
+export declare const BoneIcon: import("..").IconData;
+export declare const DogIcon: import("..").IconData;
+export declare const CatIcon: import("..").IconData;
+export declare const RabbitIcon: import("..").IconData;
+export declare const BirdIcon: import("..").IconData;
+export declare const FishIcon: import("..").IconData;
+export declare const TurtleIcon: import("..").IconData;
+export declare const SnailIcon: import("..").IconData;
+export declare const LadybugIcon: import("..").IconData;
+export declare const ButterflyIcon: import("..").IconData;
+export declare const SpiderIcon: import("..").IconData;
+export declare const BeeIcon: import("..").IconData;
+export declare const EggIcon: import("..").IconData;

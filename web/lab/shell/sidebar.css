@@ -1,0 +1,290 @@
+/* The page list: beside the page on wide windows, floating over it on narrow ones. */
+
+/* Beside the page; hiding it takes it out to the left, and the page takes its room as it goes. */
+.lab-nav {
+  --nav-w: 15.5rem;
+  --nav-dur: calc(var(--iro-dur-slow) * var(--iro-travel));
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--nav-w);
+  background: var(--iro-surface);
+  border-right: 1px solid var(--iro-line);
+  /* Its rows fold in here without the page being laid out again. */
+  contain: layout paint;
+  transition:
+    margin-left var(--nav-dur) var(--iro-ease),
+    transform var(--nav-dur) var(--iro-ease),
+    visibility var(--nav-dur);
+}
+
+.lab-nav[data-open="false"] {
+  margin-left: calc(-1 * var(--nav-w));
+  visibility: hidden;
+}
+
+.lab-nav-search {
+  padding: var(--iro-space-2);
+}
+
+.lab-nav-list {
+  flex: 1;
+  position: relative;
+  padding: 0 var(--iro-space-2) var(--iro-space-5);
+  overflow-y: auto;
+  /* Rows folding away above the fold don't scroll the list. */
+  overflow-anchor: none;
+}
+
+.lab-nav-items {
+  position: relative;
+}
+
+/* What folds: a section, or the rows in one. The fold cuts off its child; the child cutting itself off would shrink
+   faster than the fold, which leaves a gap on the way. */
+.lab-nav-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: clip;
+}
+
+.lab-nav-fold > * {
+  min-height: 0;
+}
+
+.lab-nav-fold[data-gone] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+/* The highlight while it travels (glide.ts); at rest the row draws its own. */
+.lab-nav-mark {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--iro-control-sm);
+  visibility: hidden;
+  background: var(--iro-accent-soft);
+  border-radius: var(--iro-radius-md);
+}
+
+.lab-nav-group h2 {
+  margin: 0 0 var(--iro-space-1);
+}
+
+.lab-nav-group h2 button {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  width: 100%;
+  height: var(--iro-control-sm);
+  padding: 0 var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+  cursor: pointer;
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+.lab-nav-group h2 button:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+.lab-nav-group h2 span {
+  margin-left: auto;
+  color: var(--iro-fg-4);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-nav-group h2 svg {
+  transition: transform calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.lab-nav-group h2 [aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+/* A closed section with the page shown in it says so. */
+.lab-nav-group h2 button:is(:hover, [data-holds-page]) {
+  color: var(--iro-fg);
+}
+
+/* While filtering, a heading only names its section. */
+.lab-nav-group h2 button:disabled {
+  color: var(--iro-fg-3);
+  cursor: default;
+}
+
+.lab-nav-group h2 button:disabled svg {
+  visibility: hidden;
+}
+
+.lab-nav-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each row brings the room under it, so nothing is left of one that's gone. */
+.lab-nav-group li {
+  height: calc(var(--iro-control-sm) + var(--iro-space-1));
+  overflow: clip;
+}
+
+.lab-nav-group li[data-gone] {
+  height: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The room between sections folds away with the one above it. */
+.lab-nav-group > div::after {
+  display: block;
+  height: var(--iro-space-3);
+  content: "";
+}
+
+/* Folds cut off what's outside them, so a focus ring goes inside. */
+.lab-nav-group button:focus-visible {
+  outline-offset: -2px;
+}
+
+.lab-nav-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--iro-control-sm);
+  padding: 0 var(--iro-space-3);
+  color: var(--iro-fg-2);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+  cursor: pointer;
+  transition:
+    background var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+}
+
+/* Lit at once, and let go slowly. */
+.lab-nav-item:hover {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* The page shown: a tinted row, its name in full ink. The tint never fades in: it takes over from the highlight that
+   travelled here. */
+.lab-nav-item[aria-current="page"] {
+  color: var(--iro-fg);
+  font-weight: 500;
+  background: var(--iro-accent-soft);
+  transition: color var(--iro-dur-fast) var(--iro-ease);
+}
+
+/* While the highlight travels, the row it left has none, and the one it's going to keeps its hover fill until it gets
+   there. */
+[data-gliding] .lab-nav-item {
+  transition: color var(--iro-dur-fast) var(--iro-ease);
+}
+
+[data-gliding] .lab-nav-item[aria-current="page"] {
+  background: none;
+  transition:
+    background-color calc(var(--iro-dur) * 0.3 * var(--iro-move)) var(--iro-ease)
+    calc(var(--iro-dur) * 0.5 * var(--iro-move)),
+    color var(--iro-dur-fast) var(--iro-ease);
+}
+
+/* In the middle of the list's width, a little under the box it answers. It lies over the rows folding away. */
+.lab-nav-none {
+  position: absolute;
+  inset: 0 var(--iro-space-4) auto;
+  margin: var(--iro-space-5) 0 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transition: opacity var(--iro-dur) var(--iro-ease) var(--iro-dur-fast);
+}
+
+@starting-style {
+  .lab-nav-none {
+    opacity: 0;
+  }
+}
+
+/* Filtering answers every key, so it's quick; a section opens a little slower. Either turns around where it is. */
+.lab-nav-group,
+.lab-nav-group li {
+  transition-property: grid-template-rows, height, opacity, visibility;
+  transition-duration:
+    calc(var(--iro-dur-fast) * var(--iro-move)), calc(var(--iro-dur-fast) * var(--iro-move)), var(--iro-dur-fast),
+    calc(var(--iro-dur-fast) * var(--iro-move));
+  transition-timing-function: var(--iro-ease);
+}
+
+.lab-nav-group .lab-nav-fold {
+  transition:
+    grid-template-rows calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    visibility calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.lab-nav-group[data-gone] {
+  opacity: 0;
+}
+
+/* The other view's sections fade in. */
+@starting-style {
+  .lab-nav-group {
+    opacity: 0;
+  }
+}
+
+.lab-scrim {
+  display: none;
+}
+
+/* Narrow windows: the sidebar floats over the page, and a scrim behind it closes it. */
+@media (max-width: 900px) {
+  .lab-nav {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 35;
+    box-shadow: var(--iro-shadow-pop);
+  }
+
+  .lab-nav[data-open="false"] {
+    margin-left: 0;
+    transform: translateX(-100%);
+  }
+
+  .lab-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 34;
+    display: block;
+    padding: 0;
+    background: var(--iro-overlay);
+    border: 0;
+    transition:
+      opacity var(--iro-dur) var(--iro-ease),
+      visibility var(--iro-dur) var(--iro-ease);
+  }
+
+  /* On its way out it's no longer in the way of the page. */
+  .lab-scrim[data-open="false"] {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+}

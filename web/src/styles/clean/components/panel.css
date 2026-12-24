@@ -1,0 +1,22 @@
+/* panel in clean: the reference's card. One hairline, a wide corner and lots of room; what came from somewhere else is
+   told by a soft gray fill in place of the hairline, never by color. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-panel {
+  border-radius: var(--iro-radius-xl);
+}
+
+[data-iro-style="clean"] .iro-panel[data-padded] {
+  padding: calc(var(--iro-space-4) + var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-panel[data-tone="info"] {
+  background: var(--iro-sunken);
+  border-color: transparent;
+}
+
+/* Fills alone are too faint in high contrast. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-panel[data-tone="info"] {
+  border-color: var(--iro-line);
+}

@@ -1,0 +1,71 @@
+/* breadcrumbs in clean: a path in gray that ends in ink. Steps answer with a soft gray like any row, never an underline,
+   and a new step slides out from under the one before it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-breadcrumbs :is(ol, li) {
+  gap: 2px;
+}
+
+/* A step's padding hangs out on the left, so the path still lines up with the text around it. */
+[data-iro-style="clean"] .iro-breadcrumbs ol {
+  margin-left: calc(var(--iro-space-2) * -0.75);
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs :is(.iro-breadcrumbs-link, .iro-breadcrumbs-text, .iro-breadcrumbs-current) {
+  gap: calc(var(--iro-space-2) * 0.75);
+  height: 24px;
+  padding-inline: calc(var(--iro-space-2) * 0.75);
+  border-radius: var(--iro-radius-sm);
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs-current {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs-separator {
+  opacity: 0.7;
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs .iro-icon-button {
+  width: 24px;
+  height: 24px;
+  color: var(--iro-fg-4);
+  border-radius: var(--iro-radius-sm);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-breadcrumbs-link:hover {
+  text-decoration: none;
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs .iro-icon-button:is(:hover, [data-popup-open]) {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs-link:focus-visible {
+  outline-offset: -1px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-breadcrumbs-link {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs-link:hover {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-breadcrumbs li:not(:first-child) {
+  animation: clean-breadcrumbs-step var(--iro-dur) var(--iro-ease) both;
+}
+
+@keyframes clean-breadcrumbs-step {
+  from {
+    opacity: 0;
+    translate: calc(-6px * var(--iro-travel));
+  }
+}

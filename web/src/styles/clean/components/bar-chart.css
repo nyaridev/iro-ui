@@ -1,0 +1,66 @@
+/* bar-chart in clean: bars alone on hairlines. The soft gray of a picked row slides behind the label being read, and the bars
+   grow from their base in order, left to right. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-bar-chart-band {
+  fill: var(--clean-picked);
+  fill-opacity: 1;
+  rx: 6px;
+}
+
+/* Rows start at the plot's edge: their band reaches a little past it, as a list row's fill does past its text. */
+[data-iro-style="clean"] .iro-chart-plot[data-horizontal] .iro-bar-chart-band {
+  width: calc(100% + 2 * var(--iro-space-2));
+  translate: calc(-1 * var(--iro-space-2)) 0;
+}
+
+[data-iro-style="clean"] .iro-bar-chart-row {
+  fill: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-bar-chart-tip {
+  fill: var(--iro-fg-2);
+  font-weight: 500;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The band fades in where the pointer enters, then glides from label to label. */
+[data-iro-style="clean"] .iro-bar-chart-band {
+  transition:
+    x calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    y calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  animation: iro-fade-in var(--iro-dur-fast) var(--iro-ease) backwards;
+}
+
+/* The groups come last in the drawing, after the axis, so they're counted from the end: eight at most wait their turn. */
+[data-iro-style="clean"] .iro-bar-chart-bar {
+  animation-delay: calc(var(--clean-turn, 0) * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(1) {
+  --clean-turn: 7;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(2) {
+  --clean-turn: 6;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(3) {
+  --clean-turn: 5;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(4) {
+  --clean-turn: 4;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(5) {
+  --clean-turn: 3;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(6) {
+  --clean-turn: 2;
+}
+
+[data-iro-style="clean"] .iro-bar-chart g:nth-last-of-type(7) {
+  --clean-turn: 1;
+}

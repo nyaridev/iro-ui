@@ -1,0 +1,46 @@
+/* CurveChart: a caption with the measure's name and its latest value over the plot; the raw values faint under the
+   smoothed line; a sunken well while there are none. The rest comes from the charts' shared parts (chart.css). */
+
+/* ── Layout ────────────────────────────── */
+.iro-curve-chart {
+  gap: var(--iro-space-2);
+}
+
+.iro-curve-chart-head {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.iro-curve-chart-title {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.iro-curve-chart-latest {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iro-leading-tight);
+  white-space: nowrap;
+}
+
+.iro-curve-chart-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-curve-chart-raw {
+  stroke-opacity: 0.25;
+  stroke-width: 1.5;
+}

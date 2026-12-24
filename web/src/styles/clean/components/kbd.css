@@ -1,0 +1,25 @@
+/* kbd in clean: a flat, soft gray key in the text's own font, square for a single letter. No edge and no thick bottom: it's
+   a hint, not a drawing of a keyboard. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-kbd {
+  min-width: var(--iro-kbd-height);
+  padding: 0 calc(var(--iro-space-1) + 1px);
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-ui);
+  line-height: 1;
+  background: var(--clean-picked);
+  border: 0;
+  border-radius: calc(var(--iro-radius-xs) + 1px);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-kbd[data-on-fill] {
+  color: inherit;
+  background: var(--iro-kbd-on-fill-tint);
+}
+
+/* On a colored button a lighter key would take the white letters below 4.5:1, so there it's darker. */
+[data-iro-style="clean"][data-iro-accent]:not([data-iro-accent="graphite"]) .iro-kbd[data-on-fill] {
+  background: color-mix(in oklab, var(--iro-image-scrim) 16%, transparent);
+}

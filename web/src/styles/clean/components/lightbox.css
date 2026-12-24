@@ -1,0 +1,48 @@
+/* lightbox in clean: a white wall (a dark one in dark) with one picture on it; the page is only a blur behind. Each
+   picture comes into focus, and the words and buttons around it stay gray. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-lightbox-count {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-lightbox-caption {
+  color: var(--iro-fg-2);
+}
+
+/* A popup's faint edge, and a line as thin as the audio player's. */
+[data-iro-style="clean"]:not([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-lightbox-controls-bar {
+  border-color: var(--iro-line);
+}
+
+[data-iro-style="clean"] .iro-lightbox-controls-bar .iro-slider {
+  --slider-line: 3px;
+}
+
+/* ── States ────────────────────────────── */
+/* White on the white wall would show nothing under the pointer. */
+[data-iro-style="clean"] .iro-icon-button.iro-lightbox-step:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--iro-fg) 6%, var(--iro-surface-3));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-lightbox-img {
+  animation: clean-lightbox-in var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* The bar follows the video's clock itself, frame by frame. */
+[data-iro-style="clean"] .iro-lightbox-controls-bar :is(.iro-slider-indicator, .iro-slider-thumb) {
+  transition: none;
+}
+
+[data-iro-style="clean"] :is(.iro-lightbox-backdrop, .iro-lightbox)[data-ending-style] {
+  transition-duration: var(--iro-dur);
+}
+
+@keyframes clean-lightbox-in {
+  from {
+    filter: blur(calc(8px * var(--iro-travel)));
+    opacity: 0;
+    transform: scale(calc(1 - 0.03 * var(--iro-travel)));
+  }
+}

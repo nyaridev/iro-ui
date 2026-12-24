@@ -1,0 +1,34 @@
+/* floating-bar in clean: a white pill that holds pills, its hairline as faint as a popup's. It rises into focus from the
+   window's bottom edge. */
+
+/* ── Layout ────────────────────────────── */
+/* Half the height of one row of small buttons, so the ends are round, and still nest when the buttons wrap. */
+[data-iro-style="clean"] .iro-floating-bar {
+  color: var(--iro-fg-2);
+  font-weight: 450;
+  border-color: var(--iro-line);
+  border-radius: calc(var(--iro-control-sm) / 2 + var(--iro-space-1) * 1.5 + 1px);
+}
+
+/* Placed from the window's middle, it would wrap at half the window's width; it may take all of it. */
+[data-iro-style="clean"] .iro-floating-bar:not([data-inline]) {
+  width: max-content;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-floating-bar:not([data-inline]) {
+  animation:
+    iro-fade-in var(--iro-dur) var(--iro-ease) both,
+    clean-floating-bar var(--iro-dur-slow) var(--iro-ease-pop) both;
+}
+
+@keyframes clean-floating-bar {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    transform: translateY(calc(20px * var(--iro-travel))) scale(calc(1 - 0.04 * var(--iro-travel)));
+  }
+
+  60% {
+    filter: blur(0);
+  }
+}

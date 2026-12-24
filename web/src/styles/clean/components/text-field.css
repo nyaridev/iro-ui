@@ -1,0 +1,78 @@
+/* text-field in clean, and the look every box people type or pick in shares: a white well with one hairline. With the
+   keyboard in it, a soft ring grows out of the edge in the accent, the caret turns blue and its icon wakes up. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-text-field {
+  --field-icon: var(--iro-control-icon-md);
+  caret-color: var(--iro-focus);
+}
+
+/* What's around the text is quieter than the text. */
+[data-iro-style="clean"] .iro-text-field-slot {
+  gap: var(--iro-space-2);
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-text-field-slot > :is(svg, .iro-glyph) {
+  width: var(--field-icon);
+  height: var(--field-icon);
+}
+
+/* The field's corner, less its edge and the space around the button. */
+[data-iro-style="clean"] .iro-text-field-slot > .iro-icon-button {
+  border-radius: calc(var(--iro-radius-md) - var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-text-field[data-size="sm"] {
+  --field-icon: var(--iro-control-icon-sm);
+}
+
+[data-iro-style="clean"] .iro-text-field[data-size="lg"] {
+  --field-icon: var(--iro-control-icon-lg);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-text-field:focus-within > .iro-text-field-slot:first-child {
+  color: var(--iro-fg-2);
+}
+
+/* A soft gray says it's locked; an edge around it would say it twice. */
+[data-iro-style="clean"] .iro-text-field:has(> :disabled) {
+  border-color: transparent;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The ring leaves first, the edge a little after it. */
+[data-iro-style="clean"] .iro-text-field {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-text-field:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Arriving, the edge answers at once and the ring settles around it. */
+[data-iro-style="clean"] .iro-text-field:focus-within {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-text-field-slot {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+/* The clear button comes into focus with the first letter. */
+[data-iro-style="clean"] .iro-text-field-slot > .iro-icon-button {
+  animation: clean-text-field-clear var(--iro-dur) var(--iro-ease) backwards;
+}
+
+@keyframes clean-text-field-clear {
+  from {
+    opacity: 0;
+    filter: blur(calc(3px * var(--iro-travel)));
+    scale: calc(1 - 0.3 * var(--iro-travel));
+  }
+}

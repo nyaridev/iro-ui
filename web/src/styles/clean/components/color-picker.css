@@ -1,0 +1,94 @@
+/* color-picker in clean: colors are dots, the only color in the control. The ring over the square grows a little while it's
+   held and follows the finger; from a preset or a key, it glides to its place. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-select.iro-color-picker {
+  gap: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-color-picker-swatch {
+  width: var(--field-icon);
+  height: var(--field-icon);
+}
+
+/* A faint line inside each dot, so a white one shows on a white page. */
+[data-iro-style="clean"] :is(.iro-color-picker-swatch, .iro-color-picker-preset) {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--iro-fg) 14%, transparent);
+}
+
+[data-iro-style="clean"] .iro-color-picker .iro-select-value {
+  font-size: var(--iro-text-xs);
+}
+
+[data-iro-style="clean"] .iro-color-picker-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+  /* It's placed by a translate, which `scale` stretches too: from this corner, growing keeps its center still. */
+  transform-origin: 0 0;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--iro-image-scrim) 16%, transparent),
+    0 1px 4px color-mix(in oklab, var(--iro-image-scrim) 30%, transparent);
+}
+
+/* Room for the picked one's ring. */
+[data-iro-style="clean"] .iro-color-picker-swatches {
+  gap: var(--iro-space-2);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-color-picker:is(:focus-visible, [data-popup-open]) {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+[data-iro-style="clean"] .iro-color-picker:disabled {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-color-picker:disabled .iro-color-picker-swatch {
+  opacity: 0.5;
+}
+
+[data-iro-style="clean"] .iro-color-picker-preset[aria-pressed="true"]:not(:focus-visible) {
+  outline-width: 1.5px;
+}
+
+[data-iro-style="clean"] .iro-color-picker-preset:hover {
+  scale: calc(1 + 0.12 * var(--iro-travel));
+}
+
+[data-iro-style="clean"] .iro-color-picker-preset:active {
+  scale: calc(1 - 0.08 * var(--iro-travel));
+}
+
+[data-iro-style="clean"] :is(.iro-color-picker-square, .iro-color-picker-strip):active > .iro-color-picker-thumb {
+  scale: calc(1 + 0.2 * var(--iro-travel));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-color-picker-swatch {
+  transition: background-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-color-picker-thumb {
+  transition:
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    top calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    scale var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* Held, it's where the pointer is. */
+[data-iro-style="clean"] :is(.iro-color-picker-square, .iro-color-picker-strip):active > .iro-color-picker-thumb {
+  transition: scale var(--iro-dur-fast) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-color-picker-preset {
+  transition: scale var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-color-picker-preset:is(:hover, :active) {
+  transition-duration: var(--iro-dur-fast);
+}

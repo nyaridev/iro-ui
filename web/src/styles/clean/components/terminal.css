@@ -1,0 +1,150 @@
+/* terminal in clean: the code block's gray sheet. Instead of a window's three dots it has the sidebar's one: a hollow ring
+   when the command is done, the live sky blue while it runs. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-terminal {
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-terminal-head {
+  position: relative;
+  gap: var(--iro-space-2);
+  min-height: 0;
+  padding: var(--iro-space-1) var(--iro-space-1) 0 var(--iro-space-3);
+  background: none;
+  border-bottom: 0;
+}
+
+/* No rule parts the name from the output, so what scrolls under it fades out. */
+[data-iro-style="clean"] .iro-terminal-head::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 1;
+  height: var(--iro-space-2);
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(var(--iro-sunken), transparent);
+}
+
+[data-iro-style="clean"] .iro-terminal-dots {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-terminal-title {
+  font-family: var(--iro-font-ui);
+}
+
+[data-iro-style="clean"] .iro-terminal .iro-copy-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-terminal-body {
+  padding-top: var(--iro-space-2);
+  line-height: 1.65;
+  border-radius: inherit;
+}
+
+/* ── Variants ──────────────────────────── */
+/* What was typed stands out from what came back by its ink alone. */
+[data-iro-style="clean"] .iro-terminal-line[data-kind="command"] {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-terminal-line[data-kind="command"]::before {
+  margin-right: 1ch;
+  color: var(--iro-fg-4);
+  font-weight: 400;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-terminal:has(> [data-running]) .iro-terminal-dots {
+  background: var(--clean-dot);
+  box-shadow: inset 0 0 0 1px var(--clean-dot);
+}
+
+[data-iro-style="clean"] .iro-terminal .iro-copy-button:hover:not(:disabled) {
+  background-color: var(--clean-picked);
+}
+
+/* Above the fade, which would cover part of the ring. */
+[data-iro-style="clean"] .iro-terminal-body:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-terminal-dots {
+  position: relative;
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* A ring spreads from the live dot, slowly, as long as the command runs (fixed timing); it stays put when nothing moves. */
+[data-iro-style="clean"] .iro-terminal:has(> [data-running]) .iro-terminal-dots::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--clean-dot);
+  border-radius: 50%;
+  animation: clean-terminal-live 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes clean-terminal-live {
+  from {
+    opacity: 0.45;
+  }
+
+  75%,
+  to {
+    opacity: 0;
+    scale: calc(1 + 1.6 * var(--iro-move));
+  }
+}
+
+/* The copy button waits for the pointer, as a code block's; Tab still reaches it and a check still shows. */
+@media (hover: hover) and (pointer: fine) {
+  [data-iro-style="clean"] .iro-terminal .iro-copy-button {
+    transition:
+      opacity var(--iro-dur-slow) var(--iro-ease),
+      color var(--iro-dur) var(--iro-ease),
+      background-color var(--iro-dur) var(--iro-ease),
+      transform var(--iro-dur) var(--iro-ease-pop);
+  }
+
+  [data-iro-style="clean"] .iro-terminal:is(:hover, :has(:focus-visible)) .iro-copy-button {
+    transition-duration: var(--iro-dur-fast);
+  }
+
+  [data-iro-style="clean"] .iro-terminal:not(:hover, :has(:focus-visible), :has([data-copied])) .iro-copy-button {
+    opacity: 0;
+  }
+}
+
+/* The newest line comes into focus; the ones above are already read. */
+[data-iro-style="clean"] .iro-terminal-line:last-child {
+  animation:
+    iro-fade-in var(--iro-dur) var(--iro-ease) backwards,
+    clean-terminal-line var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-terminal-line {
+  from {
+    filter: blur(calc(4px * var(--iro-travel)));
+    translate: 0 calc(4px * var(--iro-travel));
+  }
+}
+
+/* A softer block that breathes instead of blinking (fixed timing). */
+[data-iro-style="clean"] .iro-terminal-body[data-running] > .iro-terminal-line:last-child::after {
+  margin-left: 0.4ch;
+  background: var(--iro-fg-4);
+  border-radius: 2px;
+  animation: iro-terminal-cursor 1.2s ease-in-out infinite;
+}

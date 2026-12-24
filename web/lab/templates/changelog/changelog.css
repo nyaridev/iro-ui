@@ -1,0 +1,538 @@
+/* Template: Changelog. A log with its months down one side: a ruled date per release, a change's kind and part in the
+   margin, and previews as wide as the text's column. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-changelog {
+  --changelog-margin: 8.5rem;
+  /* The heights of what sticks, and where the log starts under it (and under the Lab's pickers). */
+  --changelog-bar: calc(var(--iro-control-sm) + var(--iro-space-3) * 2);
+  --changelog-tools: calc(var(--iro-control-md) + var(--iro-space-3) * 2);
+  --changelog-under: calc(var(--lab-head, 0px) + var(--changelog-bar) + var(--changelog-tools));
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-changelog-top,
+.tpl-changelog-head,
+.tpl-changelog-tools,
+.tpl-changelog-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: var(--iro-space-5);
+}
+
+.tpl-changelog-bar {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  background: var(--iro-surface);
+}
+
+.tpl-changelog-top {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  height: var(--changelog-bar);
+}
+
+.tpl-changelog-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-changelog-brand span {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+}
+
+.tpl-changelog :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.tpl-changelog-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3) var(--iro-space-5);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: var(--iro-space-5) var(--iro-space-4);
+}
+
+.tpl-changelog h1 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-3xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+  text-wrap: balance;
+}
+
+.tpl-changelog-head > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-3);
+  align-items: center;
+  min-height: var(--iro-control-sm);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-changelog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  position: sticky;
+  top: calc(var(--lab-head, 0px) + var(--changelog-bar));
+  z-index: 9;
+  padding-block: var(--iro-space-3);
+  background: var(--iro-surface);
+}
+
+.tpl-changelog-filter {
+  display: none;
+}
+
+.tpl-changelog-filters > div {
+  display: grid;
+  gap: var(--iro-space-4);
+}
+
+.tpl-changelog-tools > .iro-text-field {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.tpl-changelog-tools > .iro-native-select {
+  flex: none;
+  width: 8rem;
+}
+
+.tpl-changelog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  align-items: start;
+  padding-block: var(--iro-space-3) var(--iro-space-6);
+}
+
+.tpl-changelog-body > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1);
+  margin-inline: calc(var(--iro-space-3) * -1);
+}
+
+.tpl-changelog-body > nav button {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--iro-control-sm);
+  padding: 0 var(--iro-space-3);
+  color: var(--iro-fg-2);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-changelog-body > nav span {
+  color: var(--iro-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-changelog-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-6);
+}
+
+.tpl-changelog-log > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  scroll-margin-top: calc(var(--changelog-under) + var(--iro-space-3));
+}
+
+/* The date on a rule across the log. */
+.tpl-changelog-log h2 {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-changelog-log h2::after,
+.tpl-changelog-mark::before,
+.tpl-changelog-mark::after {
+  flex: 1;
+  height: 1px;
+  background: var(--iro-line);
+  content: "";
+}
+
+.tpl-changelog-mark {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  color: var(--iro-accent-ink);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-changelog-mark::before,
+.tpl-changelog-mark::after {
+  background: currentColor;
+}
+
+.tpl-changelog-count {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-changelog-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-1);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-changelog-entry > p {
+  display: flex;
+  gap: var(--iro-space-1) var(--iro-space-3);
+  color: var(--iro-fg-3);
+}
+
+/* A kind is a small flag: full when new, half when better (Harbor's own mark), empty when fixed. */
+.tpl-changelog-entry > p > [data-kind] {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  color: var(--iro-fg);
+}
+
+.tpl-changelog-entry > p > [data-kind]::before {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  content: "";
+}
+
+.tpl-changelog-entry > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-1);
+}
+
+.tpl-changelog-entry h3 {
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+  line-height: var(--iro-leading);
+  text-wrap: pretty;
+}
+
+.tpl-changelog-entry > div > p {
+  max-width: 40rem;
+  color: var(--iro-fg-2);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.tpl-changelog-entry code {
+  padding: 1px var(--iro-space-1);
+  font-family: var(--iro-font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  background: var(--iro-field);
+  border-radius: var(--iro-radius-xs);
+}
+
+/* Its text, not its fill, starts on the titles' line. */
+.tpl-changelog-entry h3 > code:first-child {
+  margin-left: calc(var(--iro-space-1) * -1);
+}
+
+.tpl-changelog-entry mark {
+  color: inherit;
+  background: var(--iro-warning-soft);
+  border-radius: 2px;
+}
+
+/* Previews. */
+.tpl-changelog-entry[data-big] > div > :last-child {
+  margin-top: var(--iro-space-3);
+}
+
+.tpl-changelog-page {
+  position: relative;
+  aspect-ratio: 960 / 600;
+  overflow: hidden;
+  border-radius: var(--iro-radius-lg);
+  box-shadow: 0 0 0 1px var(--iro-line);
+}
+
+.tpl-changelog-page > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-changelog-page > button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--iro-image-scrim);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--iro-on-image);
+  border: 2px solid var(--iro-image-scrim);
+  border-radius: 50% 50% 50% 2px;
+  transform: translate(0, -100%);
+}
+
+.tpl-changelog-comments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+}
+
+.tpl-changelog-thread {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  align-items: start;
+}
+
+.tpl-changelog-thread p {
+  padding-top: 2px;
+  color: var(--iro-fg-2);
+  line-height: 1.5;
+}
+
+.tpl-changelog-thread strong {
+  color: var(--iro-fg);
+  font-weight: 600;
+}
+
+.tpl-changelog-thread > .iro-button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.tpl-changelog-builds {
+  display: grid;
+  gap: var(--iro-space-5);
+  margin: 0;
+  padding: var(--iro-space-5);
+  background: var(--iro-surface-2);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+  list-style: none;
+}
+
+.tpl-changelog-builds li {
+  display: grid;
+  gap: var(--iro-space-2);
+}
+
+.tpl-changelog-builds p {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+}
+
+.tpl-changelog-builds strong {
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-changelog-builds .tpl-changelog-steps {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-changelog-builds div {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.tpl-changelog-builds i {
+  flex-basis: 0;
+  background: color-mix(in oklab, var(--iro-fg-3) 45%, var(--iro-surface-2));
+}
+
+.tpl-changelog-builds i:first-child {
+  border-radius: var(--iro-radius-sm) 0 0 var(--iro-radius-sm);
+}
+
+.tpl-changelog-builds i:last-child {
+  border-radius: 0 var(--iro-radius-sm) var(--iro-radius-sm) 0;
+}
+
+.tpl-changelog-follow {
+  width: 20rem;
+}
+
+.tpl-changelog-follow form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-changelog-follow p {
+  margin: 0;
+  color: var(--iro-fg-2);
+  overflow-wrap: anywhere;
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-changelog-entry > p > [data-kind="new"]::before {
+  background: currentColor;
+}
+
+.tpl-changelog-entry > p > [data-kind="better"]::before {
+  background: linear-gradient(90deg, transparent 50%, currentColor 50%);
+}
+
+.tpl-changelog-entry[data-big] h3 {
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-changelog-entry[data-big] > div > p {
+  font-size: var(--iro-text-base);
+}
+
+/* The build that skips is the point, so it has the color. */
+.tpl-changelog-builds li:last-child i {
+  background: var(--iro-chart-1);
+}
+
+@container (width >= 48rem) {
+  .tpl-changelog-tools > .iro-native-select {
+    width: 10rem;
+  }
+
+  .tpl-changelog-body {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--iro-space-6);
+  }
+
+  .tpl-changelog-body > nav {
+    position: sticky;
+    top: calc(var(--changelog-under) + var(--iro-space-3));
+    display: grid;
+    margin-inline: calc(var(--iro-space-3) * -1) 0;
+  }
+}
+
+@container (width >= 30rem) {
+  .tpl-changelog-entry {
+    grid-template-columns: var(--changelog-margin) minmax(0, 1fr);
+  }
+
+  .tpl-changelog-entry > p {
+    display: grid;
+    gap: 0;
+    align-content: start;
+  }
+
+  .tpl-changelog-entry > p > span:last-child {
+    padding-left: calc(11px + var(--iro-space-2));
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-changelog-top,
+  .tpl-changelog-head,
+  .tpl-changelog-tools,
+  .tpl-changelog-body {
+    padding-inline: var(--iro-space-4);
+  }
+
+  /* The headline says it; a wide display face would push Follow off the edge. */
+  .tpl-changelog-brand span {
+    display: none;
+  }
+
+  /* Search and one button; the dates are headings, so the months can go. */
+  .tpl-changelog-tools {
+    flex-wrap: nowrap;
+  }
+
+  .tpl-changelog-tools > :is(.iro-segmented, .iro-native-select),
+  .tpl-changelog-body > nav {
+    display: none;
+  }
+
+  .tpl-changelog-filter {
+    display: inline-flex;
+  }
+
+  .tpl-changelog-builds {
+    padding: var(--iro-space-4);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-changelog-body > nav button:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+}
+
+.tpl-changelog-body > nav button[aria-current] {
+  color: var(--iro-fg);
+  font-weight: 600;
+  background: var(--iro-accent-soft);
+}
+
+.tpl-changelog-body > nav button[aria-current] span {
+  color: var(--iro-fg-2);
+}
+
+.tpl-changelog-body > nav button:disabled {
+  color: var(--iro-fg-4);
+  cursor: default;
+}
+
+.tpl-changelog-page > button[aria-pressed="true"] {
+  color: var(--iro-on-image);
+  background: var(--iro-image-scrim);
+  border-color: var(--iro-on-image);
+}
+
+.tpl-changelog :is(nav, .tpl-changelog-page) > button:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-changelog :is(nav, .tpl-changelog-page) > button {
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease);
+}

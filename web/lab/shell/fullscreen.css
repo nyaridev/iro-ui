@@ -1,0 +1,97 @@
+/* One column over the whole window (`useFullscreen.ts`), and the bar on top of it. */
+
+/* Out of the frame, over everything in it, scrolling by itself. The trip there and back is the script's. */
+.lab-compare .lab-column[data-full] {
+  --lab-head: 0px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+}
+
+.lab-compare .lab-column[data-full="under"] {
+  z-index: 39;
+}
+
+/* As tall as what's in it, not squeezed into the window. */
+.lab-column[data-full] > :first-child {
+  flex: 1 0 auto;
+}
+
+/* Covered, the frame is out of reach of Tab too. */
+.lab[data-full="open"] :is(.lab-top, .lab-nav, .lab-column-head, .lab-column:not([data-full])) {
+  visibility: hidden;
+}
+
+/* ── The bar ───────────────────────────── */
+.lab-full-bar {
+  position: fixed;
+  top: var(--iro-space-2);
+  left: 50%;
+  z-index: 41;
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  padding: var(--iro-space-1);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  white-space: nowrap;
+  background: var(--iro-surface-3);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-lg);
+  outline: none;
+  box-shadow: var(--iro-shadow-pop);
+  translate: -50% 0;
+  transition:
+    translate calc(var(--iro-dur) * var(--iro-travel)) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}
+
+/* Tucked away above the edge; only its handle hangs into the window. */
+.lab-full-bar:not([data-awake], :hover, :has(:focus-visible)) {
+  box-shadow: none;
+  translate: -50% calc(-100% - var(--iro-space-2));
+}
+
+.lab-full-bar::after {
+  position: absolute;
+  top: calc(100% + var(--iro-space-2) + 3px);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  content: "";
+  background: var(--iro-fg-3);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity var(--iro-dur) var(--iro-ease);
+  pointer-events: none;
+}
+
+.lab-full-bar:not([data-awake], :hover, :has(:focus-visible))::after {
+  opacity: 0.6;
+}
+
+.lab-full-bar[data-open="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Wide enough for any look's name, so the arrows stay under the pointer from one to the next. */
+.lab-full-look {
+  min-width: 8.5rem;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg-3);
+  text-align: center;
+}
+
+.lab-full-look strong {
+  color: var(--iro-fg);
+  font-weight: 600;
+}

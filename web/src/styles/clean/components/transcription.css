@@ -1,0 +1,68 @@
+/* transcription in clean: lines to read along with. The one being heard is dark on a soft gray and the rest step back a
+   gray; as the audio goes on, the mark lands at once and fades slowly behind it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-transcription-segment {
+  padding: calc(var(--iro-space-1) * 1.25) calc(var(--iro-space-1) * 2.5);
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-transcription-time {
+  min-width: 4ch;
+  font-family: inherit;
+}
+
+/* The time is a button with room to hit, whose fill hangs outside the column. */
+[data-iro-style="clean"] button.iro-transcription-time {
+  box-sizing: content-box;
+  margin: -3px calc(var(--iro-space-1) * -1.5);
+  padding: 3px calc(var(--iro-space-1) * 1.5);
+  border-radius: var(--iro-radius-sm);
+}
+
+[data-iro-style="clean"] .iro-transcription-speaker {
+  font-weight: 500;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-transcription:has([data-active]) .iro-transcription-segment:not([data-active]) {
+  --line-ink: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-transcription-segment:not([data-active]) .iro-transcription-text {
+  color: var(--line-ink, var(--iro-fg-2));
+}
+
+[data-iro-style="clean"] .iro-transcription-segment:not([data-active]) .iro-transcription-speaker {
+  color: var(--line-ink, var(--iro-fg));
+}
+
+[data-iro-style="clean"] button.iro-transcription-time:hover {
+  color: var(--iro-fg);
+  text-decoration: none;
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] button.iro-transcription-time:focus-visible {
+  border-radius: var(--iro-radius-sm);
+  outline-offset: 0;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-transcription-segment {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] :is(.iro-transcription-time, .iro-transcription-text, .iro-transcription-speaker) {
+  transition:
+    color var(--iro-dur-slow) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-transcription-segment[data-active],
+[data-iro-style="clean"]
+  .iro-transcription-segment[data-active]
+  :is(.iro-transcription-time, .iro-transcription-text, .iro-transcription-speaker),
+[data-iro-style="clean"] button.iro-transcription-time:hover {
+  transition-duration: var(--iro-dur-fast);
+}

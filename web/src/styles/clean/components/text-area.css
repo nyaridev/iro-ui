@@ -1,0 +1,28 @@
+/* text-area in clean: text-field's box, taller, with the same caret, ring and locked gray. Its grip is resize-grip.css's. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-text-area {
+  caret-color: var(--iro-focus);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-text-area:disabled {
+  border-color: transparent;
+}
+
+/* ── Motion ────────────────────────────── */
+/* As text-field's: the ring settles around the edge, and leaves before it. */
+[data-iro-style="clean"] .iro-text-area {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-text-area:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-text-area:focus-visible {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}

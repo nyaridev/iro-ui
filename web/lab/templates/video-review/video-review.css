@@ -1,0 +1,724 @@
+/* Template: Video review. The frame in a dark room with the notes beside it, and the timeline across the whole width
+   under both. On a narrow column they stack: the frame, which stays in view, the timeline, the note to write, the notes. */
+
+/* ── Layout ────────────────────────────── */
+/* The grease pencil's wax, the same on every frame. */
+.tpl-review {
+  --wax: #ffd23f;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.tpl-review :is(h1, h2, p, ul, ol, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.tpl-review :is(ol, ul) {
+  list-style: none;
+}
+
+.tpl-review-top {
+  display: flex;
+  gap: var(--iro-space-2) var(--iro-space-5);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-review-brand {
+  display: flex;
+  flex: none;
+  gap: var(--iro-space-2);
+  align-items: center;
+  color: var(--iro-fg-2);
+  font-family: var(--iro-font-display);
+  font-weight: 600;
+}
+
+.tpl-review-brand svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--iro-accent-ink);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.tpl-review-title {
+  display: flex;
+  flex: 1;
+  gap: var(--iro-space-1) var(--iro-space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.tpl-review-title h1 {
+  flex: none;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-review-title .iro-select {
+  flex: 0 0 11.5rem;
+}
+
+.tpl-review-title p,
+.tpl-review-old {
+  min-width: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-review-approval {
+  display: flex;
+  flex: none;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-review-people {
+  display: grid;
+  gap: var(--iro-space-3);
+  min-width: 15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-review-people li {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-review-people li > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-review-people strong {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-review-body {
+  display: grid;
+  flex: 1;
+  grid-template-areas: "main side" "timeline timeline";
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+}
+
+.tpl-review-main {
+  display: grid;
+  grid-area: main;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+/* A dark room in every theme, so the frame is judged against the same black. */
+.tpl-review-stage {
+  display: grid;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-5);
+  background: var(--iro-image-scrim);
+}
+
+.tpl-review-stage[data-compare] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tpl-review-screen {
+  position: relative;
+}
+
+.tpl-review-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 960 / 432;
+}
+
+.tpl-review-stage figure {
+  display: grid;
+  gap: var(--iro-space-2);
+}
+
+.tpl-review-stage figure > p {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 960 / 432;
+  padding: var(--iro-space-3);
+  color: color-mix(in oklab, var(--iro-on-image) 80%, transparent);
+  font-size: var(--iro-text-sm);
+  text-align: center;
+  border: 1px solid color-mix(in oklab, var(--iro-on-image) 20%, transparent);
+}
+
+.tpl-review-stage figcaption {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+  color: var(--iro-on-image);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-review-stage figcaption strong {
+  font-weight: 500;
+}
+
+.tpl-review-stage figcaption span,
+.tpl-review-code,
+.tpl-review-when time {
+  font-family: var(--iro-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-review-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tpl-review-marks g {
+  stroke: var(--wax);
+  stroke-width: 6;
+}
+
+.tpl-review-marks g[data-part="edge"] {
+  stroke: var(--iro-image-scrim);
+  stroke-opacity: 0.45;
+  stroke-width: 9;
+}
+
+.tpl-review-transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-4);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+}
+
+.tpl-review-keys {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+}
+
+.tpl-review-now {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-review-code {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-lg);
+}
+
+.tpl-review-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+/* The notes. */
+.tpl-review-side {
+  display: flex;
+  grid-area: side;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--iro-surface);
+  border-left: 1px solid var(--iro-line);
+}
+
+.tpl-review-notes {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.tpl-review-notes-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--iro-space-3) var(--iro-space-4);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-review-notes-top h2 {
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-review-notes li {
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-review-notes li > button {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--iro-space-3) var(--iro-space-4);
+  color: var(--iro-fg);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.tpl-review-said {
+  display: grid;
+  flex: 1;
+  gap: var(--iro-space-1);
+  min-width: 0;
+}
+
+.tpl-review-by {
+  display: block;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-review-by strong {
+  margin-right: var(--iro-space-1);
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-review-text {
+  display: block;
+  line-height: var(--iro-leading);
+}
+
+.tpl-review-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1) var(--iro-space-3);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-review-when time {
+  color: var(--iro-accent-ink);
+}
+
+.tpl-review-when > span {
+  display: inline-flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+}
+
+/* Replies hang under the note's text, past its picture. */
+.tpl-review-thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  padding: 0 var(--iro-space-4) var(--iro-space-4) calc(var(--iro-space-4) + var(--iro-space-3) + 24px);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-review-thread p {
+  padding-left: var(--iro-space-3);
+  border-left: 2px solid var(--iro-line-strong);
+}
+
+.tpl-review-answer {
+  display: flex;
+  gap: var(--iro-space-2);
+}
+
+.tpl-review-answer .iro-text-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-review-write {
+  display: grid;
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-3) var(--iro-space-4);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-review-write > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  min-height: var(--iro-control-sm);
+}
+
+.tpl-review-write > div:last-child > :last-child {
+  margin-left: auto;
+}
+
+/* The timeline. */
+.tpl-review-timeline {
+  grid-area: timeline;
+  min-width: 0;
+  padding: var(--iro-space-3) var(--iro-space-5) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-review-lane {
+  --thumb: 76px;
+  --pins: 28px;
+  position: relative;
+  /* A finger still scrolls the page past it. */
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.tpl-review-ruler {
+  position: relative;
+  height: 18px;
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+}
+
+.tpl-review-ruler span {
+  position: absolute;
+  padding-left: var(--iro-space-1);
+  line-height: 14px;
+  border-left: 1px solid var(--iro-line-strong);
+}
+
+.tpl-review-pins {
+  position: relative;
+  z-index: 1;
+  height: var(--pins);
+}
+
+.tpl-review-pins button {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  translate: -50% 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* Its stem down to the shot. */
+.tpl-review-pins button::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 4px;
+  border-left: 1px solid var(--iro-fg-3);
+  content: "";
+}
+
+.tpl-review-strip[data-other] {
+  position: relative;
+  margin-top: var(--iro-space-4);
+  cursor: default;
+}
+
+.tpl-review-strip[data-other] p {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-xs);
+  line-height: 20px;
+}
+
+.tpl-review-shots {
+  display: flex;
+}
+
+.tpl-review-shots > div {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-right: 2px;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-review-shots .tpl-review-frame {
+  height: var(--thumb);
+  aspect-ratio: auto;
+  border-radius: var(--iro-radius-xs);
+}
+
+.tpl-review-shots span,
+.tpl-review-shots b {
+  display: block;
+  margin-top: var(--iro-space-1);
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-review-shots b {
+  margin-top: 0;
+  color: var(--iro-accent-ink);
+}
+
+/* Over the shots and under the notes' pictures, its handle on the ruler. */
+.tpl-review-head {
+  position: absolute;
+  top: 4px;
+  left: var(--at);
+  height: calc(var(--pins) + var(--thumb) + 18px);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--iro-danger-fill);
+  pointer-events: none;
+}
+
+.tpl-review-head::before {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-radius: 2px 2px 50% 50%;
+  content: "";
+}
+
+/* The other cut's is only a line on its shots. */
+.tpl-review-strip .tpl-review-head {
+  top: 16px;
+  height: calc(var(--thumb) + 8px);
+}
+
+.tpl-review-strip .tpl-review-head::before {
+  display: none;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 72rem) {
+  .tpl-review-title p {
+    display: none;
+  }
+}
+
+@container (width < 56rem) {
+  .tpl-review-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tpl-review-main {
+    position: sticky;
+    top: var(--lab-head, 0px);
+    z-index: 2;
+    background: var(--iro-bg);
+  }
+
+  .tpl-review-stage:not([data-compare]) .tpl-review-screen {
+    width: 100%;
+    max-width: calc(36dvh * 960 / 432);
+    margin-inline: auto;
+  }
+
+  .tpl-review-side {
+    display: contents;
+  }
+
+  .tpl-review-write {
+    order: 1;
+    background: var(--iro-surface);
+  }
+
+  .tpl-review-notes {
+    flex: none;
+    order: 2;
+    overflow: visible;
+    background: var(--iro-surface);
+    border-top: 1px solid var(--iro-line);
+  }
+
+  .tpl-review-notes-top {
+    position: static;
+  }
+}
+
+@container (width < 48rem) {
+  .tpl-review-top {
+    flex-wrap: wrap;
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-review-title {
+    flex: 1 0 100%;
+    order: 1;
+    justify-content: space-between;
+  }
+
+  .tpl-review-approval,
+  .tpl-review-old {
+    margin-left: auto;
+  }
+
+  .tpl-review-stage {
+    padding: 0;
+  }
+
+  .tpl-review-stage[data-compare] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--iro-space-3);
+  }
+
+  .tpl-review-transport,
+  .tpl-review-timeline {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-review-lane {
+    --thumb: 48px;
+  }
+
+  .tpl-review-shots span {
+    display: none;
+  }
+
+  .tpl-review-shots b {
+    font-size: var(--iro-text-2xs);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-review-ruler span:nth-child(even) {
+    display: none;
+  }
+
+  /* Too close together to press: only their marks stay, and the list under it goes to each note. */
+  .tpl-review-lane {
+    --pins: 10px;
+  }
+
+  .tpl-review-pins button {
+    visibility: hidden;
+  }
+
+  .tpl-review-pins button::after {
+    top: 0;
+    height: 8px;
+    border-left-width: 3px;
+    visibility: visible;
+  }
+
+  .tpl-review-pins button[data-active]::after {
+    border-color: var(--iro-accent);
+  }
+
+  /* Tight, so the mark and the approval share a line in the styles with wide buttons. */
+  .tpl-review-top,
+  .tpl-review-title {
+    column-gap: var(--iro-space-2);
+  }
+
+  .tpl-review-approval {
+    gap: 0;
+  }
+
+  .tpl-review-brand {
+    font-size: 0;
+  }
+
+  .tpl-review-title .iro-select {
+    flex: 0 1 11.5rem;
+    min-width: 0;
+  }
+
+  .tpl-review-now {
+    flex: 1 0 100%;
+    justify-content: center;
+    order: -1;
+  }
+
+  .tpl-review-keys {
+    margin-inline: auto;
+  }
+
+  .tpl-review-compare {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-review-screen[data-drawing] {
+  touch-action: none;
+  cursor: crosshair;
+  outline: 2px solid var(--wax);
+  outline-offset: 2px;
+}
+
+.tpl-review-notes li > button:hover {
+  background: var(--iro-field-hover);
+}
+
+.tpl-review-notes li[data-active] {
+  background: var(--iro-surface-2);
+}
+
+.tpl-review-shots > div[data-on] .tpl-review-frame {
+  outline: 2px solid var(--iro-accent);
+  outline-offset: 1px;
+}
+
+.tpl-review-shots > div[data-on] span {
+  color: var(--iro-fg);
+}
+
+/* A resolved note's pin goes gray, not faint: its initials still read. */
+.tpl-review-pins button[data-resolved] {
+  filter: grayscale(1);
+}
+
+.tpl-review-pins button[data-active] {
+  z-index: 1;
+  outline: 2px solid var(--iro-accent);
+}
+
+.tpl-review :is(.tpl-review-strip, .tpl-review-pins button):focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+.tpl-review-notes li > button:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}

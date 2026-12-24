@@ -1,0 +1,287 @@
+/* Lightbox: the page dimmed and blurred behind it, the picture centered inside the window's margins, a top bar with
+   the count and the tools (actions, close), step buttons at the sides and the caption under the picture. The alt text
+   is the dialog's name, kept for screen readers only. Tokens set the backdrop, the margins, whether the bar takes a row
+   or floats, the picture's corners and the buttons' fills (cobalt floats a bare close and dark step buttons). */
+
+/* ── Layout ────────────────────────────── */
+.iro-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--iro-lightbox-backdrop);
+  backdrop-filter: blur(var(--iro-lightbox-blur));
+}
+
+.iro-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  container-type: inline-size;
+  outline: 0;
+  /* Clicks on the empty parts reach the backdrop, which closes it. */
+  pointer-events: none;
+}
+
+.iro-lightbox
+  :is(.iro-icon-button, .iro-lightbox-img, .iro-lightbox-video, .iro-lightbox-caption, .iro-lightbox-tools > *) {
+  pointer-events: auto;
+}
+
+.iro-lightbox-bar {
+  position: var(--iro-lightbox-bar-position);
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--iro-lightbox-bar-pad);
+}
+
+.iro-lightbox-count {
+  display: var(--iro-lightbox-count-display);
+  padding: 2px var(--iro-space-2);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+  background: var(--iro-surface);
+  border-radius: 999px;
+}
+
+.iro-lightbox-count:empty {
+  visibility: hidden;
+}
+
+.iro-lightbox-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.iro-lightbox-tools {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  margin-left: auto;
+}
+
+.iro-icon-button.iro-lightbox-close {
+  background: var(--iro-lightbox-close-fill);
+}
+
+.iro-lightbox-stage {
+  display: grid;
+  grid-row: 2;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--iro-lightbox-gap);
+  place-items: center;
+  min-height: 0;
+  margin: 0;
+  padding: var(--iro-lightbox-pad);
+}
+
+.iro-lightbox-frame {
+  position: relative;
+  display: flex;
+  place-self: stretch;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.iro-lightbox-img,
+.iro-lightbox-video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.iro-lightbox-img {
+  border-radius: var(--iro-lightbox-img-radius);
+  box-shadow: var(--iro-lightbox-img-shadow);
+  cursor: all-scroll;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.iro-lightbox-video {
+  position: relative;
+  display: flex;
+}
+
+.iro-lightbox-video > video {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* The bar floats on its own surface, so it reads over any picture. */
+.iro-lightbox-controls {
+  position: absolute;
+  inset: auto var(--iro-space-3) var(--iro-space-3);
+  container-type: inline-size;
+}
+
+.iro-lightbox-controls-bar {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--iro-space-1);
+  color: var(--iro-fg);
+  background: var(--iro-popup);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-lg);
+  box-shadow: var(--iro-shadow-pop);
+}
+
+.iro-lightbox-controls-bar .iro-icon-button {
+  flex: none;
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+.iro-lightbox-controls-bar .iro-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.iro-lightbox-time {
+  flex: none;
+  min-width: 4ch;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.iro-lightbox-time[data-end] {
+  color: var(--iro-fg-3);
+  text-align: right;
+}
+
+.iro-lightbox-caption {
+  max-width: 48rem;
+  /* The row gap is the space a caption needs; a style without one adds it here. */
+  margin-top: calc(var(--iro-space-3) - var(--iro-lightbox-gap));
+  padding: var(--iro-space-1) var(--iro-space-3);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  text-align: center;
+  background: var(--iro-surface);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-icon-button.iro-lightbox-step {
+  position: absolute;
+  top: calc(50% - var(--iro-control-lg) / 2);
+  color: var(--iro-lightbox-step-ink);
+  background: var(--iro-lightbox-step-fill);
+  border-radius: var(--iro-lightbox-step-radius);
+}
+
+.iro-lightbox-step[data-side="previous"] {
+  left: var(--iro-space-4);
+}
+
+.iro-lightbox-step[data-side="next"] {
+  right: var(--iro-space-4);
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .iro-lightbox-stage {
+    padding: var(--iro-lightbox-pad-narrow);
+  }
+
+  .iro-lightbox-step[data-side="previous"] {
+    left: var(--iro-lightbox-step-inset-narrow);
+  }
+
+  .iro-lightbox-step[data-side="next"] {
+    right: var(--iro-lightbox-step-inset-narrow);
+  }
+
+  .iro-lightbox-controls {
+    inset: auto var(--iro-space-1) var(--iro-space-1);
+  }
+}
+
+/* A small video keeps the room for seeking: the times go. */
+@container (width < 30rem) {
+  .iro-lightbox-controls-bar {
+    gap: var(--iro-space-1);
+  }
+
+  .iro-lightbox-controls-bar .iro-lightbox-time {
+    display: none;
+  }
+
+  .iro-lightbox-controls-bar .iro-slider {
+    margin-inline: var(--iro-space-1);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.iro-lightbox-video[data-resting] {
+  cursor: none;
+}
+
+/* Out of the way, and out of a tap's way; the keyboard on it keeps it there. */
+.iro-lightbox-video[data-resting] .iro-lightbox-controls-bar:not(:has(:focus-visible)) {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(6px * var(--iro-travel)));
+}
+
+.iro-icon-button.iro-lightbox-step:hover:not(:disabled) {
+  color: var(--iro-lightbox-step-ink-hover);
+  background: var(--iro-lightbox-step-fill-hover);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-lightbox-backdrop,
+.iro-lightbox {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+.iro-lightbox-img {
+  /* A zoom eases; a drag follows the pointer exactly. */
+  transition: transform calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  animation: iro-lightbox-in var(--iro-dur) var(--iro-ease);
+}
+
+.iro-lightbox-controls-bar {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease);
+}
+
+/* The bar follows the video's clock itself, frame by frame. */
+.iro-lightbox-controls-bar :is(.iro-slider-indicator, .iro-slider-thumb) {
+  transition: none;
+}
+
+.iro-lightbox-img[data-dragging] {
+  transition: none;
+}
+
+.iro-lightbox-backdrop:is([data-starting-style], [data-ending-style]),
+.iro-lightbox:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+@keyframes iro-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(calc(1 - 0.03 * var(--iro-travel)));
+  }
+}

@@ -1,0 +1,138 @@
+/* range-calendar in clean, for Calendar and DatePicker too: round days in even squares, the month at the left with its
+   arrows together at the right. A picked day is a graphite disc that grows in its place, a range one long soft pill
+   between two, and today has the sky-blue dot. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-calendar {
+  --calendar-day: 34px;
+  width: calc(var(--calendar-day) * 7);
+}
+
+/* The month reads first; the arrows keep their order for the keyboard. */
+[data-iro-style="clean"] .iro-calendar-head {
+  gap: 2px;
+}
+
+[data-iro-style="clean"] .iro-calendar-title {
+  order: -1;
+  padding-left: calc(var(--iro-space-2) + 2px);
+  text-align: start;
+}
+
+[data-iro-style="clean"] .iro-calendar-head .iro-icon-button {
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-calendar-weekday {
+  color: var(--iro-fg-4);
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-calendar-cell {
+  height: var(--calendar-day);
+}
+
+[data-iro-style="clean"] .iro-calendar-day {
+  isolation: isolate;
+  border-radius: 999px;
+}
+
+/* The disc is a layer of its own under the number, so it can grow without it. */
+[data-iro-style="clean"] .iro-calendar-day::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: var(--iro-accent);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(calc(1 - 0.3 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-calendar-day[data-today]::after {
+  background: var(--clean-dot);
+}
+
+[data-iro-style="clean"] .iro-calendar-status {
+  padding-left: calc(var(--iro-space-2) + 2px);
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-calendar-cell[data-band] {
+  background: var(--clean-picked);
+}
+
+/* A range that runs over a weekend is a pill in each week. */
+[data-iro-style="clean"] .iro-calendar-cell:is([data-start], :nth-child(7n + 1)) {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-calendar-cell:is([data-end], :nth-child(7n)) {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-calendar-day:hover:not([data-edge], :disabled) {
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-calendar-day:is(:disabled, [data-edge]) {
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-calendar-day[data-edge]::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* Today keeps its dot when picked. */
+[data-iro-style="clean"] .iro-calendar-day[data-edge][data-today]::after {
+  display: block;
+}
+
+/* The ring stands clear of the graphite disc. */
+[data-iro-style="clean"] .iro-calendar-day[data-edge]:focus-visible {
+  outline-offset: 1px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-calendar-day {
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-calendar-day:hover:not([data-edge]) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-calendar-day:active:not(:disabled) {
+  transform: scale(var(--iro-press));
+}
+
+/* It leaves at once, so a range's end follows the pointer without a trail of discs. */
+[data-iro-style="clean"] .iro-calendar-day::before {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur-fast) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-calendar-day[data-edge]::before {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* Another month's days fade in where they stand. */
+[data-iro-style="clean"] .iro-calendar-cell {
+  animation: clean-calendar-day var(--iro-dur) var(--iro-ease) backwards;
+}
+
+@keyframes clean-calendar-day {
+  from {
+    opacity: 0;
+  }
+}

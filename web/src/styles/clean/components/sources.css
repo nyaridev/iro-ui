@@ -1,0 +1,98 @@
+/* sources in clean: another quiet line of the page, opening to a list of pages. The numbers are citation's own small gray
+   marks, so the eye finds the one it came from. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-sources-trigger {
+  display: flex;
+  min-height: 24px;
+  padding-block: 0;
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-message-content > .iro-sources:not(:first-child) {
+  margin-top: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-sources-trigger > .iro-glyph {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-sources-list > li {
+  gap: calc(var(--iro-space-2) + 2px);
+}
+
+[data-iro-style="clean"] .iro-sources-number {
+  min-width: 16px;
+  height: 16px;
+  color: var(--iro-fg-3);
+  font-weight: 450;
+  line-height: 1;
+  background: var(--clean-picked);
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-sources-link {
+  color: var(--iro-fg-2);
+  border-radius: var(--iro-radius-xs);
+}
+
+[data-iro-style="clean"] .iro-sources-site {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-sources-trigger:hover > .iro-glyph {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-sources-link:hover .iro-sources-title {
+  color: var(--iro-fg);
+  text-decoration-color: color-mix(in oklab, var(--iro-fg) 36%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+[data-iro-style="clean"] .iro-sources-list > li:hover > .iro-sources-number {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-fg) 12%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-sources-trigger,
+[data-iro-style="clean"] .iro-sources-title {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-sources-number {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-sources-trigger:hover,
+[data-iro-style="clean"] .iro-sources-list > li:hover > .iro-sources-number,
+[data-iro-style="clean"] .iro-sources-link:hover .iro-sources-title {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-sources-trigger > .iro-glyph {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* The height makes room while the list comes into focus in it; leaving, it fades before the room closes. */
+[data-iro-style="clean"] .iro-sources-list {
+  transition:
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    filter var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-sources-panel[data-starting-style] > .iro-sources-list {
+  filter: blur(calc(6px * var(--iro-travel)));
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-sources-panel[data-ending-style] > .iro-sources-list {
+  opacity: 0;
+  transition-duration: var(--iro-dur);
+}

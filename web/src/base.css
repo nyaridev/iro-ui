@@ -1,0 +1,106 @@
+/* The base layer (ADR-0006): scrollbars, selection, focus ring and placeholders inside any root, and the motion `off` switch. Each
+   style's index.css imports this into iro.base, the lowest layer, so components and the app's own CSS always win. */
+
+/* ── Scrollbars ────────────────────────── */
+/* WebKit and Chromium draw these. Setting scrollbar-color there would turn them off, so it's only for Firefox. */
+[data-iro-style]::-webkit-scrollbar,
+[data-iro-style] ::-webkit-scrollbar {
+  width: var(--iro-scrollbar-size);
+  height: var(--iro-scrollbar-size);
+}
+
+[data-iro-style]::-webkit-scrollbar-track,
+[data-iro-style] ::-webkit-scrollbar-track,
+[data-iro-style]::-webkit-scrollbar-corner,
+[data-iro-style] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-iro-style]::-webkit-scrollbar-button,
+[data-iro-style] ::-webkit-scrollbar-button {
+  display: none;
+}
+
+[data-iro-style]::-webkit-scrollbar-thumb,
+[data-iro-style] ::-webkit-scrollbar-thumb {
+  min-height: calc(var(--iro-scrollbar-size) * 3);
+  min-width: calc(var(--iro-scrollbar-size) * 3);
+  background: var(--iro-scrollbar-rest) padding-box;
+  border: var(--iro-scrollbar-inset) solid transparent;
+  border-radius: var(--iro-scrollbar-size);
+}
+
+[data-iro-scroll="quiet"]::-webkit-scrollbar-thumb {
+  background: transparent padding-box;
+}
+
+[data-iro-style]:hover::-webkit-scrollbar-thumb,
+[data-iro-style] :hover::-webkit-scrollbar-thumb {
+  background: var(--iro-scrollbar-thumb) padding-box;
+}
+
+/* Chromium repaints a scrollbar only when its box changes too: without that, the thumb stays as it was when the pointer
+   comes or goes past the bar. So the box changes a color that shows only between text columns with a rule. It isn't
+   inherited, so what's in the box isn't restyled. */
+[data-iro-style]:hover,
+[data-iro-style] :hover {
+  column-rule-color: transparent;
+}
+
+[data-iro-style]::-webkit-scrollbar-thumb:hover,
+[data-iro-style] ::-webkit-scrollbar-thumb:hover,
+[data-iro-style]::-webkit-scrollbar-thumb:active,
+[data-iro-style] ::-webkit-scrollbar-thumb:active {
+  background: var(--iro-scrollbar-grab) padding-box;
+  border-width: calc(var(--iro-scrollbar-inset) - 1px);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  [data-iro-style],
+  [data-iro-style] * {
+    scrollbar-color: var(--iro-scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* ── Selection, focus, placeholders ────── */
+[data-iro-style]::selection,
+[data-iro-style] ::selection {
+  background: var(--iro-selection);
+}
+
+[data-iro-style]:focus-visible,
+[data-iro-style] :focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+/* Placeholders are text: the hint color, which reads at 4.5:1 (browsers' own gray doesn't on dark fields). */
+[data-iro-style] ::placeholder {
+  color: var(--iro-fg-4);
+  opacity: 1;
+}
+
+/* ── Switching looks ───────────────────── */
+/* IroRoot sets this for the instant its style, theme, accent or contrast changes (ADR-0023). Without it, what fades on
+   hover would glide to the new colors, each at its own speed, while the rest is already there. */
+[data-iro-switching],
+[data-iro-switching] *,
+[data-iro-switching] *::before,
+[data-iro-switching] *::after,
+[data-iro-switching] *::placeholder {
+  /* biome-ignore lint/complexity/noImportantStyles: it must beat every component's own transition (ADR-0023) */
+  transition: none !important;
+}
+
+/* ── Motion off ────────────────────────── */
+/* Important declarations in the lowest layer beat every other layer and the app's CSS: nothing moves. */
+[data-iro-motion="off"],
+[data-iro-motion="off"] *,
+[data-iro-motion="off"] *::before,
+[data-iro-motion="off"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: the off switch must beat every layer (ADR-0006) */
+  transition: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: the off switch must beat every layer (ADR-0006) */
+  animation: none !important;
+}

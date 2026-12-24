@@ -1,0 +1,46 @@
+/* citation in clean: a small gray round number that sits in the line without raising its voice, darker under the pointer and
+   while its preview is open. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-citation {
+  box-sizing: border-box;
+  min-width: 1.65em;
+  height: 1.65em;
+  padding: 0 0.35em;
+  color: var(--iro-fg-3);
+  font-weight: 450;
+  vertical-align: 0.18em;
+  background: var(--clean-picked);
+  border-radius: 999px;
+}
+
+/* The page's name leads, and where it's from is a caption. */
+[data-iro-style="clean"] .iro-citation-card {
+  gap: 2px;
+}
+
+[data-iro-style="clean"] .iro-citation-site {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-citation-description {
+  margin-top: var(--iro-space-1);
+  color: var(--iro-fg-3);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-citation:is(:hover, [data-popup-open]) {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-fg) 14%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-citation {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-citation:is(:hover, [data-popup-open]) {
+  transition-duration: var(--iro-dur-fast);
+}

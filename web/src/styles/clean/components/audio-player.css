@@ -1,0 +1,96 @@
+/* audio-player in clean: one calm row. A round graphite play button, a thin line that fills without a tick, and gray
+   times. The line's knob shows only when there's a pointer or the keyboard to use it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-audio-player {
+  padding: calc(var(--iro-space-1) * 2.5) var(--iro-space-3);
+}
+
+/* Filled, so play and pause read at a glance; the triangle sits a hair right, where its middle looks to be. */
+[data-iro-style="clean"] .iro-audio-player > .iro-icon-button[data-variant="primary"] .iro-icon-line {
+  fill: currentColor;
+}
+
+[data-iro-style="clean"] .iro-audio-player:not([data-playing]) > .iro-icon-button[data-variant="primary"] > .iro-glyph {
+  margin-left: 1.5px;
+}
+
+[data-iro-style="clean"] .iro-audio-player-title {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-audio-player-subtitle {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-audio-player-time {
+  min-width: 4ch;
+  color: var(--iro-fg-4);
+  font-family: inherit;
+}
+
+[data-iro-style="clean"] .iro-audio-player-time:last-child {
+  text-align: right;
+}
+
+[data-iro-style="clean"] .iro-audio-player .iro-slider {
+  --slider-line: 3px;
+}
+
+/* ── States ────────────────────────────── */
+/* What's playing has its time in the text's gray. */
+[data-iro-style="clean"] .iro-audio-player[data-playing] .iro-audio-player-time:first-child {
+  color: var(--iro-fg-2);
+}
+
+@media (pointer: fine) {
+  [data-iro-style="clean"] .iro-audio-player .iro-slider:not([data-dragging], :hover, :focus-within) .iro-slider-thumb {
+    opacity: 0;
+    scale: calc(1 - 0.6 * var(--iro-travel));
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-audio-player-time {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+/* Play and pause are two icons: the new one comes into focus in place. */
+[data-iro-style="clean"] .iro-audio-player > .iro-icon-button > .iro-glyph {
+  animation: iro-clean-audio-glyph var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes iro-clean-audio-glyph {
+  from {
+    opacity: 0;
+    filter: blur(calc(3px * var(--iro-travel)));
+    transform: scale(calc(1 - 0.3 * var(--iro-travel)));
+  }
+}
+
+[data-iro-style="clean"] .iro-audio-player .iro-slider-thumb {
+  transition:
+    inset-inline-start calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease),
+    scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* The browser tells the time four times a second: each step takes just that long (fixed timing), so the line flows. */
+[data-iro-style="clean"] .iro-audio-player[data-playing] .iro-slider-indicator:not([data-dragging]) {
+  transition: width calc(250ms * var(--iro-move)) linear;
+}
+
+/* The knob keeps its end of the line: the same fixed timing. */
+[data-iro-style="clean"] .iro-audio-player[data-playing] .iro-slider-thumb:not([data-dragging]) {
+  transition:
+    inset-inline-start calc(250ms * var(--iro-move)) linear,
+    opacity var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease),
+    scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* Held, the knob is where the pointer is. */
+[data-iro-style="clean"] .iro-audio-player .iro-slider-thumb[data-dragging] {
+  transition-duration: 0s, var(--iro-dur-fast), var(--iro-dur-fast), calc(var(--iro-dur-fast) * var(--iro-move));
+}

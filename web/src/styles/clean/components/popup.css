@@ -1,0 +1,85 @@
+/* popup in clean, shared by menus, lists, popovers and hover cards: a white sheet with nested corners that comes into focus
+   as it opens. Rows light up at once and fade slowly, so a pointer going down the list leaves a soft trail. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-popup {
+  border-color: var(--iro-line);
+}
+
+/* On the lighter gray of a floating layer the page's hairline would drown. */
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-popup {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-popup-separator {
+  background: var(--iro-line-strong);
+}
+
+/* A row's corner is the popup's, less the padding between them. */
+[data-iro-style="clean"] .iro-option {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+/* Headings are plain gray text, as a sidebar's. */
+[data-iro-style="clean"] .iro-popup-label {
+  padding-block: var(--iro-space-2) var(--iro-space-1);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The heading's own room parts one group from the next. */
+[data-iro-style="clean"] .iro-popup-group + .iro-popup-group:has(> .iro-popup-label) {
+  margin-top: var(--iro-space-1);
+  padding-top: 0;
+}
+
+[data-iro-style="clean"] .iro-popup-empty {
+  padding: var(--iro-space-4) var(--iro-space-3);
+  color: var(--iro-fg-4);
+  text-align: center;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-option[data-highlighted] .iro-option-icon,
+[data-iro-style="clean"] .iro-menu .iro-option[data-highlighted]:not([data-danger], [data-disabled]) .iro-option-lead {
+  color: var(--iro-fg);
+}
+
+/* A menu's current choice reads as a picked row does: darker, with its check. */
+[data-iro-style="clean"] .iro-menu .iro-option[aria-checked="true"],
+[data-iro-style="clean"] .iro-menu .iro-option[aria-checked="true"] .iro-option-lead {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-popup {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-popup-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-popup[data-starting-style] {
+  filter: blur(calc(6px * var(--iro-travel)));
+}
+
+/* Half the way in, half the time out. */
+[data-iro-style="clean"] .iro-popup[data-ending-style] {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transform: scale(calc(1 - 0.02 * var(--iro-travel)));
+  transition-duration: var(--iro-dur-fast);
+  transition-timing-function: var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-option,
+[data-iro-style="clean"] .iro-option-lead,
+[data-iro-style="clean"] .iro-option-icon {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-option:is([data-highlighted], :focus-visible),
+[data-iro-style="clean"] .iro-option[data-highlighted] :is(.iro-option-lead, .iro-option-icon) {
+  transition-duration: 0s;
+}

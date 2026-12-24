@@ -1,0 +1,393 @@
+/* Template: Checkout. The form beside the order, which stays in view with its sum while the form scrolls; one column when
+   there's no room for both, with the order in a line over the form and in full under it. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-checkout {
+  /* The header's height. */
+  --checkout-bar: 3.5rem;
+  container: checkout / inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-checkout-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  /* The mark stands over the form's edge once the page is wider than its content. */
+  box-sizing: border-box;
+  height: var(--checkout-bar);
+  padding-inline: max(var(--iro-space-5), calc(50% - 36rem + var(--iro-space-5)));
+  background: var(--iro-surface);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-checkout-top a {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  min-height: 24px;
+  margin-left: auto;
+  font-family: var(--iro-font-ui);
+  font-size: var(--iro-text-sm);
+  font-weight: 400;
+}
+
+.tpl-checkout-glance {
+  display: none;
+}
+
+.tpl-checkout-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--iro-space-6);
+  align-items: start;
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--iro-space-6) var(--iro-space-5);
+}
+
+.tpl-checkout-form,
+/* A part of a section that an answer swaps for another. */
+.tpl-checkout-part,
+.tpl-checkout-form section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+/* Its own container: beside the order it's narrow long before the screen is. */
+.tpl-checkout-form {
+  container-type: inline-size;
+  gap: calc(var(--iro-space-6) + var(--iro-space-2));
+}
+
+.tpl-checkout :is(h1, h2, p) {
+  margin: 0;
+}
+
+.tpl-checkout h1 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-checkout-form h1 {
+  margin-bottom: calc(-1 * var(--iro-space-3));
+}
+
+.tpl-checkout h2 {
+  font-size: var(--iro-text-base);
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-checkout p {
+  color: var(--iro-fg-2);
+}
+
+.tpl-checkout-pair,
+.tpl-checkout-place,
+.tpl-checkout-card {
+  display: grid;
+  gap: var(--iro-space-4) var(--iro-space-3);
+  align-items: start;
+}
+
+.tpl-checkout-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tpl-checkout-place {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr);
+}
+
+.tpl-checkout-card {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.tpl-checkout-card input,
+.tpl-checkout-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-checkout-place .iro-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.tpl-checkout-ways {
+  gap: var(--iro-space-3);
+}
+
+.tpl-checkout-count {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+/* The first wrong field takes the focus, clear of the header. */
+.tpl-checkout-form input {
+  scroll-margin-top: calc(var(--lab-head, 0px) + var(--checkout-bar) + var(--iro-space-6));
+}
+
+/* The order and what it comes to. */
+.tpl-checkout-order {
+  position: sticky;
+  top: calc(var(--lab-head, 0px) + var(--checkout-bar) + var(--iro-space-4));
+  overflow: hidden;
+  background: var(--iro-surface-2);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-checkout-parcel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tpl-checkout-label text {
+  font-family: var(--iro-font-mono);
+  font-size: 11px;
+  fill: #3b2a1c;
+}
+
+.tpl-checkout-label text + text {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tpl-checkout-review,
+.tpl-checkout-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-checkout-review {
+  padding: var(--iro-space-5);
+}
+
+.tpl-checkout-edit {
+  container: summary / inline-size;
+}
+
+.tpl-checkout-lines,
+.tpl-checkout-receipt ul {
+  display: grid;
+  gap: var(--iro-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-checkout-lines li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 6rem auto;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-checkout-glance li {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-checkout-lines img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-checkout-add {
+  justify-self: start;
+  margin-left: calc(var(--iro-control-pad-sm) * -1);
+}
+
+.tpl-checkout-lines small {
+  display: block;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-checkout-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--iro-space-2);
+}
+
+.tpl-checkout-sum {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding-top: var(--iro-space-4);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-checkout-sum div,
+.tpl-checkout-receipt li {
+  display: flex;
+  gap: var(--iro-space-4);
+  justify-content: space-between;
+}
+
+.tpl-checkout-sum div:not(:last-child) {
+  color: var(--iro-fg-3);
+}
+
+.tpl-checkout-sum div:last-child {
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-checkout-sum dd {
+  margin: 0;
+}
+
+/* Paid: the parcel and what happens to it, then the receipt under the parcel. */
+.tpl-checkout-done {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--iro-space-6);
+  align-items: start;
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--iro-space-6) var(--iro-space-5);
+}
+
+.tpl-checkout-done .tpl-checkout-parcel {
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-checkout-news,
+.tpl-checkout-receipt {
+  display: grid;
+  gap: var(--iro-space-4);
+}
+
+.tpl-checkout-news {
+  grid-row: span 2;
+  justify-items: start;
+}
+
+.tpl-checkout-news > .iro-timeline {
+  width: 100%;
+  margin-block: var(--iro-space-2);
+}
+
+.tpl-checkout-news h1 {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  outline: none;
+}
+
+.tpl-checkout-receipt li {
+  color: var(--iro-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .tpl-checkout-body,
+  .tpl-checkout-done {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-checkout-order {
+    position: static;
+  }
+
+  .tpl-checkout-news {
+    grid-row: auto;
+  }
+}
+
+/* By name: the form it's in is a container too. */
+@container checkout (width < 48rem) {
+  .tpl-checkout-glance {
+    display: block;
+  }
+}
+
+/* The counter and the bin go under the name, so the name keeps to one line. */
+@container summary (width < 24rem) {
+  .tpl-checkout-edit .tpl-checkout-lines li {
+    grid-template-columns: 44px 6rem minmax(0, 1fr);
+  }
+
+  .tpl-checkout-lines li > img {
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+
+  .tpl-checkout-lines li > span {
+    grid-column: 2 / -1;
+  }
+
+  .tpl-checkout-lines li > .iro-icon-button {
+    justify-self: end;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-checkout-top,
+  .tpl-checkout-body,
+  .tpl-checkout-done {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-checkout-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-checkout-place {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+  }
+
+  .tpl-checkout-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tpl-checkout-place > :first-child,
+  .tpl-checkout-card > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tpl-checkout-review {
+    padding: var(--iro-space-4);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-checkout [inert] {
+  opacity: 0.6;
+}
+
+/* ── Motion ────────────────────────────── */
+/* Pieces make room for each other, and a new one is set down from just above. */
+.tpl-checkout-piece {
+  transition: transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-checkout-piece image,
+.tpl-checkout-linen {
+  animation: tpl-checkout-set-down var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+@keyframes tpl-checkout-set-down {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-18px * var(--iro-travel)));
+  }
+}

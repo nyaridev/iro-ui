@@ -1,0 +1,538 @@
+/* Template: Gallery. The library's tabs and search across the top, the photos in rows that fill the width, and the time
+   scale down the side; on a narrow column the scale lies across the top and the search takes its own line. */
+
+/* ── Layout ────────────────────────────── */
+/* As tall as the room it's given: the photos scroll, never the tabs or the time scale. */
+.tpl-gallery {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  container-type: size;
+  min-height: max(30rem, var(--lab-room, 100dvh));
+}
+
+.tpl-gallery-app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tpl-gallery-top {
+  display: flex;
+  gap: var(--iro-space-2) var(--iro-space-5);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-gallery-brand {
+  display: flex;
+  flex: none;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-gallery-mark {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--iro-accent-ink);
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
+.tpl-gallery-views {
+  min-width: 0;
+  margin-right: auto;
+}
+
+.tpl-gallery-top .iro-text-field {
+  flex: 0 1 15rem;
+}
+
+.tpl-gallery-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem;
+  min-height: 0;
+}
+
+.tpl-gallery-body[data-bare] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tpl-gallery-scroll {
+  position: relative;
+  min-width: 0;
+  padding: var(--iro-space-5);
+  overflow: hidden auto;
+}
+
+.tpl-gallery-head {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-gallery-head > div:not([class]) {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-gallery-head :is(h1, p) {
+  margin: 0;
+}
+
+.tpl-gallery-head h1 {
+  overflow-wrap: anywhere;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-gallery-head p,
+.tpl-gallery-meta,
+.tpl-gallery-trip > header span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-gallery-photos {
+  --row: 13.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--iro-space-6) * 1.5);
+  padding-top: var(--iro-space-5);
+}
+
+.tpl-gallery-trip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-gallery-trip > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--iro-space-3);
+  align-items: baseline;
+}
+
+.tpl-gallery-trip h2 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+/* A day takes width by the shapes in it, so short days share a line and their photos keep one height. */
+.tpl-gallery-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-4);
+}
+
+.tpl-gallery-day {
+  flex: var(--wide) 1 calc(var(--wide) * var(--row));
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tpl-gallery-day-head {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--iro-control-sm);
+  margin-bottom: var(--iro-space-1);
+}
+
+.tpl-gallery-day h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--iro-space-2);
+  margin: 0;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-gallery-day h3 span {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+}
+
+/* Photos in a row share its height: each takes width by its own shape, and grows by it too. */
+.tpl-gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-gallery-row li {
+  position: relative;
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  max-width: min(100%, calc(var(--ratio) * var(--row) * 1.9));
+  aspect-ratio: var(--ratio);
+}
+
+.tpl-gallery-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--iro-surface-2);
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+.tpl-gallery-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpl-gallery-check {
+  position: absolute;
+  top: var(--iro-space-2);
+  left: var(--iro-space-2);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+/* A light rim, so the box is seen on a night photo too. */
+.tpl-gallery-check [role="checkbox"] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--iro-on-image) 75%, transparent);
+}
+
+.tpl-gallery-heart.iro-icon-button {
+  position: absolute;
+  right: var(--iro-space-2);
+  bottom: var(--iro-space-2);
+}
+
+/* The bar stays at the foot of the view while the photos scroll under it. */
+.tpl-gallery-picked {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--iro-space-5);
+  pointer-events: none;
+}
+
+.tpl-gallery-picked > * {
+  pointer-events: auto;
+}
+
+.tpl-gallery-picked strong {
+  margin-right: var(--iro-space-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The time scale: a box per month, its days as ticks from the right edge. */
+.tpl-gallery-scale {
+  min-height: 0;
+  padding: var(--iro-space-5) 0;
+  overflow: hidden auto;
+  border-left: 1px solid var(--iro-line);
+}
+
+.tpl-gallery-scale ol {
+  display: grid;
+  grid-auto-rows: minmax(2rem, 1fr);
+  box-sizing: border-box;
+  height: 100%;
+  max-height: 44rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-gallery-scale li {
+  display: grid;
+  min-width: 0;
+}
+
+.tpl-gallery-scale li > * {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 0 0 0 var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+.tpl-gallery-scale button {
+  color: var(--iro-fg-2);
+  cursor: pointer;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-gallery-month {
+  line-height: 1;
+}
+
+.tpl-gallery-ticks {
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-gallery-month + .tpl-gallery-ticks {
+  left: 2.75rem;
+}
+
+.tpl-gallery-ticks i {
+  position: absolute;
+  top: var(--at);
+  right: 0;
+  width: calc(var(--count) * 6px + 4px);
+  height: 2px;
+  background: var(--iro-fg-4);
+  border-radius: 1px;
+}
+
+/* Albums: a big print and two small ones, however many columns fit. */
+.tpl-gallery-albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--iro-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-gallery-albums button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  color: var(--iro-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-gallery-albums strong {
+  font-weight: 500;
+}
+
+.tpl-gallery-cover {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 2fr 1fr;
+  gap: 2px;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--iro-space-2);
+  overflow: hidden;
+  color: var(--iro-fg-3);
+  background: var(--iro-surface-2);
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-gallery-cover > * {
+  grid-row: span 1;
+}
+
+.tpl-gallery-cover > :first-child {
+  grid-row: 1 / -1;
+}
+
+.tpl-gallery-cover:is([data-count="0"], [data-count="1"]) > :first-child {
+  grid-column: 1 / -1;
+}
+
+.tpl-gallery-cover[data-count="2"] > :last-child {
+  grid-row: 1 / -1;
+}
+
+.tpl-gallery-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpl-gallery-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-gallery-photos[data-size="small"] {
+  --row: 7.5rem;
+}
+
+@container (width < 48rem) {
+  .tpl-gallery-top {
+    flex-wrap: wrap;
+    padding: var(--iro-space-3) var(--iro-space-4) var(--iro-space-2);
+  }
+
+  .tpl-gallery-top .iro-text-field {
+    flex: 1 1 9rem;
+  }
+
+  .tpl-gallery-views {
+    order: 1;
+    flex: 1 0 100%;
+    margin-inline: calc(var(--iro-space-2) * -1);
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .tpl-gallery-photos {
+    --row: 9rem;
+  }
+
+  .tpl-gallery-photos[data-size="small"] {
+    --row: 6rem;
+  }
+
+  .tpl-gallery-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-gallery-body[data-bare] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .tpl-gallery-scroll {
+    padding: var(--iro-space-4);
+  }
+
+  /* Across the top, newest at the left: days stand under their month. */
+  .tpl-gallery-scale {
+    grid-row: 1;
+    padding: 0 var(--iro-space-2);
+    overflow: hidden;
+    background: var(--iro-surface);
+    border-bottom: 1px solid var(--iro-line);
+    border-left: 0;
+  }
+
+  .tpl-gallery-scale ol {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-auto-rows: 2.5rem;
+    height: auto;
+  }
+
+  .tpl-gallery-scale li > * {
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 var(--iro-space-2);
+    font-size: var(--iro-text-2xs);
+  }
+
+  .tpl-gallery-month + .tpl-gallery-ticks {
+    left: 0;
+    border-top: 0;
+    border-left: 1px solid var(--iro-line);
+  }
+
+  .tpl-gallery-scale li:first-child .tpl-gallery-ticks {
+    border-left: 0;
+  }
+
+  .tpl-gallery-ticks i {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: var(--at);
+    width: 2px;
+    height: calc(var(--count) * 3px + 2px);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-gallery-photos {
+    --row: 7rem;
+  }
+
+  .tpl-gallery-photos[data-size="small"] {
+    --row: 4.5rem;
+  }
+
+  .tpl-gallery-picked .iro-button svg {
+    display: none;
+  }
+
+  /* The bar keeps to one line: the number says enough beside its buttons. */
+  .tpl-gallery-picked strong span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-gallery-scale li[data-current] button {
+  color: var(--iro-accent-ink);
+  font-weight: 500;
+}
+
+.tpl-gallery-scale button:hover {
+  color: var(--iro-fg);
+}
+
+.tpl-gallery-ticks i[data-current] {
+  background: var(--iro-accent-ink);
+}
+
+.tpl-gallery-photo:hover img {
+  filter: brightness(1.05);
+}
+
+.tpl-gallery-row li[data-picked] .tpl-gallery-photo {
+  outline: 3px solid var(--iro-accent);
+  outline-offset: -3px;
+}
+
+.tpl-gallery :is(.tpl-gallery-photo, .tpl-gallery-albums button, .tpl-gallery-scale button):focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+/* The corners wait for the pointer or the keyboard, and stay on touch screens and where they say something. */
+@media (hover: hover) {
+  .tpl-gallery-day:not(:hover, :focus-within) .tpl-gallery-all:not([data-on]),
+  .tpl-gallery-row li:not(:hover, :focus-within) .tpl-gallery-check:not([data-on]),
+  .tpl-gallery-row li:not(:hover, :focus-within) .tpl-gallery-heart:not([data-on]) {
+    opacity: 0;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-gallery-all,
+.tpl-gallery-check,
+.tpl-gallery-heart.iro-icon-button {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}

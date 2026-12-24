@@ -1,0 +1,83 @@
+/* web-preview in clean: the reference's browser window. Three dots in gray, since they close nothing here, and the address
+   centered in a soft gray pill that turns white under the keyboard. A page fades in each time it loads. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-web-preview-bar {
+  padding: calc(var(--iro-space-1) + 2px);
+}
+
+/* One dot and its two shadows; the margin keeps room for them. */
+[data-iro-style="clean"] .iro-web-preview-bar::before {
+  --dot-step: 14px;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 calc(2 * var(--dot-step) + var(--iro-space-2)) 0 var(--iro-space-2);
+  content: "";
+  background: var(--iro-line-strong);
+  border-radius: 50%;
+  box-shadow:
+    var(--dot-step) 0 0 var(--iro-line-strong),
+    calc(2 * var(--dot-step)) 0 0 var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-web-preview-bar .iro-icon-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1) - 2px);
+}
+
+[data-iro-style="clean"] .iro-web-preview-address {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-ui);
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-web-preview-address:not([readonly]) {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-web-preview-address:not([readonly], :focus-visible):hover {
+  color: var(--iro-fg);
+  background-color: color-mix(in oklab, var(--iro-fg) 4%, var(--iro-sunken));
+}
+
+[data-iro-style="clean"] .iro-web-preview-address:focus-visible {
+  color: var(--iro-fg);
+  background-color: var(--iro-field);
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+/* A field that can be typed in needs its edge when contrast is asked for. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-web-preview-address:not([readonly], :focus-visible) {
+  border-color: var(--iro-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-web-preview-address {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-web-preview-address:is(:hover, :focus-visible) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Reload, the button before the address, goes round once: pressed, it jumps a whole turn back unseen, and let go it
+   turns forward again. */
+[data-iro-style="clean"] .iro-web-preview-bar .iro-icon-button:has(+ .iro-web-preview-address) > .iro-glyph {
+  transition: rotate calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-web-preview-bar .iro-icon-button:has(+ .iro-web-preview-address):active > .iro-glyph {
+  rotate: -360deg;
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-web-preview-frame {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}

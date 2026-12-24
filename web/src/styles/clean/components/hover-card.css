@@ -1,0 +1,20 @@
+/* hover-card in clean: a quiet preview nobody asked for with a click, so it arrives slower and softer than a menu. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-hover-card {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-hover-card strong {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-hover-card {
+  transition-duration: var(--iro-dur), var(--iro-dur), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-hover-card[data-ending-style] {
+  transition-duration: var(--iro-dur);
+}

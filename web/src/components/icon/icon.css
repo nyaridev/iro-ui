@@ -1,0 +1,49 @@
+/* Icon: both drawings of an icon in one svg; the style's tokens show one of them (ADR-0008). */
+
+/* ── Layout ────────────────────────────── */
+.iro-icon {
+  flex: none;
+}
+
+/* ── Variants ──────────────────────────── */
+/* Left outside a root (no tokens), the line drawing shows. A component can thicken its lines with --icon-stroke. */
+.iro-icon-line {
+  display: var(--iro-icon-line, inline);
+  stroke-width: var(--icon-stroke, var(--iro-icon-stroke, 2.25));
+}
+
+/* The solid drawing's weight follows the same stroke: its lines a little heavier, its outline and cuts a little finer. */
+.iro-icon-solid {
+  display: var(--iro-icon-solid, none);
+}
+
+.iro-icon-solid .iro-icon-lines {
+  stroke-width: calc((var(--iro-icon-stroke, 2.25) + 0.5) * 1px);
+}
+
+.iro-icon-solid .iro-icon-shape {
+  stroke-width: calc((var(--iro-icon-stroke, 2.25) - 0.25) * 1px);
+}
+
+/* A variant picks the drawing and its weight, whatever the style shows (ADR-0008). */
+.iro-icon[data-variant="normal"],
+.iro-icon[data-variant="bold"] {
+  --iro-icon-line: inline;
+  --iro-icon-solid: none;
+}
+
+.iro-icon[data-variant="fill"],
+.iro-icon[data-variant="fill-bold"] {
+  --iro-icon-line: none;
+  --iro-icon-solid: inline;
+}
+
+.iro-icon[data-variant="normal"],
+.iro-icon[data-variant="fill"] {
+  --iro-icon-stroke: 1.75;
+}
+
+.iro-icon[data-variant="bold"],
+.iro-icon[data-variant="fill-bold"] {
+  --iro-icon-stroke: 2.25;
+}

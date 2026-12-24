@@ -1,0 +1,58 @@
+/* donut-chart in clean: a slim ring around its total. The part being read grows thicker while the others step back, and the
+   legend is a plain list, its rows parted by space. */
+
+/* ── Layout ────────────────────────────── */
+/* A percent here is of the ring's own size, so every size keeps its proportions. */
+[data-iro-style="clean"] .iro-donut-chart-part {
+  stroke-width: 8%;
+}
+
+[data-iro-style="clean"] .iro-donut-chart-center strong {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+[data-iro-style="clean"] .iro-donut-chart-center span {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-donut-chart > .iro-chart-legend {
+  max-width: 18rem;
+}
+
+[data-iro-style="clean"] .iro-chart-legend[data-layout="rows"] li {
+  gap: var(--iro-space-2);
+  padding: var(--iro-space-1) 0;
+}
+
+[data-iro-style="clean"] .iro-chart-legend[data-layout="rows"] li + li {
+  border-top: 0;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-donut-chart-part[data-active] {
+  stroke-width: 11%;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-donut-chart-part {
+  transition:
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    stroke-width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-donut-chart-ring[data-active] .iro-donut-chart-part {
+  transition-duration: var(--iro-dur-fast), calc(var(--iro-dur) * var(--iro-move));
+}
+
+/* The total comes into focus while the ring turns in. */
+[data-iro-style="clean"] .iro-donut-chart-center {
+  animation: clean-donut-total var(--iro-dur-slow) var(--iro-ease) var(--iro-dur-fast) backwards;
+}
+
+@keyframes clean-donut-total {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}

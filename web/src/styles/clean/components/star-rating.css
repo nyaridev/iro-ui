@@ -1,0 +1,95 @@
+/* star-rating in clean: fine gray outlines that fill with graphite. A rating isn't a warning, so it needs no yellow. Stars
+   light at once under the pointer and fade slowly behind it; a pressed one gives, then springs back as a reward. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-stars {
+  --star-on: var(--iro-accent);
+  --star-off: color-mix(in oklab, var(--iro-fg) 52%, var(--iro-bg));
+  gap: 0;
+}
+
+[data-iro-style="clean"] .iro-star {
+  color: var(--star-off);
+  border-radius: var(--iro-radius-sm);
+}
+
+/* The space between the stars belongs to them, so the pointer never falls between two; at the ends it hangs outside, so
+   the first star starts where the text around it does. */
+[data-iro-style="clean"] .iro-stars:not([role="img"], [data-size="sm"]) {
+  margin-inline: calc(var(--iro-space-1) * -1);
+}
+
+[data-iro-style="clean"] .iro-stars:not([role="img"], [data-size="sm"]) .iro-star {
+  padding: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-stars[role="img"] .iro-star {
+  padding: 1px;
+}
+
+/* From clear rather than none, so the fill can fade. */
+[data-iro-style="clean"] .iro-star .iro-icon-line {
+  fill: transparent;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-stars[data-tone="scrim"] {
+  --star-on: var(--iro-on-image);
+  --star-off: var(--iro-star-scrim-empty);
+}
+
+[data-iro-style="clean"] .iro-stars[data-tone="scrim"] .iro-star:not([data-on]) {
+  color: var(--star-off);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-star[data-on] {
+  color: var(--star-on);
+}
+
+[data-iro-style="clean"] .iro-star[data-on] .iro-icon-line {
+  fill: var(--star-on);
+}
+
+[data-iro-style="clean"] .iro-star[data-on][data-preview] {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-stars:not([role="img"]) .iro-star:hover {
+  scale: none;
+}
+
+[data-iro-style="clean"] .iro-stars:not([role="img"]) .iro-star:hover > svg {
+  scale: calc(1 + 0.12 * var(--iro-travel));
+}
+
+[data-iro-style="clean"] .iro-stars:not([role="img"]) .iro-star:active > svg {
+  scale: calc(1 - 0.2 * var(--iro-travel));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-star {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-star .iro-icon-line {
+  transition: fill var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-star > svg {
+  transition: scale var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-star[data-preview][data-on],
+[data-iro-style="clean"] .iro-star[data-preview][data-on] .iro-icon-line {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-star:hover > svg {
+  transition-timing-function: var(--iro-ease-bounce);
+}
+
+[data-iro-style="clean"] .iro-star:active > svg {
+  transition-duration: var(--iro-dur-fast);
+  transition-timing-function: var(--iro-ease);
+}

@@ -1,0 +1,113 @@
+/* scrub-field in clean: a soft gray fill lying inside the field with a small handle at its end, in place of an edge-to-edge
+   block and a graphite line through the label. Steps and resets glide; a drag stays right under the pointer. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-scrub {
+  --scrub-inset: 3px;
+  caret-color: var(--iro-focus);
+}
+
+/* Short of the field's end by its inset, and never too short to hold its handle. */
+[data-iro-style="clean"] .iro-scrub-fill {
+  inset: var(--scrub-inset) auto var(--scrub-inset) var(--scrub-inset);
+  min-width: 8px;
+  max-width: calc(100% - 2 * var(--scrub-inset));
+  background: color-mix(in oklab, var(--iro-fg) 8%, transparent);
+  border: 0;
+  border-radius: calc(var(--iro-radius-md) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-scrub-fill::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 3px;
+  width: 2px;
+  height: 12px;
+  background: color-mix(in oklab, var(--iro-fg) 24%, transparent);
+  border-radius: 1px;
+}
+
+[data-iro-style="clean"] .iro-scrub-value,
+[data-iro-style="clean"] .iro-scrub-input {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-iro-style="clean"] .iro-scrub-unit {
+  color: var(--iro-fg-4);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-scrub[data-size="sm"] {
+  --scrub-inset: 2px;
+  border-radius: var(--iro-radius-sm);
+}
+
+[data-iro-style="clean"] .iro-scrub[data-size="lg"] {
+  font-size: var(--iro-text-base);
+}
+
+/* ── States ────────────────────────────── */
+/* Never as dark as the text: a long label runs over it. */
+[data-iro-style="clean"] .iro-scrub:is(:hover, :focus-visible) > .iro-scrub-fill::after {
+  background: color-mix(in oklab, var(--iro-fg) 40%, transparent);
+}
+
+[data-iro-style="clean"] .iro-scrub:active > .iro-scrub-fill::after {
+  background: var(--iro-fg-4);
+}
+
+/* While a number is typed the fill steps back: it can't follow the text. */
+[data-iro-style="clean"] .iro-scrub[data-typing] > .iro-scrub-fill {
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-scrub[aria-disabled] {
+  background: var(--iro-input-disabled);
+  border-color: transparent;
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-scrub[aria-disabled] :is(.iro-scrub-label, .iro-scrub-value) {
+  color: var(--iro-input-disabled-ink);
+}
+
+[data-iro-style="clean"] .iro-scrub[aria-disabled] > .iro-scrub-fill::after {
+  content: none;
+}
+
+/* ── Motion ────────────────────────────── */
+/* As text-field's: the ring settles around the edge, and leaves before it. */
+[data-iro-style="clean"] .iro-scrub {
+  transition:
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-scrub:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-scrub:is(:focus-visible, [data-typing]) {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-scrub-fill {
+  transition:
+    width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}
+
+/* Held, the fill is the pointer's: any easing would lag behind the hand. */
+[data-iro-style="clean"] .iro-scrub:active > .iro-scrub-fill {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-scrub-fill::after {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-scrub:is(:hover, :active) > .iro-scrub-fill::after {
+  transition-duration: 0s;
+}

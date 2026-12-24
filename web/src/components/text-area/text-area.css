@@ -1,0 +1,75 @@
+/* TextArea: the field look for multi-line text, in a box that holds its resize grip. */
+
+/* ── Layout ────────────────────────────── */
+.iro-text-area-box {
+  position: relative;
+  width: 100%;
+}
+
+.iro-text-area {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--iro-text-area-min);
+  padding: var(--iro-space-2) var(--iro-field-pad);
+  color: var(--iro-fg);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  line-height: var(--iro-leading);
+  resize: none;
+  background: var(--iro-input);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+  box-shadow: var(--iro-shadow-well);
+  outline: 0;
+}
+
+/* Room under the text for the grip. */
+.iro-text-area[data-resizable] {
+  padding-bottom: var(--iro-space-3);
+}
+
+.iro-text-area::placeholder {
+  color: var(--iro-fg-4);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-text-area[data-mono] {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+}
+
+/* ── States ────────────────────────────── */
+.iro-text-area:hover {
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
+}
+
+.iro-text-area:focus-visible {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-focus-ring);
+}
+
+.iro-text-area[data-invalid] {
+  border-color: var(--iro-field-invalid-edge);
+}
+
+.iro-text-area[data-invalid]:focus-visible {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-invalid-ring);
+}
+
+.iro-text-area:disabled {
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
+  cursor: not-allowed;
+  opacity: var(--iro-disabled-opacity);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-text-area {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    box-shadow var(--iro-dur-fast) var(--iro-ease);
+}

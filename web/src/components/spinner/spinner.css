@@ -1,0 +1,30 @@
+/* Spinner: a turning arc in the current text color, sized by the style (1.15em of the text, or fixed). */
+
+/* ── Layout ────────────────────────────── */
+.iro-spinner {
+  display: inline-flex;
+  flex: none;
+  width: var(--iro-spinner-size);
+  height: var(--iro-spinner-size);
+}
+
+.iro-spinner svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Motion ────────────────────────────── */
+/* A steady spin with a fixed timing in every style (components.md → Motion); when motion only fades, it pulses. */
+.iro-spinner svg {
+  animation: iro-spin 800ms linear infinite;
+}
+
+@keyframes iro-spin {
+  50% {
+    opacity: calc(1 - 0.5 * (1 - var(--iro-move)));
+  }
+
+  to {
+    transform: rotate(calc(360deg * var(--iro-move)));
+  }
+}

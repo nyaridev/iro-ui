@@ -1,0 +1,78 @@
+/* window-drop in clean: the whole window becomes the drop zone. The app goes out of focus under a white veil, blue dots
+   drift in from a dashed edge, and one line says what a drop will do; no card, as nothing else is left to look at. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-window-drop {
+  background: color-mix(in oklab, var(--iro-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+[data-iro-style="clean"] .iro-window-drop::before {
+  background: none;
+  border: 1px dashed var(--iro-focus);
+}
+
+[data-iro-style="clean"] .iro-window-drop::after {
+  position: absolute;
+  inset: var(--iro-space-3);
+  content: "";
+  background: radial-gradient(circle, color-mix(in oklab, var(--clean-dot) 70%, transparent) 1px, transparent 1.3px) 50%
+    0;
+  background-size: var(--clean-dots-size);
+  border-radius: var(--iro-radius-xl);
+  mask-image: radial-gradient(ellipse, transparent 55%, black 100%);
+}
+
+[data-iro-style="clean"] .iro-window-drop-card {
+  z-index: 1;
+  font-size: var(--iro-text-sm);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-window-drop-icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--iro-space-1);
+  color: var(--iro-focus);
+  font-size: var(--iro-text-2xl);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-window-drop-title {
+  font-size: var(--iro-text-lg);
+  font-weight: 500;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The edge draws in from outside the window as the words come into focus. */
+[data-iro-style="clean"] .iro-window-drop::before {
+  animation: clean-window-drop-edge var(--iro-dur-slow) var(--iro-ease) both;
+}
+
+/* fixed timing: a steady loop, one step of the texture at a time. */
+[data-iro-style="clean"] .iro-window-drop::after {
+  animation: clean-dots-drift 900ms linear infinite;
+}
+
+[data-iro-style="clean"] .iro-window-drop-card {
+  animation: clean-window-drop-words var(--iro-dur-slow) var(--iro-ease-pop) both;
+}
+
+@keyframes clean-window-drop-edge {
+  from {
+    scale: calc(1 + 0.03 * var(--iro-travel));
+  }
+}
+
+@keyframes clean-window-drop-words {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    translate: 0 calc(12px * var(--iro-travel));
+  }
+
+  60% {
+    filter: blur(0);
+  }
+}

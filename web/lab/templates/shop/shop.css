@@ -1,0 +1,483 @@
+/* Template: Shop. A header with the search and the cart, the filters beside the title, the kinds on a line, then the
+   products in a grid. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-shop {
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-shop-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-shop-top > .iro-text-field {
+  flex: 0 1 24rem;
+}
+
+.tpl-shop-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-shop-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  box-sizing: border-box;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--iro-space-5);
+}
+
+.tpl-shop-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-shop-head > div {
+  flex: 1 1 20rem;
+}
+
+.tpl-shop-head h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-shop-head p {
+  margin: 0;
+  color: var(--iro-fg-3);
+}
+
+.tpl-shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+}
+
+.tpl-shop-chips img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.tpl-shop-head > .tpl-shop-sort {
+  flex: none;
+  width: 11rem;
+}
+
+/* The filters, in their popover. */
+.tpl-shop-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  width: min(18rem, 100%);
+}
+
+.tpl-shop-filters .iro-button {
+  justify-self: start;
+}
+
+/* The products. */
+.tpl-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--iro-space-6) var(--iro-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-shop-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-2);
+  align-content: start;
+}
+
+.tpl-shop-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 480 / 380;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--iro-sunken);
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+/* Every glaze's photo lies here, so another one fades in over the last. */
+.tpl-shop-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.tpl-shop-note {
+  position: absolute;
+  top: var(--iro-space-3);
+  left: var(--iro-space-3);
+  background: var(--iro-surface);
+}
+
+.tpl-shop-name {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--iro-space-1);
+}
+
+.tpl-shop-name h2 {
+  margin: 0;
+  font-size: var(--iro-text-base);
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-shop-name span {
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-shop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-shop-swatches {
+  display: flex;
+  gap: var(--iro-space-1);
+  /* The first swatch's ring lines up with the photo's edge. */
+  margin-left: calc(var(--iro-space-1) * -1);
+}
+
+.tpl-shop-swatches button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.tpl-shop-swatches img {
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.tpl-shop-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-5);
+  margin: 0;
+  padding: var(--iro-space-4) 0 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  list-style: none;
+  border-top: 1px solid var(--iro-line);
+}
+
+/* The quick look. */
+/* Side by side when both fit; a dialog is outside the shop, so its width decides by itself. */
+.tpl-shop-look {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--iro-space-5);
+}
+
+.tpl-shop-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 480 / 380;
+  object-fit: cover;
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-shop-facts {
+  display: grid;
+  gap: var(--iro-space-4);
+  align-content: start;
+}
+
+.tpl-shop-facts p {
+  margin: 0;
+  color: var(--iro-fg-2);
+}
+
+.tpl-shop-facts .tpl-shop-price {
+  color: var(--iro-fg-3);
+}
+
+.tpl-shop-price strong {
+  margin-inline-end: var(--iro-space-2);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-shop-option {
+  display: inline-flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-shop-option img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.tpl-shop-option > span {
+  color: var(--iro-fg-3);
+}
+
+.tpl-shop-facts .iro-radio-label {
+  align-items: center;
+}
+
+.tpl-shop-facts .iro-radio {
+  margin-top: 0;
+}
+
+.tpl-shop-add {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--iro-space-2);
+}
+
+.tpl-shop-add p {
+  grid-column: 1 / -1;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-shop-ask {
+  display: grid;
+  gap: var(--iro-space-3);
+  justify-items: start;
+}
+
+.tpl-shop-ask .iro-field {
+  width: 100%;
+}
+
+/* The cart. */
+.tpl-shop-cart {
+  display: grid;
+  gap: var(--iro-space-5);
+}
+
+.tpl-shop-cart ul {
+  display: grid;
+  gap: var(--iro-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-shop-cart li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  gap: var(--iro-space-2) var(--iro-space-3);
+  align-items: start;
+}
+
+.tpl-shop-cart li img {
+  grid-row: span 2;
+  width: 100%;
+  aspect-ratio: 480 / 380;
+  object-fit: cover;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-shop-cart li > div {
+  display: grid;
+}
+
+.tpl-shop-cart li strong {
+  font-weight: 500;
+}
+
+.tpl-shop-cart li span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-shop-cart li b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-shop-cart .tpl-shop-many {
+  display: flex;
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-shop-many .iro-number-field {
+  width: 6.5rem;
+}
+
+.tpl-shop-cart dl {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding-top: var(--iro-space-4);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-shop-cart dl div {
+  display: flex;
+  gap: var(--iro-space-4);
+  justify-content: space-between;
+}
+
+.tpl-shop-cart dl div:not(:last-child) {
+  color: var(--iro-fg-3);
+}
+
+.tpl-shop-cart dl div:last-child {
+  font-weight: 600;
+}
+
+.tpl-shop-cart dd {
+  margin: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .tpl-shop-main,
+  .tpl-shop-top {
+    padding-inline: var(--iro-space-4);
+  }
+
+  /* The search takes a line of its own. */
+  .tpl-shop-top {
+    flex-wrap: wrap;
+  }
+
+  .tpl-shop-top > .iro-text-field {
+    flex: 1 0 100%;
+    order: 1;
+  }
+
+  /* The kinds in one row, to the screen's edges. */
+  .tpl-shop-kinds {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--iro-space-4) * -1);
+    /* A little room for a chip's focus ring. */
+    padding: var(--iro-space-1) var(--iro-space-4);
+    overflow-x: auto;
+  }
+
+  .tpl-shop-kinds > * {
+    flex: none;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--iro-space-5) var(--iro-space-3);
+  }
+
+  .tpl-shop-name {
+    display: grid;
+    gap: 0;
+  }
+
+  .tpl-shop-head > div {
+    flex-basis: 100%;
+  }
+
+  .tpl-shop-head > .tpl-shop-sort {
+    flex: 0 1 10rem;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .tpl-shop-row {
+    display: grid;
+  }
+
+  .tpl-shop-note {
+    top: var(--iro-space-2);
+    left: var(--iro-space-2);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-shop-cover img[data-shown] {
+  opacity: 1;
+}
+
+.tpl-shop-cover:hover img {
+  transform: scale(calc(1 + 0.02 * var(--iro-travel)));
+}
+
+.tpl-shop-swatches button:hover {
+  border-color: var(--iro-line-strong);
+}
+
+.tpl-shop-swatches button[aria-pressed="true"] {
+  border-color: var(--iro-fg);
+}
+
+/* None in stock: a line through the swatch. */
+.tpl-shop-swatches button[data-out]::after {
+  position: absolute;
+  width: 24px;
+  height: 2px;
+  background: var(--iro-fg-3);
+  box-shadow: 0 0 0 1px var(--iro-surface);
+  transform: rotate(-45deg);
+  content: "";
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-shop-cover img {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease);
+}
+
+.tpl-shop-swatches button {
+  transition: border-color var(--iro-dur-fast) var(--iro-ease);
+}

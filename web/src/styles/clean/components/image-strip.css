@@ -1,0 +1,68 @@
+/* image-strip in clean: a filmstrip. Bare arrows, tiles that dim until pointed at, and a picked one that settles into a
+   thin graphite ring with a hair of air around it. */
+
+/* ── Layout ────────────────────────────── */
+/* Still as tall as the strip, an easy target, but only an arrow until it's pointed at. */
+[data-iro-style="clean"] .iro-image-strip > .iro-icon-button[data-size="tall"] {
+  color: var(--iro-fg-4);
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--iro-radius-lg);
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile {
+  background: transparent;
+  border-radius: var(--iro-radius-lg);
+  opacity: 0.6;
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile > img {
+  border-radius: calc(var(--iro-radius-lg) - 2px);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-strip > .iro-icon-button[data-size="tall"]:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background-color: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-image-strip > .iro-icon-button[data-size="tall"]:disabled {
+  color: var(--iro-on-disabled);
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile:is(:hover, [aria-pressed="true"], :not(:has(> img))) {
+  opacity: 1;
+}
+
+/* The picture draws in by two pixels a side, which leaves the ring its air. */
+[data-iro-style="clean"] .iro-image-strip-tile[aria-pressed="true"] > img {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-strip-tile {
+  transition:
+    border-color var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile:is(:hover, [aria-pressed="true"]) {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile:active {
+  transform: scale(var(--iro-press));
+}
+
+[data-iro-style="clean"] .iro-image-strip-tile > img {
+  transition:
+    inset calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    border-radius var(--iro-dur-slow) var(--iro-ease);
+}

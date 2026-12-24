@@ -1,0 +1,166 @@
+/* Slider: a label row with a typeable value, then a thin rounded track filled in the accent and a light round thumb in
+   a see-through ring. */
+
+/* ── Layout ────────────────────────────── */
+.iro-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-1);
+  width: 100%;
+  min-width: 8rem;
+}
+
+.iro-slider-header {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iro-slider-label {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-xs);
+  font-weight: var(--iro-control-label-weight);
+}
+
+.iro-slider-value,
+.iro-slider-input {
+  box-sizing: border-box;
+  width: 7ch;
+  padding: 0 var(--iro-space-1);
+  color: var(--iro-slider-value-ink);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iro-slider-value-leading);
+  text-align: right;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+.iro-slider-value {
+  cursor: text;
+}
+
+.iro-slider-unit {
+  margin-left: 0.15em;
+  color: var(--iro-fg-3);
+}
+
+/* The number box in place of the value (`field`). */
+.iro-slider-field {
+  flex: none;
+  width: 5.25rem;
+}
+
+/* Its edge is drawn inside, so typing doesn't move the row. */
+.iro-slider-input {
+  color: var(--iro-fg);
+  background: var(--iro-input);
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--iro-focus);
+}
+
+.iro-slider-control {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.iro-slider-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--iro-track);
+  border-radius: 999px;
+}
+
+.iro-slider-indicator {
+  background: var(--iro-accent);
+  border-radius: inherit;
+}
+
+.iro-slider-mark {
+  position: absolute;
+  top: 50%;
+  width: var(--iro-mark-width);
+  height: var(--iro-mark-height);
+  background: var(--iro-fg-4);
+  border-radius: calc(var(--iro-mark-width) / 2);
+  transform: translate(-50%, -50%);
+}
+
+.iro-slider-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--iro-thumb);
+  border-radius: 50%;
+  outline: 0;
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--iro-fg) 40%, transparent),
+    var(--iro-shadow-thumb);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-slider[data-size="sm"] .iro-slider-thumb {
+  width: 12px;
+  height: 12px;
+}
+
+.iro-slider[data-size="lg"] .iro-slider-control {
+  height: 24px;
+}
+
+.iro-slider[data-size="lg"] .iro-slider-thumb {
+  width: 18px;
+  height: 18px;
+}
+
+.iro-slider[data-tone="action"] .iro-slider-indicator {
+  background: var(--iro-action-hi);
+}
+
+/* ── States ────────────────────────────── */
+.iro-slider:not([data-disabled]) .iro-slider-thumb:hover {
+  scale: var(--iro-thumb-grow);
+}
+
+.iro-slider-thumb[data-dragging] {
+  scale: calc(1 + (var(--iro-thumb-grow) - 1) * 1.5);
+}
+
+.iro-slider-value:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: var(--iro-field);
+}
+
+.iro-slider-value:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 1px;
+}
+
+/* Focus lands on the range input inside the thumb, so the thumb shows it. */
+.iro-slider-thumb:has(:focus-visible),
+.iro-slider-thumb[data-dragging] {
+  box-shadow:
+    0 0 0 3px var(--iro-thumb-focus-ring),
+    var(--iro-shadow-thumb);
+}
+
+.iro-slider[data-disabled] {
+  opacity: 0.45;
+}
+
+.iro-slider[data-disabled] .iro-slider-control {
+  cursor: not-allowed;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-slider-thumb {
+  transition:
+    box-shadow var(--iro-dur-fast) var(--iro-ease),
+    scale calc(var(--iro-dur-fast) * var(--iro-move)) var(--iro-ease);
+}

@@ -1,0 +1,13 @@
+export declare const HeartPulseIcon: import("..").IconData;
+export declare const StethoscopeIcon: import("..").IconData;
+export declare const PillIcon: import("..").IconData;
+export declare const CapsuleIcon: import("..").IconData;
+export declare const SyringeIcon: import("..").IconData;
+export declare const BandageIcon: import("..").IconData;
+export declare const FirstAidIcon: import("..").IconData;
+export declare const MedicalCrossIcon: import("..").IconData;
+export declare const ToothIcon: import("..").IconData;
+export declare const LungsIcon: import("..").IconData;
+export declare const FaceMaskIcon: import("..").IconData;
+export declare const VirusIcon: import("..").IconData;
+export declare const DnaIcon: import("..").IconData;

@@ -1,0 +1,119 @@
+/* StatusDot: a dot in the tone's color; pulsing, two rings ripple out of it in turn. Where the style has it
+   (`status-glow`), the dot is lit from its top left with a halo, and beats with the rings. The beat
+   is a fixed-pace cue, like the spinner; reduced motion keeps the rings and the dot from growing. */
+
+/* ── Layout ────────────────────────────── */
+.iro-status-dot {
+  --dot-tone: var(--iro-fg-4);
+  --dot-size: 8px;
+  --dot-beat: 2.4s;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  vertical-align: middle;
+}
+
+.iro-status-dot-core,
+.iro-status-dot-ring {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.iro-status-dot-core {
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--dot-tone) calc(100% - 100% * var(--iro-status-light) * var(--iro-status-glow)), white),
+    var(--dot-tone) 70%
+  );
+  box-shadow:
+    0 0 0 calc(3px * var(--iro-status-glow))
+    color-mix(in oklab, var(--dot-tone) calc(22% * var(--iro-status-glow)), transparent),
+    0 0 10px color-mix(in oklab, var(--dot-tone) calc(55% * var(--iro-status-glow)), transparent);
+}
+
+.iro-status-dot-ring {
+  box-sizing: border-box;
+  border: 2px solid var(--dot-tone);
+  opacity: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-status-dot[data-tone="accent"] {
+  --dot-tone: var(--iro-accent-ink);
+}
+
+.iro-status-dot[data-tone="success"] {
+  --dot-tone: var(--iro-success);
+}
+
+.iro-status-dot[data-tone="warning"] {
+  --dot-tone: var(--iro-warning);
+}
+
+.iro-status-dot[data-tone="danger"] {
+  --dot-tone: var(--iro-danger);
+}
+
+.iro-status-dot[data-tone="info"] {
+  --dot-tone: var(--iro-info);
+}
+
+.iro-status-dot[data-pulse="slow"] {
+  --dot-beat: 3.6s;
+}
+
+.iro-status-dot[data-pulse="fast"] {
+  --dot-beat: 1.2s;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-status-dot-ring {
+  animation: iro-status-ripple var(--dot-beat) var(--iro-ease) infinite;
+}
+
+.iro-status-dot-ring[data-late] {
+  animation-delay: calc(var(--dot-beat) / 2);
+}
+
+/* A loop with a fixed timing; a style whose dot doesn't glow runs none. */
+.iro-status-dot[data-pulse] .iro-status-dot-core {
+  animation: iro-status-beat calc(var(--dot-beat) * var(--iro-status-glow)) ease-in-out infinite;
+}
+
+@keyframes iro-status-ripple {
+  0% {
+    opacity: 0.7;
+    scale: calc(1 - 0.1 * var(--iro-travel));
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    scale: calc(1 + 1.6 * var(--iro-travel));
+  }
+}
+
+@keyframes iro-status-beat {
+  0%,
+  28%,
+  70%,
+  100% {
+    scale: 1;
+  }
+
+  14% {
+    scale: calc(1 + 0.22 * var(--iro-travel));
+    box-shadow:
+      0 0 0 5px color-mix(in oklab, var(--dot-tone) 28%, transparent),
+      0 0 22px color-mix(in oklab, var(--dot-tone) 90%, transparent);
+  }
+
+  42% {
+    scale: calc(1 + 0.12 * var(--iro-travel));
+  }
+}

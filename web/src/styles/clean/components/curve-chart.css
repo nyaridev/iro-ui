@@ -1,0 +1,39 @@
+/* curve-chart in clean: the measure's name and its latest value over a fine graphite line, with the raw values as a haze
+   behind it. Before the first value, a field of dots marks the place where the curve will be. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-curve-chart-latest {
+  color: var(--iro-fg-4);
+  font-family: var(--iro-font-ui);
+}
+
+[data-iro-style="clean"] .iro-curve-chart .iro-chart-line {
+  stroke-width: 1.5;
+}
+
+[data-iro-style="clean"] .iro-curve-chart .iro-curve-chart-raw {
+  stroke-width: 1;
+  stroke-opacity: 0.2;
+}
+
+[data-iro-style="clean"] .iro-curve-chart-empty {
+  position: relative;
+  color: var(--iro-fg-4);
+  background: none;
+}
+
+/* The mask opens around the words and is gone before the edges. */
+[data-iro-style="clean"] .iro-curve-chart-empty::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--clean-dots) center;
+  background-size: var(--clean-dots-size);
+  mask-image: radial-gradient(closest-side, transparent 12%, var(--iro-image-scrim) 45%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The words leave with the dots as the first values come in; both arrive softly. */
+[data-iro-style="clean"] .iro-curve-chart-empty {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}

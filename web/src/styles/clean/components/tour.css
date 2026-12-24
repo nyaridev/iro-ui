@@ -1,0 +1,87 @@
+/* tour in clean: the page dims and one part stays lit, with nothing but a hairline around it. The light and its card
+   travel together from step to step, and the dimming fades with the card instead of snapping. */
+
+/* ── Layout ────────────────────────────── */
+/* As gentle as the page behind a dialog. */
+[data-iro-style="clean"] .iro-tour-spotlight {
+  border-radius: var(--iro-radius-xl);
+  outline: 1px solid var(--iro-line-strong);
+  box-shadow: 0 0 0 100vmax var(--iro-overlay);
+}
+
+[data-iro-style="clean"] .iro-tour-spotlight[data-empty] {
+  outline: 0;
+}
+
+[data-iro-style="clean"] .iro-tour {
+  border-color: var(--iro-line);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-tour {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-tour-count {
+  font-family: inherit;
+  font-size: var(--iro-text-xs);
+}
+
+[data-iro-style="clean"] .iro-tour-dot {
+  width: 4px;
+  height: 4px;
+}
+
+/* The title and its text read as one: they sit closer than the rows around them. */
+[data-iro-style="clean"] .iro-tour-title {
+  margin-bottom: calc(var(--iro-space-2) * -1);
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-tour-text {
+  color: var(--iro-fg-3);
+}
+
+/* Skip has no edge at rest, so its words line up with the text above rather than its box. */
+[data-iro-style="clean"] .iro-tour-actions > .iro-button {
+  margin-left: calc(var(--iro-control-pad-sm) * -1);
+}
+
+/* ── States ────────────────────────────── */
+/* The one graphite thing is the button; where you are is a longer gray dot. */
+[data-iro-style="clean"] .iro-tour-dot[data-current] {
+  width: 14px;
+  background: var(--iro-fg-3);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-tour-spotlight {
+  transition:
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    top calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tour-spotlight:has(~ .iro-tour:is([data-starting-style], [data-ending-style])) {
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-tour {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop),
+    left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    top calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tour[data-starting-style] {
+  filter: blur(calc(6px * var(--iro-travel)));
+  transform: translateY(calc(8px * var(--iro-travel))) scale(calc(1 - 0.02 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-tour[data-ending-style] {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transform: scale(calc(1 - 0.01 * var(--iro-travel)));
+}

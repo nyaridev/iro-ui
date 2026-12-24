@@ -1,0 +1,65 @@
+/* usage-meter in clean: a ring and a gray percent, quiet as a status bar's text until pointed at. Near the limit only the
+   ring turns red. Its popup sets the amount first, then lists what it's made of, numbers lined up at the end. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-usage-meter {
+  gap: var(--iro-control-gap);
+  font-weight: 450;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-usage-meter-amount {
+  color: var(--iro-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The breakdown sits a little apart, one part per row. Its hairline is a tint, which shows on dark's lighter popup too. */
+[data-iro-style="clean"] .iro-usage-meter-details .iro-share-bar {
+  padding-top: var(--iro-space-3);
+  border-top: 1px solid var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-usage-meter-details .iro-chart-legend {
+  display: grid;
+  gap: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-usage-meter-details .iro-chart-legend li {
+  display: grid;
+  grid-template-columns: auto 1fr auto 2.25rem;
+}
+
+[data-iro-style="clean"] .iro-usage-meter-details .iro-chart-legend-share {
+  text-align: right;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-usage-meter:hover,
+[data-iro-style="clean"] .iro-usage-meter[data-popup-open] {
+  background: var(--clean-picked);
+}
+
+/* The status is on its mark: the ring is red, the number stays text. */
+[data-iro-style="clean"] .iro-usage-meter[data-level="high"] {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-usage-meter[data-level="high"] .iro-progress-ring {
+  color: var(--iro-danger);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-usage-meter {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-usage-meter:is(:hover, :active, [data-popup-open]) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-usage-meter:active {
+  transform: scale(var(--iro-press));
+}

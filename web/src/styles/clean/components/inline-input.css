@@ -1,0 +1,72 @@
+/* inline-input in clean: plain text until it's pointed at, when a soft gray lies down behind it as behind any row. With
+   the keyboard in it, it's a field of the family, ring and all. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-inline-input {
+  caret-color: var(--iro-focus);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-inline-input[data-size="lg"] {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  border-radius: var(--iro-radius-md);
+}
+
+/* Gray says a comment is one; the interface fonts have no italics of their own. */
+[data-iro-style="clean"] .iro-inline-input[data-muted] {
+  font-style: normal;
+}
+
+/* The bar is text-field's box. */
+[data-iro-style="clean"] .iro-inline-input[data-variant="bar"] {
+  height: var(--iro-control-md);
+  padding: 0 calc(var(--iro-space-1) * 2.5);
+  font-weight: 450;
+  background: var(--iro-input);
+  border-color: var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-inline-input:hover:not(:focus, :disabled, [data-variant="bar"]) {
+  background: var(--clean-hover);
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-inline-input[data-variant="bar"]:hover {
+  border-color: var(--iro-edge-hover);
+}
+
+[data-iro-style="clean"] .iro-inline-input:is(:focus, [data-variant="bar"]:focus) {
+  background: var(--iro-input);
+  border-color: var(--iro-inline-focus-edge);
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+[data-iro-style="clean"] .iro-inline-input:disabled {
+  color: var(--iro-on-disabled);
+  border-color: transparent;
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-inline-input[data-variant="bar"]:disabled {
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-inline-input {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-inline-input:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-inline-input:focus {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}

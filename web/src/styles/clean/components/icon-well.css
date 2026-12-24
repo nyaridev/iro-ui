@@ -1,0 +1,60 @@
+/* icon-well in clean: a flat, soft gray tile. Lit, its icon darkens and the sky-blue dot of what's live breathes on its
+   corner; a ring around it would read as the keyboard's focus. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-icon-well {
+  /* Bigger icons take thinner lines, so they stay as fine as the small ones. */
+  --icon-stroke: 1.35;
+  position: relative;
+  color: var(--iro-fg-3);
+  background: var(--iro-sunken);
+  border: 0;
+}
+
+/* Cut out of the tile's corner by a ring of the surface. */
+[data-iro-style="clean"] .iro-icon-well::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--clean-dot);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--iro-surface);
+  opacity: 0;
+  scale: calc(1 - 0.6 * var(--iro-travel));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-icon-well[data-lit] {
+  color: var(--iro-fg);
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-icon-well[data-lit]::after {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-icon-well {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-icon-well::after {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    scale var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* A steady breath at a fixed timing; it holds still in reduced motion. */
+[data-iro-style="clean"] .iro-icon-well[data-lit]::after {
+  animation: clean-well-live calc(2.4s * var(--iro-move)) ease-in-out infinite;
+}
+
+@keyframes clean-well-live {
+  50% {
+    background-color: color-mix(in oklab, var(--clean-dot) 45%, var(--iro-surface));
+  }
+}

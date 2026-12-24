@@ -1,0 +1,39 @@
+/* scroll-area in clean: a thin bar that shows at once, grows a little when reached for, and fades slowly. It stops short of
+   the area's rounded corners. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-scroll-area-bar[data-orientation="vertical"] {
+  margin-block: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-scroll-area-bar[data-orientation="horizontal"] {
+  margin-inline: var(--iro-space-1);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-scroll-area-bar[data-orientation="vertical"]:is(:hover, :active) {
+  padding-inline: calc(var(--iro-scrollbar-inset) - 1px);
+}
+
+[data-iro-style="clean"] .iro-scroll-area-bar[data-orientation="horizontal"]:is(:hover, :active) {
+  padding-block: calc(var(--iro-scrollbar-inset) - 1px);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-scroll-area-bar {
+  transition:
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    padding calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-scroll-area-bar:is([data-hovering], [data-scrolling]) {
+  transition-duration: var(--iro-dur-fast), calc(var(--iro-dur-fast) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-scroll-area-thumb {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-scroll-area-thumb:is(:hover, :active) {
+  transition-duration: 0s;
+}

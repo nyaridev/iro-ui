@@ -1,0 +1,76 @@
+/* sheet in clean: a panel that floats just inside the window's edge, round on every corner like the window itself. It
+   glides in from its side and stops softly; its header has a line only once something scrolled under it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-sheet {
+  top: var(--iro-space-2);
+  bottom: var(--iro-space-2);
+  background: var(--iro-dialog-fill);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-sheet {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-sheet[data-side="right"] {
+  right: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-sheet[data-side="left"] {
+  left: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-sheet[data-resizable] {
+  min-width: min(calc(100vw - 2 * var(--iro-space-2)), 16rem);
+  max-width: calc(100vw - 2 * var(--iro-space-2));
+}
+
+[data-iro-style="clean"] .iro-sheet-header {
+  padding: var(--iro-space-3) var(--iro-space-3) var(--iro-space-3) calc(var(--iro-space-4) + var(--iro-space-1));
+  border-bottom: 0;
+}
+
+[data-iro-style="clean"] .iro-sheet-title {
+  font-weight: 500;
+}
+
+/* The scrollbar keeps to the right padding, as in the shared layout. */
+[data-iro-style="clean"] .iro-sheet-body:not([data-bare]) {
+  padding: var(--iro-space-4) calc(var(--iro-space-4) + var(--iro-space-1) - var(--iro-scrollbar-size))
+    calc(var(--iro-space-4) + var(--iro-space-1)) calc(var(--iro-space-4) + var(--iro-space-1));
+}
+
+/* The sheet's fill scrolls with the text and hides the hairline at the top; scrolled away, the line is bare. */
+[data-iro-style="clean"] .iro-sheet-header + .iro-sheet-body:not([data-bare]) {
+  padding-top: var(--iro-space-1);
+  background:
+    linear-gradient(var(--iro-dialog-fill), var(--iro-dialog-fill)) 0 0 / 100% 3px no-repeat local,
+    linear-gradient(var(--iro-line-strong), var(--iro-line-strong)) 50% 1px /
+    calc(100% - 2 * (var(--iro-space-4) + var(--iro-space-1))) 1px no-repeat;
+}
+
+/* What fills a bare sheet stays inside its corners. */
+[data-iro-style="clean"] .iro-sheet-body {
+  border-radius: 0 0 calc(var(--iro-radius-xl) - 1px) calc(var(--iro-radius-xl) - 1px);
+}
+
+[data-iro-style="clean"] .iro-sheet-body:first-child {
+  border-radius: calc(var(--iro-radius-xl) - 1px);
+}
+
+/* ── Motion ────────────────────────────── */
+/* Solid while it slides; it fades only where motion is reduced and it stays in place. */
+[data-iro-style="clean"] .iro-sheet:is([data-starting-style], [data-ending-style]) {
+  opacity: var(--iro-travel);
+}
+
+/* Its own width and the gap on both sides, so it starts fully outside the window. */
+[data-iro-style="clean"] .iro-sheet[data-side="right"]:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(calc((100% + 2 * var(--iro-space-2)) * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-sheet[data-side="left"]:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(calc((100% + 2 * var(--iro-space-2)) * -1 * var(--iro-travel)));
+}

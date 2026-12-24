@@ -1,0 +1,27 @@
+{
+  "name": "IroUI",
+  "kind": "framework",
+  "stack": ["React", "TypeScript", "Base UI", "Vite"],
+  "owner": "nyaridev",
+  "status": "released",
+  "description": "React component library with swappable styles (clean, cobalt) and a Design Lab, in web/.",
+  "tags": ["public", "ui", "design-system", "web"],
+  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 (2026-12-24) is the first release. The library lives in `web/`. Plan and milestones in `docs/adr/README.md`.",
+  "milestones": [
+    {
+      "name": "M0",
+      "description": "Project setup and scaffolding: the package, build, Design Lab, checks, decisions and rules",
+      "done": true
+    },
+    {
+      "name": "M1",
+      "description": "clean style: the default look, its themes and accents, and every component shaped for it",
+      "done": true
+    },
+    {
+      "name": "M2",
+      "description": "cobalt style: the reference's look, its themes and accents, and its controls in iro-ui",
+      "done": true
+    }
+  ]
+}

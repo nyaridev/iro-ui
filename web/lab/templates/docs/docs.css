@@ -1,0 +1,256 @@
+/* Template: Docs. The guides' list, the page, and the page's own headings beside it; the headings go first as the column
+   narrows, then the list moves into a sheet. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-docs {
+  /* The header's height, and where the page starts under it (and under the Lab's pickers). */
+  --docs-bar: calc(var(--iro-control-md) + var(--iro-space-3) * 2);
+  --docs-top: calc(var(--lab-head, 0px) + var(--docs-bar));
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-docs-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--docs-bar);
+  padding: var(--iro-space-2) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-docs-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-docs-brand span {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+}
+
+.tpl-docs-menu {
+  display: none;
+}
+
+.tpl-docs-body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+  align-items: start;
+}
+
+.tpl-docs-list {
+  display: grid;
+  gap: var(--iro-space-5);
+}
+
+.tpl-docs-body > .tpl-docs-list,
+.tpl-docs-headings {
+  padding: var(--iro-space-5) var(--iro-space-3);
+}
+
+/* Both stay beside the text as the page scrolls; a list longer than the window scrolls on its own. */
+.tpl-docs-body > .tpl-docs-list,
+.tpl-docs-headings {
+  position: sticky;
+  top: var(--docs-top);
+  box-sizing: border-box;
+  max-height: calc(100dvh - var(--docs-top) - var(--iro-space-6));
+  overflow-y: auto;
+}
+
+.tpl-docs-list h2,
+.tpl-docs-headings h2 {
+  margin: 0 0 var(--iro-space-2);
+  padding-inline: var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+}
+
+.tpl-docs-list ul,
+.tpl-docs-headings ul {
+  display: grid;
+  gap: var(--iro-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-docs-link {
+  width: 100%;
+  min-height: var(--iro-control-sm);
+  padding: var(--iro-space-1) var(--iro-space-3);
+  color: var(--iro-fg-2);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-docs-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: var(--iro-space-5) var(--iro-space-5) var(--iro-space-6);
+}
+
+.tpl-docs-page h1 {
+  margin: var(--iro-space-3) 0 var(--iro-space-2);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-docs-lead {
+  margin: 0 0 var(--iro-space-5);
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-lg);
+  line-height: 1.5;
+}
+
+/* What's jumped to clears the header. */
+.tpl-docs-page {
+  scroll-margin-top: var(--docs-top);
+}
+
+.tpl-docs-page h2 {
+  scroll-margin-top: calc(var(--docs-top) + var(--iro-space-4));
+}
+
+.tpl-docs-page :is(.iro-code-block, .iro-notice) {
+  margin-block: var(--iro-space-4);
+}
+
+.tpl-docs-foot {
+  display: grid;
+  gap: var(--iro-space-5);
+  margin-top: var(--iro-space-6);
+  padding-top: var(--iro-space-4);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-docs-helpful {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  min-height: var(--iro-control-sm);
+  color: var(--iro-fg-3);
+}
+
+.tpl-docs-helpful form {
+  display: flex;
+  flex: 1;
+  gap: var(--iro-space-2);
+  align-items: end;
+  max-width: 32rem;
+}
+
+.tpl-docs-helpful form > :first-child {
+  flex: 1;
+}
+
+.tpl-docs-next {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--iro-space-3);
+}
+
+.tpl-docs-next button {
+  display: grid;
+  gap: var(--iro-space-1);
+  padding: var(--iro-space-3) var(--iro-space-4);
+  color: var(--iro-fg);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-docs-next button[data-way="next"] {
+  grid-column: 2;
+  text-align: end;
+}
+
+.tpl-docs-next span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-docs-link:hover {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+}
+
+.tpl-docs-link[aria-current] {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-docs-list .tpl-docs-link[aria-current] {
+  background: var(--iro-accent-soft);
+}
+
+.tpl-docs-next button:hover {
+  border-color: var(--iro-fg-4);
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 68rem) {
+  .tpl-docs-body {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .tpl-docs-headings {
+    display: none;
+  }
+}
+
+@container (width < 48rem) {
+  .tpl-docs-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-docs-body > .tpl-docs-list {
+    display: none;
+  }
+
+  .tpl-docs-key {
+    display: none;
+  }
+
+  .tpl-docs-menu {
+    display: inline-grid;
+  }
+
+  .tpl-docs-top,
+  .tpl-docs-page {
+    padding-inline: var(--iro-space-4);
+  }
+}
+
+@container (width < 24rem) {
+  .tpl-docs-brand span {
+    display: none;
+  }
+}

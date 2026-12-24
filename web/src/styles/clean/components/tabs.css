@@ -1,0 +1,253 @@
+/* tabs in clean: gray words with fine icons and one soft mark that says where you are. The mark reaches for the next tab
+   with its front edge and draws its back edge after it; the panel comes into focus from the side you moved to. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-tab {
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-tab > :is(svg, .iro-glyph) {
+  color: var(--iro-fg-4);
+}
+
+/* The mark is held by its two edges, so each can move at its own pace. */
+[data-iro-style="clean"] .iro-tabs-indicator {
+  right: var(--active-tab-right);
+  width: auto;
+}
+
+[data-iro-style="clean"] .iro-tab-menu {
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-tabs-panel {
+  color: var(--iro-fg-2);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-tabs[data-variant="line"] .iro-tabs-indicator {
+  right: calc(var(--active-tab-right) + var(--iro-tab-line-inset));
+  width: auto;
+}
+
+/* A tray without an edge, its thumb parted from it by its own thin shadow. */
+[data-iro-style="clean"] .iro-tabs[data-variant="pill"] .iro-tabs-list {
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="pill"] :is(.iro-tab, .iro-tabs-indicator) {
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="pill"] .iro-tabs-indicator {
+  border: 0;
+  box-shadow: var(--iro-shadow-thumb);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"])
+  .iro-tabs[data-variant="pill"]
+  .iro-tabs-indicator {
+  background: color-mix(in oklab, var(--iro-fg) 14%, var(--iro-sunken));
+}
+
+/* An app's top tabs, as in the reference: the picked one on a soft gray, with nothing around it. */
+[data-iro-style="clean"] .iro-tabs[data-variant="nav"] {
+  --tab-pad: 10px;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="nav"] .iro-tabs-list {
+  gap: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="nav"] .iro-tab {
+  height: 30px;
+}
+
+[data-iro-style="clean"] .iro-tabs:is([data-variant="nav"], [data-variant="chip"]) .iro-tabs-indicator {
+  background: var(--clean-picked);
+  border: 0;
+  box-shadow: none;
+}
+
+/* Separate pills: a hairline until picked, then the gray alone. */
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab {
+  height: 30px;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab:not([data-active], :hover) {
+  border-color: var(--iro-edge);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] :is(.iro-tab, .iro-tabs-indicator) {
+  border-radius: 999px;
+}
+
+/* Only the picked folder tab is a folder: the others are words until the pointer finds them. All stand equally tall, so
+   no label shifts when the pick changes. */
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"] .iro-tab,
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"] .iro-tab[data-active] {
+  height: var(--iro-tab-height);
+  margin-bottom: -1px;
+  border-radius: var(--iro-radius-md) var(--iro-radius-md) 0 0;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"] .iro-tab:not([data-active]) {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"] .iro-tabs-panel {
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"]:has(.iro-tab:first-child[data-active]) .iro-tabs-panel {
+  border-top-left-radius: 0;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-tab[data-disabled] {
+  opacity: 0.6;
+}
+
+[data-iro-style="clean"] .iro-tab:is(:hover, [data-active]):not([data-disabled]) {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-tab:is(:hover, [data-active]):not([data-disabled]) > :is(svg, .iro-glyph) {
+  color: var(--iro-fg);
+}
+
+/* The gray under the pointer: a layer of its own, inset where a line or a panel runs under the tab. */
+[data-iro-style="clean"] .iro-tab::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: var(--clean-hover);
+  border-radius: inherit;
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-tabs:is([data-variant="line"], [data-variant="folder"]) .iro-tab::before {
+  inset-block: 4px;
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-tab:hover:not([data-active], [data-disabled])::before {
+  opacity: 1;
+}
+
+/* A chip has its hairline, which darkens instead. */
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab::before {
+  display: none;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="folder"] .iro-tab:not([data-active]):hover {
+  background: transparent;
+}
+
+[data-iro-style="clean"] .iro-tab-menu:hover {
+  background: var(--clean-picked);
+}
+
+/* A tab with a problem keeps its calm and wears a red dot after its label. */
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab[data-problem]:not([data-active], :hover) {
+  color: var(--iro-fg-3);
+  background: var(--iro-surface-2);
+  border-color: var(--iro-edge);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab[data-problem]:is(:hover, [data-active]) {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab[data-problem]:hover:not([data-active]) {
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"]
+  .iro-tabs[data-variant="chip"]
+  .iro-tab[data-problem]:not([data-active], :hover)
+  > :is(svg, .iro-glyph) {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"] .iro-tab[data-problem]::after {
+  width: 6px;
+  height: 6px;
+  content: "";
+  background: var(--iro-danger);
+  border-radius: 50%;
+}
+
+[data-iro-style="clean"] .iro-tabs[data-variant="chip"][data-problem] .iro-tabs-indicator {
+  background: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-tabs-indicator {
+  transition:
+    left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    right calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    top calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* Base UI says which way the pick went: the edge in front takes the quicker time. */
+[data-iro-style="clean"] .iro-tabs-indicator[data-activation-direction="right"] {
+  transition-duration:
+    calc(var(--iro-dur-slow) * var(--iro-move)), calc(var(--iro-dur) * var(--iro-move)),
+    calc(var(--iro-dur-slow) * var(--iro-move)), calc(var(--iro-dur-slow) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-tabs-indicator[data-activation-direction="left"] {
+  transition-duration:
+    calc(var(--iro-dur) * var(--iro-move)), calc(var(--iro-dur-slow) * var(--iro-move)),
+    calc(var(--iro-dur-slow) * var(--iro-move)), calc(var(--iro-dur-slow) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-tab {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tab > :is(svg, .iro-glyph) {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tab::before {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tab:hover,
+[data-iro-style="clean"] .iro-tab:hover > :is(svg, .iro-glyph),
+[data-iro-style="clean"] .iro-tab:hover::before {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Not on the page's first paint, when there's no way it came from. */
+[data-iro-style="clean"]
+  .iro-tabs-panel:is([data-activation-direction="left"], [data-activation-direction="right"])
+  > * {
+  --panel-from: 1;
+  animation: clean-tabs-panel var(--iro-dur) var(--iro-ease) both;
+}
+
+[data-iro-style="clean"] .iro-tabs-panel[data-activation-direction="left"] > * {
+  --panel-from: -1;
+}
+
+@keyframes clean-tabs-panel {
+  from {
+    opacity: 0;
+    filter: blur(calc(4px * var(--iro-travel)));
+    translate: calc(10px * var(--panel-from) * var(--iro-travel));
+  }
+
+  60% {
+    filter: blur(0);
+  }
+}

@@ -1,0 +1,114 @@
+/* commit in clean: a white card in ranks of gray, the hash as plain text beside its copy button. Red and green say how much
+   changed once, in the total; each file keeps only its colored letter. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-commit {
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-commit-main {
+  gap: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-commit-subject {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-commit-meta {
+  margin-top: var(--iro-space-2);
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-commit-author {
+  font-weight: 400;
+}
+
+/* The copy icon, not its button's box, ends where the card's text does. */
+[data-iro-style="clean"] .iro-commit-hash {
+  margin: calc(-1 * var(--iro-space-1)) calc(var(--iro-text-sm) / -2) calc(-1 * var(--iro-space-1)) auto;
+  padding: 0;
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-commit-files {
+  padding: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-commit-files-trigger {
+  min-height: 30px;
+  padding: 0 var(--iro-space-2);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-commit-files-trigger > .iro-glyph {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-commit-blocks > span {
+  width: 4px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-commit-blocks > span:not([data-kind]) {
+  background: var(--iro-track);
+}
+
+[data-iro-style="clean"] .iro-commit-file-list {
+  padding: 0 0 var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-commit-file {
+  padding: 0 var(--iro-space-2);
+}
+
+/* As wide as the chevron above, so paths line up under the count of files. */
+[data-iro-style="clean"] .iro-commit-file-status {
+  width: var(--iro-text-xs);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  background: none;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-commit-file .iro-commit-stat > [data-kind] {
+  color: var(--iro-fg-4);
+}
+
+/* The ink for text alone turns pink on dark; a badge's dot mixes the same red. */
+[data-iro-style="clean"] .iro-commit-blocks > [data-kind="deleted"] {
+  background: var(--clean-red);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-commit-files-trigger:hover {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-commit-files-trigger {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-commit-files-trigger:hover {
+  transition-duration: 0s;
+}
+
+/* The files come into focus as the row unfolds over them. */
+[data-iro-style="clean"] .iro-commit-file-list {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"]
+  .iro-commit-files-panel:is([data-starting-style], [data-ending-style])
+  > .iro-commit-file-list {
+  filter: blur(calc(4px * var(--iro-travel)));
+  opacity: 0;
+  translate: 0 calc(-6px * var(--iro-travel));
+}

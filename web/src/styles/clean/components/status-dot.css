@@ -1,0 +1,70 @@
+/* status-dot in clean: the reference's mark. A thin gray ring for what rests, a tiny filled dot for what doesn't, sky blue
+   for what's new or live. A state closes the ring into a dot or opens it again; a live one breathes out a soft halo. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-status-dot {
+  --dot-size: 7px;
+  --dot-line: var(--dot-size);
+}
+
+/* Drawn as an inner shadow, so its line can widen until the ring is a dot. */
+[data-iro-style="clean"] .iro-status-dot-core {
+  background: none;
+  box-shadow: inset 0 0 0 var(--dot-line) var(--dot-tone);
+}
+
+/* A halo of color instead of an outline. */
+[data-iro-style="clean"] .iro-status-dot-ring {
+  background: var(--dot-tone);
+  border: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-status-dot[data-tone="neutral"] {
+  --dot-line: 1.5px;
+}
+
+[data-iro-style="clean"] .iro-status-dot[data-tone="accent"] {
+  --dot-tone: var(--clean-dot);
+}
+
+/* Amber and red: the inks alone, made for text, read as brown on white and as pink on dark. */
+[data-iro-style="clean"] .iro-status-dot[data-tone="warning"] {
+  --dot-tone: var(--clean-amber);
+}
+
+[data-iro-style="clean"] .iro-status-dot[data-tone="danger"] {
+  --dot-tone: var(--clean-red);
+}
+
+/* One halo at a time; only the fast pulse, when something's wrong, sends two. */
+[data-iro-style="clean"] .iro-status-dot:not([data-pulse="fast"]) .iro-status-dot-ring[data-late] {
+  display: none;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-status-dot-core {
+  transition: box-shadow var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-status-dot-ring {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+  animation: clean-status-halo calc(var(--dot-beat) * var(--iro-move)) var(--iro-ease) infinite;
+}
+
+[data-iro-style="clean"] .iro-status-dot-ring[data-late] {
+  animation-delay: calc(var(--dot-beat) / 2);
+}
+
+@keyframes clean-status-halo {
+  0% {
+    opacity: 0.4;
+    scale: 1;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    scale: calc(1 + 1.9 * var(--iro-travel));
+  }
+}

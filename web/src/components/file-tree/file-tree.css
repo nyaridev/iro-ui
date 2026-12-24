@@ -1,0 +1,8 @@
+/* FileTree: TreeRows stacked, 4px apart; the rows draw themselves. */
+
+/* ── Layout ────────────────────────────── */
+.iro-file-tree {
+  display: grid;
+  gap: var(--iro-space-1);
+  min-width: 0;
+}

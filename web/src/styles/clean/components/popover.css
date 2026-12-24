@@ -1,0 +1,13 @@
+/* popover in clean: a small white sheet with a card's room inside, its title told by ink and a medium weight. It opens and
+   closes as every popup does (popup.css). */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-popover {
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-4);
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-popover-title {
+  font-weight: 500;
+}

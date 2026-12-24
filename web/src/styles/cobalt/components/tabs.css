@@ -1,0 +1,13 @@
+/* tabs in cobalt: a pill tab bar is drawn as Segmented is, a flat well with no edge and its picked tab a brighter flat
+   step. The edges keep their width, unseen. High contrast keeps the shared, edged look (ADR-0020). */
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"]) .iro-tabs[data-variant="pill"] .iro-tabs-list {
+  background: var(--cobalt-well);
+  border-color: transparent;
+}
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"]) .iro-tabs[data-variant="pill"] .iro-tabs-indicator {
+  background: var(--cobalt-picked-step);
+  border-color: transparent;
+  box-shadow: none;
+}

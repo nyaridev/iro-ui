@@ -1,0 +1,135 @@
+/* slider in clean: a thin gray line filled in graphite, and a plain white knob. The line thickens as the pointer comes
+   near; the knob wears a soft halo while it's held. Keys and a reset glide, a drag stays under the finger. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-slider {
+  --slider-line: 4px;
+  --slider-halo: 0px;
+}
+
+/* The number ends where the line does; its button's padding hangs outside. */
+[data-iro-style="clean"] :is(.iro-slider-value, .iro-slider-input) {
+  margin-right: calc(var(--iro-space-1) * -1);
+  font-family: inherit;
+  border-radius: var(--iro-radius-sm);
+}
+
+[data-iro-style="clean"] .iro-slider-unit {
+  color: var(--iro-fg-4);
+}
+
+/* Room for four digits beside the two keys. */
+[data-iro-style="clean"] .iro-slider-field {
+  width: 6.5rem;
+}
+
+[data-iro-style="clean"] .iro-slider-field:has(.iro-number-field-unit) {
+  width: 7.5rem;
+}
+
+[data-iro-style="clean"] .iro-slider-track {
+  height: var(--slider-line);
+}
+
+/* A mark is a small cut through the line, seen on the gray and on the fill. */
+[data-iro-style="clean"] .iro-slider-mark {
+  z-index: 1;
+  width: 2px;
+  height: 100%;
+  background: var(--iro-bg);
+  border-radius: 0;
+}
+
+/* The rim is drawn inside the knob, in the text's color: it finds a white knob on a white page, and vanishes in the dark. */
+[data-iro-style="clean"] .iro-slider-thumb {
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--iro-fg) 35%, transparent),
+    var(--iro-shadow-thumb),
+    0 0 0 var(--slider-halo) color-mix(in oklab, var(--iro-fg) 9%, transparent);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-slider[data-size="lg"] .iro-slider-thumb {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-slider:not([data-disabled]):is(:has(.iro-slider-control:hover), [data-dragging]) {
+  --slider-line: 6px;
+}
+
+[data-iro-style="clean"] .iro-slider:not([data-disabled]) .iro-slider-thumb[data-dragging] {
+  --slider-halo: 6px;
+  scale: var(--iro-thumb-grow);
+}
+
+/* The same ring every control wears, a step away from the knob. */
+[data-iro-style="clean"] .iro-slider-thumb:has(:focus-visible) {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-slider-thumb {
+  box-shadow: 0 0 0 2px var(--iro-edge-hover);
+}
+
+[data-iro-style="clean"] .iro-slider-value:hover:not(:disabled) {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-slider-input {
+  caret-color: var(--iro-focus);
+}
+
+/* Flat gray like a disabled button, not a faded slider. */
+[data-iro-style="clean"] .iro-slider[data-disabled] {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-slider[data-disabled] :is(.iro-slider-label, .iro-slider-value) {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-slider[data-disabled] .iro-slider-track {
+  background: var(--iro-disabled);
+}
+
+[data-iro-style="clean"] .iro-slider[data-disabled] .iro-slider-indicator {
+  background: color-mix(in oklab, var(--iro-on-disabled) 45%, var(--iro-disabled));
+}
+
+[data-iro-style="clean"] .iro-slider[data-disabled] .iro-slider-thumb {
+  background: color-mix(in oklab, var(--iro-on-disabled) 45%, var(--iro-disabled));
+  box-shadow: 0 0 0 2px var(--iro-bg);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-slider-track {
+  transition: height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-slider:is(:has(.iro-slider-control:hover), [data-dragging]) .iro-slider-track {
+  transition-duration: calc(var(--iro-dur) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-slider-indicator {
+  transition: width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-slider-thumb {
+  transition:
+    inset-inline-start calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease),
+    scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* Held, the knob is where the pointer is. */
+[data-iro-style="clean"] .iro-slider-indicator[data-dragging] {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-slider-thumb[data-dragging] {
+  transition-duration: 0s, var(--iro-dur-fast), calc(var(--iro-dur-fast) * var(--iro-move));
+}

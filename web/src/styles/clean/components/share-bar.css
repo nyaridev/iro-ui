@@ -1,0 +1,38 @@
+/* share-bar in clean: one thin pill cut by hairline gaps, so it reads as a whole first and its parts second. A part that
+   grows pushes the others along. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-share-bar-track {
+  gap: 2px;
+  height: 6px;
+}
+
+/* Only the bar's own ends are round. */
+[data-iro-style="clean"] .iro-share-bar-part {
+  min-width: 6px;
+  border-radius: 1.5px;
+}
+
+[data-iro-style="clean"] .iro-share-bar-part:first-child {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-share-bar-part:last-child {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-share-bar-track[data-size="sm"] {
+  height: 4px;
+}
+
+[data-iro-style="clean"] .iro-share-bar-track[data-size="sm"] .iro-share-bar-part {
+  min-width: 4px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-share-bar-part {
+  transition: flex-grow calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}

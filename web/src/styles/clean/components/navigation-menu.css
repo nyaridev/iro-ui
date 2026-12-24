@@ -1,0 +1,142 @@
+/* navigation-menu in clean: the same quiet row as an app's top tabs, over one white sheet that glides from item to item.
+   Links are a bare fine icon and two grays of text; the page you're on has the soft gray behind it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-navigation-menu-list {
+  gap: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-trigger {
+  height: 30px;
+  padding-inline: calc(var(--iro-space-2) + 2px);
+  color: var(--iro-fg-3);
+  font-weight: 450;
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-icon {
+  color: var(--iro-fg-4);
+}
+
+/* The links' corners nest in the sheet's. */
+[data-iro-style="clean"] .iro-navigation-menu-content {
+  padding: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link {
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-2) var(--iro-space-4) var(--iro-space-2) var(--iro-space-3);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+/* An icon as tall as the label's line, so the two sit level. */
+[data-iro-style="clean"] .iro-navigation-menu-link-icon {
+  width: 18px;
+  height: calc(var(--iro-text-sm) * var(--iro-leading));
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-lg);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link-label {
+  font-weight: 500;
+  line-height: var(--iro-leading);
+}
+
+/* A label by itself is a row of a list, not a title. */
+[data-iro-style="clean"] .iro-navigation-menu-link-label:only-child {
+  color: var(--iro-fg-2);
+  font-weight: 450;
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link-text {
+  gap: 0;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-navigation-menu-trigger:is(:hover, [data-popup-open]) {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-trigger:is([data-current], [data-active]) {
+  color: var(--iro-fg);
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link:is(:hover, :focus-visible) {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link:is(:hover, :focus-visible) .iro-navigation-menu-link-icon,
+[data-iro-style="clean"] .iro-navigation-menu-link:is(:hover, :focus-visible) .iro-navigation-menu-link-label {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-navigation-menu-trigger,
+[data-iro-style="clean"] .iro-navigation-menu-link {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-link-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] :is(.iro-navigation-menu-trigger, .iro-navigation-menu-link):is(:hover, [data-popup-open]),
+[data-iro-style="clean"] .iro-navigation-menu-link:hover .iro-navigation-menu-link-icon {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-icon {
+  transition: transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* A popup's arrival (popup.css), plus the size, which keeps step with the positioner's place. */
+[data-iro-style="clean"] .iro-popup.iro-navigation-menu-popup {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-popup-dur) var(--iro-ease-pop),
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+/* Leaving, it only fades: its size stays put. */
+[data-iro-style="clean"] .iro-popup.iro-navigation-menu-popup[data-ending-style] {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Between items the links hand over: the old ones leave at once, the new come into focus a short way from their side. */
+[data-iro-style="clean"] .iro-navigation-menu-content {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"]
+  .iro-navigation-menu-content:is([data-starting-style], [data-ending-style])[data-activation-direction] {
+  filter: blur(calc(4px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-content[data-ending-style] {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-content[data-starting-style][data-activation-direction="right"] {
+  transform: translateX(calc(40px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-content[data-starting-style][data-activation-direction="left"] {
+  transform: translateX(calc(-40px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-content[data-ending-style][data-activation-direction="right"] {
+  transform: translateX(calc(-20px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-navigation-menu-content[data-ending-style][data-activation-direction="left"] {
+  transform: translateX(calc(20px * var(--iro-travel)));
+}

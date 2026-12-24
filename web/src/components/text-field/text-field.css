@@ -1,0 +1,162 @@
+/* TextField: the field look (fill, border, focus ring) around an input and its optional start and end content. */
+
+/* ── Layout ────────────────────────────── */
+.iro-text-field {
+  --field-h: var(--iro-control-md);
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--field-h);
+  padding: 0 var(--iro-field-pad);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  background: var(--iro-input);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+  box-shadow: var(--iro-shadow-well);
+}
+
+.iro-text-field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.iro-text-field-input::placeholder {
+  color: var(--iro-fg-4);
+}
+
+/* A search field's own clear button (Chromium, Safari), drawn in the text's color instead of the system's blue. */
+.iro-text-field-input::-webkit-search-cancel-button {
+  width: 0.65em;
+  height: 0.65em;
+  margin: 0 var(--iro-space-1) 0 var(--iro-space-2);
+  cursor: pointer;
+  appearance: none;
+  background: var(--iro-fg-3);
+  clip-path: polygon(
+    8% 0,
+    50% 42%,
+    92% 0,
+    100% 8%,
+    58% 50%,
+    100% 92%,
+    92% 100%,
+    50% 58%,
+    8% 100%,
+    0 92%,
+    42% 50%,
+    0 8%
+  );
+}
+
+/* One clear button is enough when the field brings its own. */
+.iro-text-field:has(> .iro-text-field-slot > .iro-icon-button) .iro-text-field-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.iro-text-field-input::-webkit-search-cancel-button:hover {
+  background: var(--iro-fg);
+}
+
+.iro-text-field-slot {
+  display: inline-flex;
+  flex: none;
+  gap: var(--iro-space-2);
+  align-items: center;
+  color: var(--iro-fg-3);
+}
+
+.iro-text-field-slot > svg,
+.iro-text-field-slot > .iro-glyph {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* A button in a slot sits as far from the field's top, bottom and end as the field's padding on that side. */
+.iro-text-field-slot > .iro-icon-button {
+  width: calc(var(--field-h) - 2px - 2 * var(--iro-space-1));
+  height: calc(var(--field-h) - 2px - 2 * var(--iro-space-1));
+}
+
+.iro-text-field:has(> .iro-text-field-slot:last-child > .iro-icon-button) {
+  padding-right: var(--iro-space-1);
+}
+
+.iro-text-field:has(> .iro-text-field-slot:first-child > .iro-icon-button) {
+  padding-left: var(--iro-space-1);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-text-field[data-size="sm"] {
+  --field-h: var(--iro-control-sm);
+  padding: 0 var(--iro-space-2);
+  font-size: var(--iro-text-xs);
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-text-field[data-size="lg"] {
+  --field-h: var(--iro-control-lg);
+  padding: 0 var(--iro-space-3);
+  font-size: var(--iro-text-base);
+}
+
+.iro-text-field[data-mono] > .iro-text-field-input {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+}
+
+/* ── States ────────────────────────────── */
+.iro-text-field:hover {
+  background: var(--iro-input-hover);
+  border-color: var(--iro-edge-hover);
+}
+
+.iro-text-field:focus-within {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-focus-ring);
+}
+
+.iro-text-field[data-invalid],
+.iro-text-field:has(> [data-invalid]) {
+  border-color: var(--iro-field-invalid-edge);
+}
+
+.iro-text-field[data-invalid]:focus-within,
+.iro-text-field:has(> [data-invalid]):focus-within {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-invalid-ring);
+}
+
+/* Confirmed good (a folder that exists). */
+.iro-text-field[data-valid] {
+  border-color: var(--iro-field-valid-edge);
+}
+
+.iro-text-field[data-valid]:focus-within {
+  border-color: var(--iro-success);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-valid-ring);
+}
+
+.iro-text-field:has(> :disabled) {
+  color: var(--iro-input-disabled-ink);
+  background: var(--iro-input-disabled);
+  border-color: var(--iro-line);
+  cursor: not-allowed;
+  opacity: var(--iro-disabled-opacity);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-text-field {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    box-shadow var(--iro-dur-fast) var(--iro-ease);
+}

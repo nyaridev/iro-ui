@@ -1,0 +1,522 @@
+/* Template: Order tracking. The customer's orders on a line, then the picked one: when it comes, where it is as a wide
+   picture beside its steps, and what's inside. The map and the scenes are pictures and keep their own colors. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-tracking {
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-tracking-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-tracking-brand,
+.tpl-tracking-who {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-tracking-brand {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-tracking-who {
+  min-height: var(--iro-control-md);
+  color: var(--iro-fg-2);
+}
+
+.tpl-tracking-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  box-sizing: border-box;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--iro-space-5);
+}
+
+.tpl-tracking-write {
+  display: inline-block;
+  margin-top: var(--iro-space-4);
+}
+
+/* The orders: a line of tabs, each with its pots. */
+.tpl-tracking-orders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--iro-space-2);
+}
+
+.tpl-tracking-orders button {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--iro-space-2) var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-tracking-orders button > span:last-child {
+  display: grid;
+}
+
+.tpl-tracking-orders strong {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-tracking-pots {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: flex-end;
+  justify-content: center;
+  width: 76px;
+}
+
+.tpl-tracking-pots img {
+  min-width: 0;
+  height: 34px;
+  object-fit: contain;
+}
+
+.tpl-tracking-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3) var(--iro-space-5);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--iro-space-2);
+}
+
+.tpl-tracking-head h1 {
+  margin: 0 0 var(--iro-space-1);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-tracking-head p {
+  margin: 0;
+  color: var(--iro-fg-3);
+}
+
+/* Where it is, beside its steps. */
+.tpl-tracking-where {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--iro-space-6);
+  align-items: center;
+}
+
+.tpl-tracking-map,
+.tpl-tracking-scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  overflow: hidden;
+  border-radius: var(--iro-radius-xl);
+}
+
+/* Under the drawing, the land's oat: what the stops sit on, so their focus ring is measured against it. */
+.tpl-tracking-map {
+  position: relative;
+  color: #3b2a1c;
+  background: #f4ead8;
+}
+
+.tpl-tracking-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-tracking-ink {
+  font-family: var(--iro-font-ui);
+  font-weight: 500;
+  fill: #3b2a1c;
+}
+
+.tpl-tracking-number {
+  font-family: var(--iro-font-ui);
+  font-weight: 600;
+}
+
+.tpl-tracking-region {
+  position: absolute;
+  color: #6b523c;
+  font-size: var(--iro-text-xs);
+  transform: translate(-50%, -50%);
+}
+
+.tpl-tracking-region[data-sea] {
+  color: #e3efee;
+}
+
+/* A stop: a dot to press, its town beside it. */
+.tpl-tracking-stop {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tpl-tracking-stop::before {
+  position: absolute;
+  inset: 8px;
+  background: #54322a;
+  border: 2px solid #fbf6ec;
+  border-radius: 50%;
+  content: "";
+}
+
+.tpl-tracking-town {
+  position: absolute;
+  bottom: calc(100% - var(--iro-space-1));
+  left: 50%;
+  display: grid;
+  padding: 2px var(--iro-space-2);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+
+.tpl-tracking-town > span {
+  color: #6b523c;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-tracking-steps {
+  display: grid;
+  gap: var(--iro-space-5);
+}
+
+.tpl-tracking-pick {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+button.tpl-tracking-pick {
+  min-height: 24px;
+  cursor: pointer;
+}
+
+/* What's inside, and where it goes. */
+.tpl-tracking-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--iro-space-6) calc(2 * var(--iro-space-6));
+  padding-top: var(--iro-space-3);
+}
+
+.tpl-tracking-more section {
+  display: grid;
+  gap: var(--iro-space-3);
+  align-content: start;
+}
+
+.tpl-tracking-items,
+.tpl-tracking-broken {
+  display: grid;
+  gap: var(--iro-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-tracking-items li,
+.tpl-tracking-broken li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-tracking-items img,
+.tpl-tracking-broken img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 480 / 380;
+  object-fit: cover;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-tracking-items span {
+  display: grid;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-tracking-items strong {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-tracking-more b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-tracking-paid {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--iro-space-3);
+  color: var(--iro-fg-3);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-tracking-paid b {
+  color: var(--iro-fg);
+  font-weight: 600;
+}
+
+/* The dialogs. */
+.tpl-tracking-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tpl-tracking-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-tracking-days {
+  display: grid;
+  gap: var(--iro-space-2);
+  justify-items: start;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-tracking-days > span[data-error],
+.tpl-tracking-error {
+  color: var(--iro-danger);
+}
+
+.tpl-tracking-error {
+  margin: var(--iro-space-3) 0 0;
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-tracking-neighbor {
+  display: grid;
+  gap: var(--iro-space-3);
+}
+
+/* How many sits under the name: beside it there's no room on a phone. */
+.tpl-tracking-broken li {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  row-gap: var(--iro-space-2);
+}
+
+.tpl-tracking-broken img {
+  grid-row: span 2;
+}
+
+.tpl-tracking-broken li > :nth-child(2):last-child {
+  grid-row: span 2;
+}
+
+.tpl-tracking-broken .iro-number-field {
+  width: 6.5rem;
+}
+
+.tpl-tracking-actions {
+  display: flex;
+  gap: var(--iro-space-2);
+  justify-content: flex-end;
+}
+
+/* ── Variants ──────────────────────────── */
+/* At the map's left edge a town's name goes beside its dot. */
+.tpl-tracking-stop[data-edge] .tpl-tracking-town {
+  bottom: 50%;
+  left: calc(100% - var(--iro-space-1));
+  transform: translateY(50%);
+}
+
+@container (width < 48rem) {
+  .tpl-tracking-top,
+  .tpl-tracking-main {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-tracking-where,
+  .tpl-tracking-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-tracking-where {
+    gap: var(--iro-space-5);
+  }
+
+  .tpl-tracking-orders button {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tpl-tracking-pots {
+    justify-content: flex-start;
+  }
+}
+
+@container (width < 30rem) {
+  /* One row, to the screen's edges. */
+  .tpl-tracking-orders {
+    grid-template-columns: none;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    margin-inline: calc(var(--iro-space-4) * -1);
+    padding-inline: var(--iro-space-4);
+    overflow-x: auto;
+  }
+
+  .tpl-tracking-orders button {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tpl-tracking-scene {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* The map has room for one name: the picked stop's. */
+  .tpl-tracking-region,
+  .tpl-tracking-stop:not([aria-pressed="true"]) .tpl-tracking-town {
+    display: none;
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-tracking-orders button:hover {
+  background: var(--iro-field-hover);
+}
+
+.tpl-tracking-orders button[aria-current] {
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line-strong);
+}
+
+.tpl-tracking-orders button[aria-current] strong {
+  color: var(--iro-fg);
+}
+
+/* Not reached yet: an open dot. */
+.tpl-tracking-stop[data-state="next"]::before {
+  background: #fbf6ec;
+  border-color: #54322a;
+}
+
+/* Where it is now: the dot with a ring around it. */
+.tpl-tracking-stop[data-state="now"]::before {
+  inset: 6px;
+  border-width: 3px;
+  box-shadow: 0 0 0 3px #54322a;
+}
+
+.tpl-tracking-stop[aria-pressed="true"] {
+  z-index: 1;
+}
+
+.tpl-tracking-stop[aria-pressed="true"] .tpl-tracking-town {
+  background: #fbf6ec;
+  box-shadow: 0 2px 4px rgb(74 52 32 / 0.28);
+}
+
+.tpl-tracking-stop:hover .tpl-tracking-town {
+  background: #fbf6ec;
+}
+
+.tpl-tracking-stop:focus-visible {
+  outline-color: #3b2a1c;
+  outline-offset: 0;
+}
+
+.tpl-tracking-pick[data-state="next"] {
+  color: var(--iro-fg-3);
+}
+
+.tpl-tracking-pick[aria-pressed="true"] {
+  font-weight: 500;
+}
+
+button.tpl-tracking-pick:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The stops come out along the road in order; with a new order picked, they do again. Placed by transform, so they
+   grow with `scale`. */
+.tpl-tracking-stop {
+  animation: tpl-tracking-pop var(--iro-dur-slow) var(--iro-ease-pop) var(--stop-wait, 0ms) backwards;
+}
+
+.tpl-tracking-stop:nth-of-type(2) {
+  --stop-wait: calc(2 * var(--iro-stagger));
+}
+
+.tpl-tracking-stop:nth-of-type(3) {
+  --stop-wait: calc(4 * var(--iro-stagger));
+}
+
+.tpl-tracking-stop:nth-of-type(4) {
+  --stop-wait: calc(6 * var(--iro-stagger));
+}
+
+.tpl-tracking-stop:nth-of-type(n + 5) {
+  --stop-wait: calc(8 * var(--iro-stagger));
+}
+
+@keyframes tpl-tracking-pop {
+  from {
+    opacity: 0;
+    scale: calc(1 - 0.6 * var(--iro-travel));
+  }
+}

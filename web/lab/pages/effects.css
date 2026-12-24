@@ -1,0 +1,72 @@
+/* Effects page: small app windows with a backdrop behind their content. */
+
+.lab-windows {
+  align-items: flex-start;
+  gap: var(--iro-space-5);
+}
+
+/* A small app window for the Effects page: positioned and isolated, so its backdrop sits behind the content. */
+.lab-window {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-3);
+  /* 340px of content, or what a phone leaves after the padding and border. */
+  width: min(340px, 100% - 2 * var(--iro-space-5) - 2px);
+  height: 200px;
+  padding: var(--iro-space-5);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+  overflow: hidden;
+}
+
+.lab-window-title {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+}
+
+/* The window the effects play on, tall enough for its content. */
+.lab-workspace {
+  width: min(420px, 100% - 2 * var(--iro-space-5) - 2px);
+  height: auto;
+}
+
+.lab-workspace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The tuner: a wider window that shrinks to fit, and its controls beside it. */
+.lab-tuner-window {
+  flex: 1 1 340px;
+  width: auto;
+  max-width: 560px;
+  height: 300px;
+}
+
+.lab-tuner {
+  flex: 1 1 240px;
+  max-width: 320px;
+  gap: var(--iro-space-3);
+}
+
+/* The genie's target: a small dock centered under the window. */
+.lab-dock {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+}
+
+/* The window effects' controls: a row of closes, a row of opens, then feedback. */
+.lab-effect-controls {
+  flex: 1 1 320px;
+  max-width: 560px;
+}
+
+.lab-effect-label {
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+  color: var(--iro-fg-2);
+}

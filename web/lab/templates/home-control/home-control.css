@@ -1,0 +1,373 @@
+/* Template: Home control. The house, its scenes above the plan, beside the picked room, then the day's readings. On a
+   narrow column the room's controls follow right under the plan. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-home {
+  container-type: inline-size;
+}
+
+.tpl-home :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.tpl-home :is(h2, h3) {
+  font-family: var(--iro-font-ui);
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-home h2 {
+  font-size: var(--iro-text-base);
+}
+
+.tpl-home h3 {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-home-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1) var(--iro-space-4);
+  align-items: baseline;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  color: var(--iro-fg-3);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-home-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  align-self: center;
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-home-top h1 {
+  margin-right: auto;
+  color: var(--iro-fg);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-home-main {
+  display: grid;
+  grid-template-areas:
+    "house room"
+    "warmth energy";
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: var(--iro-space-5);
+  padding: var(--iro-space-4) var(--iro-space-5) var(--iro-space-5);
+}
+
+.tpl-home-house {
+  display: grid;
+  grid-area: house;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  align-content: start;
+}
+
+.tpl-home-now,
+.tpl-home-now > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-home-now {
+  justify-content: space-between;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+/* The plan is a picture of the night, dark in every theme. */
+.tpl-home-plan {
+  position: relative;
+  overflow: hidden;
+  background: #0a1222;
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-home-plan svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tpl-home-room {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.6%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+/* Desk and lamp are in this room's lower corner. */
+.tpl-home-room[data-room="kids"] {
+  align-items: flex-start;
+}
+
+.tpl-home-room > span {
+  padding: 2px var(--iro-space-2);
+  color: var(--iro-on-image);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iro-leading);
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--iro-image-scrim) 72%, transparent);
+  border-radius: var(--iro-radius-sm);
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+/* The picked room. */
+.tpl-home-controls {
+  display: grid;
+  grid-area: room;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-self: start;
+  padding: 0 var(--iro-space-4);
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-home-controls > header,
+.tpl-home-line {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-home-controls > header {
+  padding-block: var(--iro-space-4) var(--iro-space-3);
+}
+
+.tpl-home-controls > header h2 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+}
+
+.tpl-home-controls > header span,
+.tpl-home-line > span,
+.tpl-home-group > p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-home-group {
+  display: grid;
+  gap: var(--iro-space-2);
+  padding-block: var(--iro-space-3);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-home-line {
+  min-height: var(--iro-control-sm);
+}
+
+/* Its text ends where the rows' values do. */
+.tpl-home-line .iro-button[data-variant="ghost"] {
+  margin-right: calc(-1 * var(--iro-control-pad-sm));
+}
+
+.tpl-home-lampline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-home-lampline > span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-home-lampline .iro-slider {
+  grid-column: 1 / -1;
+}
+
+.tpl-home-heat {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-home-heat p {
+  display: grid;
+  justify-items: center;
+}
+
+.tpl-home-heat strong {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-home-heat span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-home-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+}
+
+/* The day. */
+.tpl-home-warmth {
+  grid-area: warmth;
+}
+
+.tpl-home-energy {
+  grid-area: energy;
+}
+
+.tpl-home-warmth,
+.tpl-home-energy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  align-content: start;
+  padding-top: var(--iro-space-4);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-home-energy p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-home-energy strong {
+  display: block;
+  color: var(--iro-fg);
+  font-size: var(--iro-text-xl);
+  font-weight: 500;
+  line-height: var(--iro-leading-tight);
+}
+
+/* ── States ────────────────────────────── */
+.tpl-home-room:hover {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--iro-on-image) 45%, transparent);
+}
+
+.tpl-home-room[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--iro-on-image);
+}
+
+.tpl-home-room[aria-pressed="true"] > span {
+  color: #0a1222;
+  background: var(--iro-on-image);
+}
+
+.tpl-home-room:focus-visible {
+  outline: 3px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+.tpl-home-heat[data-off] strong {
+  color: var(--iro-fg-3);
+}
+
+.tpl-home-heat [data-on] {
+  color: var(--iro-orange-ink);
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-home-plan circle {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+.tpl-home-plan :is(.tpl-home-lamp, .tpl-home-radiator) {
+  transition:
+    fill var(--iro-dur-slow) var(--iro-ease),
+    stroke var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* A blind runs out from one end of its window. */
+.tpl-home-blind {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  transition: scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+/* ── Narrow ────────────────────────────── */
+@container (width < 48rem) {
+  .tpl-home-main {
+    grid-template-areas:
+      "house"
+      "room"
+      "warmth"
+      "energy";
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-home-top {
+    padding-inline: var(--iro-space-4);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-home-top h1 {
+    order: 1;
+    width: 100%;
+  }
+
+  .tpl-home-top p {
+    order: 2;
+  }
+
+  /* One row that scrolls out to the screen's edges, room for the focus rings kept. */
+  .tpl-home-scenes {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--iro-space-4));
+    padding: var(--iro-space-1) var(--iro-space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tpl-home-scenes > .iro-button {
+    flex: none;
+  }
+
+  /* The plan is small here: the names alone. */
+  .tpl-home-room {
+    padding: 2px;
+  }
+
+  .tpl-home-room > span {
+    padding: 0 var(--iro-space-1);
+    font-size: var(--iro-text-2xs);
+  }
+
+  .tpl-home-room > span > span {
+    display: none;
+  }
+}

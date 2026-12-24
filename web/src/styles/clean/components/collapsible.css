@@ -1,0 +1,123 @@
+/* collapsible in clean: a card that folds, its header a row of the reference's card: a bare gray icon, a title and a gray
+   line under it. The chevron answers with a soft gray disc and turns while the body unfolds and comes into focus. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-collapsible {
+  border-radius: var(--iro-radius-xl);
+}
+
+/* The card's 16px stands on both sides, whether the header ends with its chevron or with a switch. */
+[data-iro-style="clean"] .iro-collapsible-header {
+  gap: var(--iro-space-1);
+  padding-right: var(--iro-space-4);
+  /* Handed on to the trigger, so its focus ring follows the card's corner. */
+  border-radius: calc(var(--iro-radius-xl) - 1px);
+}
+
+[data-iro-style="clean"] .iro-collapsible-header:has(> .iro-collapsible-trigger:last-child) {
+  padding-right: 0;
+}
+
+[data-iro-style="clean"] .iro-collapsible-trigger {
+  gap: var(--iro-space-3);
+  min-height: 48px;
+  padding: calc(var(--iro-space-2) + 2px) var(--iro-space-3) calc(var(--iro-space-2) + 2px) var(--iro-space-4);
+}
+
+[data-iro-style="clean"] .iro-collapsible-trigger:not(:last-child) {
+  padding-right: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-collapsible-trigger > .iro-glyph {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: calc(var(--iro-space-1) + 1px);
+  color: var(--iro-fg-4);
+  border-radius: 50%;
+}
+
+/* No tile: a fine icon stands by itself. */
+[data-iro-style="clean"] .iro-collapsible .iro-collapsible-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--iro-fg-4);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-collapsible-icon > :is(svg, .iro-glyph) {
+  width: 18px;
+  height: 18px;
+}
+
+[data-iro-style="clean"] .iro-collapsible-body {
+  color: var(--iro-fg-2);
+}
+
+/* ── Variants ──────────────────────────── */
+/* A fill in place of the hairline, never both. */
+[data-iro-style="clean"] .iro-collapsible:is([data-tone="inset"], [data-tone="info"]) {
+  background: var(--iro-sunken);
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-collapsible[data-tone="info"] .iro-collapsible-icon {
+  color: var(--iro-info);
+}
+
+/* Fills alone are too faint in high contrast. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-collapsible:is([data-tone="inset"], [data-tone="info"]) {
+  border-color: var(--iro-line);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-collapsible[data-on] .iro-collapsible-icon {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-collapsible-trigger:hover > .iro-glyph {
+  color: var(--iro-fg);
+  background: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-collapsible-trigger > .iro-glyph {
+  transition:
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-collapsible-trigger:hover > .iro-glyph {
+  transition-duration: calc(var(--iro-dur-slow) * var(--iro-move)), 0s, 0s;
+}
+
+[data-iro-style="clean"] :is(.iro-collapsible-icon, .iro-collapsible-title) {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-collapsible-body {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-collapsible-panel[data-starting-style] > .iro-collapsible-body {
+  opacity: 0;
+  filter: blur(calc(6px * var(--iro-travel)));
+  translate: 0 calc(-8px * var(--iro-travel));
+}
+
+[data-iro-style="clean"] .iro-collapsible-panel[data-ending-style] {
+  transition-duration: calc(var(--iro-dur) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-collapsible-panel[data-ending-style] > .iro-collapsible-body {
+  opacity: 0;
+  filter: blur(calc(3px * var(--iro-travel)));
+  translate: 0 calc(-4px * var(--iro-travel));
+  transition-duration: var(--iro-dur-fast);
+}

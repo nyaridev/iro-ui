@@ -1,0 +1,11 @@
+/* sparkline in clean: a hair of a line with its latest value as a small dot, which lands once the line has drawn up to it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-sparkline .iro-chart-line {
+  stroke-width: 1.5;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-sparkline .iro-chart-dot {
+  animation-delay: calc(var(--iro-dur-slow) * 1.5);
+}

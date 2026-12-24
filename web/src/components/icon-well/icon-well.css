@@ -1,0 +1,37 @@
+/* IconWell: a square tile shaded from top to bottom, with light in its top left corner where the style has it. Its
+   corners and its icon follow its size. */
+
+/* ── Layout ────────────────────────────── */
+.iro-icon-well {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--well-size);
+  height: var(--well-size);
+  color: var(--iro-well-ink);
+  font-size: calc(var(--well-size) * 0.5);
+  background:
+    radial-gradient(120% 90% at 30% 15%, var(--iro-well-light), transparent 60%),
+    linear-gradient(160deg, var(--iro-well-top), var(--iro-well-bottom));
+  background-origin: border-box;
+  border: 1px solid var(--iro-well-edge);
+  border-radius: calc(var(--well-size) * var(--iro-well-round));
+  box-shadow: var(--iro-well-shade);
+}
+
+.iro-icon-well > svg,
+.iro-icon-well > .iro-glyph {
+  width: 1em;
+  height: 1em;
+}
+
+/* ── States ────────────────────────────── */
+.iro-icon-well[data-lit] {
+  box-shadow: var(--iro-well-shade), var(--iro-well-lit);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-icon-well {
+  transition: box-shadow var(--iro-dur-fast) var(--iro-ease);
+}

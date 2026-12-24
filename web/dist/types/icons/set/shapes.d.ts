@@ -1,0 +1,17 @@
+export declare const CircleIcon: import("..").IconData;
+export declare const SquareIcon: import("..").IconData;
+export declare const TriangleIcon: import("..").IconData;
+export declare const DiamondIcon: import("..").IconData;
+export declare const PentagonIcon: import("..").IconData;
+export declare const HexagonIcon: import("..").IconData;
+export declare const OctagonIcon: import("..").IconData;
+export declare const RectangleIcon: import("..").IconData;
+export declare const OvalIcon: import("..").IconData;
+export declare const SemicircleIcon: import("..").IconData;
+export declare const CylinderIcon: import("..").IconData;
+export declare const ConeIcon: import("..").IconData;
+export declare const PyramidIcon: import("..").IconData;
+export declare const SphereIcon: import("..").IconData;
+export declare const ShapesIcon: import("..").IconData;
+export declare const LineIcon: import("..").IconData;
+export declare const CurveIcon: import("..").IconData;

@@ -1,0 +1,72 @@
+/* reasoning in clean: a quiet gray line in the page. Open, the thinking hangs from its icon on a hairline, in the same gray,
+   set under the words. */
+
+/* ── Layout ────────────────────────────── */
+/* A block, so no line of text adds room around it and it keeps the tool calls' rhythm. */
+[data-iro-style="clean"] .iro-reasoning-trigger {
+  display: flex;
+  min-height: 24px;
+  padding-block: 0;
+}
+
+[data-iro-style="clean"] .iro-message-content > .iro-reasoning:not(:last-child) {
+  margin-bottom: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-reasoning-trigger > .iro-glyph {
+  color: var(--iro-fg-4);
+}
+
+/* The hairline runs from the middle of the 1em icon, and the text starts under the first letter of the line. */
+[data-iro-style="clean"] .iro-reasoning-body {
+  margin-left: calc(0.5em - 0.5px);
+  padding-left: calc(0.5em + var(--iro-space-2) - 0.5px);
+  border-left-width: 1px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-reasoning-trigger,
+[data-iro-style="clean"] .iro-reasoning-trigger > .iro-glyph {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-reasoning-trigger:hover,
+[data-iro-style="clean"] .iro-reasoning-trigger:hover > .iro-glyph {
+  color: var(--iro-fg);
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-reasoning-trigger > .iro-glyph:last-child {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* "Thought for 8 s" comes into focus where "Thinking…" was. */
+[data-iro-style="clean"] .iro-reasoning-trigger > span:not(.iro-shimmer) {
+  animation: clean-reasoning-settle var(--iro-dur-slow) var(--iro-ease);
+}
+
+@keyframes clean-reasoning-settle {
+  from {
+    filter: blur(calc(4px * var(--iro-travel)));
+    opacity: 0;
+  }
+}
+
+/* The height makes room while the words come into focus in it; leaving, they fade before the room closes. */
+[data-iro-style="clean"] .iro-reasoning-body {
+  transition:
+    opacity var(--iro-dur-slow) var(--iro-ease),
+    filter var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-reasoning-panel[data-starting-style] > .iro-reasoning-body {
+  filter: blur(calc(6px * var(--iro-travel)));
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-reasoning-panel[data-ending-style] > .iro-reasoning-body {
+  opacity: 0;
+  transition-duration: var(--iro-dur);
+}

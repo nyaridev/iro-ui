@@ -1,0 +1,52 @@
+/* clean's accents. `graphite` (no attribute) is the look: a near-black button that turns near-white on dark. The others
+   color the button, picks, tints and a focused field's edge and glow, for an app with a color of its own; other focus
+   rings stay sky blue. */
+
+/* ── Accents ───────────────────────────── */
+[data-iro-style="clean"][data-iro-accent="graphite"] {
+  --iro-accent: var(--clean-graphite);
+  --iro-accent-ink: var(--clean-graphite-ink);
+  --iro-on-accent: var(--clean-on-graphite);
+}
+
+[data-iro-style="clean"][data-iro-accent="blue"] {
+  --iro-accent: var(--iro-blue);
+  --iro-accent-ink: var(--iro-blue-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}
+
+[data-iro-style="clean"][data-iro-accent="purple"] {
+  --iro-accent: var(--iro-purple);
+  --iro-accent-ink: var(--iro-purple-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}
+
+[data-iro-style="clean"][data-iro-accent="pink"] {
+  --iro-accent: var(--iro-pink);
+  --iro-accent-ink: var(--iro-pink-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}
+
+[data-iro-style="clean"][data-iro-accent="red"] {
+  --iro-accent: var(--iro-red);
+  --iro-accent-ink: var(--iro-red-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}
+
+[data-iro-style="clean"][data-iro-accent="orange"] {
+  --iro-accent: var(--iro-orange);
+  --iro-accent-ink: var(--iro-orange-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}
+
+[data-iro-style="clean"][data-iro-accent="green"] {
+  --iro-accent: var(--iro-green);
+  --iro-accent-ink: var(--iro-green-ink);
+  --iro-on-accent: #ffffff;
+  --clean-soft: 11%;
+}

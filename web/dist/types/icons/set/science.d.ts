@@ -1,0 +1,11 @@
+export declare const AtomIcon: import("..").IconData;
+export declare const BeakerIcon: import("..").IconData;
+export declare const TestTubeIcon: import("..").IconData;
+export declare const MicroscopeIcon: import("..").IconData;
+export declare const TelescopeIcon: import("..").IconData;
+export declare const MagnetIcon: import("..").IconData;
+export declare const PlanetIcon: import("..").IconData;
+export declare const RadiationIcon: import("..").IconData;
+export declare const BiohazardIcon: import("..").IconData;
+export declare const GraduationCapIcon: import("..").IconData;
+export declare const ChalkboardIcon: import("..").IconData;

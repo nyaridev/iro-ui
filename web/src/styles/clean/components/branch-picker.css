@@ -1,0 +1,37 @@
+/* branch-picker in clean: a caption between two fine arrows, close enough to read as one thing. An arrow leans the way it
+   goes. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button {
+  width: 24px;
+}
+
+[data-iro-style="clean"] .iro-branch-picker-count {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button:hover:not(:disabled):first-child > svg {
+  transform: translateX(calc(-1px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button:hover:not(:disabled):last-child > svg {
+  transform: translateX(calc(1px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button:active:not(:disabled):first-child > svg {
+  transform: translateX(calc(-3px * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button:active:not(:disabled):last-child > svg {
+  transform: translateX(calc(3px * var(--iro-travel)));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button > svg {
+  transition: transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-branch-picker .iro-icon-button:active > svg {
+  transition-duration: var(--iro-dur-fast);
+}

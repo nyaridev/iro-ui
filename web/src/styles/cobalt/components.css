@@ -1,0 +1,8 @@
+/* How cobalt draws each component beyond its values: one file each, in the order of src/components.css. */
+@import "./components/avatar-group.css";
+@import "./components/audio-player.css";
+@import "./components/avatar.css";
+@import "./components/multi-segmented.css";
+@import "./components/progress-bar.css";
+@import "./components/segmented.css";
+@import "./components/tabs.css";

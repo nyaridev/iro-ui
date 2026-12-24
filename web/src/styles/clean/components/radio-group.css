@@ -1,0 +1,81 @@
+/* radio-group in clean: the checkbox's round twin, a white disc with a hairline. Picked, its edge closes in as a graphite
+   ring and leaves the dot open in the middle; let go, the ring opens again. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-radio-label {
+  gap: var(--iro-check-gap);
+}
+
+/* Two-line options need air between them to read as pairs. */
+[data-iro-style="clean"] .iro-radio-group:has(.iro-radio-description) {
+  gap: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-radio {
+  --radio-fill: var(--iro-accent);
+  background-color: var(--iro-field);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-radio[data-checked] {
+  background-color: var(--radio-fill);
+  border-color: var(--radio-fill);
+}
+
+[data-iro-style="clean"] .iro-radio-label:hover > .iro-radio:not([data-disabled]) {
+  --radio-fill: color-mix(in oklab, var(--iro-accent) 90%, var(--iro-bg));
+}
+
+/* Flat gray like a disabled button, not a faded disc. */
+[data-iro-style="clean"] .iro-radio[data-disabled] {
+  --radio-fill: var(--iro-disabled);
+  background-color: var(--iro-disabled);
+  border-color: transparent;
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-radio[data-disabled] .iro-radio-indicator {
+  background: var(--iro-on-disabled);
+}
+
+[data-iro-style="clean"] .iro-radio-label[data-disabled] .iro-radio-description {
+  color: var(--iro-fg-4);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The dot starts as wide as the face and shrinks into place, which reads as the ring closing in. The face behind it turns
+   while it's covered: at once when picked, last when let go. */
+[data-iro-style="clean"] .iro-radio {
+  transition:
+    background-color 0s calc(var(--iro-dur-fast) * var(--iro-move)),
+    border-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-radio[data-checked] {
+  transition:
+    background-color 0s,
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+/* As deep a press as the checkbox's. */
+[data-iro-style="clean"] .iro-radio-label:active > .iro-radio:not([data-disabled]) {
+  transform: scale(calc(1 - 3 * (1 - var(--iro-press))));
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-radio-indicator {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-radio-indicator:is([data-starting-style], [data-ending-style]) {
+  background: var(--iro-field);
+  transform: scale(calc(1 + 1.34 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-radio-indicator[data-ending-style] {
+  transition-duration: var(--iro-dur-fast);
+}

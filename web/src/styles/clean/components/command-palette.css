@@ -1,0 +1,106 @@
+/* command-palette in clean: a search line over a plain list, dense and quick. Icons stand bare, the row in hand is a soft
+   gray, and the caret is the only blue. It comes into focus from just above and is gone at once. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-palette {
+  border-color: var(--iro-line);
+}
+
+/* On the lighter gray of a floating layer the page's hairline would drown. */
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"])
+  :is(.iro-palette, .iro-palette-search, .iro-palette-footer) {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-palette-search {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-palette-input {
+  height: 48px;
+  caret-color: var(--iro-focus);
+}
+
+/* Headings are plain gray text, as in menus. */
+[data-iro-style="clean"] .iro-palette-label {
+  color: var(--iro-fg-4);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A row's corner is the window's, less the padding between them. */
+[data-iro-style="clean"] .iro-palette-item {
+  gap: calc(var(--iro-space-2) + 2px);
+  height: 34px;
+  font-weight: 450;
+  cursor: default;
+  border-radius: calc(var(--iro-radius-xl) - var(--iro-palette-list-pad));
+}
+
+[data-iro-style="clean"] .iro-palette-icon {
+  width: 18px;
+  height: 20px;
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-base);
+  background: transparent;
+}
+
+[data-iro-style="clean"] .iro-palette-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--iro-radius-xs);
+}
+
+[data-iro-style="clean"] .iro-palette-hint {
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-palette-empty {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-palette-footer {
+  color: var(--iro-fg-4);
+  background: transparent;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-palette-item[data-highlighted] {
+  background: var(--iro-option-active);
+}
+
+[data-iro-style="clean"] .iro-palette-item[data-highlighted] .iro-palette-icon {
+  color: var(--iro-fg);
+  background: transparent;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-palette {
+  transition:
+    opacity var(--iro-dur-fast) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-popup-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-palette[data-starting-style] {
+  filter: blur(calc(6px * var(--iro-travel)));
+  transform: translateY(calc(-10px * var(--iro-travel))) scale(calc(1 - 0.02 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-palette[data-ending-style] {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transform: translateY(calc(-4px * var(--iro-travel))) scale(calc(1 - 0.01 * var(--iro-travel)));
+  transition-duration: var(--iro-dur-fast);
+  transition-timing-function: var(--iro-ease);
+}
+
+[data-iro-style="clean"] :is(.iro-palette-item, .iro-palette-icon) {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-palette-item[data-highlighted],
+[data-iro-style="clean"] .iro-palette-item[data-highlighted] .iro-palette-icon {
+  transition-duration: 0s;
+}

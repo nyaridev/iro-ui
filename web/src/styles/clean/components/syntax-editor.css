@@ -1,0 +1,25 @@
+/* syntax-editor in clean: text-area's box, caret and focus around a prompt colored as it's typed (syntax-text.css). The
+   text itself never moves. */
+
+/* ── Layout ────────────────────────────── */
+/* CodeMirror's caret reads this token from outside the layers, so the token is what can change: blue, as in every field. */
+[data-iro-style="clean"] .iro-syntax-editor :is(.cm-content, .cm-cursor, .cm-dropCursor) {
+  --iro-accent-ink: var(--iro-focus);
+}
+
+/* ── Motion ────────────────────────────── */
+/* As text-field's: the ring settles around the edge, and leaves before it. */
+[data-iro-style="clean"] .iro-syntax-editor {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-syntax-editor:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-syntax-editor:has(.cm-content:focus) {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}

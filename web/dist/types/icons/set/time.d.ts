@@ -1,0 +1,14 @@
+export declare const ClockIcon: import("..").IconData;
+export declare const CalendarIcon: import("..").IconData;
+export declare const AlarmIcon: import("..").IconData;
+export declare const StopwatchIcon: import("..").IconData;
+export declare const TimerIcon: import("..").IconData;
+export declare const HourglassIcon: import("..").IconData;
+export declare const CalendarPlusIcon: import("..").IconData;
+export declare const CalendarMinusIcon: import("..").IconData;
+export declare const CalendarCheckIcon: import("..").IconData;
+export declare const CalendarCloseIcon: import("..").IconData;
+export declare const CalendarDaysIcon: import("..").IconData;
+export declare const CalendarClockIcon: import("..").IconData;
+export declare const ClockPlusIcon: import("..").IconData;
+export declare const ClockAlertIcon: import("..").IconData;

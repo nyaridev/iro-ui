@@ -1,0 +1,132 @@
+/* list-item in clean: the rows of the reference's card. A gray icon, a title and a gray line under it, parted by hairlines
+   that start and end with the content. A row that lights up fills whole, its buttons included, and the hairlines beside
+   it step aside, so the gray never touches a line. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-list-item {
+  gap: 0;
+  border-radius: var(--iro-radius-md);
+}
+
+/* A corner that nests in a card's, 4px from its edge. */
+[data-iro-style="clean"] .iro-panel:not([data-padded]) .iro-list-item {
+  border-radius: calc(var(--iro-radius-xl) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-list-item + .iro-list-item::before {
+  inset-inline: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-list-item-main {
+  gap: calc(var(--iro-space-3) + 2px);
+  min-height: 44px;
+  padding: var(--iro-space-3);
+  border-radius: inherit;
+}
+
+[data-iro-style="clean"] .iro-list-item-hit {
+  border-radius: inherit;
+}
+
+[data-iro-style="clean"] .iro-list-item-start {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-list-item-text {
+  gap: 2px;
+}
+
+[data-iro-style="clean"] .iro-list-item-meta {
+  color: var(--iro-fg-4);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-iro-style="clean"] .iro-list-item-actions {
+  padding-right: var(--iro-space-3);
+}
+
+/* The fold's chevron sits close to its title. */
+[data-iro-style="clean"] .iro-list-item-chevron {
+  width: 14px;
+  margin-right: calc(-1 * var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+/* Top-aligned, the chevron, the icon and the buttons keep the middle of the title's line. */
+[data-iro-style="clean"] .iro-list-item[data-wrap] :is(.iro-list-item-chevron, .iro-list-item-start) {
+  align-items: center;
+  height: calc(var(--iro-text-sm) * var(--iro-leading));
+}
+
+[data-iro-style="clean"] .iro-list-item[data-wrap] > .iro-list-item-actions {
+  padding-top: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-list-item[data-wrap] .iro-list-item-description {
+  gap: var(--iro-space-2);
+}
+
+/* ── States ────────────────────────────── */
+/* The row carries the fill, not its button, so it also lies under the actions. */
+[data-iro-style="clean"] button:is(.iro-list-item-main, .iro-list-item-hit):hover:not(:disabled),
+[data-iro-style="clean"] .iro-list-item[data-selected] > :is(.iro-list-item-main, .iro-list-item-hit) {
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-list-item:not([data-selected]):has(> button:hover:not(:disabled)) {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-list-item[data-selected] {
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled)))::before,
+[data-iro-style="clean"]
+  .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled)))
+  + .iro-list-item::before {
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled))) .iro-list-item-start {
+  color: var(--iro-fg);
+}
+
+/* The fill is faint enough for the gray under the title to stay as it is. */
+[data-iro-style="clean"] .iro-list-item[data-selected] .iro-list-item-description {
+  color: var(--iro-fg-3);
+}
+
+/* Only what's in the row fades; the hairline over it stays as the others are. */
+[data-iro-style="clean"] .iro-list-item[data-disabled] {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-list-item[data-disabled] > * {
+  opacity: 0.5;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-list-item {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-list-item::before {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-list-item-start {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled))),
+[data-iro-style="clean"] .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled)))::before,
+[data-iro-style="clean"]
+  .iro-list-item:is([data-selected], :has(> button:hover:not(:disabled)))
+  + .iro-list-item::before {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-list-item-chevron {
+  transition: rotate calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}

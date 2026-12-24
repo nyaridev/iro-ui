@@ -1,0 +1,128 @@
+/* chip in clean: a small hairline pill. One that toggles answers the pointer and gives when pressed; picked, it trades its
+   edge for a soft gray. A plain tag stays still. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-chip {
+  border-color: var(--iro-edge);
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-chip-main {
+  font-weight: 450;
+}
+
+[data-iro-style="clean"] .iro-chip-main > :is(svg, .iro-glyph) {
+  color: var(--iro-fg-4);
+}
+
+/* A number reads better in the text's own font, with even digits. */
+[data-iro-style="clean"] .iro-chip-count {
+  color: var(--iro-fg-4);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* The × is a circle as far from the pill's end as from its top. */
+[data-iro-style="clean"] .iro-chip-remove {
+  position: relative;
+  color: var(--iro-fg-4);
+  border-radius: 50%;
+}
+
+/* It takes the pointer a little outside the circle, up to 24 px. */
+[data-iro-style="clean"] .iro-chip-remove::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-chip[data-size="sm"] .iro-chip-main {
+  padding-left: calc(var(--iro-space-1) * 2);
+}
+
+[data-iro-style="clean"] .iro-chip[data-size="sm"] .iro-chip-main:last-child {
+  padding-right: calc(var(--iro-space-1) * 2);
+}
+
+[data-iro-style="clean"] .iro-chip[data-size="sm"] .iro-chip-remove {
+  margin-right: 2px;
+}
+
+[data-iro-style="clean"] .iro-chip[data-size="lg"] .iro-chip-main {
+  padding-inline: var(--iro-space-3);
+}
+
+/* ── States ────────────────────────────── */
+/* Only what can be pressed answers the pointer. */
+[data-iro-style="clean"] .iro-chip:hover {
+  color: var(--iro-fg-2);
+  border-color: var(--iro-edge);
+}
+
+[data-iro-style="clean"] .iro-chip:has(> button.iro-chip-main:hover) {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-chip[data-selected],
+[data-iro-style="clean"] .iro-chip[data-selected]:hover {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 1.6), var(--clean-base));
+  border-color: var(--iro-selected-edge);
+}
+
+[data-iro-style="clean"] .iro-chip[data-selected]:has(> button.iro-chip-main:hover) {
+  background: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 2.4), var(--clean-base));
+}
+
+[data-iro-style="clean"] .iro-chip[data-selected] .iro-chip-main > :is(svg, .iro-glyph) {
+  color: var(--iro-accent-ink);
+}
+
+[data-iro-style="clean"] .iro-chip[data-selected] .iro-chip-count {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-chip-remove:hover {
+  background: color-mix(in oklab, var(--iro-fg) 9%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-chip {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-chip:has(> button.iro-chip-main:is(:hover, :active)) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-chip:has(> button.iro-chip-main:active) {
+  transform: scale(var(--iro-press));
+}
+
+[data-iro-style="clean"] .iro-chip-main > :is(svg, .iro-glyph) {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-chip-remove {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-chip-remove:is(:hover, :active) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-chip-remove:active {
+  transform: scale(calc(1 - 3 * (1 - var(--iro-press))));
+}

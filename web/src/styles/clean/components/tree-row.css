@@ -1,0 +1,96 @@
+/* tree-row in clean: a sidebar row that folds. Fine icons, plain gray counts, a soft gray behind the picked one, and the
+   sky-blue dot for unsaved changes. Rows inside a folder unfold by height as it opens. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-tree-row,
+[data-iro-style="clean"] .iro-tree-row-main {
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-tree-row .iro-tree-row-main {
+  gap: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-tree-row .iro-tree-row-chevron {
+  width: 14px;
+  margin-right: calc(-1 * var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-tree-row .iro-tree-row-icon {
+  width: 16px;
+  color: var(--iro-fg-4);
+  font-size: 16px;
+}
+
+[data-iro-style="clean"] .iro-tree-row-dirty {
+  background: var(--clean-dot);
+}
+
+[data-iro-style="clean"] .iro-tree-row .iro-tree-row-meta {
+  padding-right: var(--iro-space-1);
+  font-family: inherit;
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-tree-row:hover {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-tree-row[data-selected] {
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-tree-row:is(:hover, [data-selected]) .iro-tree-row-icon {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+/* Depth decides: a top-level row is simply there, a row inside a folder grows from nothing. */
+[data-iro-style="clean"] .iro-tree-row {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+  animation:
+    clean-tree-unfold calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease) backwards,
+    clean-tree-focus var(--iro-dur) var(--iro-ease) backwards;
+}
+
+[data-iro-style="clean"] .iro-tree-row:is(:hover, [data-selected]) {
+  transition-duration: 0s, var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-tree-row-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tree-row-chevron {
+  transition: rotate calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tree-row-actions {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-tree-row:is(:hover, :focus-within) .iro-tree-row-actions {
+  transition-duration: var(--iro-dur-fast);
+}
+
+@keyframes clean-tree-unfold {
+  from {
+    height: calc(var(--tree-row-h) * (1 - min(var(--tree-depth), 1) * var(--iro-move)));
+    overflow: clip;
+  }
+
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes clean-tree-focus {
+  from {
+    opacity: calc(1 - min(var(--tree-depth), 1));
+    filter: blur(calc(4px * min(var(--tree-depth), 1) * var(--iro-travel)));
+  }
+}

@@ -1,0 +1,32 @@
+/* file-tree in clean: the sidebar's rows, drawn and unfolded by tree-row.css. Hairlines that trace the open folders show
+   only while the pointer or the keyboard is in the tree. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-file-tree .iro-tree-row {
+  position: relative;
+}
+
+/* One hairline per level, under the middle of each parent's chevron; it covers the gap between rows too. */
+[data-iro-style="clean"] .iro-file-tree .iro-tree-row::before {
+  position: absolute;
+  inset: -1px auto 0 10px;
+  width: calc(var(--tree-depth) * var(--tree-indent));
+  pointer-events: none;
+  content: "";
+  background: repeating-linear-gradient(to right, var(--iro-line-strong) 0 1px, transparent 1px var(--tree-indent));
+  opacity: 0;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-file-tree:is(:hover, :has(:focus-visible)) .iro-tree-row::before {
+  opacity: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-file-tree .iro-tree-row::before {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-file-tree:is(:hover, :has(:focus-visible)) .iro-tree-row::before {
+  transition-duration: var(--iro-dur);
+}

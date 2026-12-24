@@ -1,0 +1,30 @@
+/* copy-button in clean: copied, a green check draws itself where the icon was; then the color drains from the icon as it
+   comes back. */
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-copy-button[data-copied],
+[data-iro-style="clean"] .iro-copy-button[data-copied]:hover {
+  color: var(--iro-success);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The check is one line, 20 units long, drawn by moving a dash along it. */
+[data-iro-style="clean"] .iro-copy-button[data-copied] > .iro-glyph {
+  stroke-dasharray: 22 100;
+  stroke-dashoffset: 1;
+  animation:
+    clean-copied-draw calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease) backwards,
+    clean-copied-in var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+@keyframes clean-copied-draw {
+  from {
+    stroke-dashoffset: 23;
+  }
+}
+
+@keyframes clean-copied-in {
+  from {
+    scale: calc(1 - 0.3 * var(--iro-travel));
+  }
+}

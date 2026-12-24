@@ -1,0 +1,285 @@
+/* The look columns: a header of pickers above each column, the page below in that column's own IroRoot. */
+
+/* One column per look, headers in the first row (they stay put while the page scrolls), the page below each. When
+   the columns don't fit, the stage scrolls sideways. */
+.lab-compare {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+}
+
+.lab-column-head {
+  position: sticky;
+  grid-row: 1;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: flex-start;
+  container-type: inline-size;
+  padding: var(--iro-space-1) var(--iro-space-4);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.lab-column-head + .lab-column-head {
+  border-left: 1px solid var(--iro-line);
+}
+
+/* The six pickers as names and values: all in one line when there's room, three to a line in a narrower column, and
+   names above values in the narrowest. They line up at every width, so columns can be compared. */
+.lab-pickers {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--iro-space-1) var(--iro-space-2);
+  align-items: center;
+  justify-content: start;
+  min-width: 0;
+  font-size: var(--iro-text-xs);
+  line-height: var(--iro-leading-tight);
+}
+
+.lab-picker {
+  display: grid;
+  /* The names start at the page's edge, the values' fill a little before it. */
+  margin-left: calc(var(--iro-space-2) * -1);
+}
+
+.lab-picker > span {
+  padding-left: var(--iro-space-2);
+  color: var(--iro-fg-3);
+}
+
+/* As wide as its value, which is written behind it unseen: the text, the room before it and the arrow after it. */
+.lab-picker > div {
+  display: grid;
+  justify-self: start;
+}
+
+.lab-picker > div::before {
+  grid-area: 1 / 1;
+  /* 1px to spare: a value cut by a fraction of one loses its last letter. */
+  padding: 0 calc(var(--iro-space-5) + 1px) 0 var(--iro-space-2);
+  white-space: nowrap;
+  visibility: hidden;
+  content: attr(data-value);
+}
+
+.lab-picker > [data-swatch]::before {
+  padding-left: calc(var(--iro-space-2) * 2 + 12px);
+}
+
+.lab-picker .iro-select {
+  --select-pad: calc(var(--iro-space-2) - 1px);
+  grid-area: 1 / 1;
+  gap: 0;
+  height: var(--iro-space-5);
+  padding-right: 0;
+  font-size: inherit;
+  /* The input inside would ask for its own, much wider, default width. */
+  width: 0;
+  min-width: 100%;
+}
+
+/* Both reach over the field's 1px edge: 24px is the least a target may be. */
+.lab-picker .iro-select-input,
+.lab-picker .iro-select-icon {
+  height: var(--iro-space-5);
+  margin-block: -1px;
+}
+
+.lab-picker .iro-select-icon {
+  width: var(--iro-space-5);
+  margin-right: -1px;
+}
+
+.lab-picker .iro-select-lead {
+  margin-right: var(--iro-space-2);
+}
+
+/* The bar has no room for the search icon; typing still filters. */
+.lab-picker .iro-select-search {
+  display: none;
+}
+
+.lab-picker .iro-select[data-popup-open] .iro-select-lead {
+  visibility: visible;
+}
+
+.lab-picker .iro-select[data-popup-open] .iro-select-input {
+  padding-left: 0;
+}
+
+/* Quiet until it's pointed at: the values read as text, not as six boxes. */
+.lab-picker .iro-select:not(:focus-within, [data-popup-open]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.lab-picker .iro-select:hover:not(:focus-within, [data-popup-open]) {
+  background: var(--iro-field-hover);
+}
+
+/* A setting that changes nothing steps back, so one that does is seen. */
+.lab-picker[data-usual] .iro-select:not(:hover, :focus-within) {
+  color: var(--iro-fg-3);
+}
+
+/* A theme as a small card, half its page and half its gray text (many dark pages look alike), an accent as a dot. The edge is the bar's own, so any color shows on it. */
+.lab-picker-swatch {
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--iro-edge);
+  border-radius: 3px;
+}
+
+.lab-picker-swatch > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(135deg, var(--iro-bg) 50%, var(--iro-fg-3) 50%);
+}
+
+.lab-picker-swatch[data-of="accent"] {
+  border-radius: 50%;
+}
+
+.lab-picker-swatch[data-of="accent"] > span {
+  background: var(--iro-accent);
+}
+
+@container (width >= 30rem) {
+  .lab-pickers {
+    grid-template-columns: repeat(3, auto auto);
+    gap: 0;
+  }
+
+  /* Names and values are the grid's own cells, so they line up from line to line. */
+  .lab-picker {
+    display: contents;
+  }
+
+  .lab-picker > span {
+    padding-left: 0;
+  }
+
+  /* The value's fill, shown under the pointer, stays clear of the name. */
+  .lab-picker > div {
+    margin-left: var(--iro-space-1);
+  }
+
+  .lab-picker:nth-child(n) > span {
+    margin-left: var(--iro-space-3);
+  }
+
+  .lab-picker:nth-child(3n + 1) > span {
+    margin-left: 0;
+  }
+}
+
+@container (width >= 52rem) {
+  .lab-pickers {
+    grid-template-columns: repeat(6, auto auto);
+  }
+
+  .lab-picker:nth-child(n + 2) > span {
+    margin-left: var(--iro-space-3);
+  }
+
+  /* How the look behaves stands apart from what it is. */
+  .lab-picker:nth-child(4) > span {
+    margin-left: var(--iro-space-6);
+  }
+}
+
+.lab-column-actions {
+  display: flex;
+  gap: var(--iro-space-1);
+  margin-left: auto;
+}
+
+/* The narrowest column has no room for them beside the pickers, but as much height. */
+@container (width < 20rem) {
+  .lab-column-actions {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.lab-column {
+  grid-row: 2;
+  min-width: 0;
+  padding: var(--iro-space-6);
+}
+
+.lab-column + .lab-column {
+  border-left: 1px solid var(--iro-line);
+}
+
+/* With several columns, each column's dialogs, sheets, menus and toasts stay over that column, in its look: its layer is a
+   box over the part of it on screen, which they take for the window. One in fullscreen has the window to itself. */
+.lab-compare:has(.lab-column + .lab-column) .lab-column:not([data-full]) {
+  --column-pad: var(--iro-space-6);
+  position: relative;
+}
+
+.lab-compare:has(.lab-column + .lab-column) .lab-column[data-view="templates"]:not([data-full]) {
+  --column-pad: 0px;
+}
+
+.lab-compare:has(.lab-column + .lab-column) .lab-column:not([data-full]) > .iro-root-layer:not(:has(.iro-tour)) {
+  position: sticky;
+  top: var(--lab-head);
+  bottom: 0;
+  z-index: 25;
+  display: block;
+  flex: none;
+  height: var(--lab-room);
+  margin: calc(-1 * (var(--lab-room) + var(--column-pad))) calc(-1 * var(--column-pad)) calc(-1 * var(--column-pad));
+  /* A sheet slides in from this column's edge, not over the next one. */
+  overflow: clip;
+  contain: layout;
+  pointer-events: none;
+}
+
+.lab-compare:has(.lab-column + .lab-column) .lab-column:not([data-full]) > .iro-root-layer > :not(.iro-window-drop) {
+  pointer-events: auto;
+}
+
+.lab-compare:has(.lab-column + .lab-column)
+  .lab-column:not([data-full])
+  > .iro-root-layer
+  :is(.iro-dialog, .iro-palette, .iro-sheet, .iro-floating-bar) {
+  max-width: calc(100% - 2 * var(--iro-space-3));
+}
+
+.lab-compare:has(.lab-column + .lab-column) .lab-column:not([data-full]) .iro-toaster {
+  width: min(calc(100% - 2 * var(--iro-space-4)), 22rem);
+}
+
+/* Narrow windows: less room around each column's page. */
+@media (max-width: 900px) {
+  .lab-column {
+    padding: var(--iro-space-4);
+  }
+
+  .lab-compare:has(.lab-column + .lab-column) .lab-column[data-view="components"]:not([data-full]) {
+    --column-pad: var(--iro-space-4);
+  }
+}
+
+/* Templates fill their column edge to edge: no padding, and the screen stretches to the column's height. */
+.lab-column[data-view="templates"] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.lab-column[data-view="templates"] > :first-child {
+  flex: 1;
+}

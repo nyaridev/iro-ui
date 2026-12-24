@@ -1,0 +1,10 @@
+/* multi-segmented in cobalt: Segmented's flat well (its own file), each picked segment its brighter flat step with no
+   edge or shadow of its own. High contrast keeps the shared, edged look (ADR-0020). */
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"])
+  .iro-multi-segmented
+  .iro-segmented-option[aria-pressed="true"] {
+  background: var(--cobalt-picked-step);
+  border-color: transparent;
+  box-shadow: none;
+}

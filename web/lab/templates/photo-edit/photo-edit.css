@@ -1,0 +1,221 @@
+/* Template: Photo edit. The stage and the strip of photos beside the settings panel. On a narrow column the stage sticks
+   to the top, the panel goes under it a part at a time, and the strip comes last. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-photo {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-photo-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-photo-title h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-photo-title span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-photo-actions {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.tpl-photo-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tpl-photo-body > .iro-image-strip {
+  margin: var(--iro-space-4) var(--iro-space-5);
+}
+
+.tpl-photo-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 2;
+  box-sizing: border-box;
+  height: min(40dvh, 24rem);
+  padding: var(--iro-space-3);
+  background: var(--iro-bg);
+}
+
+.tpl-photo-stage > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tpl-photo-panel {
+  display: grid;
+  gap: var(--iro-space-4);
+  align-content: start;
+  padding: var(--iro-space-4) var(--iro-space-5) var(--iro-space-5);
+  background: var(--iro-surface);
+}
+
+.tpl-photo-panel section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-photo-panel p {
+  margin: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-photo-panel > .iro-button {
+  justify-self: start;
+}
+
+.tpl-photo-looks {
+  display: grid;
+  grid-auto-columns: 6rem;
+  grid-auto-flow: column;
+  gap: var(--iro-space-3);
+  /* Room for the picked one's outline. */
+  margin: calc(var(--iro-space-1) * -1);
+  padding: var(--iro-space-1);
+  overflow-x: auto;
+}
+
+.tpl-photo-looks button {
+  display: grid;
+  gap: var(--iro-space-1);
+  padding: 0;
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-photo-looks img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+.tpl-photo-looks button:hover {
+  color: var(--iro-fg);
+}
+
+.tpl-photo-looks button[aria-pressed="true"] {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-photo-looks button[aria-pressed="true"] img {
+  outline: 2px solid var(--iro-accent-ink);
+  outline-offset: 2px;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 52rem) {
+  .tpl-photo-panel section[data-away],
+  .tpl-photo-panel section > .iro-section-title {
+    display: none;
+  }
+}
+
+@container (width >= 52rem) {
+  .tpl-photo-body {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .tpl-photo-stage {
+    position: static;
+    height: clamp(16rem, 62dvh, 44rem);
+    padding: var(--iro-space-5) var(--iro-space-5) 0;
+  }
+
+  .tpl-photo-panel {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    border-left: 1px solid var(--iro-line);
+  }
+
+  .tpl-photo-parts {
+    display: none;
+  }
+
+  .tpl-photo-looks {
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
+@container (width < 40rem) {
+  .tpl-photo-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-photo-title > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tpl-photo-size {
+    display: none;
+  }
+
+  .tpl-photo-top > .iro-segmented {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .tpl-photo-panel {
+    padding: var(--iro-space-4);
+  }
+
+  .tpl-photo-body > .iro-image-strip {
+    margin-inline: var(--iro-space-4);
+  }
+}
+
+/* The name needs the room the buttons take, so they change places with the two modes. */
+@container (width < 30rem) {
+  .tpl-photo-top > .iro-segmented {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .tpl-photo-actions {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

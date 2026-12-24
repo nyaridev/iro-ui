@@ -1,0 +1,79 @@
+/* Icons page: the tools, category headings and the grid of tiles. */
+
+.lab-icons-tools {
+  gap: var(--iro-space-4);
+  margin-bottom: var(--iro-space-4);
+}
+
+.lab-icons-category,
+.lab-icons-variant {
+  width: 220px;
+}
+
+.lab-icons-count {
+  margin-left: var(--iro-space-1);
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  letter-spacing: 0;
+}
+
+.lab-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: var(--iro-space-2);
+}
+
+.lab-icon-tile {
+  display: grid;
+  gap: var(--iro-space-2);
+  justify-items: center;
+  padding: var(--iro-space-3) var(--iro-space-1);
+  color: var(--iro-fg);
+  font: inherit;
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-md);
+  cursor: pointer;
+}
+
+.lab-icon-tile:hover {
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line-strong);
+}
+
+.lab-icon-art {
+  display: flex;
+  gap: var(--iro-space-3);
+  /* Held while its icons are still to be drawn, and what they're as large as. */
+  height: var(--art);
+  font-size: var(--art);
+}
+
+/* Each comes in when it's its turn (IconShelf). */
+.lab-icon-art:not(:empty) {
+  animation:
+    lab-icon-fade var(--iro-dur) var(--iro-ease) backwards,
+    lab-icon-place var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+@keyframes lab-icon-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-icon-place {
+  from {
+    scale: calc(1 - 0.4 * var(--iro-travel));
+  }
+}
+
+.lab-icon-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

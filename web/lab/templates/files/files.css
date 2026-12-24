@@ -1,0 +1,347 @@
+/* Template: Files. A toolbar, then the folder tree, items (tiles or a table) and details side by side, then a status
+   bar. As the column narrows the details, then the tree, move into sheets, the path goes under the toolbar and the
+   search waits behind a button. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-files {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  max-height: max(30rem, var(--lab-room, 100dvh));
+}
+
+.tpl-files-toolbar {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding: var(--iro-space-2) var(--iro-space-3);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-files-path {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--iro-space-1);
+}
+
+.tpl-files-search {
+  width: 12rem;
+}
+
+.tpl-files-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.tpl-files-tree {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--iro-space-1);
+  min-width: 0;
+  padding: var(--iro-space-3) var(--iro-space-2);
+  overflow-y: auto;
+}
+
+.tpl-files-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--iro-space-4);
+  min-width: 0;
+  padding: var(--iro-space-4);
+  overflow-y: auto;
+}
+
+.tpl-files-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A file's ⋯, in its tile's corner; it stays out of the way until the tile is pointed at. */
+.tpl-files-items li {
+  position: relative;
+}
+
+.tpl-files-items .tpl-files-more {
+  position: absolute;
+  top: var(--iro-space-1);
+  right: var(--iro-space-1);
+}
+
+@media (hover: hover) {
+  .tpl-files-items li:not(:hover, :focus-within) .tpl-files-more:not([data-popup-open]) {
+    opacity: 0;
+  }
+}
+
+.tpl-files-items li > button:first-child {
+  display: grid;
+  gap: var(--iro-space-1);
+  justify-items: center;
+  width: 100%;
+  padding: var(--iro-space-4) var(--iro-space-2) var(--iro-space-3);
+  color: var(--iro-fg);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-files-thumb {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  height: 4.5rem;
+  margin-bottom: var(--iro-space-1);
+  color: var(--iro-fg-3);
+}
+
+/* A sheet of paper, or a photo at its own shape. */
+.tpl-files-paper {
+  height: 100%;
+  fill: var(--iro-fg-4);
+}
+
+.tpl-files-paper > :first-child {
+  fill: var(--iro-surface-2);
+  stroke: var(--iro-line-strong);
+}
+
+.tpl-files-paper .tpl-files-lead {
+  fill: var(--iro-chart-1);
+}
+
+.tpl-files-paper .tpl-files-faint {
+  opacity: 0.45;
+}
+
+.tpl-files-photo {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-files-items li > button:first-child > span:not(.tpl-files-thumb) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-files-items small {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-2xs);
+}
+
+.tpl-files-details {
+  flex: 0 0 17rem;
+  padding: var(--iro-space-4);
+  overflow-y: auto;
+  background: var(--iro-surface);
+  border-left: 1px solid var(--iro-line);
+}
+
+.tpl-files-info {
+  display: grid;
+  gap: var(--iro-space-3);
+  align-content: start;
+}
+
+.tpl-files-sheet nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-files-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  height: 11rem;
+  padding: var(--iro-space-4);
+  color: var(--iro-fg-3);
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-files-info h2 {
+  margin: 0;
+  font-size: var(--iro-text-base);
+  overflow-wrap: anywhere;
+}
+
+.tpl-files-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+}
+
+/* The table: one line a row, and a long name gives way. */
+.tpl-files-content td {
+  white-space: nowrap;
+}
+
+.tpl-files-content td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+
+.tpl-files-content td:last-child {
+  padding-left: 0;
+}
+
+.tpl-files-unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.tpl-files-name {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.tpl-files-name span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tpl-files-name svg {
+  flex: none;
+  color: var(--iro-fg-3);
+}
+
+.tpl-files-status {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding: var(--iro-space-1) var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  background: var(--iro-surface);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-files-sync {
+  display: inline-flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-files-status > span + span::before {
+  margin-right: var(--iro-space-2);
+  content: "·";
+}
+
+/* ── States ────────────────────────────── */
+.tpl-files-items li:hover > button:first-child {
+  background: var(--iro-surface-2);
+}
+
+.tpl-files-items button[aria-pressed="true"] {
+  background: var(--iro-accent-soft);
+  border-color: var(--iro-accent);
+}
+
+.tpl-files-items button[aria-pressed="true"] small {
+  color: var(--iro-fg-2);
+}
+
+.tpl-files-name[aria-pressed="true"] {
+  color: var(--iro-accent-ink);
+  font-weight: 600;
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-files-narrow,
+.tpl-files-narrow-info,
+.tpl-files-upload-icon {
+  display: none;
+}
+
+@container (width < 62rem) {
+  .tpl-files-details {
+    display: none;
+  }
+
+  .tpl-files-narrow-info {
+    display: inline-grid;
+  }
+}
+
+/* The icon says the kind too. */
+@container (width < 76rem) {
+  .tpl-files-content :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+
+@container (width < 40rem) {
+  .tpl-files-tree,
+  .tpl-files-splitter,
+  .tpl-files-wide,
+  .tpl-files:not([data-searching]) .tpl-files-search {
+    display: none;
+  }
+
+  .tpl-files-narrow {
+    display: inline-grid;
+  }
+
+  .tpl-files-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .tpl-files-path {
+    flex-basis: 100%;
+    order: 1;
+    margin-left: 0;
+  }
+
+  .tpl-files-search {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .tpl-files-find {
+    margin-left: auto;
+  }
+
+  .tpl-files-content {
+    padding: var(--iro-space-3);
+  }
+}
+
+@container (width < 28rem) {
+  .tpl-files-content :is(th, td):nth-child(4) {
+    display: none;
+  }
+
+  .tpl-files-upload {
+    display: none;
+  }
+
+  .tpl-files-upload-icon {
+    display: inline-grid;
+  }
+}

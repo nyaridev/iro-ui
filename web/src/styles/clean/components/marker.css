@@ -1,0 +1,53 @@
+/* marker in clean: a caption between two hairlines, as quiet as a day in a chat. A new one comes into focus and its lines
+   draw outward from the words. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-marker {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-marker-label {
+  gap: calc(var(--iro-space-1) + 2px);
+}
+
+[data-iro-style="clean"] .iro-marker-label > svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A button without a face keeps the gaps of its words, not of its padding. */
+[data-iro-style="clean"] .iro-marker-label > .iro-button[data-variant="ghost"] {
+  margin-inline: calc(var(--iro-space-1) * -1) calc(var(--iro-control-pad-sm) * -0.8);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-marker-label {
+  animation: clean-marker-focus var(--iro-dur) var(--iro-ease) backwards;
+}
+
+[data-iro-style="clean"] .iro-marker::before,
+[data-iro-style="clean"] .iro-marker::after {
+  animation: clean-marker-draw var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+[data-iro-style="clean"] .iro-marker::before {
+  transform-origin: right;
+}
+
+[data-iro-style="clean"] .iro-marker::after {
+  transform-origin: left;
+}
+
+@keyframes clean-marker-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-marker-draw {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--iro-travel)) 1;
+  }
+}

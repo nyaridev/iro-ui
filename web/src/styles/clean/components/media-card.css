@@ -1,0 +1,231 @@
+/* media-card in clean: the picture is the card. One hairline drawn over it is its only edge, its labels are small
+   translucent pills, and its buttons come into focus when it's pointed at. A card without a picture is a quiet gray one
+   with dark text. */
+
+/* ── Layout ────────────────────────────── */
+/* The edge lies over the picture, so a white one still ends somewhere and a dark one has no pale frame. */
+[data-iro-style="clean"] .iro-media-card {
+  --card-edge: color-mix(in oklab, var(--iro-fg) 8%, transparent);
+  --card-pill: var(--clean-over);
+  border: 0;
+}
+
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-media-card {
+  --card-edge: var(--iro-line);
+  --card-pill: var(--iro-surface);
+}
+
+[data-iro-style="clean"] .iro-media-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--card-edge),
+    inset 0 0 0 0 transparent;
+}
+
+/* Rises in three steps: dark enough under the text, gone well before the middle. */
+[data-iro-style="clean"] .iro-media-card-shade {
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--iro-image-scrim) 80%, transparent),
+    color-mix(in oklab, var(--iro-image-scrim) 58%, transparent) 38%,
+    color-mix(in oklab, var(--iro-image-scrim) 16%, transparent) 72%,
+    transparent
+  );
+}
+
+[data-iro-style="clean"] .iro-media-card-text {
+  gap: 3px;
+  padding: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-media-card-type {
+  color: color-mix(in oklab, var(--iro-on-image) 82%, transparent);
+}
+
+[data-iro-style="clean"] .iro-media-card-meta {
+  color: inherit;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-iro-style="clean"] :is(.iro-media-card-tag, .iro-media-card-mark) {
+  display: inline-flex;
+  gap: calc(var(--iro-space-1) * 1.25);
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font-family: inherit;
+  font-size: var(--iro-text-2xs);
+  font-weight: 450;
+  background: var(--card-pill);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+[data-iro-style="clean"] .iro-media-card-mark {
+  padding-left: calc(var(--iro-space-1) * 1.5);
+}
+
+[data-iro-style="clean"] .iro-media-card-reveal-tag {
+  gap: calc(var(--iro-space-1) * 1.5);
+  padding: var(--iro-space-1) var(--iro-space-3);
+  color: var(--iro-fg);
+  font-size: var(--iro-text-xs);
+  font-weight: 450;
+  background: var(--card-pill);
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-media-card-reveal-hint {
+  color: var(--iro-on-image);
+}
+
+[data-iro-style="clean"] .iro-media-card-footer {
+  padding: var(--iro-space-2) var(--iro-space-3);
+}
+
+/* ── Variants ──────────────────────────── */
+/* A status is told by its pill's icon; the picture keeps its own edge. */
+[data-iro-style="clean"] .iro-media-card[data-mark="success"] {
+  --mark: var(--iro-success);
+}
+
+[data-iro-style="clean"] .iro-media-card[data-mark="warning"] {
+  --mark: var(--iro-warning);
+}
+
+[data-iro-style="clean"] .iro-media-card[data-mark="accent"] {
+  --mark: var(--clean-focus);
+}
+
+[data-iro-style="clean"] .iro-media-card-ring {
+  display: none;
+}
+
+/* No picture: no shade either, and the text is the page's. */
+[data-iro-style="clean"] .iro-media-card-main:has(.iro-fallback-face) .iro-media-card-shade {
+  display: none;
+}
+
+[data-iro-style="clean"] .iro-media-card-main:has(.iro-fallback-face) .iro-media-card-title {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-media-card-main:has(.iro-fallback-face) .iro-media-card-type {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-media-card .iro-fallback-face {
+  --face-middle: 42%;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-media-card:not([data-selected]):hover {
+  --card-edge: color-mix(in oklab, var(--iro-fg) 18%, transparent);
+}
+
+[data-iro-style="clean"] .iro-media-card[data-selected] {
+  box-shadow: none;
+}
+
+/* Veiled: also dimmed, so the hint reads over a light picture, and larger, so no pale edge shows around the blur. */
+[data-iro-style="clean"] .iro-media-card-picture[data-veiled] {
+  filter: blur(24px) saturate(0.6) brightness(0.55);
+  scale: 1.35;
+}
+
+/* A graphite ring with a hair of surface inside it, so it reads on any picture. */
+[data-iro-style="clean"] .iro-media-card[data-selected]::after {
+  box-shadow:
+    inset 0 0 0 2px var(--iro-accent),
+    inset 0 0 0 4px var(--iro-surface);
+}
+
+/* The keyboard's ring too: the picture covers the button's own outline. A picked card keeps its graphite inside it. */
+[data-iro-style="clean"] .iro-media-card:has(> .iro-media-card-main:focus-visible)::after {
+  box-shadow:
+    inset 0 0 0 2px var(--iro-focus),
+    inset 0 0 0 4px var(--iro-surface);
+}
+
+[data-iro-style="clean"] .iro-media-card[data-selected]:has(> .iro-media-card-main:focus-visible)::after {
+  box-shadow:
+    inset 0 0 0 2px var(--iro-focus),
+    inset 0 0 0 4px var(--iro-surface),
+    inset 0 0 0 6px var(--iro-accent);
+}
+
+[data-iro-style="clean"] .iro-media-card-corner .iro-icon-button {
+  color: var(--iro-fg-2);
+  background: var(--card-pill);
+  border-radius: 50%;
+  backdrop-filter: blur(12px);
+}
+
+[data-iro-style="clean"] .iro-media-card-corner .iro-icon-button:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: var(--iro-surface);
+}
+
+[data-iro-style="clean"] .iro-media-card-heart[aria-pressed="true"] > svg {
+  color: var(--iro-pink-ink);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-media-card::after {
+  transition: box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-media-card:is(:hover, [data-selected])::after {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* The picture leans in a little, slowly, while its card is pointed at. */
+[data-iro-style="clean"] .iro-media-card-picture:not([data-veiled]) > * {
+  transition: transform var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-media-card:hover .iro-media-card-picture:not([data-veiled]) > :not(.iro-fallback-face) {
+  transform: scale(calc(1 + 0.025 * var(--iro-travel)));
+}
+
+/* The buttons sharpen in at once and leave without hurry. */
+[data-iro-style="clean"] .iro-media-card-corner .iro-icon-button {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-media-card:is(:hover, :focus-within) .iro-media-card-corner .iro-icon-button {
+  transition-duration:
+    var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur);
+}
+
+@media (pointer: fine) {
+  [data-iro-style="clean"]
+    .iro-media-card:not(:hover, :focus-within)
+    .iro-media-card-corner
+    .iro-icon-button:not([aria-pressed="true"]) {
+    filter: blur(calc(4px * var(--iro-travel)));
+    transform: scale(calc(1 - 0.12 * var(--iro-travel)));
+  }
+}
+
+/* Liked: the heart answers. */
+[data-iro-style="clean"] .iro-media-card-heart[aria-pressed="true"] > svg {
+  animation: iro-reward var(--iro-dur-slow) var(--iro-ease-bounce);
+}
+
+/* Under way: only the mark's icon breathes, a cue with a fixed timing. */
+[data-iro-style="clean"] .iro-media-card[data-mark="accent"] .iro-media-card-mark > svg {
+  animation: iro-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

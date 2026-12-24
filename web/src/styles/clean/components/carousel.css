@@ -1,0 +1,55 @@
+/* carousel in clean: the slides, and under them bare arrows and a row of small dots, the current one a graphite pill that
+   slims down as the next one stretches. */
+
+/* ── Layout ────────────────────────────── */
+/* Only for the focus ring: a rounded clip softens the hairlines of the slides. */
+[data-iro-style="clean"] .iro-carousel-track:focus-visible {
+  border-radius: var(--iro-radius-xl);
+}
+
+[data-iro-style="clean"] .iro-carousel-controls {
+  gap: var(--iro-space-1);
+}
+
+/* The arrows are helpers here, so they give up their edge and fill for the soft gray disc of a chevron. */
+[data-iro-style="clean"] .iro-carousel-controls > .iro-icon-button[data-variant="secondary"] {
+  color: var(--iro-fg-3);
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-carousel-dot {
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-carousel-dot::before {
+  width: 6px;
+  height: 6px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-carousel-controls > .iro-icon-button[data-variant="secondary"]:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background-color: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-carousel-controls > .iro-icon-button[data-variant="secondary"]:disabled {
+  color: var(--iro-on-disabled);
+}
+
+[data-iro-style="clean"] .iro-carousel-dot[aria-current="true"]::before {
+  width: 18px;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-carousel-dot::before {
+  transition:
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-carousel-dot:hover::before {
+  transition-duration: calc(var(--iro-dur-slow) * var(--iro-move)), 0s;
+}

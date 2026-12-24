@@ -1,0 +1,98 @@
+/* dialog in clean: one white sheet without lines inside. The page dims a little behind it while it rises into focus, and
+   a hairline shows at an end of the body only while there's more to scroll there. */
+
+/* ── Layout ────────────────────────────── */
+/* Dim enough to set the page back, light enough to still read it. */
+[data-iro-style="clean"] .iro-dialog-backdrop {
+  background: var(--iro-overlay);
+}
+
+[data-iro-style="clean"] .iro-dialog {
+  border-color: var(--iro-line);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-dialog {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-dialog-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+@supports (text-wrap: pretty) {
+  [data-iro-style="clean"] :is(.iro-dialog-description, .iro-alert-dialog-description) {
+    text-wrap: pretty;
+  }
+}
+
+/* The dialog's fill scrolls with the text and hides the hairline at that end; scrolled away, the line is bare,
+   as wide as the text (the fill cannot reach under a scrollbar).
+   It sits a pixel in, so it stays covered at half pixels too. */
+[data-iro-style="clean"] .iro-dialog-body:not([data-bare]) {
+  --dialog-line-first: transparent;
+  --dialog-line-last: transparent;
+  background:
+    linear-gradient(var(--iro-dialog-fill), var(--iro-dialog-fill)) 0 0 / 100% 3px no-repeat local,
+    linear-gradient(var(--iro-dialog-fill), var(--iro-dialog-fill)) 0 100% / 100% 3px no-repeat local,
+    linear-gradient(var(--dialog-line-first), var(--dialog-line-first)) 50% 1px / calc(100% - 2 * var(--iro-space-5))
+    1px no-repeat,
+    linear-gradient(var(--dialog-line-last), var(--dialog-line-last)) 50% calc(100% - 1px) /
+    calc(100% - 2 * var(--iro-space-5)) 1px no-repeat;
+}
+
+[data-iro-style="clean"] .iro-dialog-header + .iro-dialog-body:not([data-bare]) {
+  --dialog-line-first: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-dialog-body:not([data-bare]):has(+ .iro-dialog-footer) {
+  --dialog-line-last: var(--iro-line-strong);
+}
+
+/* The room between the parts is the header's and the footer's own, so a line at the body's end never touches them. */
+[data-iro-style="clean"] .iro-dialog-header {
+  padding-bottom: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-dialog-header + .iro-dialog-body:not([data-bare]) {
+  padding-top: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-dialog-body:not([data-bare]):has(+ .iro-dialog-footer) {
+  padding-bottom: var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-dialog-footer {
+  padding: var(--iro-space-3) var(--iro-space-5) var(--iro-space-5);
+  border-top: 0;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-dialog {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-dialog[data-starting-style] {
+  filter: blur(calc(6px * var(--iro-travel)));
+  transform: translate(-50%, calc(-50% + 12px * var(--iro-travel))) scale(calc(1 - 0.03 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-dialog[data-ending-style] {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transform: translate(-50%, -50%) scale(calc(1 - 0.015 * var(--iro-travel)));
+  transition-duration: var(--iro-dur);
+  transition-timing-function: var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-dialog-backdrop[data-ending-style] {
+  transition-duration: var(--iro-dur);
+}
+
+/* A dialog asked over this one sends it a step back. */
+[data-iro-style="clean"] .iro-dialog[data-nested-dialog-open] {
+  filter: brightness(0.92);
+  transform: translate(-50%, -50%) scale(calc(1 - 0.03 * var(--iro-travel)));
+}

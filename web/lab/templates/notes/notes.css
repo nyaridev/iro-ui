@@ -1,0 +1,472 @@
+/* Template: Notes. The index, the open note, and facing it what the note is about, side by side and each scrolling on
+   its own; the facing page goes under the note in a medium column, and a narrow one shows the index or the note. The stage plan is a picture, so its
+   colors are its own in every theme. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-notes {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  max-height: max(30rem, var(--lab-room, 100dvh));
+  background: var(--iro-surface);
+}
+
+.tpl-notes-name {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.tpl-notes-book {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  /* In a narrow column the half that's out of sight waits a little to the side. */
+  overflow-x: clip;
+}
+
+.tpl-notes-index,
+.tpl-notes-open {
+  overflow-y: auto;
+}
+
+.tpl-notes-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-4);
+  min-width: 0;
+  padding: var(--iro-space-4) var(--iro-space-3);
+}
+
+.tpl-notes-index > * {
+  flex: none;
+}
+
+.tpl-notes-index .iro-list-item-title {
+  white-space: normal;
+}
+
+.tpl-notes-index h2 {
+  margin: 0 0 var(--iro-space-1);
+  padding-inline: var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+}
+
+.tpl-notes-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-notes-tab {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--iro-fg-2);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-notes-page,
+.tpl-notes-about {
+  min-width: 0;
+  padding: var(--iro-space-5);
+}
+
+.tpl-notes-head {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+}
+
+.tpl-notes-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-top: var(--iro-space-2);
+  color: var(--iro-fg-3);
+}
+
+.tpl-notes-link .iro-select {
+  width: 13rem;
+}
+
+.tpl-notes-link span:last-child {
+  margin-inline-start: auto;
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-notes-tools {
+  margin-block: var(--iro-space-4) var(--iro-space-3);
+}
+
+.tpl-notes-lines {
+  max-width: 40rem;
+}
+
+.tpl-notes-line {
+  position: relative;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: flex-start;
+}
+
+/* A line's or the title's text box, which looks like the text around it. */
+.tpl-notes-grow {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--iro-text-base);
+  line-height: 1.6;
+}
+
+.tpl-notes-grow .iro-text-area {
+  min-height: 0;
+  padding: var(--iro-space-1) 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tpl-notes-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-notes-title .tpl-notes-grow {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-notes-line .iro-checkbox {
+  flex: none;
+  /* On the middle of the first line. */
+  margin-top: calc((1.6em + var(--iro-space-1) * 2 - var(--iro-check-box)) / 2);
+}
+
+.tpl-notes-line .iro-inline-input {
+  flex: none;
+  width: 4.5rem;
+  height: 24px;
+  margin-top: var(--iro-space-1);
+  color: var(--iro-fg);
+  background: var(--iro-sunken);
+}
+
+/* A box to type the cue's number in, so it shows its edge at rest as a field does. */
+.tpl-notes-line .iro-inline-input:not(:hover, :focus) {
+  border-color: var(--iro-edge);
+}
+
+.tpl-notes-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-4);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-notes-about header {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-height: var(--iro-control-md);
+}
+
+.tpl-notes-about header > h2 {
+  flex: 1;
+}
+
+.tpl-notes-about h2 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-notes-about header span,
+.tpl-notes-about > p,
+.tpl-notes-about figcaption {
+  margin: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-notes-about header div span {
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-notes-about h3 {
+  margin: 0 0 var(--iro-space-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+}
+
+.tpl-notes-about figure {
+  max-width: 34rem;
+  margin: 0;
+}
+
+.tpl-notes-about figcaption {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--iro-space-2);
+}
+
+.tpl-notes-about dl {
+  display: grid;
+  gap: var(--iro-space-1);
+  margin: 0;
+}
+
+.tpl-notes-about dl div {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+}
+
+.tpl-notes-about dt {
+  color: var(--iro-fg-2);
+}
+
+.tpl-notes-about dd {
+  margin: 0;
+  color: var(--iro-fg-3);
+}
+
+.tpl-notes-calls,
+.tpl-notes-others {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-notes-others {
+  /* A quiet button's text lines up with the headings. */
+  margin-inline-start: calc(var(--iro-control-pad-sm) * -1);
+}
+
+.tpl-notes-calls li {
+  display: grid;
+}
+
+.tpl-notes-calls strong {
+  font-weight: 500;
+}
+
+.tpl-notes-calls span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-notes-phone {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Under the drawing, the wings' black: what the marks sit on, so their focus ring is measured against it. */
+.tpl-notes-stage {
+  position: relative;
+  background: #17181c;
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-notes-stage > svg {
+  display: block;
+  width: 100%;
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-notes-mark {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: inherit;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  user-select: none;
+}
+
+.tpl-notes-mark i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #1d1a16;
+  font-size: var(--iro-text-2xs);
+  font-style: normal;
+  font-weight: 600;
+  background: #fff8ea;
+  border: 2px solid #1d1a16;
+  border-radius: 50%;
+}
+
+.tpl-notes-mark i::before {
+  content: attr(data-short);
+}
+
+.tpl-notes-mark span {
+  padding: 0 var(--iro-space-1);
+  color: #fff8ea;
+  font-size: var(--iro-text-2xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  background: rgb(29 26 22 / 78%);
+  border-radius: var(--iro-radius-xs);
+}
+
+.tpl-notes-none {
+  align-self: center;
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-notes-line[data-kind="heading"] .tpl-notes-grow {
+  margin-top: var(--iro-space-4);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tpl-notes-line[data-kind="cue"] {
+  gap: var(--iro-space-3);
+}
+
+@container (width >= 48rem) {
+  .tpl-notes-book {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .tpl-notes-index {
+    border-inline-end: 1px solid var(--iro-line);
+  }
+
+  .tpl-notes-back {
+    display: none;
+  }
+}
+
+@container (width >= 68rem) {
+  .tpl-notes-book {
+    grid-template-columns: 19rem minmax(0, 1fr);
+  }
+
+  .tpl-notes-open:has(.tpl-notes-about) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    overflow: visible;
+  }
+
+  .tpl-notes-open:has(.tpl-notes-about) > div,
+  .tpl-notes-open:has(.tpl-notes-about) > article {
+    overflow-y: auto;
+  }
+
+  .tpl-notes-about {
+    border-top: 0;
+    border-inline-start: 1px solid var(--iro-line);
+  }
+}
+
+/* One over the other: hidden, not gone, so the list is where it was on the way back. */
+@container (width < 48rem) {
+  .tpl-notes-index,
+  .tpl-notes-open {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--iro-dur) var(--iro-ease),
+      translate calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+      visibility var(--iro-dur);
+  }
+
+  .tpl-notes:not([data-reading]) .tpl-notes-open,
+  .tpl-notes[data-reading] .tpl-notes-index {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tpl-notes:not([data-reading]) .tpl-notes-open {
+    translate: calc(var(--iro-space-6) * var(--iro-travel)) 0;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-notes-page,
+  .tpl-notes-about {
+    padding: var(--iro-space-4);
+  }
+
+  /* The buttons take a line, so the title has the next to itself. */
+  .tpl-notes-head {
+    flex-wrap: wrap;
+  }
+
+  .tpl-notes-back {
+    margin-inline: calc(var(--iro-space-2) * -1) auto;
+  }
+
+  .tpl-notes-title {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .tpl-notes-tools .iro-icon,
+  .tpl-notes-mark span {
+    display: none;
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-notes-line[data-done] .tpl-notes-grow .iro-text-area {
+  color: var(--iro-fg-3);
+  text-decoration: line-through;
+}
+
+.tpl-notes-grow .iro-text-area:is(:hover, :focus-visible) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The line being written, marked in the margin like a pencil tick. */
+.tpl-notes-line:focus-within::before {
+  position: absolute;
+  inset-block: var(--iro-space-1);
+  inset-inline-start: calc(var(--iro-space-3) * -1);
+  width: 2px;
+  content: "";
+  background: var(--iro-focus);
+}
+
+.tpl-notes-mark:active {
+  cursor: grabbing;
+}
+
+.tpl-notes-mark:focus-visible {
+  z-index: 1;
+  outline: 3px solid #e8b95a;
+  outline-offset: 1px;
+}

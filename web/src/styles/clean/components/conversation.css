@@ -1,0 +1,44 @@
+/* conversation in clean: a page that dissolves at its top and bottom instead of being cut, with a little more room before
+   each new question than before its answer. */
+
+/* ── Layout ────────────────────────────── */
+/* The fade is as tall as the content's padding, so it only touches messages on their way out. Off while the scroller has
+   the keyboard: it would hide part of the ring. */
+[data-iro-style="clean"] .iro-conversation-scroller:not(:focus-visible) {
+  mask-image: linear-gradient(
+    transparent,
+    var(--iro-fg) var(--iro-space-5),
+    var(--iro-fg) calc(100% - var(--iro-space-5)),
+    transparent
+  );
+}
+
+[data-iro-style="clean"]
+  .iro-conversation-content
+  > :not(:first-child):is([data-from="user"], :has(> [data-from="user"]:first-child)) {
+  margin-top: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-conversation-latest {
+  background-color: var(--iro-popup);
+  border-color: var(--iro-line);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-conversation-latest {
+  animation: clean-latest-arrive var(--iro-dur-slow) var(--iro-ease-pop) both;
+}
+
+/* `translate`, as `transform` centers it. */
+@keyframes clean-latest-arrive {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    opacity: 0;
+    translate: 0 calc(10px * var(--iro-travel));
+  }
+
+  60% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}

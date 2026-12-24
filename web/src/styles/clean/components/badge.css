@@ -1,0 +1,95 @@
+/* badge in clean: gray text on a faint gray pill, without an edge. A status speaks through a small dot, or its icon, in
+   its color; the word stays gray, so a table full of them stays calm. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-badge {
+  --badge-mark: var(--badge-ink);
+  color: var(--iro-fg-3);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  background: var(--clean-picked);
+  border-color: transparent;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-badge > svg {
+  color: var(--badge-mark);
+}
+
+/* ── Variants ──────────────────────────── */
+/* The one that stands out does it with darker text, as the picked row does. */
+[data-iro-style="clean"] .iro-badge[data-tone="accent"] {
+  color: color-mix(in oklab, var(--iro-accent-ink) 80%, var(--iro-fg));
+  background: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 1.6), transparent);
+}
+
+[data-iro-style="clean"]
+  .iro-badge:is(
+    [data-tone="success"],
+    [data-tone="warning"],
+    [data-tone="danger"],
+    [data-tone="info"],
+    [data-tone="action"]
+  ) {
+  color: var(--iro-fg-2);
+}
+
+/* Amber and red: the inks alone, made for text, read as brown on white and as pink on dark. */
+[data-iro-style="clean"] .iro-badge[data-tone="warning"] {
+  --badge-mark: var(--clean-amber);
+}
+
+[data-iro-style="clean"] .iro-badge[data-tone="danger"] {
+  --badge-mark: var(--clean-red);
+}
+
+/* The main action's badge marks what runs now: the sky blue of what's live. */
+[data-iro-style="clean"] .iro-badge[data-tone="action"] {
+  --badge-mark: var(--clean-dot);
+}
+
+[data-iro-style="clean"] .iro-badge:not(:has(> svg), [data-tone="neutral"], [data-tone="accent"])::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 1px;
+  background: var(--badge-mark);
+  border-radius: 50%;
+}
+
+/* Fills alone are too faint in high contrast. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-badge {
+  border-color: var(--iro-line);
+}
+
+/* ── Motion ────────────────────────────── */
+/* A new status crossfades; its dot comes into view from half its size. */
+[data-iro-style="clean"] .iro-badge {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-badge::before {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+  animation: clean-badge-mark var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+/* Live: the dot breathes at a fixed timing, and holds still in reduced motion. */
+[data-iro-style="clean"] .iro-badge[data-tone="action"]::before {
+  animation: clean-badge-live calc(2.4s * var(--iro-move)) ease-in-out infinite;
+}
+
+@keyframes clean-badge-mark {
+  from {
+    opacity: 0;
+    scale: calc(1 - 0.5 * var(--iro-travel));
+  }
+}
+
+@keyframes clean-badge-live {
+  50% {
+    opacity: 0.4;
+  }
+}

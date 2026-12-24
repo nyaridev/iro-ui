@@ -1,0 +1,99 @@
+/* prompt-input in clean: the one raised thing in a conversation. A white card whose corners follow the round send button,
+   with a hairline and a faint shadow that softens in as you start to write. */
+
+/* ── Layout ────────────────────────────── */
+/* The outer corner is the send button's plus the padding between them, so the two curves run side by side. */
+[data-iro-style="clean"] .iro-prompt-input {
+  border-radius: calc(var(--iro-control-md) / 2 + var(--iro-space-2));
+  box-shadow: var(--iro-shadow-control);
+}
+
+[data-iro-style="clean"] .iro-prompt-input .iro-text-area.iro-prompt-input-text {
+  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-1);
+  caret-color: var(--iro-focus);
+}
+
+[data-iro-style="clean"] .iro-prompt-input :is(.iro-prompt-input-bar, .iro-prompt-input-tools) > .iro-icon-button {
+  border-radius: 999px;
+}
+
+/* ── States ────────────────────────────── */
+/* The box is where the keyboard rests all day: it lifts instead of ringing blue, and the caret carries the color. */
+[data-iro-style="clean"] .iro-prompt-input:focus-within {
+  border-color: color-mix(in oklab, var(--iro-edge-hover) 60%, var(--iro-edge));
+  box-shadow: 0 12px 32px -12px color-mix(in oklab, var(--iro-overlay) 60%, transparent);
+}
+
+[data-iro-style="clean"] .iro-prompt-input[data-disabled] {
+  box-shadow: none;
+}
+
+/* Send and stop are one graphite button whose sign changes, so nothing jumps when an answer starts. */
+[data-iro-style="clean"] .iro-prompt-input-bar > .iro-icon-button[data-variant="secondary"] {
+  color: var(--iro-on-accent);
+  background-color: var(--iro-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-prompt-input-bar > .iro-icon-button[data-variant="secondary"]:hover {
+  color: var(--iro-on-accent);
+  background-color: color-mix(in oklab, var(--iro-accent) 86%, var(--iro-bg));
+}
+
+[data-iro-style="clean"] .iro-prompt-input-bar > .iro-icon-button[data-variant="secondary"] > svg {
+  fill: currentColor;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-prompt-input {
+  transition:
+    border-color var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* The arrow rises as the first letter makes it ready; the square comes into focus in its place. */
+[data-iro-style="clean"] .iro-prompt-input-bar > .iro-icon-button[data-variant="primary"]:not(:disabled) > svg {
+  animation: clean-prompt-send var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-prompt-input-bar > .iro-icon-button[data-variant="secondary"] > svg {
+  animation: clean-prompt-stop var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-prompt-input-attachments > * {
+  animation: clean-prompt-attach var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+@keyframes clean-prompt-send {
+  from {
+    opacity: 0.4;
+    transform: translateY(calc(5px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-prompt-stop {
+  from {
+    filter: blur(calc(3px * var(--iro-travel)));
+    opacity: 0;
+    transform: scale(calc(1 - 0.4 * var(--iro-travel)));
+  }
+
+  50% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@keyframes clean-prompt-attach {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    opacity: 0;
+    transform: translateY(calc(6px * var(--iro-travel))) scale(calc(1 - 0.04 * var(--iro-travel)));
+  }
+
+  60% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}

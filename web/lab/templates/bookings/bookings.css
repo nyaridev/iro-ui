@@ -1,0 +1,332 @@
+/* Template: Bookings. A week's timetable (hours down, days across, a class as tall as it lasts) beside the picked class
+   and the month. As the column narrows the class opens in a drawer and the month goes under the week; on a phone each
+   day lists its classes. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-bookings {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-bookings-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-bookings-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+/* Where they don't fit they scroll, and fade out at the edge. */
+.tpl-bookings-kinds {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tpl-bookings-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  align-items: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-bookings-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-bookings-week {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-bookings-week h1 {
+  margin: 0 auto 0 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-bookings-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-bookings-hour {
+  display: none;
+}
+
+.tpl-bookings-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-2);
+}
+
+.tpl-bookings-day[data-empty] {
+  display: none;
+}
+
+.tpl-bookings-day h2 {
+  margin: 0;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-bookings-day h2 span {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+}
+
+.tpl-bookings-day[data-today] h2 {
+  color: var(--iro-fg);
+  font-weight: 600;
+}
+
+.tpl-bookings-class {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-1);
+  align-content: start;
+  min-width: 0;
+  padding: var(--iro-space-2) var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  cursor: pointer;
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-md);
+  transition: border-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-bookings-class [data-free] {
+  color: var(--iro-fg-2);
+}
+
+.tpl-bookings-class strong {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-bookings-seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding-block: 2px;
+}
+
+.tpl-bookings-seats i {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--iro-fg-4);
+  border-radius: 50%;
+}
+
+.tpl-bookings-side {
+  display: grid;
+  gap: var(--iro-space-4);
+  align-items: start;
+  justify-items: start;
+}
+
+.tpl-bookings-beside {
+  display: none;
+}
+
+/* The drawer it's in too is outside the screen. */
+.tpl-bookings-picked,
+.tpl-bookings-facts {
+  display: grid;
+  gap: var(--iro-space-4);
+}
+
+.tpl-bookings-picked h2 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-bookings-picked p,
+.tpl-bookings-facts p {
+  margin: 0;
+  color: var(--iro-fg-3);
+}
+
+.tpl-bookings-picked > div > p {
+  margin-top: var(--iro-space-1);
+}
+
+.tpl-bookings-later {
+  justify-self: start;
+}
+
+.tpl-bookings-room {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-bookings-room i {
+  width: 14px;
+  height: 14px;
+}
+
+.tpl-bookings-book {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--iro-space-3);
+  align-items: end;
+}
+
+.tpl-bookings-held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-bookings-seats i[data-seat="taken"] {
+  background: var(--iro-fg-4);
+}
+
+.tpl-bookings-seats i[data-seat="mine"] {
+  background: var(--iro-success);
+  border-color: var(--iro-success);
+}
+
+.tpl-bookings-class:hover {
+  border-color: var(--iro-fg-4);
+}
+
+.tpl-bookings-class[data-over] {
+  background: transparent;
+  border-style: dashed;
+}
+
+.tpl-bookings-class[data-over] strong {
+  color: var(--iro-fg-3);
+}
+
+.tpl-bookings-class[aria-pressed="true"] {
+  /* solid, so the hour lines don't run through it */
+  /* its muted text steps up one, so it reads on the wash */
+  color: var(--iro-fg-2);
+  background: color-mix(in oklab, var(--iro-accent-ink) 10%, var(--iro-surface-3));
+  border-color: var(--iro-accent-ink);
+}
+
+/* ── Variants ──────────────────────────── */
+/* The list by day starts with today; its arrows go on, so it needs no month. */
+@container (width < 48rem) {
+  .tpl-bookings-day[data-past],
+  .tpl-bookings-side {
+    display: none;
+  }
+
+  .tpl-bookings-kinds {
+    padding-right: var(--iro-space-5);
+    mask-image: linear-gradient(to left, transparent, black var(--iro-space-5));
+  }
+}
+
+@container (width >= 48rem) {
+  .tpl-bookings-table {
+    /* the days' names, then two rows an hour from 10:00 to 20:00 */
+    grid-template-rows: auto repeat(20, 2rem);
+    grid-template-columns: 3rem repeat(7, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .tpl-bookings-hour {
+    display: block;
+    grid-column: 1 / -1;
+    padding-top: var(--iro-space-1);
+    color: var(--iro-fg-3);
+    font-size: var(--iro-text-2xs);
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--iro-line);
+  }
+
+  .tpl-bookings-day,
+  .tpl-bookings-day[data-empty] {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / -1;
+    grid-column: var(--day);
+    gap: 0;
+    padding-inline: 3px;
+  }
+
+  .tpl-bookings-day h2 {
+    padding: 0 var(--iro-space-1) var(--iro-space-2);
+  }
+
+  .tpl-bookings-class {
+    grid-row: var(--rows);
+    margin-block: 2px;
+    overflow: hidden;
+  }
+
+  /* The block's own height says when it ends. */
+  .tpl-bookings-until {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+@container (width >= 48rem) and (width < 60rem) {
+  .tpl-bookings-class {
+    padding-inline: var(--iro-space-2);
+  }
+}
+
+@container (width >= 60rem) {
+  .tpl-bookings-body {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .tpl-bookings-side {
+    position: sticky;
+    top: calc(var(--lab-head, 0px) + var(--iro-space-5));
+    justify-items: stretch;
+  }
+
+  .tpl-bookings-beside {
+    display: block;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-bookings-week .iro-button:disabled {
+    display: none;
+  }
+
+  .tpl-bookings-top,
+  .tpl-bookings-body {
+    padding-inline: var(--iro-space-4);
+  }
+}

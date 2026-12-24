@@ -1,0 +1,161 @@
+/* test-results in clean: a white card with one hairline around it and none inside. The counts are gray text behind small
+   status dots, over a thin line split the same way, and suites are quiet rows; a failing one keeps a red dot when folded. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-test-results {
+  padding-bottom: var(--iro-space-1);
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-test-results-head {
+  align-items: center;
+}
+
+[data-iro-style="clean"] .iro-test-results-title {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-test-results-count {
+  display: inline-flex;
+  gap: calc(var(--iro-space-1) + 2px);
+  align-items: center;
+}
+
+[data-iro-style="clean"] .iro-test-results-count::before,
+[data-iro-style="clean"] .iro-test-suite[data-failing] .iro-test-suite-tally::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  content: "";
+  background: var(--test-dot);
+  border-radius: 50%;
+}
+
+[data-iro-style="clean"] .iro-test-results-time {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-test-results-bar {
+  height: 3px;
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-test-results-bar > span {
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-test-suite {
+  padding: 0 var(--iro-space-1);
+  border-top: 0;
+}
+
+[data-iro-style="clean"] .iro-test-suite + .iro-test-suite {
+  margin-top: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-test-suite-trigger {
+  min-height: 30px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg-2);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-test-suite-trigger > .iro-glyph {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-test-suite-tally {
+  display: inline-flex;
+  gap: calc(var(--iro-space-1) + 2px);
+  align-items: center;
+  color: var(--iro-fg-4);
+}
+
+/* Each test's icon starts where its suite's name does. */
+[data-iro-style="clean"] .iro-test-suite-tests {
+  gap: 0;
+  padding: 0 var(--iro-space-2) var(--iro-space-2) calc(2 * var(--iro-space-2) + 1em);
+  font-size: var(--iro-text-sm);
+}
+
+[data-iro-style="clean"] .iro-test-case-error {
+  margin: 2px 0 var(--iro-space-2) calc(var(--iro-text-sm) + var(--iro-space-2));
+  line-height: 1.65;
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-test-results-count[data-status] {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-test-results-count[data-status="passed"] {
+  --test-dot: var(--iro-success);
+}
+
+[data-iro-style="clean"] .iro-test-results-count[data-status="failed"],
+[data-iro-style="clean"] .iro-test-suite[data-failing] {
+  --test-dot: var(--clean-red);
+}
+
+/* The ink for text alone turns pink on dark; a badge's dot mixes the same red. */
+[data-iro-style="clean"] .iro-test-results-bar > [data-status="failed"] {
+  background: var(--clean-red);
+}
+
+/* Skipped is the sidebar's hollow ring: nothing happened. */
+[data-iro-style="clean"] .iro-test-results-count[data-status="skipped"]::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-test-suite-trigger:hover {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-test-suite-trigger[data-panel-open] {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The line draws itself once from its start, then its parts give way to each other as counts change. */
+[data-iro-style="clean"] .iro-test-results-bar {
+  clip-path: inset(0);
+  animation: clean-test-bar var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-test-bar {
+  from {
+    clip-path: inset(0 calc(100% * var(--iro-travel)) 0 0);
+  }
+}
+
+[data-iro-style="clean"] .iro-test-results-bar > span {
+  transition: flex-grow calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-test-suite-trigger {
+  transition:
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-test-suite-trigger:hover {
+  transition-duration: 0s;
+}
+
+/* The tests come into focus as the suite unfolds over them. */
+[data-iro-style="clean"] .iro-test-suite-tests {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-test-suite-panel:is([data-starting-style], [data-ending-style]) > .iro-test-suite-tests {
+  filter: blur(calc(4px * var(--iro-travel)));
+  opacity: 0;
+  translate: 0 calc(-6px * var(--iro-travel));
+}

@@ -1,0 +1,79 @@
+/* veil in clean: frosted glass over the picture, white in light and near-black in dark, with an eye and plain words on it
+   instead of a dark tag. Opening it wipes the frost away and the picture comes into focus. */
+
+/* ── Layout ────────────────────────────── */
+/* The frost is a layer of its own under the words, so it can fade after the cover is gone. It's thick enough for text
+   over any picture. */
+[data-iro-style="clean"] .iro-veil::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: color-mix(in oklab, var(--iro-surface-2) 64%, transparent);
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-veil-cover {
+  gap: 2px;
+  color: var(--iro-fg);
+  background: transparent;
+}
+
+[data-iro-style="clean"] .iro-veil-tag {
+  gap: var(--iro-control-gap);
+  padding: 0;
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  text-transform: none;
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-veil-tag .iro-glyph {
+  width: 14px;
+  height: 14px;
+}
+
+[data-iro-style="clean"] .iro-veil-hint {
+  opacity: 1;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-veil[data-veiled]::after {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-veil[data-veiled] .iro-veil-content {
+  filter: blur(24px) saturate(0.7);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The color comes back first, sharpness follows, the size settles last. Hiding again is quick: it's there to protect. */
+[data-iro-style="clean"] .iro-veil::after {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-veil-content {
+  transition:
+    filter var(--iro-dur-slow) var(--iro-ease),
+    scale calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-veil[data-veiled]::after,
+[data-iro-style="clean"] .iro-veil[data-veiled] .iro-veil-content {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-veil-cover {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease) backwards;
+}
+
+/* Pressed, the words give a little. */
+[data-iro-style="clean"] .iro-veil-tag,
+[data-iro-style="clean"] .iro-veil-hint {
+  transition: transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-veil-cover:active :is(.iro-veil-tag, .iro-veil-hint) {
+  transform: scale(var(--iro-press));
+  transition-duration: var(--iro-dur-fast);
+}

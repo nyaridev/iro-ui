@@ -1,0 +1,73 @@
+/* pagination in clean: small round numbers in gray, the page showing on a soft gray disc that slides along to the next
+   one. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-pagination,
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page {
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-pagination-pages {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page {
+  padding-inline: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-pagination .iro-icon-button {
+  border-radius: 999px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-pagination :is(.iro-pagination-page, .iro-icon-button):hover:not(:disabled) {
+  color: var(--iro-fg);
+  background-color: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page[aria-current="page"],
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page[aria-current="page"]:hover {
+  color: var(--iro-fg);
+  background: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-pagination .iro-pagination-page:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* One disc tied to the picked number, so it can travel; without anchors each number keeps its own. */
+@supports (anchor-name: --page) and (anchor-scope: --page) {
+  [data-iro-style="clean"] .iro-pagination-pages {
+    anchor-scope: --clean-page;
+  }
+
+  [data-iro-style="clean"] .iro-pagination .iro-pagination-page[aria-current="page"],
+  [data-iro-style="clean"] .iro-pagination .iro-pagination-page[aria-current="page"]:hover {
+    background: none;
+    anchor-name: --clean-page;
+  }
+
+  [data-iro-style="clean"] .iro-pagination-pages:has([aria-current="page"])::before {
+    position: absolute;
+    top: anchor(--clean-page top);
+    left: anchor(--clean-page left);
+    z-index: -1;
+    width: anchor-size(--clean-page width);
+    height: anchor-size(--clean-page height);
+    content: "";
+    background: var(--clean-picked);
+    border-radius: 999px;
+    transition:
+      left calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop),
+      width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+  }
+}

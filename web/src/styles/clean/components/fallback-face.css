@@ -1,0 +1,34 @@
+/* fallback-face in clean: a soft gray slot with the icon resting in a clearing of dots. Only the fine icon has the kind's
+   color, so a wall of cards without pictures stays quiet and still reads by kind. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-fallback-face {
+  /* Where the clearing sits; a card with text along its bottom moves it up. */
+  --face-middle: 50%;
+  position: relative;
+  background: var(--iro-sunken);
+}
+
+/* The mask opens around the icon and is gone before the edges. */
+[data-iro-style="clean"] .iro-fallback-face::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--clean-dots) center;
+  background-size: var(--clean-dots-size);
+  mask-image: radial-gradient(
+    closest-side at 50% var(--face-middle),
+    transparent 32%,
+    var(--iro-image-scrim) 60%,
+    transparent
+  );
+}
+
+[data-iro-style="clean"] .iro-fallback-face-tile {
+  position: absolute;
+  top: var(--face-middle);
+  left: 50%;
+  background: none;
+  border: 0;
+  transform: translate(-50%, -50%);
+}

@@ -1,0 +1,65 @@
+/* notice in clean: a soft gray card whatever the tone, with only the icon in its color. What's broken is tinted, barely,
+   so it's found first on a page. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-notice {
+  font-size: var(--iro-text-sm);
+  background: var(--iro-sunken);
+  border-color: transparent;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-notice-actions {
+  margin-top: calc(var(--iro-space-2) - 2px);
+}
+
+/* A button without a face lines its words up with the text above, not its padding. */
+[data-iro-style="clean"] .iro-notice-actions > .iro-button[data-variant="ghost"]:first-child {
+  margin-left: calc(var(--iro-control-pad-sm) * -1);
+}
+
+/* ── Variants ──────────────────────────── */
+/* Amber: the ink alone, dark enough for text, reads as brown on an icon. */
+[data-iro-style="clean"] .iro-notice[data-tone="warning"] {
+  --notice-ink: var(--clean-amber);
+}
+
+[data-iro-style="clean"] .iro-notice[data-tone="danger"] {
+  background: color-mix(in oklab, var(--iro-danger) 6%, var(--iro-surface-2));
+}
+
+/* Fills alone are too faint in high contrast. */
+[data-iro-style="clean"][data-iro-contrast="more"] .iro-notice {
+  border-color: var(--iro-line);
+}
+
+/* The page's white, or a step lighter than the card on dark, never a hole in it. */
+[data-iro-style="clean"] .iro-notice {
+  --iro-field: var(--iro-surface-3);
+}
+
+/* ── Motion ────────────────────────────── */
+/* It comes into focus where it stands; a new tone crossfades. */
+[data-iro-style="clean"] .iro-notice {
+  animation:
+    clean-notice-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-notice-rise var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-notice-icon {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes clean-notice-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-notice-rise {
+  from {
+    translate: 0 calc(6px * var(--iro-travel));
+  }
+}

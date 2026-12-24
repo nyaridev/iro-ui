@@ -1,0 +1,81 @@
+/* suggestions in clean: hairline pills of gray text, a step quieter than what you'd type yourself. They come into focus one
+   after the other, and the one under the pointer turns to full ink. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-suggestion {
+  gap: calc(var(--iro-space-1) + 2px);
+  color: var(--iro-fg-3);
+  background: transparent;
+}
+
+[data-iro-style="clean"] .iro-suggestion > svg {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+/* The fill does the talking: the edge melts into it. */
+[data-iro-style="clean"] .iro-suggestion:hover {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+  border-color: var(--iro-field-hover);
+}
+
+[data-iro-style="clean"] .iro-suggestion:hover > svg {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-suggestion:active {
+  transform: scale(var(--iro-press));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-suggestion {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-suggestion > svg {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-suggestion:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-suggestions > li {
+  --suggestion-index: 0;
+  animation: clean-suggestion-arrive var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+  animation-delay: calc(var(--suggestion-index) * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-suggestions > li:nth-child(2) {
+  --suggestion-index: 1;
+}
+
+[data-iro-style="clean"] .iro-suggestions > li:nth-child(3) {
+  --suggestion-index: 2;
+}
+
+[data-iro-style="clean"] .iro-suggestions > li:nth-child(4) {
+  --suggestion-index: 3;
+}
+
+[data-iro-style="clean"] .iro-suggestions > li:nth-child(n + 5) {
+  --suggestion-index: 4;
+}
+
+@keyframes clean-suggestion-arrive {
+  from {
+    filter: blur(calc(5px * var(--iro-travel)));
+    opacity: 0;
+    transform: translateY(calc(8px * var(--iro-travel)));
+  }
+
+  60% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}

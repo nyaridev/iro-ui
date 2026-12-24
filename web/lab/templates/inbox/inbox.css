@@ -1,0 +1,264 @@
+/* Template: Inbox. The mails beside the open one, each scrolling on its own, with the reply under it. A narrow column
+   shows one of the two at a time. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-inbox {
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+/* The Lab's column grows with its content, so the screen caps itself under the Lab's header. */
+.tpl-inbox-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 22rem minmax(0, 1fr);
+  height: max(30rem, var(--lab-room, 100dvh));
+}
+
+.tpl-inbox-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-3);
+  min-width: 0;
+  padding: var(--iro-space-4) var(--iro-space-3) 0;
+  border-right: 1px solid var(--iro-line);
+}
+
+.tpl-inbox-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding-inline: var(--iro-space-2);
+}
+
+.tpl-inbox-brand h1 {
+  margin: 0 auto 0 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-inbox-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 var(--iro-space-4);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tpl-inbox-when {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-size: var(--iro-text-xs);
+  white-space: nowrap;
+}
+
+.tpl-inbox-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tpl-inbox-top {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-inbox-top h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-inbox-back {
+  display: none;
+}
+
+.tpl-inbox-mails {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  align-content: start;
+  min-height: 0;
+  padding: var(--iro-space-5);
+  overflow-y: auto;
+}
+
+.tpl-inbox-mails > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 44rem;
+}
+
+/* The order it's about, over the mails. */
+.tpl-inbox-order img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.tpl-inbox-order ul {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-inbox-order li {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-inbox-order small {
+  margin-left: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-inbox-order p {
+  margin: var(--iro-space-3) 0 0;
+  color: var(--iro-fg-2);
+}
+
+.tpl-inbox-mail {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--iro-space-1) var(--iro-space-3);
+}
+
+.tpl-inbox-mail > .iro-avatar {
+  grid-row: span 2;
+}
+
+.tpl-inbox-mail header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--iro-space-3);
+  align-items: baseline;
+  font-weight: 500;
+}
+
+.tpl-inbox-mail time {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+.tpl-inbox-mail p {
+  margin: 0;
+  color: var(--iro-fg-2);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.tpl-inbox-mail p + p {
+  margin-top: var(--iro-space-3);
+}
+
+.tpl-inbox-photo {
+  display: block;
+  width: min(100%, 17rem);
+  margin: var(--iro-space-3) 0 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-inbox-photo img {
+  display: block;
+  width: 100%;
+}
+
+.tpl-inbox-reply {
+  display: grid;
+  gap: var(--iro-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  /* As wide as a mail, its own padding aside. */
+  max-width: calc(44rem + var(--iro-space-5) * 2);
+  padding: 0 var(--iro-space-5) var(--iro-space-4);
+}
+
+.tpl-inbox-reply > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+/* The first button, not the first child: an open menu puts its focus guards around its trigger. */
+.tpl-inbox-reply > div > .iro-button:first-of-type {
+  margin-right: auto;
+}
+
+.tpl-inbox-none {
+  align-self: center;
+  margin: auto;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-inbox-side [data-unread] .iro-list-item-title {
+  font-weight: 600;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .tpl-inbox-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-inbox-side {
+    border-right: 0;
+  }
+
+  .tpl-inbox-body[data-reading] .tpl-inbox-side,
+  .tpl-inbox-body:not([data-reading]) .tpl-inbox-thread {
+    display: none;
+  }
+
+  .tpl-inbox-back {
+    display: inline-grid;
+  }
+
+  .tpl-inbox-top,
+  .tpl-inbox-mails {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-inbox-reply {
+    padding-inline: var(--iro-space-4);
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-inbox-order {
+    --iro-collapsible-text-flow: column;
+    --iro-collapsible-text-gap: 0;
+    --iro-collapsible-text-align: start;
+  }
+
+  /* One line until something is written. */
+  .tpl-inbox-reply {
+    --iro-text-area-min: 0;
+  }
+
+  .tpl-inbox-wide {
+    display: none;
+  }
+}

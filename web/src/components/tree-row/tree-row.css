@@ -1,0 +1,170 @@
+/* TreeRow: a compact row indented by depth; selected rows get the accent's soft fill and an accent icon. */
+
+/* ── Layout ────────────────────────────── */
+.iro-tree-row {
+  --tree-indent: 14px;
+  --tree-row-h: var(--iro-tree-row-height);
+  display: flex;
+  align-items: center;
+  height: var(--tree-row-h);
+  padding-right: var(--iro-space-1);
+  padding-left: calc(var(--iro-space-1) + var(--tree-depth) * var(--tree-indent));
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-tree-row-main {
+  display: flex;
+  flex: 1;
+  gap: var(--iro-tree-gap);
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-tree-row-chevron,
+.iro-tree-row-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.iro-tree-row-chevron {
+  width: var(--iro-tree-chevron-slot);
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+}
+
+.iro-tree-row-icon {
+  width: var(--iro-tree-icon-slot);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-tree-icon-size);
+}
+
+:is(.iro-tree-row-chevron, .iro-tree-row-icon) > svg {
+  width: 1em;
+  height: 1em;
+}
+
+.iro-tree-row-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iro-tree-row-dirty {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--iro-accent-ink);
+  border-radius: 50%;
+}
+
+.iro-tree-row-meta {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--iro-space-2);
+  color: var(--iro-fg-4);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+}
+
+.iro-tree-row-actions {
+  display: flex;
+  flex: none;
+  opacity: 0;
+}
+
+/* Action buttons keep the row's end gap above and below them too, so their hover box doesn't touch its edges. */
+.iro-tree-row-actions .iro-icon-button {
+  width: calc(var(--tree-row-h) - 2 * var(--iro-space-1));
+  height: calc(var(--tree-row-h) - 2 * var(--iro-space-1));
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-tree-row[data-size="lg"] {
+  --tree-indent: 16px;
+  --tree-row-h: calc(var(--iro-control-md) + 4px);
+  padding-left: calc(var(--iro-space-2) + var(--tree-depth) * var(--tree-indent));
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-main {
+  gap: var(--iro-space-2);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-icon {
+  font-size: var(--iro-tree-icon-size-lg);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-chevron {
+  width: var(--iro-tree-chevron-slot-lg);
+  font-size: var(--iro-tree-chevron-size-lg);
+}
+
+.iro-tree-row[data-size="lg"] .iro-tree-row-meta {
+  font-size: var(--iro-tree-meta-size-lg);
+}
+
+/* ── States ────────────────────────────── */
+.iro-tree-row:hover {
+  color: var(--iro-fg);
+  background: var(--iro-field);
+}
+
+.iro-tree-row[data-selected] {
+  color: var(--iro-fg);
+  background: var(--iro-accent-soft);
+}
+
+.iro-tree-row[data-selected] .iro-tree-row-icon {
+  color: var(--iro-accent-ink);
+}
+
+.iro-tree-row[data-selected] .iro-tree-row-meta {
+  color: var(--iro-tree-selected-meta-ink);
+}
+
+.iro-tree-row-chevron[data-open] {
+  rotate: 90deg;
+}
+
+.iro-tree-row:is(:hover, :focus-within) .iro-tree-row-actions {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .iro-tree-row-actions {
+    opacity: 1;
+  }
+}
+
+.iro-tree-row-main:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-tree-row {
+  transition:
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    color var(--iro-dur-fast) var(--iro-ease);
+}
+
+.iro-tree-row-chevron {
+  transition: rotate calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.iro-tree-row-actions {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}

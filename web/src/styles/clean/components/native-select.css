@@ -1,0 +1,104 @@
+/* native-select in clean: Select's box (select.css) around the browser's own list, its text starting where every other
+   field's does. Where a page may draw the list, it's clean's popup (popup.css): nested corners, plain headings, in focus
+   as it opens. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-native-select-input {
+  padding-left: calc(var(--iro-space-1) * 2.5);
+}
+
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    [data-iro-style="clean"] .iro-native-select-input::picker(select) {
+      border-color: var(--iro-line);
+    }
+
+    [data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"])
+      .iro-native-select-input::picker(select) {
+      border-color: var(--iro-line-strong);
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input option {
+      border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input optgroup {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input optgroup + optgroup {
+      margin-top: var(--iro-space-1);
+      padding-top: 0;
+    }
+  }
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-native-select[data-size="sm"] .iro-native-select-input {
+  padding-left: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-native-select[data-size="lg"] .iro-native-select-input {
+  padding-left: var(--iro-space-3);
+}
+
+/* ── States ────────────────────────────── */
+/* Wrong by itself or by its Field; the ring turns red with the edge. */
+[data-iro-style="clean"] .iro-native-select:has(> [data-invalid]) {
+  border-color: var(--iro-field-invalid-edge);
+}
+
+[data-iro-style="clean"] .iro-native-select:is([data-invalid], :has(> [data-invalid])):focus-within {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-field-invalid-ring);
+}
+
+[data-iro-style="clean"] .iro-native-select:has(> :disabled) {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-native-select:has(> :disabled) > .iro-select-icon {
+  color: var(--iro-on-disabled);
+}
+
+/* The browser fades a turned-off select's text below what reads. */
+[data-iro-style="clean"] .iro-native-select-input:disabled {
+  color: var(--iro-input-disabled-ink);
+  opacity: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    [data-iro-style="clean"] .iro-native-select-input::picker(select) {
+      filter: blur(calc(3px * var(--iro-travel)));
+      transition:
+        opacity var(--iro-dur-fast) var(--iro-ease),
+        filter var(--iro-dur) var(--iro-ease),
+        transform var(--iro-popup-dur) var(--iro-ease-pop),
+        display var(--iro-dur-fast) allow-discrete,
+        overlay var(--iro-dur-fast) allow-discrete;
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input:open::picker(select) {
+      filter: none;
+    }
+
+    @starting-style {
+      [data-iro-style="clean"] .iro-native-select-input:open::picker(select) {
+        filter: blur(calc(6px * var(--iro-travel)));
+      }
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input option {
+      transition:
+        color var(--iro-dur) var(--iro-ease),
+        background-color var(--iro-dur-slow) var(--iro-ease);
+    }
+
+    [data-iro-style="clean"] .iro-native-select-input option:is(:hover, :focus-visible) {
+      transition-duration: 0s;
+    }
+  }
+}

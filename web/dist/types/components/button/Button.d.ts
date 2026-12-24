@@ -1,0 +1,26 @@
+import type { ComponentProps, ReactNode } from "react";
+export interface ButtonProps extends ComponentProps<"button"> {
+    /** `primary` for the main action, `secondary` (default) for the rest, `danger` for destructive ones; `action` for
+     *  the one button that starts a screen's job (Generate, Render), in the style's action color. */
+    variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "action";
+    /** Fills it with a color of its own (a CSS color) in place of the variant's; `ink` is the text on it. */
+    fill?: string;
+    /** The text on `fill`: pick one that reads on it (4.5:1). `on-accent` when left out. */
+    ink?: string;
+    size?: "sm" | "md" | "lg";
+    /** An icon before the text. */
+    icon?: ReactNode;
+    /** An icon after the text (a chevron, an external-link mark). */
+    iconEnd?: ReactNode;
+    /** Working: a spinner in place of the icon, and no clicks until it's done. */
+    loading?: boolean;
+    /** Makes it a toggle (`aria-pressed`): a tinted fill while on. */
+    pressed?: boolean;
+    /** The pressed tint: the accent (default), or the action color for toggles that belong to the main action. */
+    tone?: "accent" | "action";
+    /** What it shows is wrong (a picked file that's gone): a red outline on a red tint, kept while disabled. Pair it
+     * with an icon or a word. */
+    invalid?: boolean;
+}
+/** A button with text, and optionally icons. */
+export declare function Button({ variant, fill, ink, size, icon, iconEnd, loading, pressed, tone, invalid, disabled, type, className, style, children, ...rest }: ButtonProps): import("react").JSX.Element;

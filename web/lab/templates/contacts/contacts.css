@@ -1,0 +1,509 @@
+/* Template: Contacts. The list (search, names, parts) beside the picked one's page, each scrolling on its own; a narrow
+   column shows one of the two. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-contacts {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  /* As tall as the screen, so the list and the page scroll in it; the Lab's column would let it grow. */
+  max-height: max(30rem, var(--lab-room, 100dvh));
+  background: var(--iro-surface);
+}
+
+.tpl-contacts-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  /* In a narrow column the half that's out of sight waits a little to the side. */
+  overflow-x: clip;
+}
+
+.tpl-contacts-bill,
+.tpl-contacts-page {
+  overflow-y: auto;
+}
+
+/* --line is where the list's text starts (a group's padding and its heading's): the top and the hint start there too. */
+.tpl-contacts-bill {
+  --line: calc(var(--iro-space-3) + var(--iro-space-2));
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-contacts-top {
+  display: grid;
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-4) var(--line) 0;
+}
+
+.tpl-contacts-top h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-contacts-group {
+  padding: var(--iro-space-4) var(--iro-space-3) 0;
+}
+
+.tpl-contacts-group h2 {
+  margin: 0 0 var(--iro-space-1);
+  padding-inline: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+}
+
+.tpl-contacts-group ul {
+  display: grid;
+  gap: var(--iro-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The gap leaves the small checkbox a 24 px circle clear of its row's button. */
+.tpl-contacts-group li {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  padding-inline-start: var(--iro-space-2);
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-contacts-group button {
+  display: flex;
+  flex: 1;
+  gap: var(--iro-space-2);
+  align-items: baseline;
+  min-width: 0;
+  padding: var(--iro-space-1) var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font: inherit;
+  line-height: 26px;
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+}
+
+/* A venue has no checkbox, so its line starts under the heading. */
+.tpl-contacts-group button:first-child {
+  padding-inline-start: 0;
+}
+
+.tpl-contacts-group button span {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-size: var(--iro-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-contacts-group button strong {
+  flex: none;
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-contacts-picked {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-top: auto;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-contacts-picked span {
+  flex: 1;
+}
+
+.tpl-contacts-hint {
+  margin: 0;
+  padding: var(--iro-space-4) var(--line) var(--iro-space-5);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-contacts-page {
+  min-width: 0;
+  padding: var(--iro-space-5);
+}
+
+.tpl-contacts-page > header {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-contacts-page > header div {
+  flex: 1;
+  min-width: 0;
+  color: var(--iro-fg-3);
+}
+
+.tpl-contacts-page h2 {
+  margin: 0;
+  color: var(--iro-fg);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-contacts-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-6);
+  margin-top: var(--iro-space-6);
+}
+
+.tpl-contacts-parts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-6);
+  align-content: start;
+}
+
+.tpl-contacts-page h3 {
+  margin: 0 0 var(--iro-space-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+}
+
+.tpl-contacts-page p {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--iro-fg-2);
+}
+
+.tpl-contacts-weeks {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2px;
+}
+
+.tpl-contacts-weeks th {
+  padding: 0 var(--iro-space-1) var(--iro-space-1);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  text-align: start;
+}
+
+.tpl-contacts-weeks td {
+  position: relative;
+  height: 44px;
+  padding: var(--iro-space-1);
+  overflow: hidden;
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.tpl-contacts-weeks small {
+  display: block;
+  font-size: var(--iro-text-2xs);
+}
+
+.tpl-contacts-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.tpl-contacts-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1) var(--iro-space-4);
+  margin: var(--iro-space-2) 0;
+  padding: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  list-style: none;
+}
+
+.tpl-contacts-legend li {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-contacts-legend i {
+  width: 12px;
+  height: 12px;
+}
+
+.tpl-contacts-calls {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-contacts-calls li {
+  display: grid;
+}
+
+.tpl-contacts-calls strong {
+  font-weight: 500;
+}
+
+.tpl-contacts-calls span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-contacts-scenes {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+}
+
+.tpl-contacts-scenes div {
+  display: flex;
+  gap: var(--iro-space-4);
+  justify-content: space-between;
+}
+
+.tpl-contacts-scenes dd {
+  margin: 0;
+  color: var(--iro-fg-3);
+  text-align: end;
+}
+
+/* The windows */
+.tpl-contacts-delete {
+  margin-inline-end: auto;
+}
+
+.tpl-contacts-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--iro-space-4);
+  align-items: start;
+}
+
+.tpl-contacts-form > [data-wide],
+.tpl-contacts-form > .iro-segmented {
+  grid-column: 1 / -1;
+}
+
+.tpl-contacts-sheet {
+  display: grid;
+  gap: var(--iro-space-4);
+}
+
+.tpl-contacts-call {
+  padding: var(--iro-space-4);
+  background: var(--iro-surface-2);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+.tpl-contacts-call header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--iro-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--iro-fg-3);
+}
+
+.tpl-contacts-call h2 {
+  margin: 0;
+  color: var(--iro-fg);
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+}
+
+.tpl-contacts-call p {
+  margin: var(--iro-space-2) 0 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-contacts-call p strong {
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-contacts-call ul {
+  margin: var(--iro-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-contacts-call li {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  padding-block: var(--iro-space-2);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-contacts-call li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-contacts-call li strong {
+  font-weight: 500;
+}
+
+.tpl-contacts-call li span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-contacts-call li .iro-time-field {
+  flex: none;
+  width: 6.5rem;
+}
+
+.tpl-contacts-sheet footer {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+/* ── Variants ──────────────────────────── */
+.tpl-contacts [data-state] {
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-contacts [data-state="free"] {
+  color: var(--iro-fg-3);
+  box-shadow: inset 0 0 0 1px var(--iro-line);
+}
+
+.tpl-contacts [data-state="called"] {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-yellow) 28%, var(--iro-surface));
+}
+
+.tpl-contacts [data-state="show"] {
+  color: var(--iro-bg);
+  background: var(--iro-fg);
+}
+
+.tpl-contacts [data-state="away"] {
+  color: var(--iro-fg-2);
+  background: repeating-linear-gradient(-45deg, var(--iro-line-strong) 0 1px, transparent 1px 5px);
+  box-shadow: inset 0 0 0 1px var(--iro-line-strong);
+}
+
+@container (width >= 48rem) {
+  .tpl-contacts-body {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+
+  .tpl-contacts-bill {
+    border-inline-end: 1px solid var(--iro-line);
+  }
+
+  .tpl-contacts-back {
+    display: none;
+  }
+}
+
+@container (width >= 68rem) {
+  .tpl-contacts-page {
+    padding: var(--iro-space-6);
+  }
+
+  .tpl-contacts-parts {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+/* One over the other: hidden, not gone, so the list is where it was on the way back. */
+@container (width < 48rem) {
+  .tpl-contacts-bill,
+  .tpl-contacts-page {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--iro-dur) var(--iro-ease),
+      translate calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+      visibility var(--iro-dur);
+  }
+
+  .tpl-contacts:not([data-reading]) .tpl-contacts-page,
+  .tpl-contacts[data-reading] .tpl-contacts-bill {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tpl-contacts:not([data-reading]) .tpl-contacts-page {
+    translate: calc(var(--iro-space-6) * var(--iro-travel)) 0;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-contacts-page {
+    padding: var(--iro-space-4);
+  }
+
+  /* The buttons take a line, so the name has one to itself. */
+  .tpl-contacts-page > header {
+    flex-wrap: wrap;
+  }
+
+  .tpl-contacts-page > header .iro-button {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  .tpl-contacts-page > header .iro-avatar {
+    display: none;
+  }
+
+  .tpl-contacts-page > header div {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .tpl-contacts-bill {
+    --line: calc(var(--iro-space-2) * 2);
+  }
+
+  .tpl-contacts-group {
+    padding-inline: var(--iro-space-2);
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-contacts-group li:hover {
+  background: var(--iro-field);
+}
+
+.tpl-contacts-group li[data-open] {
+  background: var(--iro-accent-soft);
+}
+
+.tpl-contacts-group li[data-open] strong {
+  color: var(--iro-accent-ink);
+  font-weight: 600;
+}
+
+.tpl-contacts-weeks td[data-past] {
+  color: var(--iro-fg-3);
+  background: transparent;
+}
+
+.tpl-contacts-weeks td[data-today] {
+  outline: 2px solid var(--iro-accent-ink);
+  outline-offset: -2px;
+}

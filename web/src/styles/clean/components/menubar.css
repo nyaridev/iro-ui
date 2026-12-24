@@ -1,0 +1,42 @@
+/* menubar in clean: plain gray words; the open menu's has the soft gray. The first menu comes into focus as any popup
+   does, and going along the bar swaps menus at once, as a desktop's own menu bar. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-menubar-trigger {
+  padding-inline: calc(var(--iro-space-2) + 2px);
+  color: var(--iro-fg-3);
+  font-weight: 450;
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-menubar-trigger:hover:not([data-disabled]) {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-menubar-trigger[data-popup-open]:not([data-disabled]) {
+  color: var(--iro-fg);
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-menubar-trigger[data-disabled] {
+  background: none;
+  opacity: 0.6;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-menubar-trigger {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-menubar-trigger:is(:hover, [data-popup-open]) {
+  transition-duration: 0s;
+}
+
+/* Base UI marks a menu that takes over from its neighbor. */
+[data-iro-style="clean"] .iro-popup-list:not(.iro-menu)[data-instant="group"] {
+  transition-duration: 0s;
+}

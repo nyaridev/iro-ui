@@ -1,0 +1,59 @@
+/* InheritField: a Field whose label line ends in a small Base / Custom link, tinted in the accent while the value is
+   its own; while it follows the base, the base value sits in a dashed box the height of a control. */
+
+/* ── Layout ────────────────────────────── */
+.iro-inherit-field-link {
+  display: inline-flex;
+  flex: none;
+  gap: var(--iro-space-1);
+  align-items: center;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 calc(var(--iro-space-1) * 1.5);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-2xs);
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+.iro-inherit-field-link > .iro-glyph {
+  width: 12px;
+  height: 12px;
+}
+
+.iro-inherit-field-value {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--iro-control-md);
+  padding: 0 var(--iro-field-pad);
+  overflow: hidden;
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-sm);
+  white-space: nowrap;
+  border: 1px dashed var(--iro-line);
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+.iro-inherit-field-link:hover {
+  color: var(--iro-fg-2);
+  background: var(--iro-field);
+}
+
+.iro-inherit-field-link[data-overridden] {
+  color: var(--iro-accent-ink);
+  background: color-mix(in oklab, var(--iro-accent) 15%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-inherit-field-link {
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease);
+}

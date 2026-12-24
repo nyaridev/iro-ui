@@ -1,0 +1,90 @@
+/* accordion in clean: questions parted by hairlines, none under the last. The chevron answers for the whole row with a soft
+   gray disc, and turns while the body unfolds and comes into focus under its title. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-accordion-item:last-child {
+  border-bottom: 0;
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger {
+  min-height: 48px;
+  font-weight: 500;
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger > .iro-glyph {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: calc(var(--iro-space-1) + 1px);
+  color: var(--iro-fg-4);
+  border-radius: 50%;
+}
+
+/* The text ends before the chevron's column, so a long answer keeps an even edge. */
+[data-iro-style="clean"] .iro-accordion-body {
+  padding: 0 calc(var(--iro-space-5) + var(--iro-space-1)) calc(var(--iro-space-4) + var(--iro-space-1))
+    var(--iro-space-1);
+  color: var(--iro-fg-3);
+}
+
+/* Without it, a line may end with one word alone. */
+@supports (text-wrap: pretty) {
+  [data-iro-style="clean"] .iro-accordion-body {
+    text-wrap: pretty;
+  }
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-accordion-trigger:hover {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger:not([data-disabled]):hover > .iro-glyph {
+  color: var(--iro-fg);
+  background: var(--clean-picked);
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger[data-disabled] {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger[data-disabled] > .iro-glyph {
+  opacity: 0.5;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-accordion-trigger > .iro-glyph {
+  transition:
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-accordion-trigger:hover > .iro-glyph {
+  transition-duration: calc(var(--iro-dur-slow) * var(--iro-move)), 0s, 0s;
+}
+
+[data-iro-style="clean"] .iro-accordion-body {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-accordion-panel[data-starting-style] > .iro-accordion-body {
+  opacity: 0;
+  filter: blur(calc(6px * var(--iro-travel)));
+  translate: 0 calc(-8px * var(--iro-travel));
+}
+
+[data-iro-style="clean"] .iro-accordion-panel[data-ending-style] {
+  transition-duration: calc(var(--iro-dur) * var(--iro-move));
+}
+
+[data-iro-style="clean"] .iro-accordion-panel[data-ending-style] > .iro-accordion-body {
+  opacity: 0;
+  filter: blur(calc(3px * var(--iro-travel)));
+  translate: 0 calc(-4px * var(--iro-travel));
+  transition-duration: var(--iro-dur-fast);
+}

@@ -1,0 +1,45 @@
+/* image-framer in clean: the canvas without a frame, and a grid of fine white lines that fades in as it's worked on. A
+   new fit or zoom glides the picture to its place. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-framer {
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-image-framer-grid {
+  opacity: 0.35;
+}
+
+/* White with a hair of shade, so it reads on a bright sky and a dark hill alike. */
+[data-iro-style="clean"] .iro-image-framer-grid > span {
+  background: color-mix(in oklab, var(--iro-on-image) 85%, transparent);
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 22%, transparent);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-framer:is(:hover, :focus-visible) .iro-image-framer-grid {
+  opacity: 0.7;
+}
+
+[data-iro-style="clean"] .iro-image-framer[data-movable]:active .iro-image-framer-grid {
+  opacity: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-image-framer-grid {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-image-framer:is(:hover, :active, :focus-visible) .iro-image-framer-grid {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* Keys, a zoom and a new fit glide; a drag follows the pointer exactly. */
+[data-iro-style="clean"] .iro-image-framer:not(:active) .iro-image-framer-picture {
+  transition:
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    top calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    height calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}

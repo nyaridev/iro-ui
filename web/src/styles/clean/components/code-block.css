@@ -1,0 +1,176 @@
+/* code-block in clean: one barely gray sheet without an edge, named by a line of small gray text. Its copy button waits
+   until the pointer is over the sheet, and the language steps aside for it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-code-block {
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-code-block-head {
+  position: relative;
+  min-height: 0;
+  padding: var(--iro-space-1) var(--iro-space-1) 0 var(--iro-space-3);
+  background: none;
+  border-bottom: 0;
+}
+
+/* No rule parts the name from the code, so what scrolls under it fades out. */
+[data-iro-style="clean"] .iro-code-block-head::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 1;
+  height: var(--iro-space-2);
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(var(--iro-sunken), transparent);
+}
+
+[data-iro-style="clean"] .iro-code-block-title {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-ui);
+}
+
+[data-iro-style="clean"] .iro-code-block-language {
+  flex: 1;
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-code-block-title + .iro-code-block-language {
+  flex: none;
+}
+
+/* The button's corner is the sheet's, less the padding between them. */
+[data-iro-style="clean"] .iro-code-block .iro-copy-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-code-block-pre {
+  color: var(--iro-fg-2);
+  border-radius: inherit;
+}
+
+[data-iro-style="clean"] .iro-code-block-head + .iro-code-block-pre {
+  padding-top: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-code-block-pre > code {
+  padding: 0 var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-code-block-line {
+  padding: 0 var(--iro-space-3) 0 var(--iro-space-2);
+}
+
+/* With a height, the last line fades to say there's more; pointed at, the scroll bar says it instead. */
+[data-iro-style="clean"] .iro-code-block:has(> .iro-code-block-pre[style*="max-height"])::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--iro-space-4);
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(transparent, var(--iro-sunken));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-code-block .iro-copy-button:hover:not(:disabled) {
+  background-color: var(--clean-picked);
+}
+
+/* Bare, the button lies over the code's first line. */
+[data-iro-style="clean"] .iro-code-block .iro-code-block-copy {
+  background-color: var(--iro-sunken);
+}
+
+[data-iro-style="clean"] .iro-code-block .iro-code-block-copy:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--iro-fg) 6%, var(--iro-sunken));
+}
+
+/* Marked lines are a picked row's soft gray; neighbours join into one shape. */
+[data-iro-style="clean"] .iro-code-block-line[data-marked] {
+  background: var(--clean-picked);
+  border-radius: var(--iro-radius-sm);
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-code-block-line[data-marked]:has(+ [data-marked]) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+[data-iro-style="clean"] .iro-code-block-line[data-marked] + .iro-code-block-line[data-marked] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+[data-iro-style="clean"] .iro-code-block[data-numbers] .iro-code-block-line[data-marked]::before {
+  color: var(--iro-fg);
+}
+
+/* Above the fades, which would cover part of the ring. */
+[data-iro-style="clean"] .iro-code-block-pre:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-code-block-line {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-code-block::after {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-code-block:is(:hover, :has(:focus-visible))::after {
+  opacity: 0;
+  transition-duration: var(--iro-dur-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-iro-style="clean"] .iro-code-block .iro-copy-button {
+    transition:
+      opacity var(--iro-dur-slow) var(--iro-ease),
+      color var(--iro-dur) var(--iro-ease),
+      background-color var(--iro-dur) var(--iro-ease),
+      transform var(--iro-dur) var(--iro-ease-pop);
+  }
+
+  [data-iro-style="clean"] .iro-code-block-title + .iro-code-block-language {
+    transition: translate calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+  }
+
+  [data-iro-style="clean"] .iro-code-block:is(:hover, :has(:focus-visible)) .iro-copy-button {
+    transition-duration: var(--iro-dur-fast);
+  }
+
+  /* The language is out of the way before the button is clear. */
+  [data-iro-style="clean"] .iro-code-block:is(:hover, :has(:focus-visible)) .iro-code-block-language {
+    transition-duration: calc(var(--iro-dur) * var(--iro-move));
+  }
+
+  [data-iro-style="clean"]
+    .iro-code-block:is(:hover, :has(:focus-visible))
+    .iro-code-block-title
+    + .iro-code-block-language
+    + .iro-copy-button {
+    transition-duration: var(--iro-dur-slow), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur);
+    transition-timing-function: linear, var(--iro-ease), var(--iro-ease), var(--iro-ease-pop);
+  }
+
+  /* Out of sight but still reached by Tab, and kept while it shows its check. */
+  [data-iro-style="clean"] .iro-code-block:not(:hover, :has(:focus-visible), :has([data-copied])) .iro-copy-button {
+    opacity: 0;
+  }
+
+  [data-iro-style="clean"]
+    .iro-code-block:not(:hover, :has(:focus-visible), :has([data-copied]))
+    .iro-code-block-title
+    + .iro-code-block-language {
+    translate: var(--iro-control-sm) 0;
+  }
+}

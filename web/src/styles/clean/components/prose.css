@@ -1,0 +1,108 @@
+/* prose in clean: a well-set page. Headings step down gently, code is a soft gray without an edge, and a table is only its
+   hairlines, flush with the text. Each rule takes elements without a class, so a component inside keeps its own look. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-prose :is(h1, h2, h3, h4):not([class]) {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+[data-iro-style="clean"] .iro-prose h1:not([class]) {
+  font-size: var(--iro-text-2xl);
+}
+
+[data-iro-style="clean"] .iro-prose h2:not([class]) {
+  font-size: var(--iro-text-xl);
+}
+
+[data-iro-style="clean"] .iro-prose h3:not([class]) {
+  font-size: var(--iro-text-lg);
+}
+
+[data-iro-style="clean"] .iro-prose h4:not([class]) {
+  font-size: var(--iro-text-base);
+}
+
+/* Small headings are told apart by ink and room, so they need less weight. */
+[data-iro-style="clean"] .iro-prose :is(h3, h4):not([class]),
+[data-iro-style="clean"] .iro-prose[data-size="sm"] :is(h2, h3, h4):not([class]) {
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+[data-iro-style="clean"] .iro-prose :is(strong, b):not([class]) {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-prose a:not([class]) {
+  text-decoration-color: color-mix(in oklab, var(--iro-fg) 36%, transparent);
+  text-decoration-thickness: 1px;
+  border-radius: 2px;
+}
+
+[data-iro-style="clean"] .iro-prose blockquote:not([class]) {
+  border-left: 1px solid var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-prose code:not([class], pre > code) {
+  padding: 0.15em 0.4em;
+  background: var(--clean-picked);
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+[data-iro-style="clean"] .iro-prose pre:not([class]) {
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-prose > table:not([class]) :is(th, td):first-child {
+  padding-left: 0;
+}
+
+[data-iro-style="clean"] .iro-prose > table:not([class]) th {
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  border-bottom-color: var(--iro-line);
+}
+
+[data-iro-style="clean"] .iro-prose > table:not([class]) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-prose[data-size="sm"] h1:not([class]) {
+  font-size: var(--iro-text-xl);
+}
+
+[data-iro-style="clean"] .iro-prose[data-size="sm"] h2:not([class]) {
+  font-size: var(--iro-text-lg);
+}
+
+[data-iro-style="clean"] .iro-prose[data-size="sm"] h3:not([class]) {
+  font-size: var(--iro-text-base);
+}
+
+[data-iro-style="clean"] .iro-prose[data-size="sm"] h4:not([class]) {
+  font-size: var(--iro-text-sm);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-prose a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-prose a:not([class]) {
+  transition: text-decoration-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-prose a:not([class]):hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* While an answer is written, each new block fades in where it stands: words never move under the reader's eye. */
+[data-iro-style="clean"] .iro-message[data-streaming] .iro-prose > * {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease);
+}

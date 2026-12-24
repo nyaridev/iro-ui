@@ -1,0 +1,125 @@
+/* environment-variables in clean: a white card of plain mono rows without rules between them. The row under the pointer
+   turns gray, which ties a name to its value, and brings its buttons; a revealed secret comes into focus. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-env-vars {
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-env-vars-head {
+  border-bottom: 0;
+}
+
+[data-iro-style="clean"] .iro-env-vars-title {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-env-vars-list {
+  padding: var(--iro-space-1);
+}
+
+[data-iro-style="clean"] .iro-env-vars-head + .iro-env-vars-list {
+  padding-top: 0;
+}
+
+[data-iro-style="clean"] .iro-env-var {
+  padding: 0 2px 0 var(--iro-space-2);
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-env-var + .iro-env-var {
+  margin-top: var(--iro-space-1);
+  border-top: 0;
+}
+
+[data-iro-style="clean"] .iro-env-var-name {
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-env-var-value {
+  color: var(--iro-fg-3);
+}
+
+/* ── Variants ──────────────────────────── */
+/* Fields need more air between them than text does. */
+[data-iro-style="clean"] .iro-env-vars[data-editable] .iro-env-var {
+  min-height: calc(var(--iro-control-sm) + var(--iro-space-2));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-env-vars:not([data-editable]) .iro-env-var:hover {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-env-vars:not([data-editable]) .iro-env-var .iro-icon-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1) - 2px);
+}
+
+[data-iro-style="clean"] .iro-env-vars:not([data-editable]) .iro-env-var .iro-icon-button:hover:not(:disabled) {
+  background-color: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-env-var {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-env-var:hover {
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-iro-style="clean"] .iro-env-vars:not([data-editable]) .iro-env-var .iro-icon-button {
+    transition:
+      opacity var(--iro-dur) var(--iro-ease),
+      color var(--iro-dur) var(--iro-ease),
+      background-color var(--iro-dur) var(--iro-ease),
+      transform var(--iro-dur) var(--iro-ease-pop);
+  }
+
+  [data-iro-style="clean"]
+    .iro-env-vars:not([data-editable])
+    .iro-env-var:is(:hover, :has(:focus-visible))
+    .iro-icon-button {
+    transition-duration: var(--iro-dur-fast);
+  }
+
+  /* Out of sight but still reached by Tab, and kept while one shows its check. */
+  [data-iro-style="clean"]
+    .iro-env-vars:not([data-editable])
+    .iro-env-var:not(:hover, :has(:focus-visible), :has([data-copied]))
+    .iro-icon-button {
+    opacity: 0;
+  }
+}
+
+/* Two animations, so that hiding and revealing each start one. */
+[data-iro-style="clean"] .iro-env-var-value > span {
+  animation: clean-env-reveal var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+[data-iro-style="clean"] .iro-env-var-value[data-hidden] > span {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease) backwards;
+}
+
+@keyframes clean-env-reveal {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    opacity: 0;
+  }
+}
+
+/* A variable just added, or what's wrong with one, settles in from above. */
+[data-iro-style="clean"] .iro-env-vars[data-editable] .iro-env-var,
+[data-iro-style="clean"] .iro-env-vars-problem {
+  animation:
+    iro-fade-in var(--iro-dur) var(--iro-ease) backwards,
+    clean-env-settle var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-env-settle {
+  from {
+    filter: blur(calc(4px * var(--iro-travel)));
+    translate: 0 calc(-6px * var(--iro-travel));
+  }
+}

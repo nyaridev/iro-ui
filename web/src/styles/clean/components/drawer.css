@@ -1,0 +1,27 @@
+/* drawer in clean: a quiet edge and title. It glides up slowly and drops away twice as fast. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-drawer {
+  background: var(--iro-dialog-fill);
+  border-color: var(--iro-line);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-drawer {
+  border-color: var(--iro-line-strong);
+}
+
+[data-iro-style="clean"] .iro-drawer-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* A long list runs on to the card's edge instead of stopping above it. */
+[data-iro-style="clean"] .iro-drawer-body:last-child {
+  margin-bottom: calc(var(--iro-space-5) * -1);
+  padding-bottom: var(--iro-space-5);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-drawer[data-ending-style] {
+  transition-duration: var(--iro-dur);
+}

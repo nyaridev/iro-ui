@@ -1,0 +1,28 @@
+# Dependencies and builds
+node_modules/
+.venv/
+venv/
+__pycache__/
+build/
+target/
+/web/test-results/
+/web/playwright-report/
+# Screenshot baselines match only the machine that made them: `pnpm test:visual --update-snapshots` makes them
+/web/tests/visual/screenshots/
+# What the project no longer uses, for Nari to empty
+/_dump/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+/.claude/worktrees/
+
+# OS and editor noise
+Thumbs.db
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json

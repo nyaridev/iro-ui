@@ -1,0 +1,15 @@
+/* A link inside a template's text or facts: the text's own color over a thin line. */
+
+.tpl-link {
+  color: var(--iro-fg);
+  text-decoration: underline var(--iro-line-strong) 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    text-decoration-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-link:hover {
+  color: var(--iro-accent-ink);
+  text-decoration-color: currentColor;
+}

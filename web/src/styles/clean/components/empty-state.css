@@ -1,0 +1,80 @@
+/* empty-state in clean: the home of the dot texture. A white tile with a hairline sits in a wide, faint field of dots that
+   is strongest around it and thins out toward every side. It arrives from top to bottom, the dots last. */
+
+/* ── Layout ────────────────────────────── */
+/* As wide as it may get, however short its words are: that's the room the dots have. */
+[data-iro-style="clean"] .iro-empty {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* From the top edge to full strength at the tile, then fading behind the words, which stay easy to read. */
+[data-iro-style="clean"] .iro-empty:has(> .iro-empty-icon)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--clean-dots) 50% 0;
+  background-size: var(--clean-dots-size);
+  mask-image:
+    radial-gradient(ellipse 50% 100% at 50% 5rem, var(--iro-fg) 10%, transparent),
+    linear-gradient(transparent, var(--iro-fg) 4rem 6rem, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+[data-iro-style="clean"] .iro-empty-icon {
+  color: var(--iro-fg-3);
+  background: var(--iro-surface-2);
+}
+
+[data-iro-style="clean"] .iro-empty-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ── Variants ──────────────────────────── */
+/* Amber: the ink alone, dark enough for text, reads as brown on an icon. */
+[data-iro-style="clean"] .iro-empty[data-tone="warning"] .iro-empty-icon {
+  color: var(--clean-amber);
+  background: var(--iro-surface-2);
+  border-color: var(--iro-line);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-empty > * {
+  animation:
+    clean-empty-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-empty-rise var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+[data-iro-style="clean"] .iro-empty > :nth-child(2) {
+  animation-delay: calc(2 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-empty > :nth-child(3) {
+  animation-delay: calc(4 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-empty > :nth-child(4) {
+  animation-delay: calc(6 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-empty::before {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) calc(4 * var(--iro-stagger)) backwards;
+}
+
+@keyframes clean-empty-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-empty-rise {
+  from {
+    translate: 0 calc(8px * var(--iro-travel));
+  }
+}

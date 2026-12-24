@@ -1,0 +1,131 @@
+/* Segmented: options in a sunken well; the picked one sits on a raised thumb that slides between them, stretching on
+   the way where the style has it. */
+
+/* ── Layout ────────────────────────────── */
+.iro-segmented {
+  position: relative;
+  display: inline-flex;
+  --segmented-h: var(--iro-control-md);
+  gap: var(--iro-segment-gap);
+  box-sizing: border-box;
+  height: var(--segmented-h);
+  padding: 2px;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+  box-shadow: var(--iro-shadow-well);
+}
+
+.iro-segmented-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  box-sizing: border-box;
+  background: var(--iro-field);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-sm);
+  box-shadow: var(--iro-shadow-card);
+  /* Moves nothing: without a transform here Chrome smooths the labels over the thumb in gray, not per subpixel. */
+  transform: translateX(0);
+}
+
+.iro-segmented-option {
+  position: relative;
+  display: inline-flex;
+  gap: var(--iro-control-gap);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--iro-space-3);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  font-weight: var(--iro-segment-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-segmented-option > svg,
+.iro-segmented-option > .iro-glyph {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-segmented-option[data-icon-only] {
+  width: var(--iro-control-md);
+  padding: 0;
+}
+
+.iro-segmented[data-size="sm"] {
+  --segmented-h: var(--iro-segmented-sm);
+}
+
+.iro-segmented[data-size="sm"] .iro-segmented-option {
+  padding: 0 var(--iro-space-2);
+  font-size: var(--iro-text-xs);
+}
+
+.iro-segmented[data-size="sm"] .iro-segmented-option[data-icon-only] {
+  width: var(--iro-control-sm);
+  padding: 0;
+}
+
+.iro-segmented[data-full] {
+  display: flex;
+  width: 100%;
+}
+
+.iro-segmented[data-full] .iro-segmented-option {
+  flex: 1;
+}
+
+/* ── States ────────────────────────────── */
+.iro-segmented-option:hover {
+  color: var(--iro-fg-2);
+}
+
+.iro-segmented-option[data-checked] {
+  color: var(--iro-fg);
+}
+
+.iro-segmented-option:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+.iro-segmented-option[data-disabled] {
+  color: var(--iro-fg-4);
+  cursor: not-allowed;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-segmented-thumb {
+  transition:
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop),
+    right calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* Stretching (`segment-stretch` 1), the edge in front takes `dur-fast` and the one behind sets off a little later. At 0
+   both lengths are `dur` and nothing waits, as above. */
+.iro-segmented-thumb[data-toward="end"] {
+  transition:
+    right calc((var(--iro-dur) + (var(--iro-dur-fast) - var(--iro-dur)) * var(--iro-segment-stretch)) * var(--iro-move))
+    var(--segment-lead-ease, var(--iro-ease-pop)),
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop)
+    calc(var(--iro-dur) * 0.18 * var(--iro-segment-stretch) * var(--iro-move));
+}
+
+.iro-segmented-thumb[data-toward="start"] {
+  transition:
+    left calc((var(--iro-dur) + (var(--iro-dur-fast) - var(--iro-dur)) * var(--iro-segment-stretch)) * var(--iro-move))
+    var(--segment-lead-ease, var(--iro-ease-pop)),
+    right calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop)
+    calc(var(--iro-dur) * 0.18 * var(--iro-segment-stretch) * var(--iro-move));
+}
+
+.iro-segmented-option {
+  transition: color var(--iro-dur-fast) var(--iro-ease);
+}

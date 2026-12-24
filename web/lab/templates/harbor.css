@@ -1,0 +1,48 @@
+/* Harbor's mark and route line, shared by the templates that are its screens. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-harbor-mark {
+  flex: none;
+}
+
+.tpl-route {
+  display: inline-flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  white-space: nowrap;
+}
+
+/* Three stops on one line. */
+.tpl-route-track {
+  display: flex;
+  justify-content: space-between;
+  width: 40px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+.tpl-route-track > i {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* ── States ────────────────────────────── */
+/* A stop it hasn't reached is open. */
+.tpl-route[data-stage="building"] i:nth-child(n + 2),
+.tpl-route[data-stage="failed"] i:last-child {
+  background: var(--iro-surface);
+}
+
+.tpl-route[data-stage="live"] i:last-child {
+  color: var(--iro-success);
+}
+
+.tpl-route[data-stage="failed"],
+.tpl-route[data-stage="failed"] i:nth-child(2) {
+  color: var(--iro-danger);
+}

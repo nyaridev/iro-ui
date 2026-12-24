@@ -1,0 +1,308 @@
+/* Tabs: `line` underlines the picked tab; `pill` and `nav` raise it on a field-colored pill (in a tray, or bare); `chip`
+   rings it among bordered chips; `folder` lifts it into the panel below. Base UI sets --active-tab-left, -top, -width
+   and -height on the indicator. */
+
+/* ── Layout ────────────────────────────── */
+.iro-tabs {
+  --tab-pad: var(--iro-space-3);
+  --tab-bar-pad: 4px;
+  max-width: 100%;
+}
+
+/* A row too wide for its space scrolls sideways (chips wrap instead). The padding, taken back by the margin, keeps a
+   picked tab's shadow and a folder tab's overlap from being clipped. */
+.iro-tabs-bar {
+  position: relative;
+  margin-block: calc(var(--tab-bar-pad) * -1);
+  padding-block: var(--tab-bar-pad);
+  overflow-x: auto;
+}
+
+.iro-tabs-list {
+  position: relative;
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: stretch;
+}
+
+/* The tablist holds only tabs, so their checkboxes and menu chevrons sit in this layer over it. It's laid out as the
+   list (it has the list's class) with a hidden copy of each tab, so each extra lands on its own tab, wrapped chips
+   included; only the extras show. */
+.iro-tabs-extras {
+  position: absolute;
+  inset: var(--tab-bar-pad) 0 auto;
+  visibility: hidden;
+}
+
+.iro-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  height: var(--iro-tab-height);
+  padding: 0 var(--tab-pad);
+  color: var(--iro-fg-3);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  font-weight: var(--iro-tab-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-tab > svg,
+.iro-tab > .iro-glyph {
+  width: var(--iro-tab-icon);
+  height: var(--iro-tab-icon);
+}
+
+.iro-tabs-indicator {
+  position: absolute;
+  left: var(--active-tab-left);
+  width: var(--active-tab-width);
+}
+
+.iro-tabs-panel {
+  padding-top: var(--iro-space-3);
+}
+
+/* A tab with a checkbox or a menu chevron makes room in its padding; in the extras layer they sit over that room. */
+.iro-tab-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The checkbox never sits past the tab's own padding (chip tabs are narrower). */
+.iro-tabs-bar {
+  --tab-check: min(var(--iro-tab-check-left), var(--tab-pad));
+}
+
+.iro-tab[data-checkable] {
+  padding-left: calc(var(--tab-check) + var(--iro-check-box) + var(--iro-tab-check-gap));
+}
+
+.iro-tab[data-menu] {
+  padding-right: calc(var(--iro-tab-menu-end) + 26px);
+}
+
+.iro-tab-check {
+  position: absolute;
+  top: 50%;
+  left: var(--tab-check);
+  z-index: 2;
+  display: inline-flex;
+  visibility: visible;
+  translate: 0 -50%;
+}
+
+.iro-tab-menu {
+  position: absolute;
+  top: 50%;
+  right: var(--iro-tab-menu-end);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--iro-fg-4);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+  visibility: visible;
+  translate: 0 -50%;
+}
+
+.iro-tab-menu > svg,
+.iro-tab-menu > .iro-glyph {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-tabs[data-variant="line"] .iro-tabs-list {
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.iro-tabs[data-variant="line"] .iro-tabs-indicator {
+  bottom: -1px;
+  left: calc(var(--active-tab-left) + var(--iro-tab-line-inset));
+  width: calc(var(--active-tab-width) - var(--iro-tab-line-inset) * 2);
+  height: 2px;
+  background: var(--iro-tab-line-ink);
+  border-radius: 2px;
+}
+
+.iro-tabs[data-variant="pill"] .iro-tabs-list {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-tabs[data-variant="pill"] .iro-tab {
+  height: calc(var(--iro-control-md) - 6px);
+}
+
+.iro-tabs:is([data-variant="pill"], [data-variant="nav"], [data-variant="chip"]) .iro-tabs-indicator {
+  top: var(--active-tab-top);
+  height: var(--active-tab-height);
+  z-index: 0;
+  box-sizing: border-box;
+  background: var(--iro-field);
+  border: 1px solid var(--iro-line-strong);
+  border-radius: var(--iro-radius-sm);
+  box-shadow: var(--iro-shadow-card);
+}
+
+.iro-tabs[data-variant="nav"] .iro-tabs-list {
+  gap: 2px;
+}
+
+.iro-tabs:is([data-variant="nav"], [data-variant="chip"]) .iro-tab {
+  height: var(--iro-control-md);
+}
+
+.iro-tabs[data-variant="nav"] :is(.iro-tab, .iro-tabs-indicator) {
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-tabs[data-variant="chip"] {
+  --tab-pad: var(--iro-tab-chip-pad);
+  --tab-bar-pad: 0px;
+}
+
+.iro-tabs[data-variant="chip"] .iro-tabs-bar {
+  overflow-x: visible;
+}
+
+.iro-tabs[data-variant="chip"] .iro-tabs-list {
+  flex-wrap: wrap;
+  gap: var(--iro-tab-chip-gap);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab {
+  box-sizing: border-box;
+  background: var(--iro-surface-2);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tabs-indicator {
+  border-color: color-mix(in oklab, var(--iro-accent-ink) 60%, transparent);
+  border-radius: var(--iro-radius-md);
+}
+
+.iro-tabs[data-variant="folder"] .iro-tabs-list {
+  align-items: flex-end;
+}
+
+.iro-tabs[data-variant="folder"] .iro-tab {
+  box-sizing: border-box;
+  border: 1px solid var(--iro-line);
+  border-bottom: 0;
+  border-radius: var(--iro-radius-md) var(--iro-radius-md) 0 0;
+}
+
+/* The picked folder tab is taller, in the panel's color, and covers the panel's top line under it. */
+.iro-tabs[data-variant="folder"] .iro-tab[data-active] {
+  z-index: 2;
+  height: calc(var(--iro-tab-height) + 4px);
+  margin-bottom: -1px;
+  background: var(--iro-surface);
+}
+
+.iro-tabs[data-variant="folder"] .iro-tabs-panel {
+  padding: var(--iro-space-4);
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line);
+  border-radius: 0 var(--iro-radius-md) var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+.iro-tab:hover {
+  color: var(--iro-fg-2);
+}
+
+.iro-tab[data-active] {
+  color: var(--iro-fg);
+}
+
+.iro-tab[data-active] > svg,
+.iro-tab[data-active] > .iro-glyph {
+  color: var(--iro-accent-ink);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab:hover {
+  border-color: var(--iro-line-strong);
+}
+
+/* The indicator shows through the picked chip. */
+.iro-tabs[data-variant="chip"] .iro-tab[data-active] {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* A chip tab with a problem is red, picked or not. */
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem] {
+  color: var(--iro-danger);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem]:not([data-active]) {
+  background: color-mix(in oklab, var(--iro-danger) 12%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger) 45%, transparent);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem]:not([data-active]):hover {
+  border-color: color-mix(in oklab, var(--iro-danger) 70%, transparent);
+}
+
+.iro-tabs[data-variant="chip"] .iro-tab[data-problem] > :is(svg, .iro-glyph) {
+  color: inherit;
+}
+
+.iro-tabs[data-variant="chip"][data-problem] .iro-tabs-indicator {
+  background: color-mix(in oklab, var(--iro-danger) 15%, transparent);
+  border-color: color-mix(in oklab, var(--iro-danger) 70%, transparent);
+}
+
+.iro-tabs[data-variant="folder"] .iro-tab:not([data-active]):hover {
+  background: color-mix(in oklab, var(--iro-surface) 50%, transparent);
+}
+
+.iro-tab-menu:hover {
+  color: var(--iro-fg);
+  background: var(--iro-surface-2);
+}
+
+.iro-tab:focus-visible,
+.iro-tab-menu:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+.iro-tab[data-disabled] {
+  color: var(--iro-fg-4);
+  cursor: not-allowed;
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-tabs-indicator {
+  transition:
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop),
+    top calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop),
+    width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop),
+    height calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+.iro-tab {
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease);
+}

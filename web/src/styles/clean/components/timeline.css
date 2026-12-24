@@ -1,0 +1,132 @@
+/* timeline in clean: the reference's "Recents" on a line. An open ring for what simply happened, a filled dot for what has a
+   tone, and a hairline that stops short of both. Color stays on the mark, never on the tile under it. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-timeline > li {
+  --timeline-ink: var(--iro-fg-4);
+  padding-bottom: calc(var(--iro-space-4) + var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-timeline > li:last-child {
+  padding-bottom: 0;
+}
+
+/* From under this mark to over the next; an icon's tile is wider than a dot. */
+[data-iro-style="clean"] .iro-timeline > li:not(:last-child)::before {
+  top: calc(var(--timeline-marker) / 2 + 9px);
+  bottom: calc(var(--timeline-marker) / -2 + 9px);
+}
+
+[data-iro-style="clean"] .iro-timeline > li:not(:last-child):has(> .iro-timeline-marker[data-icon])::before {
+  top: calc(var(--timeline-marker) + 4px);
+}
+
+[data-iro-style="clean"] .iro-timeline > li:not(:last-child):has(+ li > .iro-timeline-marker[data-icon])::before {
+  bottom: 4px;
+}
+
+[data-iro-style="clean"] .iro-timeline-marker:not([data-icon])::before {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+}
+
+[data-iro-style="clean"] .iro-timeline-marker[data-icon] {
+  background: var(--iro-sunken);
+}
+
+[data-iro-style="clean"] .iro-timeline-title strong {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-timeline-time {
+  color: var(--iro-fg-4);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-timeline > li[data-tone="neutral"] > .iro-timeline-marker:not([data-icon])::before {
+  background: none;
+  border: 1.5px solid var(--timeline-ink);
+}
+
+[data-iro-style="clean"] .iro-timeline > li[data-tone="accent"] {
+  --timeline-ink: var(--iro-accent-ink);
+}
+
+[data-iro-style="clean"] .iro-timeline > li[data-tone="success"] {
+  --timeline-ink: var(--iro-success);
+}
+
+[data-iro-style="clean"] .iro-timeline > li[data-tone="warning"] {
+  --timeline-ink: var(--iro-warning);
+}
+
+[data-iro-style="clean"] .iro-timeline > li[data-tone="danger"] {
+  --timeline-ink: var(--iro-danger);
+}
+
+[data-iro-style="clean"] .iro-timeline > li[data-tone="info"] {
+  --timeline-ink: var(--iro-info);
+}
+
+/* ── Motion ────────────────────────────── */
+/* Events arrive in order, each drawing the line to the next. One added later comes in alone. */
+[data-iro-style="clean"] .iro-timeline > li {
+  --timeline-wait: calc(7 * var(--iro-stagger));
+  animation:
+    clean-timeline-focus var(--iro-dur) var(--iro-ease) var(--timeline-wait) backwards,
+    clean-timeline-place var(--iro-dur-slow) var(--iro-ease-pop) var(--timeline-wait) backwards;
+}
+
+[data-iro-style="clean"] .iro-timeline > li::before {
+  transform-origin: top;
+  animation: clean-timeline-draw calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease) var(--timeline-wait)
+    backwards;
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(1) {
+  --timeline-wait: 0ms;
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(2) {
+  --timeline-wait: var(--iro-stagger);
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(3) {
+  --timeline-wait: calc(2 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(4) {
+  --timeline-wait: calc(3 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(5) {
+  --timeline-wait: calc(4 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(6) {
+  --timeline-wait: calc(5 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-timeline > li:nth-child(7) {
+  --timeline-wait: calc(6 * var(--iro-stagger));
+}
+
+@keyframes clean-timeline-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-timeline-place {
+  from {
+    translate: 0 calc(8px * var(--iro-travel));
+  }
+}
+
+@keyframes clean-timeline-draw {
+  from {
+    transform: scaleY(calc(1 - var(--iro-move)));
+  }
+}

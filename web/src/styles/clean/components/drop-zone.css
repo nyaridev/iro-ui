@@ -1,0 +1,114 @@
+/* drop-zone in clean: a dashed hairline around the dot texture, which thins out toward the words in the middle. Files over
+   it turn the edge and the dots blue, and the dots drift upward for as long as it waits for the drop. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-drop-zone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--iro-fg-4);
+  background: none;
+  border: 1px dashed var(--iro-line-strong);
+  border-radius: var(--iro-radius-lg);
+}
+
+/* The dots stay clear of the words, which fill the middle. */
+[data-iro-style="clean"] .iro-drop-zone::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: var(--clean-dots) 50% 0;
+  background-size: var(--clean-dots-size);
+  mask-image: radial-gradient(ellipse, transparent 48%, black 100%);
+  opacity: 0.7;
+}
+
+/* A bare icon, without a tile. */
+[data-iro-style="clean"] .iro-drop-zone .iro-drop-zone-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--iro-fg-4);
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-drop-zone:not([data-icon-only]) .iro-drop-zone-icon {
+  margin-bottom: var(--iro-space-1);
+}
+
+/* ── Variants ──────────────────────────── */
+/* In a low zone the words come closer to the edge. */
+[data-iro-style="clean"] .iro-drop-zone[data-compact]::before {
+  mask-image: radial-gradient(ellipse, transparent 62%, black 100%);
+}
+
+[data-iro-style="clean"] .iro-drop-zone[data-compact] .iro-drop-zone-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-drop-zone:hover:not(:disabled, [data-over]) {
+  background: none;
+  border-color: var(--iro-edge-hover);
+}
+
+[data-iro-style="clean"] .iro-drop-zone:hover:not(:disabled) .iro-drop-zone-icon {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-drop-zone:is(:hover, [data-over]):not(:disabled)::before {
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-drop-zone[data-over] {
+  background: none;
+  border-color: var(--iro-drop-over-edge);
+}
+
+[data-iro-style="clean"] .iro-drop-zone[data-over]::before {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--clean-dot) 70%, transparent) 1px,
+    transparent 1.3px
+  );
+}
+
+[data-iro-style="clean"] .iro-drop-zone[data-over] .iro-drop-zone-icon {
+  color: var(--iro-focus);
+  background: none;
+  translate: 0 calc(var(--iro-drop-lift) * var(--iro-travel));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-drop-zone {
+  transition: border-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-drop-zone::before {
+  transition: opacity var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-drop-zone-icon {
+  transition:
+    color var(--iro-dur-slow) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-drop-zone:is(:hover, [data-over]),
+[data-iro-style="clean"] .iro-drop-zone:is(:hover, [data-over])::before,
+[data-iro-style="clean"] .iro-drop-zone:is(:hover, [data-over]) .iro-drop-zone-icon {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* fixed timing: a steady loop, one step of the texture at a time. */
+[data-iro-style="clean"] .iro-drop-zone[data-over]::before {
+  animation: clean-dots-drift 900ms linear infinite;
+}
+
+/* Also used by window-drop.css. */
+@keyframes clean-dots-drift {
+  to {
+    background-position-y: calc(-1 * var(--clean-dots-step) * var(--iro-move));
+  }
+}

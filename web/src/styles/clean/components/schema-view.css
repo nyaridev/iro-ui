@@ -1,0 +1,120 @@
+/* schema-view in clean: a white card parted by hairlines, every name on one left edge. The method is colored text, never a
+   block; what's required is a gray word at the row's end, as it's no error; an object folds from a chevron there too. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-schema {
+  border-radius: var(--iro-radius-lg);
+}
+
+/* Without fields the card's own edge closes it. */
+[data-iro-style="clean"] .iro-schema-top:has(+ .iro-schema-fields:empty) {
+  border-bottom: 0;
+}
+
+[data-iro-style="clean"] .iro-schema-endpoint {
+  align-items: baseline;
+}
+
+[data-iro-style="clean"] .iro-schema-method {
+  padding: 0;
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-schema-title {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-schema-field {
+  padding: calc(var(--iro-space-2) + 2px) var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-schema-name {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] :is(.iro-schema-type, .iro-schema-default, .iro-schema-required) {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-schema-required {
+  order: 1;
+  margin-left: auto;
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-schema-description {
+  margin-top: 2px;
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] button.iro-schema-head > .iro-glyph {
+  order: 2;
+  margin-left: auto;
+  color: var(--iro-fg-4);
+  transform: none;
+}
+
+/* Beside a required mark, which already takes the free space. */
+[data-iro-style="clean"] button.iro-schema-head:has(> .iro-schema-required) > .iro-glyph {
+  margin-left: 0;
+}
+
+/* An object's own fields are parted by space; the one line beside them says whose they are. */
+[data-iro-style="clean"] .iro-schema-panel > .iro-schema-fields {
+  margin: var(--iro-space-2) 0 0;
+}
+
+[data-iro-style="clean"] .iro-schema-panel .iro-schema-field {
+  padding: var(--iro-space-1) 0 var(--iro-space-1) var(--iro-space-3);
+  border-top: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-schema-method[data-method="post"] {
+  --method-ink: var(--iro-blue-ink);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] button.iro-schema-head:hover > .iro-schema-type {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] button.iro-schema-head:hover > .iro-glyph {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] button.iro-schema-head[data-panel-open] > .iro-glyph {
+  transform: rotate(180deg);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] button.iro-schema-head > .iro-schema-type {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] button.iro-schema-head > .iro-glyph {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] button.iro-schema-head:hover > .iro-schema-type {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* The fields come into focus as the object unfolds over them. */
+[data-iro-style="clean"] .iro-schema-panel > .iro-schema-fields {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-schema-panel:is([data-starting-style], [data-ending-style]) > .iro-schema-fields {
+  filter: blur(calc(4px * var(--iro-travel)));
+  opacity: 0;
+  translate: 0 calc(-6px * var(--iro-travel));
+}

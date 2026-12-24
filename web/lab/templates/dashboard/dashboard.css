@@ -1,0 +1,439 @@
+/* Template: Dashboard. An AppSidebar beside the main column; as the column narrows the sidebar moves into a Sheet
+   behind a menu button, the search drops to its own row and the panels stack. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-dash {
+  scroll-margin-top: var(--lab-head, 0px);
+  container-type: inline-size;
+  display: flex;
+}
+
+/* The column runs the page's whole height; the pages in it stay in reach. */
+.tpl-dash-aside {
+  flex: none;
+  background: var(--iro-surface);
+  border-right: 1px solid var(--iro-line);
+}
+
+.tpl-dash-nav {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  height: auto;
+  background: none;
+  border: 0;
+}
+
+/* Folds away when it's dismissed. */
+.tpl-dash-news {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-dash-news > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tpl-dash-news[data-gone] {
+  grid-template-rows: 0fr;
+}
+
+.tpl-dash-out {
+  justify-content: center;
+  padding-block: calc(var(--iro-space-6) * 4);
+}
+
+.tpl-dash-sheet-nav {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.tpl-dash-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-dash-me {
+  display: grid;
+  padding: var(--iro-space-2);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-dash-account {
+  display: inline-grid;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.tpl-dash-me span,
+.tpl-dash-note,
+.tpl-dash-size,
+.tpl-dash-title span,
+.tpl-dash-list li > div > span,
+.tpl-dash-list time,
+.tpl-dash-notes time,
+.tpl-dash-none,
+.tpl-dash-activity time,
+.tpl-dash-services li > span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-dash-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tpl-dash-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-dash-title {
+  display: grid;
+  margin-right: auto;
+}
+
+.tpl-dash-title h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-dash-search {
+  width: 14rem;
+}
+
+.tpl-dash-menu,
+.tpl-dash-new-icon {
+  display: none;
+}
+
+.tpl-dash-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.tpl-dash-notes {
+  display: grid;
+  gap: var(--iro-space-2);
+  width: min(20rem, calc(100vw - 2 * var(--iro-space-4)));
+}
+
+.tpl-dash-notes ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-dash-notes li > button {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-5);
+  color: inherit;
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+  transition: background-color var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-dash-notes li > button:hover {
+  background: var(--iro-field-hover);
+}
+
+.tpl-dash-notes li > button[data-unread]::before {
+  position: absolute;
+  top: calc(var(--iro-space-2) + 0.5lh - 3px);
+  left: var(--iro-space-2);
+  width: 6px;
+  height: 6px;
+  background: var(--iro-accent);
+  border-radius: 50%;
+  content: "";
+}
+
+.tpl-dash-notes > .iro-button {
+  justify-self: end;
+}
+
+.tpl-dash-form {
+  display: grid;
+  gap: var(--iro-space-3);
+}
+
+.tpl-dash-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-content: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-dash-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+}
+
+.tpl-dash-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-4) var(--iro-space-5);
+}
+
+/* The flags' row above the plot. */
+.tpl-dash-chart {
+  position: relative;
+  padding-top: var(--iro-space-5);
+}
+
+/* Over the plot itself, so a flag's `left` is its hour. shortcut: 51px is LineChart's room for a five-character axis
+   and 6px its end inset; give LineChart markers of its own when a second screen needs them. */
+.tpl-dash-chart > ul {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  left: 51px;
+  z-index: 1;
+  height: calc(var(--iro-space-5) + 236px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.tpl-dash-chart > ul > li {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px solid var(--iro-line-strong);
+}
+
+.tpl-dash-chart > ul span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-left: var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-2xs);
+  white-space: nowrap;
+}
+
+.tpl-dash-chart code {
+  font-family: var(--iro-font-mono);
+}
+
+.tpl-dash-chart li[data-back] > span {
+  right: 0;
+  left: auto;
+  padding: 0 var(--iro-space-2) 0 0;
+}
+
+.tpl-dash-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-items: start;
+}
+
+.tpl-dash-side,
+.tpl-dash-usage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-dash-quota {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--iro-space-2);
+}
+
+.tpl-dash-quota > span:nth-child(2) {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-dash-quota > :last-child {
+  grid-column: 1 / -1;
+}
+
+.tpl-dash-activity,
+.tpl-dash-services,
+.tpl-dash-list {
+  display: grid;
+  margin: var(--iro-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-dash-activity li {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-2) 0;
+}
+
+.tpl-dash-activity li + li,
+.tpl-dash-services li + li,
+.tpl-dash-list li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-dash-activity p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--iro-fg-2);
+}
+
+.tpl-dash-activity time {
+  min-width: 4.5rem;
+  text-align: right;
+}
+
+.tpl-dash-activity strong {
+  color: var(--iro-fg);
+  font-weight: 600;
+}
+
+.tpl-dash-activity p > span {
+  color: var(--iro-accent-ink);
+}
+
+.tpl-dash-services li {
+  display: grid;
+  grid-template-columns: auto 4rem 1fr 2.5rem;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-2) 0;
+}
+
+.tpl-dash-services code {
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-dash-services li > span {
+  text-align: right;
+}
+
+.tpl-dash-list li {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-3) 0;
+}
+
+.tpl-dash-list li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-dash-list strong {
+  font-weight: 600;
+}
+
+.tpl-dash-list code {
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+/* The times end one column, so the routes before them line up. */
+.tpl-dash-list time {
+  min-width: 5rem;
+  text-align: right;
+}
+
+.tpl-dash-none {
+  margin: var(--iro-space-3) 0 0;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 60rem) {
+  .tpl-dash-panels {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@container (width < 56rem) {
+  .tpl-dash-search {
+    flex-basis: 100%;
+    order: 1;
+    width: auto;
+  }
+}
+
+/* Too narrow for the commits beside each other: the lines stay, the app names say which. */
+@container (width < 60rem) {
+  .tpl-dash-chart code {
+    display: none;
+  }
+}
+
+@container (width < 44rem) {
+  .tpl-dash-aside {
+    display: none;
+  }
+
+  .tpl-dash-menu {
+    display: inline-grid;
+  }
+
+  .tpl-dash-top,
+  .tpl-dash-body {
+    padding-inline: var(--iro-space-4);
+  }
+}
+
+@container (width < 26rem) {
+  .tpl-dash-new,
+  .tpl-dash-title span {
+    display: none;
+  }
+
+  .tpl-dash-new-icon {
+    display: inline-grid;
+  }
+
+  .tpl-dash-list time {
+    display: none;
+  }
+
+  .tpl-dash-activity time,
+  .tpl-dash-main .tpl-route-track {
+    display: none;
+  }
+}

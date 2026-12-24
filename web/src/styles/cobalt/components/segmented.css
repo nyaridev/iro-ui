@@ -1,0 +1,13 @@
+/* segmented in cobalt: no edges at all, a flat well and in it a brighter flat thumb, so nothing draws a box in a box.
+   The edges keep their width, unseen, so it's the same size. High contrast keeps the shared, edged look (ADR-0020). */
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"]) .iro-segmented {
+  background: var(--cobalt-well);
+  border-color: transparent;
+}
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"]) .iro-segmented-thumb {
+  background: var(--cobalt-picked-step);
+  border-color: transparent;
+  box-shadow: none;
+}

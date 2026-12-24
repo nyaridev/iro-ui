@@ -1,0 +1,91 @@
+{
+  "name": "iro-ui",
+  "version": "1.0.0",
+  "description": "React components with swappable styles (clean and cobalt) and a Design Lab.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src/**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./icons": {
+      "types": "./dist/types/icons/index.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./effects": {
+      "types": "./dist/types/effects/index.d.ts",
+      "default": "./dist/effects.js"
+    },
+    "./editor": {
+      "types": "./dist/types/editor/index.d.ts",
+      "default": "./dist/editor.js"
+    },
+    "./styles/*.css": "./src/styles/*/index.css",
+    "./tailwind.css": "./src/tailwind.css"
+  },
+  "scripts": {
+    "lab": "vite --config lab/vite.config.ts",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:visual": "playwright test --project=visual",
+    "check:ui": "playwright test --project=ui",
+    "check:themes": "playwright test --project=ui switch",
+    "check:ui:browsers": "playwright test --project=ui-firefox --project=ui-webkit",
+    "check:size": "node scripts/check-size.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:size && pnpm check:css",
+    "check:css": "node scripts/check-css.ts"
+  },
+  "peerDependencies": {
+    "@codemirror/commands": "^6.0.0",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/view": "^6.0.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.12",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "web-features": "^3.51.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1"
+  }
+}

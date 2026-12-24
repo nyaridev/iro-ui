@@ -1,0 +1,602 @@
+/* Template: Pricing. The plans as rows of one board, the estimator with its ship over the usage and the bill, the plans
+   side by side in a table and the questions. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-pricing {
+  /* The header's height, and where the page starts under it (and under the Lab's pickers). */
+  --pricing-bar: calc(var(--iro-control-md) + var(--iro-space-3) * 2);
+  --pricing-top: calc(var(--lab-head, 0px) + var(--pricing-bar));
+  /* A folded group of the comparison, on a phone. */
+  --pricing-fold: calc(var(--iro-control-lg) + var(--iro-space-1));
+  container-type: inline-size;
+  background: var(--iro-surface);
+}
+
+.tpl-pricing-top,
+.tpl-pricing-band {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--iro-space-5);
+}
+
+.tpl-pricing-bar {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-pricing-top {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  height: calc(var(--pricing-bar) - 1px);
+}
+
+.tpl-pricing-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-pricing-menu {
+  display: none;
+}
+
+/* A part jumped to clears the header. */
+.tpl-pricing-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  padding-block: clamp(var(--iro-space-4), 3cqi, 2.25rem);
+  scroll-margin-top: var(--pricing-top);
+}
+
+.tpl-pricing :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.tpl-pricing-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-5);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.tpl-pricing-head > div:first-child {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.tpl-pricing h1 {
+  font-family: var(--iro-font-display);
+  font-size: clamp(1.875rem, 4.6cqi, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.tpl-pricing-head p {
+  max-width: 34rem;
+  margin-top: var(--iro-space-3);
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-lg);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tpl-pricing-title h2,
+.tpl-pricing-questions h2 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-pricing-title {
+  display: grid;
+  gap: var(--iro-space-1);
+}
+
+.tpl-pricing-title[data-row] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-pricing-title p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-base);
+}
+
+/* The board: a row per plan, its rate in one column. */
+.tpl-pricing-board {
+  overflow: hidden;
+}
+
+.tpl-pricing-board > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-items: center;
+  padding: var(--iro-space-5);
+}
+
+.tpl-pricing-board > article + article {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-pricing-board h2 {
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-pricing-board p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-pricing-rate {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-pricing-rate strong {
+  min-width: 2.4em;
+  color: var(--iro-fg);
+  font-size: var(--iro-text-3xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tpl-pricing-rate span {
+  text-wrap: balance;
+}
+
+.tpl-pricing-board ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: var(--iro-space-1) var(--iro-space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  list-style: none;
+}
+
+.tpl-pricing-board .iro-button {
+  justify-self: start;
+}
+
+/* The estimator. */
+.tpl-pricing-estimate {
+  overflow: hidden;
+}
+
+.tpl-pricing-scene {
+  display: block;
+  width: 100%;
+  height: clamp(8rem, 18cqi, 12rem);
+}
+
+.tpl-pricing-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tpl-pricing-usage,
+.tpl-pricing-bill {
+  display: grid;
+  gap: var(--iro-space-5);
+  align-content: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-pricing-bill {
+  gap: var(--iro-space-4);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-pricing-bill h3 {
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-pricing-bill header p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-pricing-bill ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.tpl-pricing-lines li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+  padding-block: var(--iro-space-2);
+}
+
+.tpl-pricing-lines li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-pricing-lines span:nth-child(2) {
+  color: var(--iro-fg-3);
+}
+
+.tpl-pricing-total {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: var(--iro-space-3);
+  font-size: var(--iro-text-base);
+  border-top: 1px solid var(--iro-fg-3);
+}
+
+.tpl-pricing-total strong {
+  font-size: var(--iro-text-3xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.tpl-pricing-others {
+  gap: var(--iro-space-1);
+  color: var(--iro-fg-3);
+}
+
+.tpl-pricing-others li {
+  display: flex;
+  gap: var(--iro-space-3);
+  justify-content: space-between;
+}
+
+.tpl-pricing-actions {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+/* On a phone the total stays in view while the sliders are. */
+.tpl-pricing-sum {
+  display: none;
+}
+
+/* The comparison. */
+.tpl-pricing-table {
+  width: 100%;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.tpl-pricing-table :is(th, td) {
+  padding: var(--iro-space-3) var(--iro-space-3) var(--iro-space-3) 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+
+.tpl-pricing-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* The plans' names stay under the header as the rows pass under them. */
+.tpl-pricing-table thead :is(th, td) {
+  position: sticky;
+  top: var(--pricing-top);
+  z-index: 1;
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-fg-3);
+}
+
+.tpl-pricing-table thead span {
+  display: block;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+}
+
+.tpl-pricing-table tbody tr + tr > * {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-pricing-table .tpl-pricing-group th {
+  padding-top: var(--iro-space-5);
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-pricing-group button {
+  display: none;
+}
+
+.tpl-pricing-table tbody th[scope="row"] {
+  color: var(--iro-fg-2);
+}
+
+.tpl-pricing-table td .iro-icon {
+  display: block;
+  color: var(--iro-fg-4);
+}
+
+.tpl-pricing-table td .iro-icon[aria-label="Included"] {
+  color: var(--iro-fg);
+}
+
+.tpl-pricing-questions .iro-accordion {
+  max-width: 44rem;
+}
+
+.tpl-pricing-sent {
+  color: var(--iro-fg-2);
+  overflow-wrap: anywhere;
+}
+
+/* The picture's parts. */
+.tpl-pricing-ship {
+  transform: translateY(var(--tpl-pricing-sink));
+}
+
+.tpl-pricing-box {
+  opacity: 0;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 40rem) {
+  .tpl-pricing-board > article {
+    grid-template-columns: 11rem minmax(0, 1fr) 8.5rem;
+  }
+
+  .tpl-pricing-board ul {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .tpl-pricing-board .iro-button {
+    justify-self: stretch;
+  }
+}
+
+@container (width >= 60rem) {
+  .tpl-pricing-board > article {
+    grid-template-columns: 11rem 15rem minmax(0, 1fr) 8.5rem;
+    gap: var(--iro-space-5);
+  }
+
+  .tpl-pricing-board ul {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+@container (width >= 48rem) {
+  .tpl-pricing-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .tpl-pricing-bill {
+    border-top: 0;
+    border-left: 1px solid var(--iro-line);
+  }
+
+  .tpl-pricing-questions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+@container (width < 48rem) {
+  .tpl-pricing-top > .tpl-pricing-link {
+    display: none;
+  }
+
+  .tpl-pricing-menu {
+    display: inline-grid;
+  }
+}
+
+/* The names move over their cells, so the three plans keep the whole width. */
+@container (width < 30rem) {
+  .tpl-pricing-top,
+  .tpl-pricing-band {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-pricing :is(.tpl-pricing-board > article, .tpl-pricing-usage, .tpl-pricing-bill) {
+    padding: var(--iro-space-4);
+  }
+
+  /* The sliders and the bill come first here, so the ship makes room. */
+  .tpl-pricing-scene {
+    display: none;
+  }
+
+  .tpl-pricing-estimate {
+    overflow: visible;
+  }
+
+  .tpl-pricing-sum {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    gap: var(--iro-space-3);
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 calc(var(--iro-space-4) * -1) calc(var(--iro-space-4) * -1);
+    padding: var(--iro-space-3) var(--iro-space-4);
+    font-variant-numeric: tabular-nums;
+    background: var(--iro-surface);
+    border-top: 1px solid var(--iro-line);
+  }
+
+  .tpl-pricing-sum > span:last-child {
+    color: var(--iro-fg-3);
+  }
+
+  .tpl-pricing-sum strong {
+    color: var(--iro-fg);
+    font-size: var(--iro-text-xl);
+    font-weight: 600;
+  }
+
+  .tpl-pricing-bill {
+    border-top: 0;
+  }
+
+  .tpl-pricing-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tpl-pricing-table thead {
+    position: sticky;
+    top: var(--pricing-top);
+    z-index: 1;
+    display: block;
+  }
+
+  .tpl-pricing-table thead :is(th, td) {
+    position: static;
+  }
+
+  .tpl-pricing-table thead td {
+    display: none;
+  }
+
+  .tpl-pricing-table tbody {
+    display: block;
+    height: var(--pricing-fold);
+    overflow: clip;
+  }
+
+  .tpl-pricing-table tbody[data-unfolded] {
+    height: auto;
+  }
+
+  .tpl-pricing-table tbody + tbody {
+    border-top: 1px solid var(--iro-line);
+  }
+
+  .tpl-pricing-table tbody:not([data-unfolded]) > tr:not(.tpl-pricing-group) {
+    visibility: hidden;
+  }
+
+  .tpl-pricing-table .tpl-pricing-group th {
+    padding: 0;
+  }
+
+  .tpl-pricing-group span {
+    display: none;
+  }
+
+  .tpl-pricing-group button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--pricing-fold);
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .tpl-pricing-table tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .tpl-pricing-table tbody th[scope="row"] {
+    padding-bottom: 0;
+    color: var(--iro-fg-3);
+  }
+
+  .tpl-pricing-table tbody td {
+    padding-top: var(--iro-space-1);
+  }
+
+  .tpl-pricing-table tbody tr + tr > td {
+    border-top: 0;
+  }
+
+  .tpl-pricing-lines li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--iro-space-3);
+  }
+
+  .tpl-pricing-lines span:nth-child(2) {
+    grid-row: 2;
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-pricing-group button[aria-expanded="true"] .iro-icon {
+  rotate: 180deg;
+}
+
+.tpl-pricing-group button:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}
+
+.tpl-pricing-box[data-on] {
+  opacity: 1;
+}
+
+.tpl-pricing-bill header p[data-past] {
+  color: var(--iro-warning);
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-pricing-table tr:not(.tpl-pricing-group) {
+  transition: visibility calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-pricing-group .iro-icon {
+  transition: rotate calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+/* Without it the groups open at once. */
+@supports (interpolate-size: allow-keywords) {
+  .tpl-pricing-table tbody {
+    interpolate-size: allow-keywords;
+    transition: height calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  }
+}
+
+.tpl-pricing-ship {
+  transition: transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+}
+
+.tpl-pricing-box {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}

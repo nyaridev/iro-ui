@@ -1,0 +1,122 @@
+/* Template: Analytics. A header with the range, stat tiles, then panels of charts that sit two or three across and
+   stack one per row as the column narrows. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-analytics {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-analytics-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-analytics-title {
+  display: grid;
+  margin-right: auto;
+}
+
+.tpl-analytics-title h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-analytics-title span,
+.tpl-analytics-note {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-analytics-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-content: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-analytics-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--iro-space-3);
+}
+
+.tpl-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-items: start;
+}
+
+.tpl-analytics-grid > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+  min-width: 0;
+}
+
+.tpl-analytics-wide {
+  grid-column: 1 / -1;
+}
+
+/* The legend as a ranked list: a row per part, its numbers in columns at the right. */
+.tpl-analytics-ranked .iro-chart-legend {
+  display: grid;
+  gap: 0;
+}
+
+.tpl-analytics-ranked .iro-chart-legend li {
+  display: flex;
+  padding: var(--iro-space-2) 0;
+}
+
+.tpl-analytics-ranked .iro-chart-legend li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-analytics-ranked .iro-chart-legend-value {
+  margin-left: auto;
+}
+
+.tpl-analytics-ranked .iro-chart-legend-share {
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 44rem) {
+  .tpl-analytics-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Two by two under the wide chart, a chart beside a narrower list. */
+@container (width >= 48rem) {
+  .tpl-analytics-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .tpl-analytics-grid > section {
+    align-content: start;
+  }
+}
+
+@container (width < 36rem) {
+  .tpl-analytics-top,
+  .tpl-analytics-body {
+    padding-inline: var(--iro-space-4);
+  }
+}

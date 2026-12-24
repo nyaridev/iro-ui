@@ -1,0 +1,753 @@
+/* Template: Music. The page (the shelf or a record) with the queue beside it and the player's bar under both. On a
+   narrow column the queue goes into a sheet, and so does all of the bar but what's on and Play. */
+
+/* ── Layout ────────────────────────────── */
+/* As tall as the room it's given: the page and the queue scroll, never the bar. */
+.tpl-music {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  container-type: size;
+  min-height: max(30rem, var(--lab-room, 100dvh));
+}
+
+.tpl-music-app {
+  display: grid;
+  grid-template-areas: "page side" "bar bar";
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tpl-music-page {
+  grid-area: page;
+  min-width: 0;
+  padding: var(--iro-space-5);
+  overflow: hidden auto;
+}
+
+.tpl-music-head {
+  display: flex;
+  gap: var(--iro-space-4);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--iro-space-5);
+}
+
+.tpl-music-head .iro-text-field {
+  flex: 0 1 17rem;
+  min-width: 0;
+}
+
+.tpl-music-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-music-brand svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--iro-accent-ink);
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
+.tpl-music-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  margin-bottom: var(--iro-space-5);
+}
+
+.tpl-music-tools > div:first-child {
+  flex: 1 1 10rem;
+}
+
+.tpl-music-tools .iro-select {
+  flex: 0 1 11.5rem;
+}
+
+/* The queue is named beside the screen: its sheet opens outside it. */
+:is(.tpl-music, .tpl-music-queue) :is(h1, h2, h3, p, dl, dd, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:is(.tpl-music, .tpl-music-queue) :is(ol, ul) {
+  list-style: none;
+}
+
+.tpl-music h1 {
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  font-weight: 600;
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-music-tools p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+/* The shelf as sleeves. */
+.tpl-music-sleeves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--iro-space-5) var(--iro-space-4);
+}
+
+.tpl-music-sleeves li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.tpl-music-sleeves strong {
+  font-weight: 500;
+}
+
+.tpl-music-sleeves li > span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+/* The track a search found, which plays from here. */
+.tpl-music-sleeves .tpl-music-hit {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--iro-accent-ink);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.tpl-music-front {
+  position: relative;
+  margin-bottom: var(--iro-space-2);
+}
+
+.tpl-music-front > button:first-child {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+}
+
+/* Card has hardly any corner, and a printed edge that holds on any background. */
+:is(.tpl-music, .tpl-music-queue) img {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  outline: 1px solid var(--iro-line);
+  outline-offset: -1px;
+}
+
+.tpl-music-front img {
+  width: 100%;
+}
+
+.tpl-music-front > .iro-icon-button {
+  position: absolute;
+  right: var(--iro-space-2);
+  bottom: var(--iro-space-2);
+}
+
+/* The shelf as spines, on a board. */
+.tpl-music-spines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-6) 0;
+}
+
+.tpl-music-spines li {
+  flex: none;
+  border-bottom: 6px solid var(--iro-line-strong);
+}
+
+/* The board goes on past the last record. */
+.tpl-music-spines::after {
+  flex: 1;
+  border-bottom: 6px solid var(--iro-line-strong);
+  content: "";
+}
+
+.tpl-music-spines button {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  /* A longer record is a thicker one: 41 to 69 px. */
+  width: calc(var(--thick) * 1.3px + 14px);
+  height: 25rem;
+  padding: var(--iro-space-3) 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--paper);
+  border: 0;
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--iro-image-scrim) 35%, transparent);
+  writing-mode: vertical-rl;
+}
+
+.tpl-music-spines strong {
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+}
+
+.tpl-music-spines span:nth-of-type(1) {
+  margin-bottom: auto;
+}
+
+/* A record's page. */
+.tpl-music-album {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+}
+
+.tpl-music-album > .iro-button {
+  justify-self: start;
+  margin-left: calc(var(--iro-space-2) * -1);
+}
+
+.tpl-music-album > header {
+  display: flex;
+  gap: var(--iro-space-6);
+  align-items: center;
+}
+
+.tpl-music-record {
+  position: relative;
+  flex: 0 1 27rem;
+  min-width: 14rem;
+  aspect-ratio: 1.5;
+}
+
+.tpl-music-record img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  box-shadow: var(--iro-shadow-card);
+}
+
+.tpl-music-disc {
+  position: absolute;
+  top: 2%;
+  right: 0;
+  height: 96%;
+}
+
+.tpl-music-label {
+  transform-origin: 300px 300px;
+}
+
+.tpl-music-about {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-music-about h1 {
+  overflow-wrap: anywhere;
+  font-size: var(--iro-text-3xl);
+}
+
+.tpl-music-about > p {
+  margin-top: var(--iro-space-1);
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-lg);
+}
+
+.tpl-music-about dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2) var(--iro-space-5);
+  margin-block: var(--iro-space-4) var(--iro-space-5);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-music-about dt {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-music-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+}
+
+.tpl-music-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--iro-space-5) var(--iro-space-6);
+  align-items: start;
+}
+
+.tpl-music-sides h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 calc(var(--iro-control-sm) + var(--iro-space-3)) var(--iro-space-2) var(--iro-space-2);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-music-sides h2 span,
+.tpl-music-time {
+  color: var(--iro-fg-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-music-sides li {
+  display: flex;
+  gap: var(--iro-space-1);
+  align-items: center;
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-music-sides li > button:first-child {
+  display: flex;
+  flex: 1;
+  gap: var(--iro-space-2);
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+.tpl-music-place {
+  display: inline-flex;
+  flex: 0 0 1.75rem;
+  color: var(--iro-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-music-name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The queue. */
+.tpl-music-side {
+  grid-area: side;
+  box-sizing: border-box;
+  width: 18.5rem;
+  padding: var(--iro-space-5) var(--iro-space-4);
+  overflow: hidden auto;
+  background: var(--iro-surface);
+  border-left: 1px solid var(--iro-line);
+}
+
+.tpl-music-side > h2 {
+  margin-bottom: var(--iro-space-4);
+  font-size: var(--iro-text-base);
+  font-weight: 600;
+}
+
+.tpl-music-queue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+.tpl-music-queue h3 {
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+}
+
+.tpl-music-queue p {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-music-next {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  min-height: var(--iro-control-sm);
+}
+
+.tpl-music-next span {
+  flex: 1;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-music-row {
+  position: relative;
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  min-height: 52px;
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-music-row img {
+  flex: none;
+  width: 40px;
+}
+
+.tpl-music-lines {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--iro-fg);
+  font: inherit;
+  font-size: var(--iro-text-sm);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+.tpl-music-lines > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-music-lines strong {
+  font-weight: 500;
+}
+
+.tpl-music-lines span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+button.tpl-music-lines {
+  cursor: pointer;
+}
+
+.tpl-music-grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  margin-left: calc(var(--iro-space-1) * -1);
+  padding: 0;
+  color: var(--iro-fg-3);
+  touch-action: none;
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-xs);
+}
+
+/* The bar. */
+.tpl-music-bar {
+  display: grid;
+  grid-area: bar;
+  grid-template-areas: "on transport extra" "on seek extra";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0 var(--iro-space-5);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-4);
+  background: var(--iro-surface);
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-music-on {
+  display: flex;
+  grid-area: on;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.tpl-music-on > button {
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+}
+
+.tpl-music-on img {
+  width: 56px;
+}
+
+.tpl-music-transport {
+  display: flex;
+  grid-area: transport;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-music-seek {
+  display: flex;
+  grid-area: seek;
+  gap: var(--iro-space-2);
+  align-items: center;
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-music-seek .iro-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-music-seek .tpl-music-time {
+  min-width: 4ch;
+}
+
+.tpl-music-seek .tpl-music-time:first-child {
+  text-align: end;
+}
+
+.tpl-music-extra {
+  display: flex;
+  grid-area: extra;
+  gap: var(--iro-space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.tpl-music-volume {
+  display: flex;
+  flex: 0 1 9.5rem;
+  gap: var(--iro-space-1);
+  align-items: center;
+}
+
+.tpl-music-volume .iro-slider {
+  min-width: 0;
+}
+
+.tpl-music-pull.iro-icon-button,
+.tpl-music-narrow {
+  display: none;
+}
+
+/* The bar's sheet on a narrow column: everything that steers it, under its sleeve. */
+.tpl-music-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-space-4);
+  align-items: center;
+}
+
+.tpl-music-now img {
+  display: block;
+  width: min(100%, 14rem);
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+
+.tpl-music-now .tpl-music-lines {
+  flex: none;
+  justify-items: center;
+  max-width: 100%;
+}
+
+.tpl-music-now .tpl-music-seek {
+  width: 100%;
+}
+
+.tpl-music-now .tpl-music-volume {
+  flex: none;
+  width: 100%;
+  max-width: 16rem;
+}
+
+.tpl-music-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* ── Variants ──────────────────────────── */
+/* Beside the queue there's room for one thing under the other. */
+@container (width < 64rem) {
+  .tpl-music-app {
+    grid-template-areas: "page" "bar";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-music-side,
+  .iro-icon-button.tpl-music-dock {
+    display: none;
+  }
+
+  .iro-icon-button.tpl-music-pull {
+    display: inline-grid;
+  }
+}
+
+@container (width < 48rem) {
+  .tpl-music-page {
+    padding: var(--iro-space-4);
+  }
+
+  .tpl-music-sleeves {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+    gap: var(--iro-space-4) var(--iro-space-3);
+  }
+
+  .tpl-music-album > header {
+    flex-direction: column;
+    gap: var(--iro-space-4);
+    align-items: stretch;
+  }
+
+  .tpl-music-record {
+    flex: none;
+    max-width: 24rem;
+  }
+
+  .tpl-music-about h1 {
+    font-size: var(--iro-text-2xl);
+  }
+
+  .tpl-music-bar {
+    position: relative;
+    grid-template-areas: "on extra";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--iro-space-2);
+    padding: var(--iro-space-2) var(--iro-space-3);
+  }
+
+  .tpl-music-on img {
+    width: 40px;
+  }
+
+  .tpl-music-bar > :is(.tpl-music-transport, .tpl-music-seek),
+  .tpl-music-bar .tpl-music-volume,
+  .tpl-music-wide {
+    display: none;
+  }
+
+  .tpl-music-extra {
+    gap: var(--iro-space-1);
+  }
+
+  .tpl-music-extra .iro-icon-button.tpl-music-narrow {
+    display: inline-grid;
+  }
+
+  button.tpl-music-narrow {
+    display: flex;
+    flex: 1;
+    gap: var(--iro-space-3);
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* How far the track is, along the bar's edge. */
+  .tpl-music-line {
+    position: absolute;
+    inset: -1px 0 auto;
+    display: block;
+    height: 2px;
+    background: var(--iro-accent);
+    transform: scaleX(var(--at));
+    transform-origin: left;
+  }
+}
+
+/* ── States ────────────────────────────── */
+.tpl-music-sides li > button:first-child:hover {
+  background: var(--iro-field-hover);
+}
+
+.tpl-music-sides li[data-on] :is(.tpl-music-name, .tpl-music-place) {
+  color: var(--iro-accent-ink);
+  font-weight: 500;
+}
+
+.tpl-music-grip:hover {
+  color: var(--iro-fg);
+}
+
+.tpl-music-queue li[data-carried] {
+  z-index: 1;
+  background: var(--iro-surface-3);
+  border-radius: var(--iro-radius-sm);
+  box-shadow: var(--iro-shadow-pop);
+}
+
+.tpl-music-queue li[data-carried] .tpl-music-grip {
+  cursor: grabbing;
+}
+
+.tpl-music-spines li:is(:hover, [data-on]) button {
+  transform: translateY(calc(-10px * var(--iro-travel)));
+}
+
+:is(.tpl-music-front, .tpl-music-spines, .tpl-music-on, .tpl-music-sides, .tpl-music-row)
+  button:not(.iro-icon-button):focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tpl-music-sleeves li:not(:hover, :focus-within) .iro-icon-button:not([data-on]) {
+    opacity: 0;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+.tpl-music-front > .iro-icon-button {
+  transition: opacity var(--iro-dur-fast) var(--iro-ease);
+}
+
+.tpl-music-spines button {
+  transition: transform var(--iro-dur) var(--iro-ease);
+}
+
+.tpl-music-queue ol[data-dragging] li:not([data-carried]) {
+  transition: transform calc(var(--iro-dur-fast) * var(--iro-move)) var(--iro-ease);
+}
+
+/* Fixed timing: a record turns 33⅓ times a minute; pausing holds it where it is. */
+.tpl-music-label {
+  animation: tpl-music-turn 1.8s linear infinite paused;
+}
+
+.tpl-music-label[data-turning] {
+  animation-play-state: running;
+}
+
+@keyframes tpl-music-turn {
+  to {
+    transform: rotate(calc(360deg * var(--iro-move)));
+  }
+}

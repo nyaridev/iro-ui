@@ -1,0 +1,87 @@
+/* otp-field in clean: each group of digits is one box parted by hairlines, not a row of separate boxes. The digit being
+   typed lifts out of it with the family's ring, and what's typed rises into place. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-otp-field {
+  gap: 0;
+}
+
+/* Neighbours share an edge. */
+[data-iro-style="clean"] .iro-otp-field-box {
+  position: relative;
+  font-family: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--iro-focus);
+  border-radius: 0;
+}
+
+[data-iro-style="clean"] .iro-otp-field-box + .iro-otp-field-box {
+  margin-left: -1px;
+}
+
+/* The corners belong to the group: its first box and its last. */
+[data-iro-style="clean"] .iro-otp-field-box:not(.iro-otp-field-box + .iro-otp-field-box),
+[data-iro-style="clean"] .iro-otp-field-box[data-group-end] + .iro-otp-field-box {
+  border-start-start-radius: var(--iro-radius-md);
+  border-end-start-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-otp-field-box[data-group-end],
+[data-iro-style="clean"] .iro-otp-field-box:not(:has(+ .iro-otp-field-box)) {
+  border-start-end-radius: var(--iro-radius-md);
+  border-end-end-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-otp-field-box:hover {
+  z-index: 1;
+  background: var(--iro-input-hover);
+}
+
+/* All four corners round as it lifts, so its ring is the family's and not a hard square. */
+[data-iro-style="clean"] .iro-otp-field .iro-otp-field-box:focus {
+  z-index: 2;
+  border-radius: var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-otp-field[data-invalid] .iro-otp-field-box:focus {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-field-invalid-ring);
+}
+
+/* Locked, the group is one gray bar, still parted where the digits go. */
+[data-iro-style="clean"] .iro-otp-field-box:disabled {
+  background: var(--iro-input-disabled);
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-otp-field-box + .iro-otp-field-box:disabled {
+  border-left-color: var(--iro-bg);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The ring hands over: it leaves one digit as fast as it reaches the next. */
+[data-iro-style="clean"] .iro-otp-field-box {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    border-radius var(--iro-dur) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-otp-field-box:is(:hover, :focus) {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur);
+}
+
+[data-iro-style="clean"] .iro-otp-field-box[data-filled] {
+  animation: clean-otp-field-digit var(--iro-dur) var(--iro-ease) backwards;
+}
+
+/* The digit sits in the middle of its box, so padding above it is how far it has to rise. */
+@keyframes clean-otp-field-digit {
+  from {
+    padding-top: calc(16px * var(--iro-travel));
+    color: transparent;
+  }
+}

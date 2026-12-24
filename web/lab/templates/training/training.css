@@ -1,0 +1,265 @@
+/* Template: Training. The runs beside the picked one: its bar and numbers, the loss as the big chart with what tunes it,
+   the samples as a grid of prompts by checkpoint, and two smaller charts. The runs move on top on a narrow column. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-training {
+  container-type: inline-size;
+}
+
+.tpl-training-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* On a narrow column its two parts go around the run: which run first, its settings last. */
+.tpl-training-side {
+  display: contents;
+}
+
+.tpl-training-side > section {
+  padding: var(--iro-space-4) var(--iro-space-3);
+  background: var(--iro-surface);
+  border-block: 1px solid var(--iro-line);
+}
+
+.tpl-training-side > section:last-child {
+  order: 1;
+}
+
+.tpl-training-side h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 var(--iro-space-2) var(--iro-space-2);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+.tpl-training-side ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-training-side .iro-properties {
+  margin-inline: var(--iro-space-2);
+}
+
+.tpl-training-mono {
+  font-family: var(--iro-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-training-main {
+  --edge: var(--iro-space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-content: start;
+  min-width: 0;
+  padding: 0 var(--edge) var(--iro-space-5);
+}
+
+/* As wide as the page, over what scrolls under it. */
+.tpl-training-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--edge));
+  padding: var(--iro-space-3) var(--edge);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-training-top h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-2xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-training-top p {
+  margin: var(--iro-space-1) 0 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-training-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-content: start;
+}
+
+/* The charts that name themselves and the ones under a title read as one set. */
+.tpl-training .tpl-training-chart .iro-section-title-text {
+  color: var(--iro-fg);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tpl-training-tune {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3) var(--iro-space-5);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tpl-training-tune .iro-slider {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+.tpl-training-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+}
+
+/* Prompts down, checkpoints across; it scrolls sideways when the pictures would get too small. */
+.tpl-training-samples {
+  overflow-x: auto;
+}
+
+.tpl-training-samples table {
+  width: 100%;
+  min-width: 40rem;
+  table-layout: fixed;
+  border-spacing: var(--iro-space-2);
+  border-collapse: separate;
+}
+
+.tpl-training-samples th {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  font-weight: 500;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.tpl-training-samples td {
+  padding: 0;
+}
+
+.tpl-training-samples td > * {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+  background: var(--iro-sunken);
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-training-samples td > button {
+  cursor: zoom-in;
+}
+
+.tpl-training-samples img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpl-training-pick {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--iro-control-sm);
+  padding: var(--iro-space-1) var(--iro-space-2);
+  color: var(--iro-fg-2);
+  font: inherit;
+  font-size: var(--iro-text-xs);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-md);
+}
+
+/* ── States ────────────────────────────── */
+.tpl-training-pick:hover:not(:disabled) {
+  background: var(--iro-field-hover);
+}
+
+.tpl-training-pick[aria-pressed="true"] {
+  color: var(--iro-fg);
+  font-weight: 600;
+  background: var(--iro-accent-soft);
+}
+
+.tpl-training-pick:disabled {
+  color: var(--iro-fg-3);
+  cursor: default;
+}
+
+.tpl-training-samples td[data-picked] > * {
+  outline: 2px solid var(--iro-accent-ink);
+  outline-offset: 2px;
+}
+
+.tpl-training-samples td > button:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+/* The checkpoint on show is already ringed in the accent, which can be the focus color: focus adds a ring outside it. */
+.tpl-training-samples td[data-picked] > button:focus-visible {
+  outline-color: var(--iro-accent-ink);
+  box-shadow: 0 0 0 6px var(--iro-focus);
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 44rem) {
+  .tpl-training-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width >= 60rem) {
+  .tpl-training-body {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    min-height: 100%;
+    background: var(--iro-surface);
+  }
+
+  .tpl-training-side {
+    position: sticky;
+    top: var(--lab-head, 0px);
+    display: block;
+    align-self: start;
+    max-height: calc(100dvh - var(--lab-head, 0px));
+    overflow-y: auto;
+  }
+
+  .tpl-training-main {
+    background: var(--iro-bg);
+    border-left: 1px solid var(--iro-line);
+  }
+
+  .tpl-training-side > section {
+    background: none;
+    border: 0;
+  }
+}
+
+@container (width < 30rem) {
+  .tpl-training-main {
+    --edge: var(--iro-space-4);
+  }
+}

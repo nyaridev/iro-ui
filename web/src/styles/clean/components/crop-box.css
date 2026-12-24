@@ -1,0 +1,183 @@
+/* crop-box in clean: a photo editor's crop. A fine white line with a bracket at each corner and a short bar on each side,
+   and the size on a small translucent pill. While it's dragged, the rest of the picture brightens to show what's left
+   out. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-crop-box {
+  /* A hair of shade around everything white, so it reads on a white picture too. */
+  --crop-hair: color-mix(in oklab, var(--iro-image-scrim) 38%, transparent);
+  --crop-mark: var(--iro-on-image);
+}
+
+[data-iro-style="clean"] .iro-crop-box-rect {
+  border-color: var(--iro-on-image);
+  box-shadow: 0 0 0 0.5px var(--crop-hair);
+}
+
+[data-iro-style="clean"] .iro-crop-box-grid {
+  background: color-mix(in oklab, var(--iro-on-image) 70%, transparent);
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 16%, transparent);
+}
+
+/* The handle is only the place to grab, centered on the line; its mark is drawn inside. Corners win where they meet. */
+[data-iro-style="clean"] .iro-crop-box-handle {
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle::before {
+  position: absolute;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  content: "";
+  border: 0 solid var(--crop-mark);
+  filter: drop-shadow(0 0 0.5px var(--crop-hair));
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="nw"], [data-handle="ne"])::before {
+  top: 10px;
+  border-top-width: 3px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="sw"], [data-handle="se"])::before {
+  bottom: 10px;
+  border-bottom-width: 3px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="nw"], [data-handle="sw"])::before {
+  left: 10px;
+  border-left-width: 3px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="ne"], [data-handle="se"])::before {
+  right: 10px;
+  border-right-width: 3px;
+}
+
+/* Side bars, thinner across, so a small box keeps room to be moved. */
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="n"], [data-handle="s"]) {
+  z-index: 0;
+  height: 16px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="e"], [data-handle="w"]) {
+  z-index: 0;
+  width: 16px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="n"], [data-handle="s"])::before {
+  inset: 6px 4px auto;
+  width: auto;
+  height: 3px;
+  border-top-width: 3px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle:is([data-handle="e"], [data-handle="w"])::before {
+  inset: 4px auto 4px 6px;
+  width: 3px;
+  height: auto;
+  border-left-width: 3px;
+}
+
+/* A pixel further: the bottom and right lines lie on the other side of their edge. */
+[data-iro-style="clean"] .iro-crop-box-handle[data-handle="s"]::before {
+  top: 7px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle[data-handle="e"]::before {
+  left: 7px;
+}
+
+[data-iro-style="clean"] .iro-crop-box-size {
+  z-index: 1;
+  height: 20px;
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg);
+  font-family: inherit;
+  font-weight: 450;
+  line-height: 20px;
+  background: var(--clean-over);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+[data-iro-style="clean"] .iro-crop-box-size[data-place="inside"] {
+  bottom: var(--iro-space-2);
+  left: var(--iro-space-2);
+}
+
+/* Clear of the brackets, which reach over the line. */
+[data-iro-style="clean"] .iro-crop-box-size[data-place="below"] {
+  margin-top: var(--iro-space-2);
+}
+
+[data-iro-style="clean"] .iro-crop-box-size[data-place="above"] {
+  margin-bottom: var(--iro-space-2);
+}
+
+/* ── Variants ──────────────────────────── */
+/* Too small: the marks under the pointer and the size turn red; the line stays white. */
+[data-iro-style="clean"] .iro-crop-box[data-under] {
+  --crop-mark: var(--iro-red);
+}
+
+[data-iro-style="clean"] .iro-crop-box[data-under] .iro-crop-box-rect {
+  border-color: var(--iro-on-image);
+}
+
+[data-iro-style="clean"] .iro-crop-box[data-under] .iro-crop-box-grid {
+  background: color-mix(in oklab, var(--iro-on-image) 70%, transparent);
+}
+
+[data-iro-style="clean"] .iro-crop-box[data-under] .iro-crop-box-handle {
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-crop-box[data-under] .iro-crop-box-size {
+  color: var(--iro-danger);
+  background: var(--iro-surface);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-crop-box[data-dragging] .iro-crop-box-dim > div {
+  outline-color: color-mix(in oklab, var(--iro-image-scrim) 36%, transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-crop-box-dim > div {
+  transition: outline-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+/* The arrow keys and a new ratio glide the box; a drag follows the pointer exactly. */
+[data-iro-style="clean"] .iro-crop-box:not([data-dragging]) :is(.iro-crop-box-rect, .iro-crop-box-dim > div) {
+  transition:
+    outline-color var(--iro-dur-slow) var(--iro-ease),
+    left calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    top calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    width calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease),
+    height calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-crop-box-handle::before {
+  transition: border-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-crop-box-grid {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease) both;
+}
+
+[data-iro-style="clean"] .iro-crop-box-size {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-crop-box:is(:hover, [data-dragging]) .iro-crop-box-size {
+  transition-duration: var(--iro-dur-fast);
+}

@@ -1,0 +1,104 @@
+/* picker-field in clean: text-field's box, tall enough for a picture and two lines told apart by gray. The picture's corner
+   nests in the field's, and the chevron leans the way the picker opens. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-picker-field {
+  gap: calc(var(--iro-space-1) * 2.5);
+  padding: var(--iro-space-1) calc(var(--iro-space-1) * 2.5) var(--iro-space-1) var(--iro-space-1);
+}
+
+/* Square, as a folder or a file is shown; mixed from the text's color so it shows on a dark or a locked field too. */
+[data-iro-style="clean"] .iro-picker-field-thumb {
+  width: var(--iro-control-lg);
+  background: var(--clean-hover);
+  border-radius: calc(var(--iro-radius-md) - var(--iro-space-1));
+}
+
+[data-iro-style="clean"] .iro-picker-field-thumb :is(svg, .iro-glyph) {
+  width: var(--iro-control-icon-md);
+  height: var(--iro-control-icon-md);
+}
+
+[data-iro-style="clean"] .iro-picker-field-title {
+  font-weight: 450;
+}
+
+[data-iro-style="clean"] .iro-picker-field-detail {
+  color: var(--iro-fg-4);
+  font-family: inherit;
+  font-size: var(--iro-text-xs);
+}
+
+[data-iro-style="clean"] .iro-picker-field-chevron {
+  color: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-picker-field[data-empty] .iro-picker-field-title {
+  color: var(--iro-fg-4);
+  font-weight: 400;
+}
+
+[data-iro-style="clean"] .iro-picker-field:focus-visible {
+  border-color: var(--iro-field-focus-edge);
+  outline: 0;
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+[data-iro-style="clean"] .iro-picker-field:active:not(:disabled) {
+  background: var(--iro-field-hover);
+}
+
+[data-iro-style="clean"]
+  .iro-picker-field:hover:not(:disabled)
+  :is(.iro-picker-field-chevron, .iro-picker-field-thumb) {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-picker-field:disabled {
+  border-color: transparent;
+}
+
+[data-iro-style="clean"] .iro-picker-field:disabled .iro-picker-field-chevron {
+  color: var(--iro-on-disabled);
+}
+
+/* ── Motion ────────────────────────────── */
+/* As text-field's: the ring settles around the edge, and leaves before it. */
+[data-iro-style="clean"] .iro-picker-field {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur-slow) var(--iro-ease),
+    box-shadow var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-picker-field:hover {
+  transition-duration: var(--iro-dur-fast);
+}
+
+[data-iro-style="clean"] .iro-picker-field:focus-visible {
+  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
+}
+
+[data-iro-style="clean"] .iro-picker-field-thumb,
+[data-iro-style="clean"] .iro-picker-field-chevron {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    translate var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-picker-field:is(:hover, :focus-visible):not(:disabled) .iro-picker-field-chevron {
+  translate: 0 calc(1.5px * var(--iro-travel));
+}
+
+/* A newly picked picture comes into focus in the well. */
+[data-iro-style="clean"] .iro-picker-field-thumb > img {
+  animation: clean-picker-field-picture var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-picker-field-picture {
+  from {
+    opacity: 0;
+    filter: blur(calc(4px * var(--iro-travel)));
+  }
+}

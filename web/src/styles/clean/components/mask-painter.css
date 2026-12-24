@@ -1,0 +1,59 @@
+/* mask-painter in clean: a bare row of tools over a soft well without an edge. The brush is a fine white ring that reads
+   on any picture, and the mask's own color is the sky blue: painted on a picture, graphite would look like a shadow. */
+
+/* ── Layout ────────────────────────────── */
+/* What the mask calls the accent, on the canvas and on its swatch. */
+[data-iro-style="clean"] :is(.iro-mask-painter-sheet, .iro-mask-painter-color) {
+  --iro-accent: var(--clean-dot);
+}
+
+[data-iro-style="clean"] .iro-mask-painter-tools {
+  gap: var(--iro-space-2) var(--iro-space-3);
+}
+
+[data-iro-style="clean"] .iro-mask-painter-box {
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-mask-painter-cursor {
+  border: 1.5px solid var(--iro-on-image);
+  box-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 45%, transparent),
+    inset 0 0 0 0.5px color-mix(in oklab, var(--iro-image-scrim) 45%, transparent);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-mask-painter-color[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--iro-popup),
+    0 0 0 3.5px var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+/* The ring keeps to the pointer; only its size eases, as the brush grows or shrinks. */
+[data-iro-style="clean"] .iro-mask-painter-cursor {
+  animation: iro-fade-in var(--iro-dur-fast) var(--iro-ease) both;
+  transition:
+    width calc(var(--iro-dur-fast) * var(--iro-move)) var(--iro-ease),
+    height calc(var(--iro-dur-fast) * var(--iro-move)) var(--iro-ease);
+}
+
+/* The wheel's zoom and Fit glide; a drag pans exactly. */
+[data-iro-style="clean"] .iro-mask-painter-box:not(:active) .iro-mask-painter-sheet {
+  transition: transform calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-mask-painter-color {
+  transition:
+    box-shadow var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-mask-painter-color:hover {
+  transform: scale(calc(1 + 0.1 * var(--iro-travel)));
+}
+
+[data-iro-style="clean"] .iro-mask-painter-color:active {
+  transform: scale(var(--iro-press));
+}

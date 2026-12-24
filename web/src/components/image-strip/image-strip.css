@@ -1,0 +1,66 @@
+/* ImageStrip: tall side buttons around a scroller with no scrollbar; tiles placed by the script on a track centered
+   while it's narrower than the scroller. A tile is a rounded box with a 2 px frame, clear until it's the one on show
+   (the accent); the others sit at 75 % until pointed at. */
+
+/* ── Layout ────────────────────────────── */
+.iro-image-strip {
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: stretch;
+}
+
+.iro-image-strip-scroller {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  /* The side buttons and the wheel scroll it; a bar would eat the tiles. */
+  scrollbar-width: none;
+}
+
+.iro-image-strip-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.iro-image-strip-track {
+  position: relative;
+  margin-inline: auto;
+}
+
+.iro-image-strip-tile {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  color: inherit;
+  background: var(--iro-surface);
+  border: 2px solid transparent;
+  border-radius: var(--iro-radius-md);
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.iro-image-strip-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── States ────────────────────────────── */
+.iro-image-strip-tile:hover,
+.iro-image-strip-tile[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.iro-image-strip-tile[aria-pressed="true"] {
+  border-color: var(--iro-accent);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-image-strip-tile {
+  transition:
+    border-color var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease);
+}

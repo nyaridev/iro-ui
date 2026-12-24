@@ -1,0 +1,55 @@
+/* meter in clean: a line of quiet text around a thin track, without the chip. The name is gray, the value stands out, and
+   only the fill takes a color when space runs low. */
+
+/* ── Layout ────────────────────────────── */
+/* No box; the room after it keeps two meters in a row apart. */
+[data-iro-style="clean"] .iro-meter {
+  height: var(--iro-control-sm);
+  padding: 0 var(--iro-space-3) 0 0;
+  background: none;
+  border: 0;
+}
+
+[data-iro-style="clean"] .iro-meter-label {
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-meter-track {
+  height: 4px;
+  background: var(--iro-track);
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-meter-fill {
+  border-radius: inherit;
+}
+
+[data-iro-style="clean"] .iro-meter-value {
+  color: var(--iro-fg-2);
+  font-family: var(--iro-font-ui);
+}
+
+/* ── Variants ──────────────────────────── */
+/* The warning ink is made for text and turns muddy in a bar: a little of the pure yellow keeps it amber. */
+[data-iro-style="clean"] .iro-meter[data-level="warning"] .iro-meter-fill {
+  background: color-mix(in oklab, var(--iro-meter-warning) 65%, var(--iro-yellow));
+}
+
+/* ── Motion ────────────────────────────── */
+/* It fills once as it arrives; new values glide and the color crossfades. */
+[data-iro-style="clean"] .iro-meter-fill {
+  transition:
+    width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+  animation: clean-meter-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-meter-in {
+  from {
+    translate: calc(-100% * var(--iro-travel)) 0;
+  }
+}

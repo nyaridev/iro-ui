@@ -1,0 +1,303 @@
+/* Template: Orders. The orders in a table, two lines each on a narrow column, and in sheets one order and the packing
+   list. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-orders {
+  container-type: inline-size;
+}
+
+.tpl-orders-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 10;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-orders-brand {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  margin-right: auto;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-lg);
+  font-weight: 600;
+}
+
+.tpl-orders-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-5);
+  box-sizing: border-box;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--iro-space-5);
+}
+
+.tpl-orders-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-1) var(--iro-space-4);
+  align-items: center;
+}
+
+.tpl-orders-head :is(h1, h2) {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-orders-head h1 {
+  font-size: var(--iro-text-2xl);
+}
+
+.tpl-orders-head p {
+  margin: 0;
+  color: var(--iro-fg-3);
+}
+
+/* The packing list. */
+.tpl-orders-shelf {
+  display: grid;
+  gap: var(--iro-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-orders-shelf .iro-checkbox-field {
+  align-items: center;
+}
+
+.tpl-orders-piece {
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-orders-piece img {
+  width: 56px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-orders-piece strong {
+  display: block;
+  color: var(--iro-fg);
+  font-weight: 500;
+}
+
+.tpl-orders-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+}
+
+.tpl-orders-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--iro-control-md);
+}
+
+.tpl-orders-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+}
+
+.tpl-orders-tools .iro-text-field {
+  flex: 0 1 16rem;
+}
+
+.tpl-orders-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  align-items: center;
+}
+
+.tpl-orders-picked strong {
+  font-weight: 500;
+}
+
+.tpl-orders-open {
+  min-height: var(--iro-control-sm);
+  padding: 0;
+  color: var(--iro-fg);
+  font: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--iro-radius-sm);
+}
+
+/* Its button covers the row, under the row's checkbox. */
+.tpl-orders-list tbody tr {
+  position: relative;
+}
+
+.tpl-orders-open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.tpl-orders-list .iro-checkbox {
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-orders-narrow {
+  display: none;
+}
+
+.tpl-orders-pots {
+  display: flex;
+  gap: var(--iro-space-2);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.tpl-orders-pots img {
+  width: 40px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: var(--iro-radius-sm);
+}
+
+/* One order. */
+.tpl-orders-sheet {
+  display: grid;
+  gap: var(--iro-space-5);
+}
+
+.tpl-orders-items {
+  display: grid;
+  gap: var(--iro-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tpl-orders-items li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: var(--iro-space-3);
+  align-items: center;
+}
+
+.tpl-orders-items img {
+  display: block;
+  width: 72px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--iro-radius-md);
+}
+
+.tpl-orders-items strong {
+  display: block;
+  font-weight: 500;
+}
+
+.tpl-orders-items span,
+.tpl-orders-sum div:not(:last-child) {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+}
+
+.tpl-orders-items b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-orders-sum {
+  display: grid;
+  gap: var(--iro-space-2);
+  margin: 0;
+  padding-top: var(--iro-space-3);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--iro-line);
+}
+
+.tpl-orders-sum div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tpl-orders-sum dd {
+  margin: 0;
+}
+
+.tpl-orders-sum div:last-child {
+  font-weight: 600;
+}
+
+.tpl-orders-sheet h3 {
+  margin: 0 0 var(--iro-space-3);
+  font-size: var(--iro-text-sm);
+  font-weight: 500;
+}
+
+/* ── States ────────────────────────────── */
+.tpl-orders-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width < 48rem) {
+  .tpl-orders-top,
+  .tpl-orders-main {
+    padding-inline: var(--iro-space-4);
+  }
+
+  .tpl-orders-tools .iro-text-field {
+    flex: 1 1 100%;
+  }
+}
+
+/* An order in two lines: who, then what and when, with how it stands and its total at the end. */
+@container (width < 44rem) {
+  .tpl-orders-list :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(7)) {
+    display: none;
+  }
+
+  .tpl-orders-list td {
+    padding-block: var(--iro-space-2);
+  }
+
+  .tpl-orders-narrow {
+    display: inline;
+  }
+
+  small.tpl-orders-narrow {
+    display: block;
+    margin-top: var(--iro-space-1);
+    color: var(--iro-fg-3);
+    font-size: var(--iro-text-xs);
+  }
+
+  .tpl-orders-open {
+    text-align: start;
+  }
+
+  .tpl-orders-list :is(th, td):nth-child(6) {
+    text-align: end;
+  }
+
+  .tpl-orders-list td:nth-child(2) {
+    width: 100%;
+  }
+}

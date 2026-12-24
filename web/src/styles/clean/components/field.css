@@ -1,0 +1,59 @@
+/* field in clean: label, control and hint told apart by gray. An error keeps its red to the icon and the control's edge,
+   and its words come into focus from under the control. */
+
+/* ── Layout ────────────────────────────── */
+/* An action beside the label is a word on the label's line: it doesn't push the control down, and it ends where the
+   control does. */
+[data-iro-style="clean"] .iro-field-head > .iro-button {
+  height: 24px;
+  margin-block: calc(var(--iro-space-1) * -2);
+  margin-inline-end: calc(var(--iro-space-2) * -1);
+  padding-inline: var(--iro-space-2);
+  color: var(--iro-fg-3);
+}
+
+[data-iro-style="clean"] .iro-field-hint {
+  color: var(--iro-fg-4);
+}
+
+/* A long error wraps beside its icon, which stays on the first line. */
+[data-iro-style="clean"] .iro-field-error {
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: start;
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-field-error .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: 1lh;
+  color: var(--iro-danger);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-field-head > .iro-button:hover:not(:disabled) {
+  color: var(--iro-fg);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-field-label {
+  transition: color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-field-error {
+  animation:
+    clean-field-error var(--iro-dur) var(--iro-ease) backwards,
+    clean-field-error-place var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+@keyframes clean-field-error {
+  from {
+    opacity: 0;
+    filter: blur(calc(4px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-field-error-place {
+  from {
+    translate: 0 calc(-6px * var(--iro-travel));
+  }
+}

@@ -1,0 +1,128 @@
+/* clean's themes. The default (no attribute) is light. `dark` isn't its negative: each layer is a little lighter than the
+   one under it, floating ones catch a thin light along their top, and the graphite button turns near-white. `oled` is
+   dark on true black, for screens whose black pixels are off. */
+
+/* ── Dark ──────────────────────────────── */
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) {
+  color-scheme: dark;
+  --clean-graphite: #ededed;
+  --clean-graphite-ink: #f5f5f5;
+  --clean-on-graphite: #171717;
+  --clean-soft: 8%;
+  --clean-hover: color-mix(in oklab, var(--iro-fg) 5%, transparent);
+  --clean-dot: #38c6ff;
+  --clean-focus: #38bdf8;
+  --iro-bg: #111111;
+  --iro-surface: #131313;
+  --iro-surface-2: #191919;
+  --iro-surface-3: #202020;
+  --iro-field: #191919;
+  --iro-field-hover: #242424;
+  --iro-sunken: #1c1c1c;
+  --iro-line: #252525;
+  --iro-line-strong: #363636;
+  --iro-edge: #303030;
+  --iro-overlay: rgb(0 0 0 / 0.42);
+  --iro-fg: #ededed;
+  --iro-fg-2: #c9c9c9;
+  --iro-fg-3: #a6a6a6;
+  --iro-fg-4: #969696;
+  --iro-red-ink: #fe8c84;
+  --iro-orange-ink: #fd9057;
+  --iro-yellow-ink: #dfa11a;
+  --iro-green-ink: #50c277;
+  --iro-cyan-ink: #0fbddb;
+  --iro-blue-ink: #73afff;
+  --iro-purple-ink: #b49fff;
+  --iro-pink-ink: #fc88b8;
+  --iro-chart-1: #3987e5;
+  --iro-chart-2: #d95926;
+  --iro-chart-3: #199e70;
+  --iro-chart-4: #c98500;
+  --iro-chart-5: #d55181;
+  --iro-chart-6: #008300;
+  --iro-chart-7: #9085e9;
+  --iro-chart-8: #e66767;
+  --iro-success-soft: color-mix(in oklab, var(--iro-success) 13%, transparent);
+  --iro-warning-soft: color-mix(in oklab, var(--iro-warning) 13%, transparent);
+  --iro-danger-soft: color-mix(in oklab, var(--iro-danger) 14%, transparent);
+  --iro-info-soft: color-mix(in oklab, var(--iro-info) 13%, transparent);
+  --iro-badge-tint: 14%;
+  --iro-disabled: color-mix(in srgb, var(--iro-fg) 9%, var(--iro-bg));
+  --iro-track: color-mix(in srgb, var(--iro-fg) 16%, var(--iro-bg));
+  --iro-shadow-control: 0 1px 2px rgb(0 0 0 / 0.3);
+  --iro-shadow-pop:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 2px 6px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.7);
+  --iro-shadow-thumb: 0 1px 3px rgb(0 0 0 / 0.5);
+  --iro-shadow-knob: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* ── OLED ──────────────────────────────── */
+/* What dark leaves to a gray page is redone on black: the page and panels are off, cards and floating layers step up
+   from there, and since no shadow shows on black, hairlines, tints and tracks are a little stronger. */
+[data-iro-style="clean"][data-iro-theme="oled"] {
+  --clean-base: #111111;
+  --clean-soft: 12%;
+  --clean-hover: color-mix(in oklab, var(--iro-fg) 8%, transparent);
+  --clean-picked: color-mix(in oklab, var(--iro-fg) 12%, transparent);
+  --iro-bg: #000000;
+  --iro-surface: #000000;
+  --iro-surface-2: #0b0b0b;
+  --iro-surface-3: #141414;
+  --iro-field: #0b0b0b;
+  --iro-field-hover: #1f1f1f;
+  --iro-sunken: #181818;
+  --iro-line: #242424;
+  --iro-line-strong: #383838;
+  --iro-edge: #303030;
+  --iro-overlay: rgb(0 0 0 / 0.65);
+  --iro-disabled: color-mix(in srgb, var(--iro-fg) 13%, var(--iro-bg));
+  --iro-on-disabled: color-mix(in srgb, var(--iro-fg) 48%, var(--iro-bg));
+  --iro-track: color-mix(in srgb, var(--iro-fg) 20%, var(--iro-bg));
+  --iro-edge-hover: color-mix(in oklab, var(--iro-fg) 38%, var(--iro-bg));
+  --iro-toggle-edge: color-mix(in oklab, var(--iro-fg) 42%, var(--iro-bg));
+  --iro-switch-edge-hover: color-mix(in oklab, var(--iro-fg) 55%, var(--iro-bg));
+  --iro-shadow-pop:
+    inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(0 0 0 / 0.8), 0 20px 48px -12px rgb(0 0 0 / 0.9);
+}
+
+/* ── High contrast ─────────────────────── */
+/* `data-iro-contrast="more"`: gray text moves to the ends, and every edge a control has grows strong enough to stand by
+   itself (3:1), which the normal look leaves to hairlines. */
+
+[data-iro-style="clean"][data-iro-contrast="more"] {
+  --iro-fg: #000000;
+  --iro-fg-2: #262626;
+  --iro-fg-3: #404040;
+  --iro-fg-4: #525252;
+  --iro-line: #9e9e9e;
+  --iro-line-strong: #757575;
+  --iro-edge: #757575;
+  --iro-edge-hover: #404040;
+  --iro-toggle-edge: #737373;
+  --iro-switch-edge-hover: #404040;
+  --iro-field-focus-ring: 0 0 0 2px var(--iro-field-focus-edge);
+  --iro-field-invalid-ring: 0 0 0 2px var(--iro-danger);
+  --iro-field-valid-ring: 0 0 0 2px var(--iro-success);
+  --iro-field-invalid-edge: var(--iro-danger);
+  --iro-field-valid-edge: var(--iro-success);
+  --clean-focus: #0369a1;
+  --clean-soft: 12%;
+  --clean-picked: color-mix(in oklab, var(--iro-fg) 12%, transparent);
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"])[data-iro-contrast="more"] {
+  --iro-fg: #ffffff;
+  --iro-fg-2: #ebebeb;
+  --iro-fg-3: #d4d4d4;
+  --iro-fg-4: #c2c2c2;
+  --iro-line: #757575;
+  --iro-line-strong: #949494;
+  --iro-edge: #949494;
+  --iro-edge-hover: #d4d4d4;
+  --iro-toggle-edge: #949494;
+  --iro-switch-edge-hover: #d4d4d4;
+  --clean-focus: #7dd3fc;
+  --clean-soft: 18%;
+  --clean-picked: color-mix(in oklab, var(--iro-fg) 18%, transparent);
+}

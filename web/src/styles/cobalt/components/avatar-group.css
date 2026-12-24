@@ -1,0 +1,25 @@
+/* avatar-group in cobalt: the count is a plain disc beside the avatars' flat ones, and lights under the pointer. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="cobalt"] .iro-avatar-group-more {
+  color: var(--iro-fg-2);
+  font-weight: 500;
+  background: color-mix(in oklab, var(--iro-fg) 10%, var(--iro-surface));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="cobalt"] .iro-avatar-group-more:hover {
+  color: var(--iro-fg);
+  background: color-mix(in oklab, var(--iro-fg) 16%, var(--iro-surface));
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="cobalt"] .iro-avatar-group-more {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="cobalt"] .iro-avatar-group-more:hover {
+  transition-duration: 0s;
+}

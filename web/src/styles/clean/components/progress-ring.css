@@ -1,0 +1,23 @@
+/* progress-ring in clean: a fine ring, as light as the line icons it sits among, that draws itself from the top when it
+   appears and glides to each new value. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-progress-ring circle {
+  stroke-width: 2;
+}
+
+[data-iro-style="clean"] .iro-progress-ring-track {
+  stroke-opacity: 0.16;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-progress-ring-fill {
+  animation: clean-ring-draw var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+/* 50.27 is the ring's whole length: empty, wherever it ends. */
+@keyframes clean-ring-draw {
+  from {
+    stroke-dashoffset: calc(1px * (var(--ring-gap) + (50.27 - var(--ring-gap)) * var(--iro-travel)));
+  }
+}

@@ -1,0 +1,62 @@
+/* inherit-field in clean: while it follows the base, its value lies on the soft gray of a locked field; given its own, the
+   control comes into focus in the same place. The link is a word on the label's line, darker once the value is its own. */
+
+/* ── Layout ────────────────────────────── */
+/* As a Field's action: 24px to press, without pushing the control down, and ending where the control ends. */
+[data-iro-style="clean"] .iro-inherit-field-link {
+  height: 24px;
+  margin-block: calc(var(--iro-space-1) * -2);
+  margin-inline-end: calc(var(--iro-space-2) * -1);
+  padding: 0 var(--iro-space-2);
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 450;
+  border-radius: 999px;
+}
+
+[data-iro-style="clean"] .iro-inherit-field-link > .iro-glyph {
+  width: var(--iro-control-icon-sm);
+  height: var(--iro-control-icon-sm);
+}
+
+[data-iro-style="clean"] .iro-inherit-field-value {
+  color: var(--iro-input-disabled-ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  background: var(--iro-input-disabled);
+  border-color: transparent;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-inherit-field-link[data-overridden] {
+  color: var(--iro-fg-2);
+  background: transparent;
+}
+
+[data-iro-style="clean"] .iro-inherit-field-link:hover {
+  color: var(--iro-fg);
+  background: var(--clean-hover);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-inherit-field-link {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-inherit-field-link:hover {
+  transition-duration: 0s;
+}
+
+/* The two trade places in one spot, so the new one only comes into focus. */
+[data-iro-style="clean"] .iro-inherit-field > .iro-field-body > :first-child {
+  animation: clean-inherit-field-swap var(--iro-dur) var(--iro-ease) backwards;
+}
+
+@keyframes clean-inherit-field-swap {
+  from {
+    opacity: 0;
+    filter: blur(calc(3px * var(--iro-travel)));
+  }
+}

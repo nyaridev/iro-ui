@@ -1,0 +1,59 @@
+/* stat in clean: the number is the star, large and calm; everything around it is small gray text. The number comes into
+   focus, cards in a row one after another. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-stat-label {
+  gap: calc(var(--iro-space-1) + 2px);
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-stat-label > svg {
+  width: 14px;
+  height: 14px;
+}
+
+[data-iro-style="clean"] .iro-stat-value {
+  font-size: calc(var(--iro-text-2xl) + 4px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+[data-iro-style="clean"] .iro-stat-hint {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-stat-chart {
+  margin-top: var(--iro-space-3);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-stat-value {
+  animation:
+    clean-stat-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-stat-rise var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+[data-iro-style="clean"] .iro-stat:nth-child(2) .iro-stat-value {
+  animation-delay: calc(2 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-stat:nth-child(3) .iro-stat-value {
+  animation-delay: calc(4 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-stat:nth-child(n + 4) .iro-stat-value {
+  animation-delay: calc(6 * var(--iro-stagger));
+}
+
+@keyframes clean-stat-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-stat-rise {
+  from {
+    translate: 0 calc(6px * var(--iro-travel));
+  }
+}

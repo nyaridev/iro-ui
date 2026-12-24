@@ -1,0 +1,66 @@
+/* queue in clean: a soft gray tray over the prompt box, its text in line with what's typed below. The next message to go has
+   the darker ink, the ones behind it wait in gray. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-queue {
+  gap: 2px;
+  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-4);
+  background: var(--iro-sunken);
+  border: 0;
+  border-radius: var(--iro-radius-xl);
+}
+
+[data-iro-style="clean"] .iro-queue-title {
+  color: var(--iro-fg-4);
+  font-size: var(--iro-text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-iro-style="clean"] .iro-queue-list .iro-icon-button {
+  border-radius: 999px;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-queue-list > li:first-child .iro-queue-text {
+  color: var(--iro-fg);
+}
+
+[data-iro-style="clean"] .iro-queue-list > li:not(:first-child) .iro-queue-text {
+  color: var(--iro-fg-3);
+}
+
+/* The usual hover gray is the tray's own: here it goes on top of it. */
+[data-iro-style="clean"] .iro-queue-list .iro-icon-button:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background-color: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-queue-text {
+  transition: color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-queue {
+  animation: iro-fade-in var(--iro-dur) var(--iro-ease);
+}
+
+/* A message rises out of the prompt box it was typed in. */
+[data-iro-style="clean"] .iro-queue-list > li {
+  animation: clean-queue-arrive var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+@keyframes clean-queue-arrive {
+  from {
+    filter: blur(calc(5px * var(--iro-travel)));
+    opacity: 0;
+    transform: translateY(calc(10px * var(--iro-travel)));
+  }
+
+  60% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}

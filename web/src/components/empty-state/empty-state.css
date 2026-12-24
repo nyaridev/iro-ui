@@ -1,0 +1,95 @@
+/* EmptyState: a centered column with an icon tile, a title, a muted sentence and the action. */
+
+/* ── Layout ────────────────────────────── */
+.iro-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iro-empty-gap);
+  align-items: center;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--iro-empty-pad);
+  text-align: center;
+}
+
+.iro-empty-icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--iro-empty-icon);
+  height: var(--iro-empty-icon);
+  margin-bottom: var(--iro-empty-icon-gap);
+  color: var(--iro-empty-icon-ink);
+  font-size: var(--iro-empty-glyph);
+  background: var(--iro-empty-icon-fill);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-empty-icon-radius);
+  box-shadow: var(--iro-empty-icon-shadow);
+}
+
+.iro-empty-icon > svg,
+.iro-empty-icon > .iro-glyph {
+  width: 1em;
+  height: 1em;
+}
+
+.iro-empty-title {
+  color: var(--iro-fg);
+  font-size: var(--iro-empty-title-size);
+  font-weight: 600;
+}
+
+.iro-empty-text {
+  margin: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  line-height: var(--iro-leading);
+  text-wrap: balance;
+}
+
+.iro-empty-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iro-space-2);
+  justify-content: center;
+  margin-top: var(--iro-empty-action-gap);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-empty[data-tone="warning"] .iro-empty-icon {
+  color: var(--iro-warning);
+  background: var(--iro-empty-warning-fill);
+  border-color: var(--iro-empty-warning-edge);
+}
+
+/* ── Motion ────────────────────────────── */
+/* It arrives from top to bottom. */
+.iro-empty > * {
+  animation:
+    iro-empty-fade var(--iro-dur) var(--iro-ease) backwards,
+    iro-empty-rise var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+.iro-empty > :nth-child(2) {
+  animation-delay: calc(2 * var(--iro-stagger));
+}
+
+.iro-empty > :nth-child(3) {
+  animation-delay: calc(4 * var(--iro-stagger));
+}
+
+.iro-empty > :nth-child(4) {
+  animation-delay: calc(6 * var(--iro-stagger));
+}
+
+@keyframes iro-empty-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes iro-empty-rise {
+  from {
+    translate: 0 calc(8px * var(--iro-travel));
+  }
+}

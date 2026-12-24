@@ -1,0 +1,44 @@
+/* property-list in clean: an inspector's details. Gray labels and dark values need no lines between them, so the rows
+   stand close, parted by space alone. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] :is(.iro-property-label, .iro-property-value) {
+  box-sizing: border-box;
+  min-height: 30px;
+  line-height: 22px;
+  border-bottom: 0;
+}
+
+/* Beside a value of several lines, the label stays with the first. */
+[data-iro-style="clean"] .iro-property-label {
+  align-items: flex-start;
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-property-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Motion ────────────────────────────── */
+/* The copy button comes into focus beside its value, and fades slowly as the pointer goes on down the rows. */
+[data-iro-style="clean"] .iro-property-copy.iro-icon-button {
+  filter: blur(calc(3px * var(--iro-travel)));
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-property-value:is(:hover, :focus-within) .iro-property-copy.iro-icon-button,
+[data-iro-style="clean"] .iro-property-label:hover + .iro-property-value .iro-property-copy.iro-icon-button {
+  filter: none;
+  transition-duration: var(--iro-dur-fast);
+}
+
+@media (pointer: coarse) {
+  [data-iro-style="clean"] .iro-property-copy.iro-icon-button {
+    filter: none;
+  }
+}

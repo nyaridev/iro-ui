@@ -1,0 +1,57 @@
+/* confirmation in clean: a plain card whose colored icon and graphite button say it's waiting. Once answered the color
+   leaves, the buttons go, and the answer sits at the end of the title's line, so a history of them stays short. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-confirmation {
+  gap: var(--iro-space-3);
+  padding: var(--iro-space-4);
+  background: none;
+  border-color: var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-confirmation-head {
+  font-weight: 500;
+}
+
+[data-iro-style="clean"] .iro-confirmation-body {
+  min-width: 0;
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-confirmation-answer {
+  grid-row: 1;
+  grid-column: 2;
+  font-weight: 450;
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-confirmation:not([data-state="pending"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+[data-iro-style="clean"] .iro-confirmation:not([data-state="pending"]) .iro-confirmation-icon {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-confirmation:not([data-state="pending"]) .iro-confirmation-body {
+  grid-column: 1 / -1;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-confirmation[data-state="pending"],
+[data-iro-style="clean"] .iro-confirmation-answer {
+  animation: clean-confirmation-in var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-confirmation-icon {
+  transition: color var(--iro-dur-slow) var(--iro-ease);
+}
+
+@keyframes clean-confirmation-in {
+  from {
+    filter: blur(calc(6px * var(--iro-travel)));
+    opacity: 0;
+    transform: translateY(calc(6px * var(--iro-travel)));
+  }
+}

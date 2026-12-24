@@ -1,0 +1,161 @@
+/* NumberField: the field look around a mono number and its steppers, laid out on a grid the style sets: a stepper at
+   each end with the number centered, or arrows stacked at the end after the number and its unit. */
+
+/* ── Layout ────────────────────────────── */
+.iro-number-field {
+  display: inline-flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  min-width: 0;
+}
+
+/* A rate's e-notation, as wide as the longest ("1.5e-4") so the box doesn't move. */
+.iro-number-field-exp {
+  flex: none;
+  width: 3rem;
+  color: var(--iro-fg-3);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.iro-number-field-group {
+  display: grid;
+  grid-template-areas: var(--iro-stepper-areas);
+  grid-template-rows: var(--iro-stepper-rows);
+  grid-template-columns: var(--iro-stepper-columns);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--iro-control-md);
+  overflow: hidden;
+  background: var(--iro-input);
+  border: 1px solid var(--iro-edge);
+  border-radius: var(--iro-radius-md);
+  box-shadow: var(--iro-shadow-well);
+}
+
+.iro-number-field-input {
+  grid-area: input;
+  width: 6ch;
+  min-width: 0;
+  /* A narrow box shrinks the number's room, so it never lies under the unit. */
+  max-width: 100%;
+  padding: 0 0 0 var(--iro-stepper-inset);
+  color: var(--iro-fg);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: var(--iro-stepper-align);
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.iro-number-field-unit {
+  display: flex;
+  grid-area: unit;
+  align-items: center;
+  padding-right: calc(var(--iro-space-1) * 1.5);
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.iro-number-field-step {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-sm);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-left: var(--iro-stepper-rule) solid var(--iro-line);
+}
+
+.iro-number-field-step[data-step="inc"] {
+  grid-area: inc;
+}
+
+.iro-number-field-step[data-step="dec"] {
+  grid-area: dec;
+  border-top: var(--iro-stepper-rule) solid var(--iro-line);
+}
+
+.iro-number-field-sign {
+  display: var(--iro-stepper-sign);
+}
+
+.iro-number-field-arrow {
+  display: var(--iro-stepper-arrow);
+}
+
+.iro-number-field-step .iro-glyph {
+  width: var(--iro-stepper-icon);
+  height: var(--iro-stepper-icon);
+}
+
+/* ── Variants ──────────────────────────── */
+.iro-number-field[data-size="sm"] .iro-number-field-group {
+  height: var(--iro-control-sm);
+  border-radius: var(--iro-radius-sm);
+}
+
+.iro-number-field[data-size="sm"] .iro-number-field-input {
+  font-size: var(--iro-text-xs);
+}
+
+.iro-number-field[data-size="lg"] .iro-number-field-group {
+  height: var(--iro-control-lg);
+}
+
+/* ── States ────────────────────────────── */
+.iro-number-field-group:hover {
+  border-color: var(--iro-edge-hover);
+}
+
+.iro-number-field-group:focus-within {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-focus-ring);
+}
+
+.iro-number-field-step:hover:not(:disabled) {
+  color: var(--iro-fg);
+  background: var(--iro-field-hover);
+}
+
+.iro-number-field-step:disabled {
+  color: var(--iro-fg-4);
+  cursor: default;
+}
+
+.iro-number-field[data-invalid] .iro-number-field-group,
+.iro-number-field-group:has([data-invalid]) {
+  border-color: var(--iro-field-invalid-edge);
+}
+
+.iro-number-field[data-invalid] .iro-number-field-group:focus-within,
+.iro-number-field-group:has([data-invalid]):focus-within {
+  border-color: var(--iro-danger);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-invalid-ring);
+}
+
+.iro-number-field[data-disabled] .iro-number-field-group {
+  background: var(--iro-input-disabled);
+  opacity: var(--iro-disabled-opacity);
+}
+
+.iro-number-field[data-disabled] .iro-number-field-input {
+  color: var(--iro-input-disabled-ink);
+}
+
+/* ── Motion ────────────────────────────── */
+.iro-number-field-group,
+.iro-number-field-step {
+  transition:
+    color var(--iro-dur-fast) var(--iro-ease),
+    background-color var(--iro-dur-fast) var(--iro-ease),
+    border-color var(--iro-dur-fast) var(--iro-ease),
+    box-shadow var(--iro-dur-fast) var(--iro-ease);
+}

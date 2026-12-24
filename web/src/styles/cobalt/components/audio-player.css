@@ -1,0 +1,5 @@
+/* audio-player in cobalt: the knob and its ring hang 9 px past the line's ends, so the times stand further off. */
+
+[data-iro-style="cobalt"] .iro-audio-player-track {
+  gap: var(--iro-space-5);
+}

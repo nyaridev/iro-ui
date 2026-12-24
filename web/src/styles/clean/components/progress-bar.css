@@ -1,0 +1,78 @@
+/* progress-bar in clean: a thin gray track without an edge and one graphite fill that glides to its value. Unknown
+   progress is a soft streak of light passing along it; ticks are a row of short marks that stand up as they fill. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-progress-track {
+  height: 4px;
+  background: var(--iro-track);
+  box-shadow: none;
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-progress[data-size="sm"] .iro-progress-track {
+  height: 3px;
+}
+
+/* Fine marks with air between them; the share of the width lets many of them still fit a phone. */
+[data-iro-style="clean"] .iro-progress[data-segments] .iro-progress-track {
+  gap: min(calc(var(--iro-space-1) + 2px), 1.5%);
+  height: 16px;
+  background: none;
+}
+
+/* Few steps, small: the same thin track, cut into pieces. */
+[data-iro-style="clean"] .iro-progress[data-segments][data-size="sm"] .iro-progress-track {
+  gap: 3px;
+  height: 4px;
+}
+
+/* ── States ────────────────────────────── */
+/* What isn't reached yet stays low, so the value reads by shape as well as by gray. */
+[data-iro-style="clean"] .iro-progress[data-segments]:not([data-size="sm"]) .iro-progress-segment:not([data-filled]) {
+  transform: scaleY(0.65);
+}
+
+/* ── Motion ────────────────────────────── */
+/* It fills from the left once as it arrives, then glides from value to value. */
+[data-iro-style="clean"] .iro-progress-indicator:not([data-indeterminate]) {
+  transition: width calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease);
+  animation: clean-progress-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+[data-iro-style="clean"] .iro-progress-segment {
+  transition:
+    background-color var(--iro-dur) var(--iro-ease),
+    transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* A steady pass with a fixed timing: it eases at both ends, so it breathes rather than races. When motion only fades, the
+   streak fills the track and pulses. */
+[data-iro-style="clean"] .iro-progress-indicator[data-indeterminate] {
+  width: calc(100% - 50% * var(--iro-move));
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--progress-fill) calc(100% * (1 - var(--iro-move))), transparent),
+    var(--progress-fill) 85%
+  );
+  animation: clean-progress-pass 1700ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes clean-progress-in {
+  from {
+    translate: calc(-100% * var(--iro-travel)) 0;
+  }
+}
+
+@keyframes clean-progress-pass {
+  from {
+    transform: translateX(calc(-100% * var(--iro-move)));
+  }
+
+  50% {
+    opacity: calc(1 - 0.5 * (1 - var(--iro-move)));
+  }
+
+  to {
+    transform: translateX(calc(200% * var(--iro-move)));
+  }
+}

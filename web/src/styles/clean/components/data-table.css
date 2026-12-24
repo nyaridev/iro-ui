@@ -1,0 +1,178 @@
+/* data-table in clean: hairlines between rows and nothing around them. The first column is ink, the rest gray; headings are
+   gray words that show how they sort when pointed at. Only a table that scrolls gets a box, as a window on a longer list. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-data-table {
+  --row-h: 40px;
+  color: var(--iro-fg-3);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-iro-style="clean"] .iro-data-table th {
+  height: 32px;
+  color: var(--iro-fg-4);
+  font-weight: 400;
+  background: none;
+}
+
+/* What names the row. */
+[data-iro-style="clean"]
+  .iro-data-table
+  tbody
+  :is(td:first-child:not(.iro-data-table-empty), .iro-data-table-check + td) {
+  color: var(--iro-fg);
+}
+
+/* Placeholders stand where the numbers will. */
+[data-iro-style="clean"] .iro-data-table td[data-align="end"] > .iro-skeleton {
+  margin-left: auto;
+}
+
+[data-iro-style="clean"] .iro-data-table [data-align="end"] {
+  color: var(--iro-fg-2);
+}
+
+[data-iro-style="clean"] .iro-data-table th[data-align="end"] {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-data-table tfoot td {
+  color: var(--iro-fg);
+  font-weight: 500;
+  background: none;
+  border-top-color: var(--iro-line);
+}
+
+[data-iro-style="clean"] .iro-data-table .iro-data-table-empty {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-data-table-toggle {
+  width: 24px;
+  height: 24px;
+  margin-left: calc(var(--iro-space-1) * -1);
+  color: var(--iro-fg-4);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-data-table[data-size="sm"] {
+  --row-h: 32px;
+}
+
+[data-iro-style="clean"] .iro-data-table[data-scroll] {
+  background: var(--iro-surface);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-lg);
+}
+
+[data-iro-style="clean"] .iro-data-table[data-scroll] :is(thead th, tfoot td) {
+  z-index: 2;
+  background: var(--iro-surface);
+}
+
+/* ── States ────────────────────────────── */
+/* A row's gray is a layer under its cells, so its ends can be round while the hairline stays straight. */
+[data-iro-style="clean"] .iro-data-table tbody td:not(.iro-data-table-empty) {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-iro-style="clean"] .iro-data-table tbody td:not(.iro-data-table-empty)::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+[data-iro-style="clean"] .iro-data-table:not([data-scroll]) tbody td:first-child::before {
+  border-radius: var(--iro-radius-md) 0 0 var(--iro-radius-md);
+}
+
+[data-iro-style="clean"] .iro-data-table:not([data-scroll]) tbody td:last-child::before {
+  border-radius: 0 var(--iro-radius-md) var(--iro-radius-md) 0;
+}
+
+[data-iro-style="clean"] .iro-data-table tbody tr:is(:hover, [data-selected]) td {
+  background: none;
+}
+
+[data-iro-style="clean"] .iro-data-table tbody tr:hover td::before {
+  background: var(--clean-hover);
+}
+
+[data-iro-style="clean"] .iro-data-table tbody tr[data-selected] td::before {
+  background: var(--clean-picked);
+}
+
+/* Which way a column could sort shows when it's asked for; the one that sorts always says so. */
+[data-iro-style="clean"] .iro-data-table-sort:not([data-sorted], :hover, :focus-visible) .iro-data-table-sort-icon {
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  [data-iro-style="clean"] .iro-data-table-sort:not([data-sorted], :hover, :focus-visible) .iro-data-table-sort-icon {
+    opacity: 1;
+  }
+}
+
+[data-iro-style="clean"] .iro-data-table-sort:focus-visible,
+[data-iro-style="clean"] .iro-data-table-toggle:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -1px;
+}
+
+[data-iro-style="clean"] button.iro-data-table-toggle:hover {
+  background: var(--clean-picked);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-data-table tbody td::before {
+  transition: background-color var(--iro-dur-slow) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-data-table tbody tr:hover td::before {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] :is(.iro-data-table-sort, .iro-data-table-toggle) {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-data-table-sort-icon {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-data-table-sort:hover .iro-data-table-sort-icon {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* The arrow turns over with the order. */
+[data-iro-style="clean"] .iro-data-table-sort[data-sorted] .iro-data-table-sort-icon > * {
+  animation: clean-data-table-turn var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-data-table-toggle > .iro-glyph {
+  transition: transform calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+/* Rows that open slip out from under their parent. */
+[data-iro-style="clean"] .iro-data-table tbody tr[data-depth] {
+  animation: clean-data-table-open var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+@keyframes clean-data-table-turn {
+  from {
+    rotate: calc(180deg * var(--iro-travel));
+  }
+}
+
+@keyframes clean-data-table-open {
+  from {
+    opacity: 0;
+    translate: 0 calc(-8px * var(--iro-travel));
+  }
+}

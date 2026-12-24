@@ -1,0 +1,94 @@
+/* icon-button in clean: a bare gray icon that gets a soft gray square with round corners under the pointer. One with a face
+   of its own (white, graphite, over a picture) is a circle: the pill button with nothing but its icon. */
+
+/* Selectors stay light (`:where`), because half the components place icon buttons and adjust them. */
+
+/* ── Layout ────────────────────────────── */
+/* Icons on whole pixels: 14, 16, 16 and 18, still following a font size set by the component around them. */
+[data-iro-style="clean"] .iro-icon-button > :where(svg, .iro-glyph) {
+  width: calc(16em / 14);
+  height: calc(16em / 14);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-size="xs"]) > :where(svg, .iro-glyph) {
+  width: calc(14em / 12);
+  height: calc(14em / 12);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-size="sm"]) > :where(svg, .iro-glyph) {
+  width: calc(16em / 13);
+  height: calc(16em / 13);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-size="lg"]) > :where(svg, .iro-glyph) {
+  width: calc(18em / 16);
+  height: calc(18em / 16);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-size="xs"]) {
+  border-radius: var(--iro-radius-sm);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"]
+  .iro-icon-button:where(
+    [data-variant="secondary"],
+    [data-variant="primary"],
+    [data-variant="overlay"],
+    [data-variant="scrim"]
+  ) {
+  border-radius: 999px;
+}
+
+/* A see-through gray, so it shows on a white page, a card and a menu alike. */
+[data-iro-style="clean"] .iro-icon-button:where([data-variant="ghost"]:is(:hover, [data-popup-open]):not(:disabled)) {
+  color: var(--iro-fg);
+  background-color: var(--clean-picked);
+}
+
+[data-iro-style="clean"]
+  .iro-icon-button:where([data-variant="secondary"]:is(:hover, [data-popup-open]):not(:disabled)) {
+  background-color: var(--iro-field-hover);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-variant="primary"]:hover:not(:disabled)) {
+  background-color: color-mix(in oklab, var(--iro-accent) 86%, var(--iro-bg));
+  filter: none;
+}
+
+[data-iro-style="clean"] .iro-icon-button:where([data-variant="overlay"]) {
+  backdrop-filter: blur(10px);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"]
+  .iro-icon-button:where([aria-pressed="true"]:not([data-variant="overlay"], [data-variant="scrim"], :disabled)) {
+  color: var(--iro-accent-ink);
+  background-color: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 1.6), transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"]
+  .iro-icon-button:where([aria-pressed="true"]:hover:not([data-variant="overlay"], [data-variant="scrim"], :disabled)) {
+  background-color: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 2.4), transparent);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-icon-button {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease),
+    border-color var(--iro-dur) var(--iro-ease),
+    opacity var(--iro-dur) var(--iro-ease),
+    transform var(--iro-dur-slow) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-icon-button:where(:hover, :active, :focus-visible, [data-popup-open]) {
+  transition-duration: var(--iro-dur-fast);
+}
+
+/* A small square needs a deeper press than a button to show one. */
+[data-iro-style="clean"] .iro-icon-button:where(:active:not(:disabled)) {
+  transform: scale(calc(1 - 2 * (1 - var(--iro-press))));
+}

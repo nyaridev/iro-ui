@@ -1,0 +1,151 @@
+/* toaster in clean: a small pile. The newest message is in front, the two before it peek out above its edge, and the pile
+   spreads into a list under the pointer or the keyboard. Only a status colors an icon; news stays gray. */
+
+/* ── Layout ────────────────────────────── */
+/* Base UI measures the toasts: `--toast-index` counts from the front, `--toast-offset-y` is where one sits in the list. */
+[data-iro-style="clean"] .iro-toast {
+  --toast-slide-x: var(--toast-swipe-movement-x, 0px);
+  --toast-slide-y: 0px;
+  --toast-grow: calc(1 - 0.05 * var(--toast-index));
+  --toast-rise: calc(-10px * var(--toast-index));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: calc(100 - var(--toast-index));
+  height: var(--toast-frontmost-height, var(--toast-height));
+  border-color: var(--iro-line);
+  /* Three show; the fourth waits behind them. */
+  opacity: calc(3 - var(--toast-index));
+  transform: translate(
+      var(--toast-slide-x),
+      calc(var(--toast-rise) + var(--toast-slide-y) + var(--toast-swipe-movement-y, 0px))
+    )
+    scale(var(--toast-grow));
+  transform-origin: 50% 0;
+}
+
+[data-iro-style="clean"]:is([data-iro-theme="dark"], [data-iro-theme="oled"]) .iro-toast {
+  border-color: var(--iro-line-strong);
+}
+
+/* The pointer crosses from one toast to the next without leaving the list. */
+[data-iro-style="clean"] .iro-toast::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: calc(var(--iro-space-2) + 2px);
+  content: "";
+}
+
+[data-iro-style="clean"] .iro-toast-content {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Both buttons are centered on the message's first line without making the toast taller. */
+[data-iro-style="clean"] .iro-toast-button {
+  margin-block: calc(var(--iro-space-1) * -1);
+}
+
+[data-iro-style="clean"] .iro-toast-close {
+  margin-block: -2px;
+  color: var(--iro-fg-4);
+  border-radius: var(--iro-radius-sm);
+}
+
+[data-iro-style="clean"] .iro-toast-description {
+  color: var(--iro-fg-3);
+}
+
+/* ── Variants ──────────────────────────── */
+[data-iro-style="clean"] .iro-toast[data-tone="info"] {
+  --toast-ink: var(--iro-fg-4);
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-toast-content[data-behind]:not([data-expanded]) {
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-toast[data-expanded] {
+  --toast-grow: 1;
+  --toast-rise: calc(-1 * (var(--toast-offset-y) + var(--iro-space-2) * var(--toast-index)));
+  height: var(--toast-height);
+  opacity: 1;
+}
+
+[data-iro-style="clean"] .iro-toast[data-limited] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* No pointer to spread the pile with: it is always a list. */
+@media (pointer: coarse) {
+  [data-iro-style="clean"] .iro-toast:not([data-limited]) {
+    --toast-grow: 1;
+    --toast-rise: calc(-1 * (var(--toast-offset-y) + var(--iro-space-2) * var(--toast-index)));
+    height: var(--toast-height);
+    opacity: 1;
+  }
+
+  [data-iro-style="clean"] .iro-toast-content[data-behind]:not([data-expanded]) {
+    opacity: 1;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-toast {
+  transition:
+    opacity var(--iro-dur) var(--iro-ease),
+    filter var(--iro-dur) var(--iro-ease),
+    height calc(var(--iro-dur-slow) * var(--iro-move)) var(--iro-ease),
+    transform calc(var(--iro-toast-dur) * var(--iro-move)) var(--iro-ease-pop);
+}
+
+[data-iro-style="clean"] .iro-toast-content {
+  transition: opacity var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-toast[data-swiping] {
+  transition-duration: 0s;
+}
+
+[data-iro-style="clean"] .iro-toast[data-starting-style] {
+  --toast-slide-y: calc(var(--iro-toast-enter-y) * var(--iro-travel));
+  filter: blur(calc(6px * var(--iro-travel)));
+  opacity: 0;
+}
+
+[data-iro-style="clean"] .iro-toast[data-ending-style] {
+  --toast-slide-y: calc(var(--iro-toast-exit-y) * var(--iro-travel));
+  /* The next one already counts as the front: the leaving one stays over it while it fades. */
+  z-index: calc(101 - var(--toast-index));
+  filter: blur(calc(3px * var(--iro-travel)));
+  opacity: 0;
+  transition-duration: var(--iro-dur);
+  transition-timing-function: var(--iro-ease);
+}
+
+/* Thrown aside, it goes on in the same direction. */
+[data-iro-style="clean"] .iro-toast[data-ending-style][data-swipe-direction="right"] {
+  --toast-slide-x: calc(var(--toast-swipe-movement-x, 0px) + var(--iro-space-6) * var(--iro-travel));
+  --toast-slide-y: 0px;
+}
+
+[data-iro-style="clean"] .iro-toast[data-ending-style][data-swipe-direction="left"] {
+  --toast-slide-x: calc(var(--toast-swipe-movement-x, 0px) - var(--iro-space-6) * var(--iro-travel));
+  --toast-slide-y: 0px;
+}
+
+[data-iro-style="clean"] .iro-toast-close {
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+[data-iro-style="clean"] .iro-toast-close:hover {
+  transition-duration: 0s;
+}

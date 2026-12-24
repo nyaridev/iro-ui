@@ -1,0 +1,48 @@
+/* count-bubble in clean: red with white digits only for what needs a look; a plain count is gray on a soft gray. On a corner
+   it sits close to its icon, cut out of it by a ring of the surface. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-count-bubble {
+  color: var(--iro-on-image);
+  font-weight: 500;
+  background: var(--iro-red);
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+[data-iro-style="clean"] .iro-count-bubble[data-corner] {
+  top: -2px;
+  right: -2px;
+  box-shadow: 0 0 0 2px var(--iro-surface);
+}
+
+/* ── Variants ──────────────────────────── */
+/* Opaque, so it still covers the icon under it on a corner. */
+[data-iro-style="clean"] .iro-count-bubble[data-tone="accent"] {
+  color: color-mix(in oklab, var(--iro-accent-ink) 80%, var(--iro-fg));
+  background: color-mix(in oklab, var(--iro-accent) calc(var(--clean-soft) * 1.6), var(--iro-surface));
+}
+
+/* ── Motion ────────────────────────────── */
+/* It comes into focus out of its corner, without a bounce. */
+[data-iro-style="clean"] .iro-count-bubble {
+  animation:
+    clean-count-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-count-grow var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+  transition:
+    color var(--iro-dur) var(--iro-ease),
+    background-color var(--iro-dur) var(--iro-ease);
+}
+
+@keyframes clean-count-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(4px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-count-grow {
+  from {
+    scale: calc(1 - 0.5 * var(--iro-travel));
+  }
+}

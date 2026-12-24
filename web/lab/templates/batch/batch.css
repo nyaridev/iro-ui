@@ -1,0 +1,232 @@
+/* Template: Batch. The stage (the photo with the batch's bar on top and the file's name at the bottom, then the strip of
+   files) beside what the picked file got; on a narrow column that goes under the stage. */
+
+/* ── Layout ────────────────────────────── */
+.tpl-batch {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-batch-top {
+  position: sticky;
+  top: var(--lab-head, 0px);
+  z-index: 2;
+  display: flex;
+  gap: var(--iro-space-3);
+  align-items: center;
+  min-height: var(--iro-control-lg);
+  padding: var(--iro-space-3) var(--iro-space-5);
+  background: var(--iro-surface);
+  border-bottom: 1px solid var(--iro-line);
+}
+
+.tpl-batch-top h1 {
+  margin: 0;
+  font-family: var(--iro-font-display);
+  font-size: var(--iro-text-xl);
+  line-height: var(--iro-leading-tight);
+}
+
+.tpl-batch-top div {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-batch-top span {
+  color: var(--iro-fg-3);
+  font-size: var(--iro-text-xs);
+}
+
+.tpl-batch-top p {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--iro-fg-2);
+  font-size: var(--iro-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-batch-top p .iro-button {
+  color: var(--iro-danger);
+}
+
+.tpl-batch-top code {
+  font-family: var(--iro-font-mono);
+}
+
+.tpl-batch-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-4);
+  align-items: start;
+  padding: var(--iro-space-5);
+}
+
+.tpl-batch-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+}
+
+.tpl-batch-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpl-batch-box {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  background: var(--iro-sunken);
+  border: 1px solid var(--iro-line);
+  border-radius: var(--iro-radius-xl);
+}
+
+.tpl-batch-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--iro-fg-4);
+}
+
+.tpl-batch-bars {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-batch-name {
+  position: absolute;
+  bottom: var(--iro-space-3);
+  left: var(--iro-space-3);
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  max-width: calc(100% - var(--iro-space-3) * 2);
+  padding: var(--iro-space-1) var(--iro-space-2);
+  color: color-mix(in oklab, var(--iro-on-image) 85%, transparent);
+  font-family: var(--iro-font-mono);
+  font-size: var(--iro-text-2xs);
+  pointer-events: none;
+  /* 60 % like the carousel's labels: 55 % leaves its text at 4.45:1 over a light box */
+  background: color-mix(in oklab, var(--iro-image-scrim) 60%, transparent);
+  border-radius: var(--iro-radius-md);
+  backdrop-filter: blur(2px);
+}
+
+.tpl-batch-name-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tpl-batch-dot {
+  color: color-mix(in oklab, var(--iro-on-image) 40%, transparent);
+}
+
+.tpl-batch-place {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-batch-running {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--iro-on-image);
+  background: color-mix(in oklab, var(--iro-image-scrim) 40%, transparent);
+}
+
+.tpl-batch-running .iro-spinner {
+  width: 16px;
+  height: 16px;
+}
+
+.tpl-batch-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--iro-fg-3);
+  background: var(--iro-surface-3);
+  border-radius: 50%;
+}
+
+.tpl-batch-got {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
+}
+
+.tpl-batch-got > .iro-button {
+  justify-self: start;
+}
+
+.tpl-batch-caption header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--iro-space-2);
+}
+
+.tpl-batch-caption h2 {
+  margin: 0;
+  font-size: var(--iro-text-sm);
+  font-weight: 600;
+}
+
+.tpl-batch-state {
+  display: flex;
+  gap: calc(var(--iro-space-1) * 1.5);
+  align-items: center;
+  color: var(--iro-fg-2);
+}
+
+/* ── States ────────────────────────────── */
+.tpl-batch-queued {
+  opacity: 0.45;
+}
+
+.tpl-batch-badge[data-tone="success"] {
+  color: var(--iro-success);
+}
+
+.tpl-batch-badge[data-tone="danger"] {
+  color: var(--iro-danger);
+}
+
+/* ── Variants ──────────────────────────── */
+@container (width >= 52rem) {
+  .tpl-batch-body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--iro-space-5);
+  }
+}
+
+/* The title and the button, then how it stands. */
+@container (width < 30rem) {
+  .tpl-batch-top {
+    flex-wrap: wrap;
+  }
+
+  .tpl-batch-top p {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .tpl-batch-top,
+  .tpl-batch-body {
+    padding-inline: var(--iro-space-4);
+  }
+}

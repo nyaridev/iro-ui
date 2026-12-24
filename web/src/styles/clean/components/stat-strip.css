@@ -1,0 +1,81 @@
+/* stat-strip in clean: calm numbers parted by space, with short hairlines that never touch the edge around them. Loaded
+   values come into focus where their skeletons were, from left to right. */
+
+/* ── Layout ────────────────────────────── */
+[data-iro-style="clean"] .iro-stat-strip-cell {
+  position: relative;
+  gap: var(--iro-space-1);
+  /* A panel's padding and edge: with no box of its own, the strip's figures start where a panel's text does. */
+  padding: var(--iro-space-4) calc(var(--iro-space-4) + var(--iro-space-1) + 1px);
+}
+
+[data-iro-style="clean"] .iro-stat-strip-cell + .iro-stat-strip-cell {
+  border-left: 0;
+}
+
+[data-iro-style="clean"] .iro-stat-strip-cell + .iro-stat-strip-cell::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--iro-space-4) + 2px);
+  bottom: calc(var(--iro-space-4) + 2px);
+  left: 0;
+  width: 1px;
+  background: var(--iro-line);
+}
+
+[data-iro-style="clean"] .iro-stat-strip-label {
+  color: var(--iro-fg-4);
+}
+
+[data-iro-style="clean"] .iro-stat-strip-label > :is(svg, .iro-glyph) {
+  width: 14px;
+  height: 14px;
+}
+
+[data-iro-style="clean"] .iro-stat-strip-value {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+[data-iro-style="clean"] .iro-stat-strip-sub {
+  color: var(--iro-fg-4);
+}
+
+/* Two across: space alone parts them. */
+@container (width < 30rem) {
+  [data-iro-style="clean"] .iro-stat-strip-cell + .iro-stat-strip-cell::before {
+    display: none;
+  }
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-stat-strip-value {
+  animation:
+    clean-strip-focus var(--iro-dur) var(--iro-ease) backwards,
+    clean-strip-rise var(--iro-dur-slow) var(--iro-ease-pop) backwards;
+}
+
+[data-iro-style="clean"] .iro-stat-strip-cell:nth-child(2) .iro-stat-strip-value {
+  animation-delay: calc(2 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-stat-strip-cell:nth-child(3) .iro-stat-strip-value {
+  animation-delay: calc(4 * var(--iro-stagger));
+}
+
+[data-iro-style="clean"] .iro-stat-strip-cell:nth-child(n + 4) .iro-stat-strip-value {
+  animation-delay: calc(6 * var(--iro-stagger));
+}
+
+@keyframes clean-strip-focus {
+  from {
+    opacity: 0;
+    filter: blur(calc(6px * var(--iro-travel)));
+  }
+}
+
+@keyframes clean-strip-rise {
+  from {
+    translate: 0 calc(6px * var(--iro-travel));
+  }
+}

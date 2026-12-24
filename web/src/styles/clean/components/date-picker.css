@@ -1,0 +1,23 @@
+/* date-picker in clean: a field like any other, with a quiet calendar icon. Its calendar is drawn in range-calendar.css and
+   its sheet in popover.css. */
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-date-picker:not(:disabled):is(:hover, [data-popup-open]) .iro-select-lead {
+  color: var(--iro-fg);
+}
+
+/* The fields' own ring, from the keyboard as from the pointer. */
+[data-iro-style="clean"] .iro-date-picker:focus-visible {
+  border-color: var(--iro-field-focus-edge);
+  outline: 0;
+  box-shadow: var(--iro-field-focus-ring);
+}
+
+[data-iro-style="clean"] .iro-date-picker:disabled {
+  border-color: transparent;
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-date-picker .iro-select-lead {
+  transition: color var(--iro-dur) var(--iro-ease);
+}

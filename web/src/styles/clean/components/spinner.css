@@ -1,0 +1,32 @@
+/* spinner in clean: a fine arc that thins out behind its round head, with no track under it. It fades in, so a wait too
+   short to notice never blinks. */
+
+/* ── Layout ────────────────────────────── */
+/* The circle, which starts at 3 o'clock, becomes the arc: a gap of a quarter, then three quarters up to the head. The
+   component's own quarter arc isn't needed. */
+[data-iro-style="clean"] .iro-spinner circle {
+  stroke-width: 2;
+  stroke-opacity: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 42.4 14.15;
+  stroke-dashoffset: -14.15;
+}
+
+[data-iro-style="clean"] .iro-spinner path {
+  display: none;
+}
+
+/* The tail: 98deg is just past the head's round end. */
+[data-iro-style="clean"] .iro-spinner svg {
+  mask-image: conic-gradient(from 98deg, transparent 22%, var(--iro-image-scrim) 92%);
+}
+
+/* ── Motion ────────────────────────────── */
+[data-iro-style="clean"] .iro-spinner {
+  animation: iro-fade-in var(--iro-dur-slow) var(--iro-ease) backwards;
+}
+
+/* A steady turn with a fixed timing. */
+[data-iro-style="clean"] .iro-spinner svg {
+  animation-duration: 900ms;
+}

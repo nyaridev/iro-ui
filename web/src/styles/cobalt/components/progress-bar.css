@@ -1,0 +1,6 @@
+/* progress-bar in cobalt: ticks still to come are a dark notch, like the plain bar's track, so the filled ones lead. High
+   contrast keeps the shared, brighter gray (ADR-0020). */
+
+[data-iro-style="cobalt"]:not([data-iro-contrast="more"]) .iro-progress-segment:not([data-filled]) {
+  background: var(--iro-line-strong);
+}

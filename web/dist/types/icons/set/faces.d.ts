@@ -1,0 +1,13 @@
+export declare const SmileIcon: import("..").IconData;
+export declare const FrownIcon: import("..").IconData;
+export declare const MehIcon: import("..").IconData;
+export declare const LaughIcon: import("..").IconData;
+export declare const WinkIcon: import("..").IconData;
+export declare const AngryIcon: import("..").IconData;
+export declare const SurprisedIcon: import("..").IconData;
+export declare const CoolIcon: import("..").IconData;
+export declare const SleepyIcon: import("..").IconData;
+export declare const SmilePlusIcon: import("..").IconData;
+export declare const SkullIcon: import("..").IconData;
+export declare const GhostIcon: import("..").IconData;
+export declare const AlienIcon: import("..").IconData;

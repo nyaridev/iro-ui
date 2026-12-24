@@ -1,0 +1,72 @@
+/* TimeField: the TextField look, with even digits and the part being edited filled with the accent; and the list its clock
+   opens, columns of the shared option rows. */
+
+/* ── Layout ────────────────────────────── */
+.iro-time-field .iro-text-field-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The browser's clock opens the browser's list; the field has a clock of its own. */
+.iro-time-field .iro-text-field-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Doubled class: popover.css and a style's own popover come with a panel's padding. */
+.iro-popover.iro-time-popover.iro-time-popover {
+  padding: var(--iro-space-1);
+}
+
+.iro-time-columns {
+  display: flex;
+  gap: var(--iro-space-1);
+}
+
+/* Seven rows, less the half that shows there's more. */
+.iro-time-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--iro-option-height) * 6.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.iro-time-option {
+  flex: none;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(var(--iro-option-height) * 1.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── States ────────────────────────────── */
+.iro-time-field .iro-text-field-input::-webkit-datetime-edit-hour-field:focus,
+.iro-time-field .iro-text-field-input::-webkit-datetime-edit-minute-field:focus,
+.iro-time-field .iro-text-field-input::-webkit-datetime-edit-second-field:focus,
+.iro-time-field .iro-text-field-input::-webkit-datetime-edit-ampm-field:focus {
+  color: var(--iro-on-accent);
+  background: var(--iro-accent);
+  border-radius: var(--iro-radius-xs);
+}
+
+/* While the list is open the field stays lit, as a Select does. */
+.iro-time-field:has([data-popup-open]) {
+  border-color: var(--iro-field-focus-edge);
+  box-shadow: var(--iro-shadow-well), var(--iro-field-focus-ring);
+}
+
+.iro-time-option:not([data-disabled]):hover {
+  color: var(--iro-fg);
+  background: var(--iro-option-active);
+}
+
+.iro-time-option.iro-time-option[data-checked] {
+  color: var(--iro-on-accent);
+  background: var(--iro-accent);
+}
+
+.iro-time-option:focus-visible {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: -2px;
+}

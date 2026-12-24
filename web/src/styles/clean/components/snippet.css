@@ -1,0 +1,38 @@
+/* snippet in clean: one line of the code block's gray sheet. Its copy button always shows, as copying is all it's for, and
+   a long command fades out before it. */
+
+/* ── Layout ────────────────────────────── */
+/* As tall as its button and an even gap around it, so the corners nest. */
+[data-iro-style="clean"] .iro-snippet {
+  gap: var(--iro-space-1);
+  min-height: calc(var(--iro-control-sm) + 2 * var(--iro-space-1));
+  border: 0;
+  border-radius: var(--iro-radius-lg);
+}
+
+/* The padding at the end keeps the last letters clear of the fade once scrolled there. */
+[data-iro-style="clean"] .iro-snippet-code {
+  padding-right: var(--iro-space-5);
+  color: var(--iro-fg-2);
+  line-height: var(--iro-control-sm);
+  mask-image: linear-gradient(to left, transparent, black var(--iro-space-5));
+}
+
+[data-iro-style="clean"] .iro-snippet .iro-copy-button {
+  border-radius: calc(var(--iro-radius-lg) - var(--iro-space-1));
+}
+
+/* ── States ────────────────────────────── */
+[data-iro-style="clean"] .iro-snippet .iro-copy-button:hover:not(:disabled) {
+  background-color: var(--clean-picked);
+}
+
+/* The whole sheet takes the ring: on the text, the fade would cut it off. */
+[data-iro-style="clean"] .iro-snippet:has(> .iro-snippet-code:focus-visible) {
+  outline: 2px solid var(--iro-focus);
+  outline-offset: 2px;
+}
+
+[data-iro-style="clean"] .iro-snippet-code:focus-visible {
+  outline: none;
+}
