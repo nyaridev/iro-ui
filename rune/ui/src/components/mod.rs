@@ -164,6 +164,7 @@ pub mod transcription;
 // media: exports
 pub use fallback_face::FallbackFace;
 pub use image::{Image, ImageFit};
+pub use image_carousel::{ImageCarousel, ImageCarouselImage, ImageCarouselState};
 pub use image_strip::{ImageStrip, ImageStripState};
 pub use placeholder_art::PlaceholderArt;
 

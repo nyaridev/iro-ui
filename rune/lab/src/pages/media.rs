@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use iro_ui::ImageStripState;
 use iro_ui::rune::Tx;
+use iro_ui::{ImageCarouselState, ImageStripState};
 
 pub struct State {
     // Image
@@ -15,6 +15,9 @@ pub struct State {
     pub looped: usize,
     /// Each strip's scroll, by column and which strip: every column scrolls its own.
     pub strips: HashMap<(usize, u8), ImageStripState>,
+    // ImageCarousel
+    /// Each column's carousel: its picture, what was clicked open and its strip's scroll.
+    pub carousels: HashMap<usize, ImageCarouselState>,
 }
 
 impl Default for State {
@@ -24,6 +27,7 @@ impl Default for State {
             strip: 3,
             looped: 0,
             strips: HashMap::new(),
+            carousels: HashMap::new(),
         }
     }
 }

@@ -43,6 +43,8 @@ fn scroller_key(key: &str) -> String {
 }
 
 type Go = Rc<dyn Fn(usize) -> TxHandler>;
+/// What lies over a tile's picture.
+pub(crate) type Over<'a> = Box<dyn Fn(&Rc<Computed>, usize) -> Option<El> + 'a>;
 
 /// The handlers, wired to the app's state.
 struct Wired {
@@ -67,7 +69,7 @@ pub struct ImageStrip<'a> {
     wire: Option<Box<dyn FnOnce(String, f32) -> Wired + 'a>>,
     /// What ImageCarousel adds: which tiles' pictures are veiled, and what lies over a tile's picture.
     pub(crate) veiled: Option<Box<dyn Fn(usize) -> bool + 'a>>,
-    pub(crate) over: Option<Box<dyn Fn(&Rc<Computed>, usize) -> Option<El> + 'a>>,
+    pub(crate) over: Option<Over<'a>>,
 }
 
 impl<'a> ImageStrip<'a> {
