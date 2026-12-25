@@ -4,8 +4,8 @@
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
 use iro_ui::{
-    ButtonGroup, CopyButton, CopyState, IconButton, InlineInput, MultiSegmented, NumberField, ScrubField, ScrubState,
-    SegmentedOption, Settings, Style, icons,
+    ButtonGroup, CopyButton, CopyState, DropState, DropZone, IconButton, InlineInput, MultiSegmented, NumberField,
+    OtpField, OtpState, ScrubField, ScrubState, SegmentedOption, Settings, Style, WindowDrop, WindowDropState, icons,
 };
 
 struct App {
@@ -25,6 +25,13 @@ struct App {
     copy: CopyState,
     kinds: Vec<String>,
     line: TextEdit,
+    otp: OtpState,
+    otp_done: Option<String>,
+    drop: DropState,
+    drop_off: bool,
+    files: Vec<std::path::PathBuf>,
+    window: WindowDropState,
+    window_files: Vec<std::path::PathBuf>,
 }
 
 impl Default for App {
@@ -46,6 +53,13 @@ impl Default for App {
             copy: CopyState::default(),
             kinds: vec!["images".into()],
             line: TextEdit::new("Buy groceries"),
+            otp: OtpState::default(),
+            otp_done: None,
+            drop: DropState::default(),
+            drop_off: false,
+            files: Vec::new(),
+            window: WindowDropState::default(),
+            window_files: Vec::new(),
         }
     }
 }
@@ -65,6 +79,13 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
     let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
     let body = col()
         .gap(8.0)
+        .child(
+            DropZone::new("drop", "Add files", &s.drop)
+                .compact(true)
+                .disabled(s.drop_off)
+                .on_files(|s: &mut App| &mut s.drop, |s: &mut App, f| s.files = f)
+                .build(&*look),
+        )
         .child(
             NumberField::new("count", &s.count_typing)
                 .label("Count")
@@ -142,8 +163,20 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                 .label("Line 1")
                 .on_edit(|s: &mut App| &mut s.line)
                 .build(&*look),
+        )
+        .child(
+            OtpField::new("otp", &s.otp)
+                .label("Code")
+                .length(4)
+                .group(2)
+                .on_change(|s: &mut App| &mut s.otp, |s: &mut App, v| s.otp_done = Some(v))
+                .build(&*look),
         );
-    iro_ui::root(&look, body, Vec::new())
+    let mut layer = Vec::new();
+    let body = WindowDrop::new(&s.window)
+        .on_files(|s: &mut App| &mut s.window, |s: &mut App, f| s.window_files = f)
+        .build(&*look, body, &mut layer);
+    iro_ui::root(&look, body, layer)
 }
 
 fn runtime(style: usize) -> Runtime<App> {
@@ -324,6 +357,117 @@ fn inline_inputs_edit_in_place() {
             rt.state.line.text, "Call the dentist",
             "{style:?}: typing changes the line"
         );
+    }
+}
+
+#[test]
+fn otp_fields_move_between_boxes_and_take_a_paste() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        // A press past what's typed lands on the first box.
+        rt.click("otp-3");
+        tick(&mut rt);
+        for c in ["1", "x", "2"] {
+            press(&mut rt, Key::Text(c.into()));
+        }
+        assert_eq!(rt.state.otp.value, "12", "{style:?}: digits go in, letters don't");
+        press(&mut rt, Key::Backspace);
+        assert_eq!(rt.state.otp.value, "1", "{style:?}: Backspace takes the one before");
+        for c in ["7", "8", "9"] {
+            press(&mut rt, Key::Text(c.into()));
+        }
+        assert_eq!(
+            rt.state.otp_done.as_deref(),
+            Some("1789"),
+            "{style:?}: the last box completes it"
+        );
+        rt.state.otp_done = None;
+        let board = iro_ui::rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        rt.update(|_, tx| tx.copy("55-66"));
+        tick(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Text("v".into()),
+            mods: Mods {
+                ctrl: true,
+                ..Mods::default()
+            },
+        });
+        tick(&mut rt);
+        tick(&mut rt);
+        assert_eq!(rt.state.otp.value, "5566", "{style:?}: a paste fills every box");
+        assert_eq!(rt.state.otp_done.as_deref(), Some("5566"));
+    }
+}
+
+#[test]
+fn drop_zones_light_up_take_drops_and_pick() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let (x, y, _) = spot(&rt, "drop");
+        rt.drag_files(vec!["a.png".into(), "b.png".into()], Some((x, y)));
+        tick(&mut rt);
+        assert!(rt.state.drop.over, "{style:?}: files over it light it up");
+        rt.drop_files(vec!["a.png".into(), "b.png".into()], Some((x, y)));
+        tick(&mut rt);
+        assert!(!rt.state.drop.over);
+        assert_eq!(
+            rt.state.files,
+            vec![std::path::PathBuf::from("a.png")],
+            "{style:?}: one file unless multiple"
+        );
+        rt.click("drop");
+        tick(&mut rt);
+        rt.resolve_file_dialog(Some("c.png".into()))
+            .expect("a press opens the picker");
+        tick(&mut rt);
+        assert_eq!(
+            rt.state.files,
+            vec![std::path::PathBuf::from("c.png")],
+            "{style:?}: the picked file"
+        );
+        rt.update(|s, _| s.drop_off = true);
+        tick(&mut rt);
+        rt.drop_files(vec!["d.png".into()], Some((x, y)));
+        tick(&mut rt);
+        assert_eq!(
+            rt.state.files,
+            vec![std::path::PathBuf::from("c.png")],
+            "{style:?}: busy, it takes nothing"
+        );
+    }
+}
+
+#[test]
+fn window_drops_cover_the_window_while_files_are_over_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let (x, y, _) = spot(&rt, "otp-0");
+        let shown = |rt: &Runtime<App>| rt.elements().iter().any(|e| e.label.as_deref() == Some("Drop to add"));
+        rt.drag_files(vec!["a.png".into(), "b.png".into()], Some((x, y)));
+        tick(&mut rt);
+        tick(&mut rt);
+        assert!(
+            rt.state.window.dragging && shown(&rt),
+            "{style:?}: files over the app show the overlay"
+        );
+        rt.drag_files_to(Some((x + 4.0, y + 4.0)));
+        tick(&mut rt);
+        assert!(
+            rt.state.window.dragging,
+            "{style:?}: the overlay doesn't take the drag from the app"
+        );
+        rt.drop_files(vec!["a.png".into(), "b.png".into()], Some((x + 4.0, y + 4.0)));
+        tick(&mut rt);
+        // Past the overlay's exit.
+        rt.frame(2.0);
+        assert!(!rt.state.window.dragging && !shown(&rt), "{style:?}: a drop hides it");
+        assert_eq!(rt.state.window_files.len(), 2, "{style:?}: every file");
+        rt.drag_files(vec!["c.png".into()], Some((x, y)));
+        tick(&mut rt);
+        rt.drag_files_leave();
+        tick(&mut rt);
+        assert!(!rt.state.window.dragging, "{style:?}: leaving hides it");
     }
 }
 

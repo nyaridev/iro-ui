@@ -4,7 +4,9 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::TextEdit;
-use iro_ui::{CopyState, ScrubState, Style};
+use iro_ui::{CopyState, DropState, OtpState, ScrubState, Style, WindowDropState};
+
+use super::drop_zone;
 
 /// The NumberField page's numbers, in the order it shows them.
 pub const NUMBERS: [Option<f64>; 8] = [
@@ -55,6 +57,16 @@ pub struct State {
     pub kinds: Vec<String>,
     /// The InlineInput page's texts (`INLINE`).
     pub inline: Vec<TextEdit>,
+    /// The OtpField page's codes in each column, and the one last filled in there.
+    pub otp: [[OtpState; 3]; 4],
+    pub otp_done: [Option<String>; 4],
+    /// The DropZone page's zones in each column, and the names of the files dropped last.
+    pub drops: [[DropState; drop_zone::COUNT]; 4],
+    pub dropped: Vec<String>,
+    /// The WindowDrop page in each column: its drags, whether its button shows the overlay, and the files dropped last.
+    pub windows: [WindowDropState; 4],
+    pub window_open: [bool; 4],
+    pub window_dropped: Vec<String>,
 }
 
 impl Default for State {
@@ -72,6 +84,13 @@ impl Default for State {
             copies: [CopyState::default(); 4],
             kinds: vec!["images".to_string()],
             inline: INLINE.map(TextEdit::new).to_vec(),
+            otp: std::array::from_fn(|_| [OtpState::default(), OtpState::new("1234"), OtpState::default()]),
+            otp_done: Default::default(),
+            drops: Default::default(),
+            dropped: Vec::new(),
+            windows: Default::default(),
+            window_open: [false; 4],
+            window_dropped: Vec::new(),
         }
     }
 }

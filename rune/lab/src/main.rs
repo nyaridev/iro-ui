@@ -38,10 +38,13 @@ pub enum Page {
     CopyButton,
     MultiSegmented,
     InlineInput,
+    OtpField,
+    DropZone,
+    WindowDrop,
 }
 
 impl Page {
-    pub const ALL: [Page; 21] = [
+    pub const ALL: [Page; 24] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -64,6 +67,9 @@ impl Page {
         Page::CopyButton,
         Page::MultiSegmented,
         Page::InlineInput,
+        Page::OtpField,
+        Page::DropZone,
+        Page::WindowDrop,
     ];
 
     pub fn name(self) -> &'static str {
@@ -90,6 +96,9 @@ impl Page {
             Page::CopyButton => "CopyButton",
             Page::MultiSegmented => "MultiSegmented",
             Page::InlineInput => "InlineInput",
+            Page::OtpField => "OtpField",
+            Page::DropZone => "DropZone",
+            Page::WindowDrop => "WindowDrop",
         }
     }
 }
@@ -276,6 +285,28 @@ fn main() {
             ("copy-button", |s| s.page = Page::CopyButton),
             ("multi-segmented", |s| s.page = Page::MultiSegmented),
             ("inline-input", |s| s.page = Page::InlineInput),
+            ("otp-field", |s| {
+                s.page = Page::OtpField;
+                s.inputs.otp[0][0].value = "1234".into();
+                s.inputs.otp[1][0].value = "1234".into();
+            }),
+            ("drop-zone", |s| s.page = Page::DropZone),
+            ("window-drop", |s| s.page = Page::WindowDrop),
+            ("window-drop-open", |s| {
+                s.page = Page::WindowDrop;
+                s.inputs.window_open[0] = true;
+            }),
+            ("window-drop-open-right", |s| {
+                s.page = Page::WindowDrop;
+                s.inputs.window_open[1] = true;
+            }),
+            ("drop-zone-over", |s| {
+                s.page = Page::DropZone;
+                for c in &mut s.inputs.drops {
+                    c[0].over = true;
+                    c[4].over = true;
+                }
+            }),
             ("button-group-open", |s| {
                 s.page = Page::ButtonGroup;
                 for c in 0..s.columns.len() {

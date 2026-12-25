@@ -197,6 +197,11 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
 
     if [bt, br, bb, bl].iter().any(|w| *w > 0.0) {
         let col = border_color(c);
+        // shortcut: dashes and gaps three widths long, near a browser's but not its exact pattern; match it when an
+        // edge must line up dash for dash.
+        if c.get("border-top-style").is_some_and(|s| &*s == "dashed") {
+            el = el.border_dash(3.0 * bt, 3.0 * bt);
+        }
         el = if bt == br && br == bb && bb == bl {
             el.border(bt, col)
         } else {

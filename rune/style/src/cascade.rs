@@ -172,6 +172,8 @@ fn cond(k: &K, n: &Node, root: bool) -> bool {
         }),
         // Inside `:is()` and `:not()` the pseudo-element is the element's own.
         K::Is(list) => list.iter().any(|c| compound(&Co { pseudo: n.pseudo, ..*c }, n, root)),
+        // A `:not()` of what the cascade can't read (`:not(a + a)`) can't be told true, so it matches nothing.
+        K::Not(list) if list.iter().any(|c| c.conds.iter().any(|k| matches!(k, K::Never(_)))) => false,
         K::Not(list) => !list.iter().any(|c| compound(&Co { pseudo: n.pseudo, ..*c }, n, root)),
         K::Has(list) => n.has.iter().any(|child| list.iter().any(|c| compound(c, child, false))),
         K::Never(_) => false,
