@@ -14,6 +14,9 @@ use crate::{Within, icons};
 /// Wires the clear button's press, typed on the app's state.
 type Clear<'a> = Box<dyn FnOnce(IconButton, Rc<str>) -> IconButton + 'a>;
 
+/// Wires a search field's own cross, typed on the app's state.
+type Cancel<'a> = Box<dyn FnOnce(El, Rc<str>) -> El + 'a>;
+
 /// A text input in the style's field look. The app keeps the text in a `TextEdit` and lends it through `on_edit`.
 pub struct TextField<'a> {
     edit: &'a TextEdit,
@@ -31,6 +34,7 @@ pub struct TextField<'a> {
     bind: Option<Box<dyn FnOnce(El) -> El + 'a>>,
     clear: Option<Clear<'a>>,
     clear_label: String,
+    search: Option<Cancel<'a>>,
 }
 
 impl<'a> TextField<'a> {
@@ -52,6 +56,7 @@ impl<'a> TextField<'a> {
             bind: None,
             clear: None,
             clear_label: "Clear".into(),
+            search: None,
         }
     }
 
@@ -104,6 +109,18 @@ impl<'a> TextField<'a> {
     pub fn on_clear<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> TextField<'a> {
         self.clear = Some(Box::new(move |b, key| {
             b.on_press(move |s: &mut S, tx: &mut Tx| {
+                f(s);
+                tx.focus(key.to_string(), false);
+            })
+        }));
+        self
+    }
+
+    /// A search field (the web's `type="search"`): while it has text, its own small cross at the end, in the quiet
+    /// text color; `f` empties it and the focus stays in the field. A field with `on_clear` shows that button instead.
+    pub fn search<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> TextField<'a> {
+        self.search = Some(Box::new(move |e, key| {
+            e.on_press(move |s: &mut S, tx: &mut Tx| {
                 f(s);
                 tx.focus(key.to_string(), false);
             })
@@ -226,6 +243,27 @@ impl<'a> TextField<'a> {
             field_el = bind(field_el);
         }
         root = root.child(field_el);
+        // The search field's own cross sits at the input's end, as the browser's does (`text-field.css`).
+        if let Some(cancel) = self
+            .search
+            .filter(|_| self.clear.is_none() && !self.edit.text.is_empty() && !self.disabled)
+        {
+            let size = style.size * 0.65;
+            let space = |n: &str| inp.rest.length(n, 0.0).unwrap_or(0.0);
+            // shortcut: the cross stays in `--iro-fg-3`, where the web's darkens to `--iro-fg` under the pointer; add
+            // that once Rune tints a glyph on hover.
+            let cross = glyph(&inp, &["svg", "iro-icon"], &icons::CLOSE, size).color(ink(&inp.rest, "--iro-fg-3"));
+            let button = row()
+                .key(format!("{}-cancel", self.key))
+                .ml(space("--iro-space-2"))
+                .mr(space("--iro-space-1"))
+                .w(size)
+                .h(size)
+                .child(cross)
+                .role("button")
+                .label(self.clear_label.clone());
+            root = root.child(cancel(button, Rc::from(self.key.as_str())));
+        }
         if let Some(t) = self.end {
             let s = slot(&l);
             root = root.child(decorate(row(), &s).child(text(t).font(font(&s.rest)).color(ink(&s.rest, "color"))));

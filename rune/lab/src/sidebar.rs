@@ -7,7 +7,7 @@
 use std::f32::consts::FRAC_PI_2;
 
 use iro_ui::paint::{self, ink};
-use iro_ui::rune::{AnimExt, El, ScrollSpec, Spring, Transition, Tx, col, icon, row, spacer, text};
+use iro_ui::rune::{AnimExt, El, ScrollSpec, Spring, TextEdit, Transition, Tx, col, icon, row, spacer, text};
 use iro_ui::style::{Look, value};
 use iro_ui::{Computed, Node};
 use iro_ui::{Size, TextField, icons};
@@ -208,6 +208,10 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
             &mut s.nav_filter
         })
         .reflows()
+        .search(|s: &mut Lab| {
+            s.nav_toggled = false;
+            s.nav_filter = TextEdit::new("");
+        })
         .on_commit(|s: &mut Lab, _: &mut Tx| {
             if let Some(p) = first(s) {
                 pick(s, p)
