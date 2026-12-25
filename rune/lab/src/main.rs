@@ -379,6 +379,8 @@ pub struct Lab {
     pub floating: pages::floating::State,
     pub display: pages::display::State,
     pub foundations: pages::foundations::State,
+    /// The Effects page's window, one per column.
+    pub effects: Vec<pages::effects::State>,
     /// The Icons page's tools, one set per column.
     pub icons: Vec<pages::icons::State>,
 }
@@ -440,6 +442,7 @@ impl Default for Lab {
             floating: Default::default(),
             display: Default::default(),
             foundations: Default::default(),
+            effects: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             icons: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
         }
     }
@@ -517,6 +520,11 @@ fn main() {
             ("base", |s| s.page = Page::Base),
             ("motion", |s| s.page = Page::Motion),
             ("effects", |s| s.page = Page::Effects),
+            // The feedback in reduced motion: rings in place of moves.
+            ("effects-reduced", |s| {
+                s.page = Page::Effects;
+                s.columns[0].motion = "reduced";
+            }),
             ("icons", |s| s.page = Page::Icons),
             // Every icon in all four variants, at 20 points.
             ("icons-variants", |s| {

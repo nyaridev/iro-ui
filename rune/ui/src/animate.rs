@@ -288,7 +288,7 @@ fn pulse(list: &[Animation], element: El) -> El {
 
 /// The beats as Rune keeps them, for the life of the app: one copy per set of timings and travel, and there are
 /// only as many of those as a style's motion modes.
-fn kept(frames: Vec<Beat>) -> &'static [Beat] {
+pub(crate) fn kept(frames: Vec<Beat>) -> &'static [Beat] {
     thread_local! {
         static KEPT: RefCell<HashMap<String, &'static [Beat]>> = RefCell::default();
     }

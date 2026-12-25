@@ -373,7 +373,8 @@ pub(crate) fn easing(e: &Ease) -> Easing {
     }
 }
 
-/// The transition a property changes on, as `(duration, easing)`.
+/// The transition a property changes on, as `(duration, easing)`; none when it takes no time (as under reduced
+/// motion), so a spring is never built without one.
 pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
     let duration = c.get("transition-duration");
     let list = match c.get("transition") {
@@ -389,7 +390,7 @@ pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
         .iter()
         .find(|t| t.property == prop)
         .or_else(|| list.iter().find(|t| t.property == "all"))?;
-    Some((t.duration, t.ease.clone()))
+    (t.duration > 0.0).then(|| (t.duration, t.ease.clone()))
 }
 
 /// A Rune animation from a CSS transition.
@@ -415,7 +416,7 @@ fn motion(el: El, l: &Looks) -> El {
     );
     // Changes that rebuild the view (checked, picked) glide on a spring as long as the CSS transition.
     match rest {
-        Some((d, _)) if d > 0.0 => el.motion(Spring::new(d, 0.0)),
+        Some((d, _)) => el.motion(Spring::new(d, 0.0)),
         _ => el,
     }
 }

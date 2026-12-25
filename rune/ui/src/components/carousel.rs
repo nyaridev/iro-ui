@@ -229,7 +229,7 @@ impl Carousel {
                     ..mark
                 };
                 let mut m = decorate(el(), &mark);
-                if let Some((d, _)) = transition(&mark.rest, "width").filter(|(d, _)| *d > 0.0) {
+                if let Some((d, _)) = transition(&mark.rest, "width") {
                     m = m.motion(Spring::new(d, 0.0));
                 }
                 let face = decorate(row(), &dot)

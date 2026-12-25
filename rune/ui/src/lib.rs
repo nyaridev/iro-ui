@@ -12,6 +12,7 @@
 
 pub mod animate;
 pub mod components;
+pub mod feedback;
 pub mod fonts;
 #[rustfmt::skip]
 pub mod icons;
@@ -21,6 +22,7 @@ use std::rc::Rc;
 
 pub use animate::{Animate, shine};
 pub use components::*;
+pub use feedback::Feedback;
 pub use iro_style::value::set_viewport;
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
 pub use rune;

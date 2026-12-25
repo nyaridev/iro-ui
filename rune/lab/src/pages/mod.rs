@@ -30,6 +30,7 @@ pub mod display;
 pub mod divider;
 pub mod drawer;
 pub mod drop_zone;
+pub mod effects;
 pub mod empty_state;
 pub mod field;
 pub mod floating;
@@ -184,7 +185,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
         Page::Icons => icons::page(s, column, look, layer),
-        Page::Effects => col(),
+        Page::Effects => effects::page(s, column, look),
     }
 }
 
