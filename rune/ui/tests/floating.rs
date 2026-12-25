@@ -1,13 +1,23 @@
 //! The floating and navigation components' behavior, driven headless in each style this build has: a context menu
 //! opens at a right-click or Shift+F10 and acts, a hover card opens after a rest and stays while the pointer is on it,
-//! a sheet closes and resizes, a drawer closes when pulled.
+//! a sheet closes and resizes, a drawer closes when pulled, toasts close on time, when told and on their action, and
+//! a command palette finds, moves and picks.
 
 use std::sync::LazyLock;
 
-use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col, el, row, text};
+use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
-    Button, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry, Settings, Sheet, Style,
+    Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry,
+    PaletteItem, PaletteState, Settings, Sheet, Style, Toast, ToastTone, Toaster, Toasts,
 };
+
+static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
+    vec![
+        PaletteItem::new("home", "Home", "Pages"),
+        PaletteItem::new("settings", "Settings", "Pages").keywords("preferences"),
+        PaletteItem::new("budget", "budget.xlsx", "Files").hint("Spreadsheet"),
+    ]
+});
 
 #[derive(Default)]
 struct App {
@@ -17,6 +27,9 @@ struct App {
     sheet: bool,
     width: Option<f32>,
     drawer: DrawerState,
+    toasts: Toasts,
+    acted: usize,
+    palette: PaletteState,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -69,6 +82,34 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                 .on_press(|s: &mut App| s.drawer.open = true)
                 .build(&*look),
         );
+    Toaster::new("toaster", &s.toasts)
+        .on_change(|s: &mut App| &mut s.toasts, |s: &mut App, _, _: &mut Tx| s.acted += 1)
+        .build(&*look, &mut layer);
+    let shows = [
+        ("toast", Toast::new("Saved").action("Undo")),
+        ("error", Toast::new("Failed").tone(ToastTone::Error)),
+        ("sticky", Toast::new("Stays").timeout(0.0)),
+    ];
+    let openers = openers.children(shows.into_iter().map(|(key, t)| {
+        Button::new(key)
+            .key(format!("show-{key}"))
+            .on_press(move |s: &mut App, tx: &mut Tx| {
+                s.toasts.show(t.clone(), tx.clock());
+            })
+            .build(&*look)
+    }));
+    CommandPalette::new("palette", &s.palette, &ITEMS)
+        .on_change(
+            |s: &mut App| &mut s.palette,
+            |s: &mut App, item| s.chosen = item.id.clone(),
+        )
+        .build(&*look, &mut layer);
+    let openers = openers.child(
+        Button::new("Palette")
+            .key("open-palette")
+            .on_press(|s: &mut App| s.palette.open())
+            .build(&*look),
+    );
     let page = col().padding(20.0).gap(120.0).child(area).child(card).child(openers);
     iro_ui::root(&look, page, layer)
 }
@@ -80,6 +121,7 @@ fn runtime(style: usize) -> Runtime<App> {
         scale: 1.0,
     };
     let mut rt = Runtime::new(App::default(), view, (640.0, 480.0), env);
+    rt.poll = Some(|s, now, tx| s.toasts.poll(now, tx));
     rt.frame(0.0);
     rt
 }
@@ -271,5 +313,139 @@ fn the_drawer_closes_when_pulled_past_half_and_springs_back_short_of_it() {
         wait(&mut rt, 0.1);
         press(&mut rt, Key::Escape, false);
         assert!(!rt.state.drawer.open, "{style:?}: Esc closes it");
+    }
+}
+
+fn count(rt: &Runtime<App>) -> usize {
+    rt.state.toasts.list().len()
+}
+
+#[test]
+fn a_toast_closes_on_its_own_and_errors_stay_longer() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("show-toast");
+        rt.click("show-error");
+        rt.click("show-sticky");
+        // Off the toasts, which may have come up over the buttons.
+        rt.pointer_move(620.0, 20.0);
+        wait(&mut rt, 0.1);
+        assert_eq!(count(&rt), 3, "{style:?}: each shows");
+        wait(&mut rt, 4.0);
+        assert_eq!(count(&rt), 2, "{style:?}: one closes after its time");
+        wait(&mut rt, 3.5);
+        assert_eq!(count(&rt), 1, "{style:?}: an error after a longer one");
+        wait(&mut rt, 10.0);
+        assert_eq!(count(&rt), 1, "{style:?}: one with no time stays");
+    }
+}
+
+#[test]
+fn a_toast_waits_while_the_pointer_is_on_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("show-toast");
+        wait(&mut rt, 0.5);
+        let (x, y) = rt.find("toaster").expect("the toasts");
+        rt.pointer_move(x, y);
+        wait(&mut rt, 6.0);
+        assert_eq!(count(&rt), 1, "{style:?}: its time stands still");
+        rt.pointer_move(20.0, 20.0);
+        wait(&mut rt, 3.0);
+        assert_eq!(count(&rt), 1, "{style:?}: then goes on from where it was");
+        wait(&mut rt, 1.0);
+        assert_eq!(count(&rt), 0, "{style:?}: and runs out");
+    }
+}
+
+#[test]
+fn a_toasts_close_and_action_close_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("show-toast");
+        wait(&mut rt, 0.1);
+        rt.click_by_role("button", "Undo");
+        wait(&mut rt, 0.1);
+        assert_eq!(
+            (rt.state.acted, count(&rt)),
+            (1, 0),
+            "{style:?}: its action acts and closes it"
+        );
+        rt.click("show-sticky");
+        wait(&mut rt, 0.1);
+        rt.click_by_role("button", "Dismiss");
+        wait(&mut rt, 0.1);
+        assert_eq!(count(&rt), 0, "{style:?}: the × closes it");
+    }
+}
+
+fn open_palette(rt: &mut Runtime<App>) {
+    rt.click("open-palette");
+    wait(rt, 0.3);
+}
+
+#[test]
+fn the_palette_finds_by_every_word_and_enter_picks_the_first() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        open_palette(&mut rt);
+        assert!(rt.find("palette-search").is_some(), "{style:?}: it opens");
+        rt.ime(Ime::Commit("budget sheet".into()));
+        wait(&mut rt, 0.1);
+        assert_eq!(
+            rt.state.palette.query.text, "budget sheet",
+            "{style:?}: the field takes the typing"
+        );
+        assert!(
+            rt.find("palette-item-home").is_none(),
+            "{style:?}: what doesn't match leaves"
+        );
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(
+            rt.state.chosen, "budget",
+            "{style:?}: Enter picks the match, found by its hint"
+        );
+        assert!(!rt.state.palette.open, "{style:?}: and closes it");
+    }
+}
+
+#[test]
+fn the_palettes_arrows_move_around_and_esc_closes_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        open_palette(&mut rt);
+        press(&mut rt, Key::Down, false);
+        press(&mut rt, Key::Down, false);
+        press(&mut rt, Key::Down, false);
+        press(&mut rt, Key::Up, false);
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(
+            rt.state.chosen, "budget",
+            "{style:?}: ↓ wraps to the top, ↑ to the bottom"
+        );
+        open_palette(&mut rt);
+        press(&mut rt, Key::Escape, false);
+        assert!(!rt.state.palette.open, "{style:?}: Esc closes it");
+        assert_eq!(rt.state.chosen, "budget", "{style:?}: picking nothing");
+    }
+}
+
+#[test]
+fn a_palette_row_picks_when_pressed_and_marks_when_pointed_at() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        open_palette(&mut rt);
+        rt.click("palette-item-settings");
+        assert_eq!(rt.state.chosen, "settings", "{style:?}: the row pressed");
+        assert!(!rt.state.palette.open, "{style:?}: closes it");
+        open_palette(&mut rt);
+        let (x, y) = rt.find("palette-item-budget").expect("the row");
+        rt.pointer_move(x, y);
+        wait(&mut rt, 0.1);
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(
+            rt.state.chosen, "budget",
+            "{style:?}: the row pointed at is the one Enter picks"
+        );
     }
 }

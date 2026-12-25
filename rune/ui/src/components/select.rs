@@ -52,7 +52,7 @@ impl SelectOption {
 }
 
 /// Whether `label` has every word of `query` (`options.ts`'s `matchesAllWords`).
-fn matches_all_words(label: &str, query: &str) -> bool {
+pub(crate) fn matches_all_words(label: &str, query: &str) -> bool {
     let label = label.to_lowercase();
     query.to_lowercase().split_whitespace().all(|w| label.contains(w))
 }

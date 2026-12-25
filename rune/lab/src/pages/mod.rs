@@ -4,6 +4,7 @@
 pub mod button;
 pub mod checkbox;
 pub mod choosers;
+pub mod command_palette;
 pub mod context_menu;
 pub mod dialog;
 pub mod display;
@@ -23,6 +24,7 @@ pub mod slider;
 pub mod switch;
 pub mod text_area;
 pub mod text_field;
+pub mod toaster;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -52,6 +54,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::HoverCard => hover_card::page(s, column, look, layer),
         Page::Sheet => sheet::page(s, column, look, layer),
         Page::Drawer => drawer::page(s, column, look, layer),
+        Page::Toaster => toaster::page(s, column, look, layer),
+        Page::CommandPalette => command_palette::page(s, column, look, layer),
     }
 }
 

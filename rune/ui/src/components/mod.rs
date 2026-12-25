@@ -2,6 +2,7 @@
 
 pub mod button;
 pub mod checkbox;
+pub mod command_palette;
 pub mod context_menu;
 pub mod dialog;
 pub mod drawer;
@@ -19,10 +20,12 @@ pub mod spinner;
 pub mod switch;
 pub mod text_area;
 pub mod text_field;
+pub mod toaster;
 pub mod tooltip;
 
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
+pub use command_palette::{CommandPalette, PaletteItem, PaletteState};
 pub use context_menu::ContextMenu;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use drawer::{Drawer, DrawerState};
@@ -40,6 +43,7 @@ pub use spinner::Spinner;
 pub use switch::{Switch, SwitchSize};
 pub use text_area::TextArea;
 pub use text_field::TextField;
+pub use toaster::{ShownToast, Toast, ToastTone, Toaster, Toasts};
 pub use tooltip::{help_look, tooltip};
 
 use std::rc::Rc;

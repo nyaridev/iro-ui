@@ -3,7 +3,7 @@
 
 use iro_ui::rune::{El, TextEdit, row, text};
 use iro_ui::style::Look;
-use iro_ui::{DrawerState, HoverCardState, Style, paint};
+use iro_ui::{DrawerState, HoverCardState, PaletteState, Style, Toasts, paint};
 
 /// One value per column.
 pub type PerColumn<T> = [T; Style::ALL.len()];
@@ -23,6 +23,12 @@ pub struct State {
     pub share: PerColumn<DrawerState>,
     pub email: TextEdit,
     pub recent: PerColumn<DrawerState>,
+    // Toaster: the toasts every column shows.
+    pub toasts: Toasts,
+    // CommandPalette: the two palettes and the last pick.
+    pub palette: PerColumn<PaletteState>,
+    pub sample: PerColumn<PaletteState>,
+    pub command: String,
 }
 
 impl Default for State {
@@ -38,6 +44,10 @@ impl Default for State {
             share: Default::default(),
             email: TextEdit::default(),
             recent: Default::default(),
+            toasts: Toasts::default(),
+            palette: Default::default(),
+            sample: Default::default(),
+            command: "nothing yet".into(),
         }
     }
 }

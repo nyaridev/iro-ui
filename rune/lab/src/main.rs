@@ -35,10 +35,12 @@ pub enum Page {
     HoverCard,
     Sheet,
     Drawer,
+    Toaster,
+    CommandPalette,
 }
 
 impl Page {
-    pub const ALL: [Page; 19] = [
+    pub const ALL: [Page; 21] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -58,6 +60,8 @@ impl Page {
         Page::HoverCard,
         Page::Sheet,
         Page::Drawer,
+        Page::Toaster,
+        Page::CommandPalette,
     ];
 
     pub fn name(self) -> &'static str {
@@ -81,6 +85,8 @@ impl Page {
             Page::HoverCard => "HoverCard",
             Page::Sheet => "Sheet",
             Page::Drawer => "Drawer",
+            Page::Toaster => "Toaster",
+            Page::CommandPalette => "CommandPalette",
         }
     }
 }
@@ -300,6 +306,26 @@ fn main() {
                 s.page = Page::Drawer;
                 s.floating.recent[0].open = true;
             }),
+            ("command-palette", |s| s.page = Page::CommandPalette),
+            ("command-palette-open", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.palette[0].open();
+            }),
+            ("command-palette-open-2", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.palette[1].open();
+            }),
+            ("command-palette-open-sample", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.sample[0].open();
+            }),
+            ("toaster", |s| s.page = Page::Toaster),
+            ("toaster-open", |s| {
+                s.page = Page::Toaster;
+                for name in ["success", "error", "undo"] {
+                    s.floating.toasts.show(pages::toaster::toast_of(name), 0.0);
+                }
+            }),
             ("select-open", |s| {
                 s.page = Page::Select;
                 for i in 0..s.columns.len() {
@@ -312,6 +338,8 @@ fn main() {
         ],
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
+        // Toasts close when their time is up.
+        poll: Some(|s, now, tx| s.floating.toasts.poll(now, tx)),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     });
 }
