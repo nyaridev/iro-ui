@@ -341,3 +341,32 @@ fn guides(tree: &Looks, depth: usize, row: El) -> El {
     }
     holder
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folders_come_first_and_open_ones_show_their_children() {
+        let nodes = [
+            FileNode::file("README.md"),
+            FileNode::file("package.json"),
+            FileNode::folder("src", [FileNode::file("main.tsx"), FileNode::folder("ui", [])]),
+            FileNode::folder("public", []),
+        ];
+        let mut rows = Vec::new();
+        visible(&nodes, &["src".to_string()], "", 0, &mut rows);
+        let got: Vec<_> = rows.iter().map(|r| (r.path.as_str(), r.depth, r.open)).collect();
+        assert_eq!(
+            got,
+            [
+                ("public", 0, Some(false)),
+                ("src", 0, Some(true)),
+                ("src/ui", 1, Some(false)),
+                ("src/main.tsx", 1, None),
+                ("package.json", 0, None),
+                ("README.md", 0, None),
+            ]
+        );
+    }
+}
