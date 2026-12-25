@@ -37,6 +37,7 @@ pub mod foundations;
 pub mod hover_card;
 pub mod icon_button;
 pub mod icon_well;
+pub mod icons;
 pub mod inherit_field;
 pub mod inline_input;
 pub mod inputs;
@@ -182,7 +183,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Tokens => tokens::page(s, column, look),
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
-        Page::Effects | Page::Icons => col(),
+        Page::Icons => icons::page(s, column, look, layer),
+        Page::Effects => col(),
     }
 }
 

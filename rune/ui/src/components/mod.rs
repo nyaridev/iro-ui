@@ -30,6 +30,7 @@ pub mod drop_zone;
 pub mod empty_state;
 pub mod field;
 pub(crate) mod field_ring;
+pub mod glyph;
 pub mod hover_card;
 pub mod icon_button;
 pub mod icon_well;
@@ -99,6 +100,7 @@ pub use date_picker::DatePicker;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use drawer::{Drawer, DrawerState};
 pub use drop_zone::{DropState, DropZone};
+pub use glyph::{Drawing, Glyph};
 pub mod tree_row;
 pub mod trend;
 pub mod veil;
@@ -187,12 +189,14 @@ pub(crate) type Wire<'a, A, B> = Box<dyn FnOnce(A, B) -> (A, B) + 'a>;
 /// style's weight (`--iro-icon-stroke`). Sized by its CSS width, else `fallback`; the shared glyphs (`iro-glyph`)
 /// are 1em, as on the web.
 pub(crate) fn glyph(parent: &Looks, names: &[&'static str], i: &'static Icon, fallback: f32) -> El {
-    let svg = parent.part(Node::new(names));
-    let em = if names.contains(&"iro-glyph") {
-        svg.rest.font_size()
-    } else {
-        fallback
-    };
+    glyph_of(parent, Node::new(names), i, fallback)
+}
+
+/// [`glyph`] for an svg node with attributes of its own (a `data-variant`).
+pub(crate) fn glyph_of(parent: &Looks, node: Node, i: &'static Icon, fallback: f32) -> El {
+    let shared = node.names.contains(&"iro-glyph");
+    let svg = parent.part(node);
+    let em = if shared { svg.rest.font_size() } else { fallback };
     // On an eighth of a point: an `em` share such as 12.1 left a wrapping row a hair too narrow for what it holds,
     // so its last item wrapped.
     let size = (svg.rest.length("width", 0.0).unwrap_or(em) * 8.0).round() / 8.0;

@@ -22,6 +22,8 @@
 - **Field:** Added an action at the end of the label's line
 - **Button:** Added the loading state
 - **Icons:** Added every icon of the set, in both drawings; clean shows them filled, as on the web
+- **Icons:** Added `Glyph` to draw one in the style's drawing or a `Drawing` variant, and `icons::CATEGORIES`, the set
+  by category
 - **Settings:** Added `font` for the UI text's font and `sheet` for an app's own rules over the style's
 - **Animations:** Added `Animate` for the shared pop, reward, fade-up, vanish, flash and pulse, staggered by index, and
   `shine` for the hover light

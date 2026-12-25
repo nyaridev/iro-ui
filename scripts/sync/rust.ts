@@ -6,6 +6,12 @@ import type { CssFile, Import } from "./css.ts";
 import type { Compound, Cond, Step } from "./selector.ts";
 
 // ── Types ─────────────────────────────────
+/** A category of the icon set, and its icons by name, in the web's order. */
+export interface IconCategory {
+  name: string;
+  icons: string[];
+}
+
 export interface IconData {
   name: string;
   line: string;
@@ -161,13 +167,21 @@ export function iconsModule(icons: IconData[]): string {
 }
 
 /** Rune's icons over that data: one static per drawing, so an app links only the ones it draws. */
-export function runeIconsModule(icons: IconData[]): string {
+export function runeIconsModule(icons: IconData[], categories: IconCategory[]): string {
   const one = (icon: IconData, drawing: "line" | "solid") =>
     `pub static ${constName(icon.name)}: Icon = Icon { name: ${rs(icon.name)}, view: 24.0, body: d::${constName(icon.name)}.${drawing} };`;
   return `${HEADER}//! Every icon as a Rune \`Icon\`: the line drawing here, the solid one in \`solid\`.\n\nuse iro_style::icons as d;\nuse rune::Icon;\n\n${icons.map((i) => one(i, "line")).join("\n")}\n\n/// The solid drawings, for \`variant = fill\`.\npub mod solid {\n    use iro_style::icons as d;\n    use rune::Icon;\n\n${icons.map((i) => `    ${one(i, "solid")}`).join("\n")}\n\n    /// Every solid drawing, by name, for a style that shows them (\`--iro-icon-solid\`).\n    static ALL: &[&Icon] = &[${[...icons]
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map((i) => `&${constName(i.name)}`)
-    .join(", ")}];\n\n    /// The solid drawing of the icon with this name.\n    pub fn of(name: &str) -> Option<&'static Icon> {\n        ALL.binary_search_by(|i| i.name.cmp(name)).ok().map(|i| ALL[i])\n    }\n}\n`;
+    .join(", ")}];\n\n    /// The solid drawing of the icon with this name.\n    pub fn of(name: &str) -> Option<&'static Icon> {\n        ALL.binary_search_by(|i| i.name.cmp(name)).ok().map(|i| ALL[i])\n    }\n}\n\n${categoriesList(categories)}`;
+}
+
+/** The set by category, in the web's order (\`iconCategories\`): drawing it links every icon, so only a page that shows them all uses it. */
+function categoriesList(categories: IconCategory[]): string {
+  const rows = categories.map(
+    ({ name, icons }) => `    (${rs(name)}, &[${icons.map((i) => `&${constName(i)}`).join(", ")}]),`,
+  );
+  return `/// The set by category, in the web's order (\`iconCategories\`). Using it links every icon.\npub static CATEGORIES: &[(&str, &[&Icon])] = &[\n${rows.join("\n")}\n];\n`;
 }
 
 /** The report of what the Rust cascade doesn't take yet, file by file. */

@@ -378,6 +378,8 @@ pub struct Lab {
     pub floating: pages::floating::State,
     pub display: pages::display::State,
     pub foundations: pages::foundations::State,
+    /// The Icons page's tools, one set per column.
+    pub icons: Vec<pages::icons::State>,
 }
 
 impl Default for Lab {
@@ -433,6 +435,7 @@ impl Default for Lab {
             floating: Default::default(),
             display: Default::default(),
             foundations: Default::default(),
+            icons: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
         }
     }
 }
@@ -510,6 +513,11 @@ fn main() {
             ("motion", |s| s.page = Page::Motion),
             ("effects", |s| s.page = Page::Effects),
             ("icons", |s| s.page = Page::Icons),
+            // Every icon in all four variants, at 20 points.
+            ("icons-variants", |s| {
+                s.page = Page::Icons;
+                (s.icons[0].variant, s.icons[0].size) = ("all".into(), "20".into());
+            }),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),

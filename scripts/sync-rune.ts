@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { TOKENS } from "../web/src/styles/contract.ts";
 import { type CssFile, type Import, importOrder, readCss } from "./sync/css.ts";
 import {
+  type IconCategory,
   type IconData,
   generatedMod,
   iconsModule,
@@ -47,11 +48,15 @@ const styles = () =>
     .sort();
 
 /** Loads the icon set as the web builds it, through Vite (its imports have no extensions). */
-async function loadIcons(): Promise<IconData[]> {
+async function loadIcons(): Promise<{ icons: IconData[]; categories: IconCategory[] }> {
   const vite = await import(pathToFileURL(createRequire(join(WEB, "package.json")).resolve("vite")).href);
   const { module } = await vite.runnerImport(join(SRC, "icons", "all.ts"), { root: WEB, logLevel: "silent" });
   const all = module.allIcons as Record<string, IconData>;
-  return Object.values(all).sort((a, b) => a.name.localeCompare(b.name));
+  const categories = (module.iconCategories as { name: string; icons: IconData[] }[]).map(({ name, icons }) => ({
+    name,
+    icons: icons.map((i) => i.name),
+  }));
+  return { icons: Object.values(all).sort((a, b) => a.name.localeCompare(b.name)), categories };
 }
 
 /** Every file this writes, by path, with its content. */
@@ -83,9 +88,9 @@ async function build(): Promise<{ outputs: Map<string, string | Buffer>; summary
     outputs.set(join(gen, `${style}.rs`), styleModule(style, own, order, shared));
   }
 
-  const icons = await loadIcons();
+  const { icons, categories } = await loadIcons();
   outputs.set(join(gen, "icons.rs"), iconsModule(icons));
-  outputs.set(join(RUNE, "ui", "src", "icons.rs"), runeIconsModule(icons));
+  outputs.set(join(RUNE, "ui", "src", "icons.rs"), runeIconsModule(icons, categories));
 
   const fontDir = join(WEB, "node_modules", "@fontsource-variable");
   for (const [pkg, file] of FONTS) outputs.set(join(RUNE, "ui", "fonts", file), readFileSync(join(fontDir, pkg, "files", file)));
