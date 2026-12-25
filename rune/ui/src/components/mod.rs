@@ -165,6 +165,9 @@ pub mod transcription;
 pub use fallback_face::FallbackFace;
 pub use image::{Image, ImageFit};
 pub use image_carousel::{ImageCarousel, ImageCarouselImage, ImageCarouselState};
+pub use image_compare::{
+    ImageCompare, ImageCompareDialog, ImageCompareDialogState, ImageCompareMode, ImageCompareSide, ImageCompareState,
+};
 pub use image_strip::{ImageStrip, ImageStripState};
 pub use placeholder_art::PlaceholderArt;
 

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use iro_ui::rune::Tx;
-use iro_ui::{ImageCarouselState, ImageStripState};
+use iro_ui::{ImageCarouselState, ImageCompareDialogState, ImageCompareMode, ImageCompareState, ImageStripState};
 
 pub struct State {
     // Image
@@ -18,6 +18,11 @@ pub struct State {
     // ImageCarousel
     /// Each column's carousel: its picture, what was clicked open and its strip's scroll.
     pub carousels: HashMap<usize, ImageCarouselState>,
+    // ImageCompare
+    /// The page's box: its way (the slider first) and where its line is; and the dialog's.
+    pub compare: ImageCompareState,
+    pub compare_mode: ImageCompareMode,
+    pub compare_dialog: ImageCompareDialogState,
 }
 
 impl Default for State {
@@ -28,6 +33,9 @@ impl Default for State {
             looped: 0,
             strips: HashMap::new(),
             carousels: HashMap::new(),
+            compare: ImageCompareState::default(),
+            compare_mode: ImageCompareMode::Slider,
+            compare_dialog: ImageCompareDialogState::default(),
         }
     }
 }
