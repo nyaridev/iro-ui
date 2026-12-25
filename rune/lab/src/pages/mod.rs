@@ -25,6 +25,7 @@ pub mod switch;
 pub mod text_area;
 pub mod text_field;
 pub mod toaster;
+pub mod tour;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -56,6 +57,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Drawer => drawer::page(s, column, look, layer),
         Page::Toaster => toaster::page(s, column, look, layer),
         Page::CommandPalette => command_palette::page(s, column, look, layer),
+        Page::Tour => tour::page(s, column, look, layer),
     }
 }
 

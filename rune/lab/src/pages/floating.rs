@@ -3,7 +3,7 @@
 
 use iro_ui::rune::{El, TextEdit, row, text};
 use iro_ui::style::Look;
-use iro_ui::{DrawerState, HoverCardState, PaletteState, Style, Toasts, paint};
+use iro_ui::{DrawerState, HoverCardState, PaletteState, Style, Toasts, TourState, paint};
 
 /// One value per column.
 pub type PerColumn<T> = [T; Style::ALL.len()];
@@ -29,6 +29,10 @@ pub struct State {
     pub palette: PerColumn<PaletteState>,
     pub sample: PerColumn<PaletteState>,
     pub command: String,
+    // Tour: the tour and the sample tour, and how the tour ended.
+    pub tour: PerColumn<TourState>,
+    pub sample_tour: PerColumn<TourState>,
+    pub tour_result: &'static str,
 }
 
 impl Default for State {
@@ -48,6 +52,9 @@ impl Default for State {
             palette: Default::default(),
             sample: Default::default(),
             command: "nothing yet".into(),
+            tour: Default::default(),
+            sample_tour: Default::default(),
+            tour_result: "not taken yet",
         }
     }
 }

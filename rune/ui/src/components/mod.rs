@@ -22,6 +22,7 @@ pub mod text_area;
 pub mod text_field;
 pub mod toaster;
 pub mod tooltip;
+pub mod tour;
 
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
@@ -45,6 +46,7 @@ pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use toaster::{ShownToast, Toast, ToastTone, Toaster, Toasts};
 pub use tooltip::{help_look, tooltip};
+pub use tour::{Tour, TourPlacement, TourState, TourStep};
 
 use std::rc::Rc;
 

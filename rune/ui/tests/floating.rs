@@ -1,14 +1,14 @@
 //! The floating and navigation components' behavior, driven headless in each style this build has: a context menu
 //! opens at a right-click or Shift+F10 and acts, a hover card opens after a rest and stays while the pointer is on it,
-//! a sheet closes and resizes, a drawer closes when pulled, toasts close on time, when told and on their action, and
-//! a command palette finds, moves and picks.
+//! a sheet closes and resizes, a drawer closes when pulled, toasts close on time, when told and on their action, a
+//! command palette finds, moves and picks, and a tour goes on, back and is skipped.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
     Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry,
-    PaletteItem, PaletteState, Settings, Sheet, Style, Toast, ToastTone, Toaster, Toasts,
+    PaletteItem, PaletteState, Settings, Sheet, Style, Toast, ToastTone, Toaster, Toasts, Tour, TourState, TourStep,
 };
 
 static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
@@ -30,6 +30,8 @@ struct App {
     toasts: Toasts,
     acted: usize,
     palette: PaletteState,
+    tour: TourState,
+    finished: Option<bool>,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -44,7 +46,10 @@ thread_local! {
     static STYLE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-fn view(s: &App, _: &mut Cx<App>) -> El {
+fn view(s: &App, cx: &mut Cx<App>) -> El {
+    // The tour places its card in the window, as `vw` and `vh` read it.
+    let (w, h) = cx.window_size();
+    iro_ui::set_viewport(w, h);
     let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
     let mut layer = Vec::new();
     let area = ContextMenu::new("ctx", &ENTRIES, s.at, el().w(200.0).h(80.0))
@@ -110,6 +115,17 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
             .on_press(|s: &mut App| s.palette.open())
             .build(&*look),
     );
+    let steps = [
+        TourStep::new("first", "First", "One."),
+        TourStep::new("nowhere", "Last", "Two."),
+    ];
+    Tour::new("tour", &s.tour, &steps)
+        .on_change(|s: &mut App| &mut s.tour, |s: &mut App, done| s.finished = Some(done))
+        .build(&*look, &mut layer);
+    let start = Button::new("Tour")
+        .on_press(|s: &mut App, tx: &mut Tx| s.tour.open("tour", tx))
+        .build(&*look);
+    let openers = openers.child(Tour::target(start, "first", |s: &mut App| &mut s.tour));
     let page = col().padding(20.0).gap(120.0).child(area).child(card).child(openers);
     iro_ui::root(&look, page, layer)
 }
@@ -447,5 +463,56 @@ fn a_palette_row_picks_when_pressed_and_marks_when_pointed_at() {
             rt.state.chosen, "budget",
             "{style:?}: the row pointed at is the one Enter picks"
         );
+    }
+}
+
+fn start_tour(rt: &mut Runtime<App>) {
+    rt.click("first");
+    wait(rt, 0.3);
+}
+
+#[test]
+fn the_tour_goes_on_by_enter_and_arrows_and_back_by_left() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        start_tour(&mut rt);
+        assert!(rt.find("tour-dialog").is_some(), "{style:?}: it opens");
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(
+            rt.state.tour.index, 1,
+            "{style:?}: the focus starts on Next, so Enter goes on"
+        );
+        press(&mut rt, Key::Left, false);
+        assert_eq!(rt.state.tour.index, 0, "{style:?}: ← goes back");
+        press(&mut rt, Key::Right, false);
+        rt.click("tour-back");
+        assert_eq!(rt.state.tour.index, 0, "{style:?}: so does Back");
+        rt.click("tour-next");
+        rt.click("tour-next");
+        assert_eq!(
+            rt.state.finished,
+            Some(true),
+            "{style:?}: Done after the last step finishes it"
+        );
+        assert!(!rt.state.tour.open, "{style:?}: and closes it");
+    }
+}
+
+#[test]
+fn the_tour_skips_by_its_button_and_esc_but_not_a_press_outside() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        start_tour(&mut rt);
+        rt.click("open-sheet");
+        assert!(
+            rt.state.tour.open && !rt.state.sheet,
+            "{style:?}: a press outside does nothing"
+        );
+        rt.click("tour-skip");
+        assert_eq!(rt.state.finished, Some(false), "{style:?}: Skip skips");
+        start_tour(&mut rt);
+        assert_eq!(rt.state.tour.index, 0, "{style:?}: it starts over");
+        press(&mut rt, Key::Escape, false);
+        assert!(!rt.state.tour.open, "{style:?}: Esc skips");
     }
 }
