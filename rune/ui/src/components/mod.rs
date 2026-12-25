@@ -160,6 +160,10 @@ pub mod transcription;
 // developer: exports
 
 // content: exports
+pub use data_table::{
+    ColumnAlign, DataTable, DataTableColumn, DataTableSort, ShownRow, SortDirection, SortValue, next_sort, shown_rows,
+    sort_rows,
+};
 pub use list_item::ListItem;
 pub use pagination::{PageItem, Pagination, page_list};
 pub use picker_field::PickerField;

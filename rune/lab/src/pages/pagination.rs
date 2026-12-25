@@ -18,8 +18,8 @@ pub fn page(s: &Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
             .on_page_change(|s: &mut Lab, p| s.content.page = p)
             .page_sizes(
                 &SIZES,
-                &st.size_opens[c],
-                move |s: &mut Lab| &mut s.content.size_opens[c],
+                &st.size_opens[c * 2],
+                move |s: &mut Lab| &mut s.content.size_opens[c * 2],
                 |s: &mut Lab, n| {
                     s.content.page_size = n;
                     s.content.page = 1;
