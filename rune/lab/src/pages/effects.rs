@@ -11,8 +11,8 @@ use std::time::Duration;
 use iro_ui::rune::{El, Live, Span, Tx, col, row, text};
 use iro_ui::style::Look;
 use iro_ui::{
-    Avatar, AvatarColor, Backdrop, Badge, BadgeTone, Button, Feedback, Field, Node, ProgressBar, SelectOption, Size,
-    Slider, Sparkline, Switch,
+    Avatar, AvatarColor, Backdrop, Badge, BadgeTone, Button, Feedback, Field, ListItem, Node, ProgressBar,
+    SelectOption, Size, Slider, Sparkline, Switch,
 };
 
 use super::display::{h3, words};
@@ -395,26 +395,6 @@ fn workspace(window: &Looks) -> Vec<El> {
         .justify_between()
         .child(words(&title, "Workspace"))
         .child(Badge::new("Live").tone(BadgeTone::Success).build(&window.rest));
-    let small = window
-        .rest
-        .child(Node::new(&["span"]).style("font-size", "var(--iro-text-sm)"));
-    let muted = small.child(Node::new(&["span"]).style("color", "var(--iro-fg-2)"));
-    // shortcut: plain rows stand in for ListItem; use it once it's in Rune.
-    let line = paint::ink(&window.rest, "--iro-line");
-    let person = |name: &str, color: AvatarColor, project: &str, doing: &str, meta: El| {
-        row()
-            .items_center()
-            .gap(12.0)
-            .py(10.0)
-            .child(Avatar::new(name).color(color).size(28.0).build(&window.rest))
-            .child(
-                col()
-                    .grow(1.0)
-                    .child(words(&small, project))
-                    .child(words(&muted, doing)),
-            )
-            .child(meta)
-    };
     const REQUESTS: [f64; 14] = [4., 7., 5., 9., 8., 12., 10., 15., 13., 18., 16., 21., 19., 26.];
     vec![
         head,
@@ -423,22 +403,20 @@ fn workspace(window: &Looks) -> Vec<El> {
             .height(72.0)
             .build(&window.rest),
         col()
-            .child(person(
-                "Maya Chen",
-                AvatarColor::Blue,
-                "Harbor",
-                "Maya is shipping 2.4",
-                words(&muted, "72%"),
-            ))
             .child(
-                person(
-                    "Theo Park",
-                    AvatarColor::Pink,
-                    "Lantern",
-                    "Theo is drawing the icons",
-                    Badge::new("Paused").tone(BadgeTone::Warning).build(&window.rest),
-                )
-                .border_sides([1.0, 0.0, 0.0, 0.0], line),
+                ListItem::new("Harbor")
+                    .start(|c| Avatar::new("Maya Chen").color(AvatarColor::Blue).size(28.0).build(c))
+                    .description("Maya is shipping 2.4")
+                    .meta("72%")
+                    .build(&window.rest),
+            )
+            .child(
+                ListItem::new("Lantern")
+                    .start(|c| Avatar::new("Theo Park").color(AvatarColor::Pink).size(28.0).build(c))
+                    .description("Theo is drawing the icons")
+                    .meta_part(|m| Badge::new("Paused").tone(BadgeTone::Warning).build(m))
+                    .follows(false)
+                    .build(&window.rest),
             ),
         ProgressBar::new(Some(0.72)).label("Harbor 2.4").build(&window.rest),
     ]
