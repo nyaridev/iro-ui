@@ -160,6 +160,8 @@ pub mod transcription;
 // developer: exports
 
 // content: exports
+pub use syntax_editor::SyntaxEditor;
+pub use syntax_text::SyntaxText;
 
 // media: exports
 
