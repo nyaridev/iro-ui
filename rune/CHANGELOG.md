@@ -16,6 +16,17 @@
     Meter, Skeleton, Spinner, Notice, Banner, EmptyState, Stat, Trend, StarRating, IconWell, PropertyList and Veil
   - layout: Tabs, Accordion, Collapsible, Panel, SectionTitle, Divider, ScrollArea, Splitter, ResizeGrip, TreeRow
     and Carousel
+  - charts: BarChart, LineChart, CurveChart, DonutChart, ShareBar, Sparkline, UsageMeter, StatStrip and RunBar, on
+    a shared axis and number format
+  - data and content: DataTable, Pagination, ListItem, Timeline, PickerField, FloatingBar, SyntaxText and
+    SyntaxEditor
+  - chat: Prose, Message, Conversation, PromptInput, Attachment, BranchPicker, Citation, Sources, Suggestions and
+    Marker
+  - agent: CodeBlock, Snippet, ToolCall, Confirmation, Reasoning, Shimmer, Plan, Queue, Questionnaire and
+    PackageInfo
+  - developer: Commit, EnvironmentVariables, FileTree, SchemaView, StackTrace, Terminal, TestResults and WebPreview
+  - media: Image, ImageStrip, ImageCarousel, ImageCompare, PlaceholderArt, FallbackFace, MediaCard, CropBox,
+    ImageFramer, MaskPainter, SpeechInput, AudioPlayer, Transcription and Lightbox
 - **Select:** Added typing to search, with the options under their groups, each option's icon and hint, and `fit()`
   for a field as wide as its value
 - **TextField:** Added the clear button, and `reflows()` for a list it filters to fold on its own motion
@@ -40,3 +51,8 @@
   to compare, each set by the web's six pickers
 - **Design Lab:** Added its own minimize, maximize and close buttons
 - **Design Lab:** Added the Foundations pages: Tokens, Base, Motion, Effects and Icons
+- **Design Lab:** Added a page for every web component, under the web's sections: Charts, Data, Content, Chat,
+  Developer and Media
+- **Design Lab:** Scrolling one column now scrolls the others to the same place, as on the web
+- **Styles:** Fixed corners set with a `calc()` that divides, so PromptInput, FloatingBar, MultiSegmented and the
+  slider's marks get their style's corners
