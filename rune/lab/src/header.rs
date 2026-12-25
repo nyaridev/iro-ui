@@ -1,0 +1,152 @@
+//! The Lab's header, as `web/lab/shell/Header.tsx` and `shell.css` draw it: the sidebar toggle and the brand at the
+//! left, the sun/moon that switches the frame between light and dark at the right. It's the window's title bar too:
+//! the system's is gone, the header moves the window, and the minimize, maximize and close buttons follow the
+//! sun/moon. The web's view tabs (Components, Templates) aren't here: the Rune Lab has no templates.
+
+use std::rc::Rc;
+
+use iro_ui::paint::{font, ink};
+use iro_ui::rune::{El, Icon, TextStyle, Tx, icon, row, spacer, text};
+use iro_ui::style::Look;
+use iro_ui::{Computed, IconButton, Node, icons};
+
+use crate::Lab;
+
+/// The header's height with its bottom line: the window's title bar band.
+pub const HEIGHT: f32 = 49.0;
+
+/// The brand mark (`Header.tsx`'s `lab-mark`): three bars fanned from the bottom. Its dot is drawn over it, in the
+/// surface color.
+static MARK: Icon = Icon {
+    name: "lab-mark",
+    view: 160.0,
+    body: "<g fill=\"currentColor\"><rect x=\"57\" y=\"8\" width=\"46\" height=\"140\" rx=\"14\" fill-opacity=\"0.4\" \
+           transform=\"rotate(-24 80 148)\"/><rect x=\"57\" y=\"8\" width=\"46\" height=\"140\" rx=\"14\" \
+           fill-opacity=\"0.4\" transform=\"rotate(24 80 148)\"/><rect x=\"57\" y=\"8\" width=\"46\" height=\"140\" \
+           rx=\"14\"/></g>",
+};
+
+/// A token's length in points.
+pub fn px(c: &Computed, name: &str) -> f32 {
+    c.length(name, 0.0).unwrap_or(0.0)
+}
+
+/// The font of a `<span>` in `c` with these `font-*` values (`var()` allowed), as the frame's CSS gives them.
+pub fn face(c: &Rc<Computed>, decls: &[(&'static str, &'static str)]) -> TextStyle {
+    let node = decls
+        .iter()
+        .fold(Node::new(&["span"]), |n, (prop, value)| n.style(prop, *value));
+    font(&c.child(node))
+}
+
+/// Text in a `--iro-text-*` size, a weight and a color token.
+pub fn words(c: &Rc<Computed>, s: impl Into<String>, size: &'static str, weight: &'static str, color: &str) -> El {
+    let f = face(c, &[("font-size", size), ("font-weight", weight)]);
+    text(s.into()).font(f).color(ink(c, color))
+}
+
+/// The bar across the top. `dark` is the frame's scheme now and `system` the system's, so a click back to it follows
+/// the system again (`scheme.ts`).
+pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool) -> El {
+    let c = frame.root();
+    let nav = IconButton::new(
+        &icons::SIDEBAR,
+        if s.nav_open {
+            "Hide the page list"
+        } else {
+            "Show the page list"
+        },
+    )
+    .key("lab-nav-toggle")
+    .on_press(|s: &mut Lab| s.nav_open = !s.nav_open)
+    .build(frame);
+    // The dot: `<circle cx="80" cy="128" r="8">` of the 160 view, at 22 points.
+    let dot = row()
+        .w(2.2)
+        .h(2.2)
+        .radius(1.1)
+        .fill(ink(c, "--iro-surface"))
+        .pin(Some(9.9), Some(16.5), None, None);
+    let mark = row()
+        .w(22.0)
+        .h(22.0)
+        .child(icon(&MARK, 22.0).color(ink(c, "--iro-fg")))
+        .child(dot);
+    // `lab-title`: the name in the display face, then "Design Lab", on one baseline.
+    let name = face(
+        c,
+        &[
+            ("font-family", "var(--iro-font-display)"),
+            ("font-size", "var(--iro-text-lg)"),
+            ("font-weight", "600"),
+        ],
+    );
+    let title = row()
+        .gap(px(c, "--iro-space-2"))
+        .items_baseline()
+        .child(text("iro-ui").font(name).color(ink(c, "--iro-fg")))
+        .child(words(c, "Design Lab", "var(--iro-text-sm)", "400", "--iro-fg-3"));
+    let version = face(
+        c,
+        &[
+            ("font-family", "var(--iro-font-mono)"),
+            ("font-size", "var(--iro-text-xs)"),
+        ],
+    );
+    let brand = row()
+        .gap(px(c, "--iro-space-3"))
+        .items_center()
+        .child(nav)
+        .child(mark)
+        .child(title)
+        .child(
+            text(env!("CARGO_PKG_VERSION"))
+                .font(version)
+                .color(ink(c, "--iro-fg-3")),
+        );
+
+    let next = !dark;
+    let scheme = IconButton::new(
+        if dark { &icons::SUN } else { &icons::MOON },
+        if dark {
+            "Switch the Lab to light"
+        } else {
+            "Switch the Lab to dark"
+        },
+    )
+    .key("lab-scheme")
+    .on_press(move |s: &mut Lab| s.dark = (next != system).then_some(next))
+    .build(frame);
+    let window = |i: &'static Icon, label: &str, key: &str, act: fn(&mut Tx)| {
+        IconButton::new(i, label)
+            .key(key)
+            .on_press(move |_: &mut Lab, tx: &mut Tx| act(tx))
+            .build(frame)
+    };
+    let end = row()
+        .gap(px(c, "--iro-space-2"))
+        .items_center()
+        .child(scheme)
+        .child(window(&icons::MINUS, "Minimize", "lab-minimize", |tx| tx.minimize()))
+        .child(if maximized {
+            window(&icons::COPY, "Restore", "lab-maximize", |tx| tx.toggle_maximized())
+        } else {
+            window(&icons::SQUARE, "Maximize", "lab-maximize", |tx| tx.toggle_maximized())
+        })
+        .child(window(&icons::CLOSE, "Close", "lab-close", |tx| tx.close_window()));
+
+    row()
+        .key("lab-top")
+        .w_full()
+        .h(HEIGHT)
+        .items_center()
+        .px(px(c, "--iro-space-3"))
+        // Centered in the 48 above the line, as the web's padding puts it.
+        .pb(1.0)
+        .fill(ink(c, "--iro-surface"))
+        .border_sides([0.0, 0.0, 1.0, 0.0], ink(c, "--iro-line"))
+        .window_drag()
+        .child(brand)
+        .child(spacer())
+        .child(end)
+}

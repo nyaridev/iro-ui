@@ -21,4 +21,5 @@
 - **Field:** Added an action at the end of the label's line
 - **Button:** Added the loading state
 - **Icons:** Added every icon of the set, in both drawings
-- **Design Lab:** Added the Rune Lab, with each page in every style side by side
+- **Design Lab:** Added the Rune Lab, with each page in every style side by side under the web Lab's header and page
+  list, and its own minimize, maximize and close buttons

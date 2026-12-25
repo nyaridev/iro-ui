@@ -5,7 +5,9 @@
 //! `cargo run -p iro-lab` opens it; `-- --snap button.png --scene button` renders a page without a window.
 
 mod frame;
+mod header;
 mod pages;
+mod sidebar;
 
 use iro_ui::headless::{ComboboxEvent, ComboboxState};
 use iro_ui::rune::{AppSpec, Cx, El, TextEdit, col, row};
@@ -286,6 +288,12 @@ pub struct Column {
 
 pub struct Lab {
     pub page: Page,
+    /// The frame's scheme, once the header's sun/moon picked one; none follows the system's.
+    pub dark: Option<bool>,
+    /// The sidebar: shown or hidden, its filter, and the sections closed in it.
+    pub nav_open: bool,
+    pub nav_filter: TextEdit,
+    pub nav_closed: Vec<&'static str>,
     pub columns: Vec<Column>,
     /// Each column's theme and accent pickers.
     pub pickers: Vec<[ComboboxState; 2]>,
@@ -351,6 +359,10 @@ impl Default for Lab {
             .collect();
         Lab {
             page: Page::default(),
+            dark: None,
+            nav_open: true,
+            nav_filter: TextEdit::new(""),
+            nav_closed: Vec::new(),
             pickers: columns.iter().map(|_| Default::default()).collect(),
             columns,
             pressed: true,
@@ -400,7 +412,15 @@ impl Default for Lab {
 
 fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     let mut layer = Vec::new();
-    let frame = iro_ui::look(frame::STYLE, &Settings::default());
+    let system = cx.system_dark();
+    let dark = s.dark.unwrap_or(system);
+    let frame = iro_ui::look(
+        frame::STYLE,
+        &Settings {
+            theme: Some(if dark { "dark" } else { "light" }.into()),
+            ..Settings::default()
+        },
+    );
     // One tooltip look per window: the frame's.
     cx.help_look(iro_ui::help_look(&*frame));
     let (w, h) = cx.window_size();
@@ -412,16 +432,28 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         .map(|(i, c)| frame::column(s, i, c, &mut layer));
     let body = row()
         .w_full()
-        .h_full()
-        .child(frame::sidebar(s, &frame))
+        .grow(1.0)
+        .min_h(0.0)
+        .child(sidebar::sidebar(s, &frame))
         .child(row().grow(1.0).h_full().children(columns));
-    iro_ui::root(&frame, col().w_full().h_full().child(body), layer)
+    let top = header::header(s, &frame, dark, system, cx.is_maximized());
+    iro_ui::root(&frame, col().w_full().h_full().child(top).child(body), layer)
 }
 
 fn main() {
-    iro_ui::rune::run(AppSpec::<Lab> {
+    // The header is the title bar, with its own window buttons: the system draws none, and keeps the resize edges,
+    // snapping and the window menu.
+    let bar = iro_ui::rune::Titlebar::new(header::HEIGHT).controls(false);
+    iro_ui::rune::App::new(AppSpec::<Lab> {
         scenes: &[
             ("button", |s| s.page = Page::Button),
+            // The frame: light, a filter typed, a section closed with the page shown in it, the sidebar hidden.
+            ("frame-light", |s| s.dark = Some(false)),
+            ("frame-dark", |s| s.dark = Some(true)),
+            ("nav-filter", |s| s.nav_filter = TextEdit::new("date")),
+            ("nav-nothing", |s| s.nav_filter = TextEdit::new("zebra")),
+            ("nav-closed", |s| s.nav_closed = vec!["Inputs"]),
+            ("nav-hidden", |s| s.nav_open = false),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),
@@ -742,5 +774,7 @@ fn main() {
         // Copy checks and toasts end when their time is up.
         poll: Some(|s: &mut Lab, now, tx| pages::inputs::poll(&mut s.inputs, now) | s.floating.toasts.poll(now, tx)),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
-    });
+    })
+    .titlebar(bar)
+    .run();
 }
