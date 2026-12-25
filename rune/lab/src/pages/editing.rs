@@ -2,7 +2,7 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::{Color, El, Shape, Tx, el};
-use iro_ui::{CropBoxState, CropRect};
+use iro_ui::{CropBoxState, CropRect, ImageFrame, ImageFramerState};
 
 use crate::MAX_COLUMNS;
 
@@ -14,6 +14,10 @@ pub struct State {
     pub min: [Option<f64>; 2],
     pub crops: Vec<CropBoxState>,
     pub typing: Vec<NumberFieldState>,
+    // ImageFramer: the frame, the canvas ("wide" or "tall"), and each column's framer
+    pub frame: ImageFrame,
+    pub canvas: String,
+    pub framers: Vec<ImageFramerState>,
 }
 
 impl Default for State {
@@ -24,6 +28,9 @@ impl Default for State {
             min: [Some(384.0), Some(448.0)],
             crops: vec![CropBoxState::default(); MAX_COLUMNS * 2],
             typing: (0..MAX_COLUMNS * 2).map(|_| NumberFieldState::default()).collect(),
+            frame: ImageFrame::default(),
+            canvas: "wide".into(),
+            framers: vec![ImageFramerState::default(); MAX_COLUMNS],
         }
     }
 }

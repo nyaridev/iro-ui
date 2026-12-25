@@ -165,6 +165,7 @@ pub mod transcription;
 
 // editing: exports
 pub use crop_box::{CropBox, CropBoxState, CropRect, MinCrop};
+pub use image_framer::{FrameResize, ImageFrame, ImageFramer, ImageFramerState};
 
 // playback: exports
 
