@@ -1,11 +1,3 @@
----
-paths:
-  - "web/src/**"
-  - "web/lab/**"
-  - "web/scripts/**"
-  - "web/tests/**"
----
-
 # Code organization
 
 ## Size

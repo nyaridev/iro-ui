@@ -38,4 +38,4 @@ screen readers would hear a flat list of buttons instead of a tree with levels a
 - **Easier:** large trees work by keyboard, and screen readers announce levels and open folders.
 - **Harder:** iro-ui owns this pattern's correctness; the helper's tests are the guard.
 - **Public surface:** TreeRow's accessibility props; FileTree's keys.
-- **Rules:** `.claude/rules/architecture/web/components.md` → Behavior names this exception.
+- **Rules:** `.agents/rules/architecture/web/components.md` → Behavior names this exception.

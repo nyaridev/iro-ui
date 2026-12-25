@@ -56,4 +56,4 @@ or a grid that swells like a lens.
   resolution, while the grid, contour lines and paper draw every pixel for their detail. Each mix of layers compiles
   its own shader once.
 - **Public surface:** the layer options and their settings types, `updateBackdrop`, `<Backdrop>`'s props.
-- **Rules:** `.claude/rules/architecture/web/modules.md` (A backdrop layer).
+- **Rules:** `.agents/rules/architecture/web/modules.md` (A backdrop layer).

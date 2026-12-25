@@ -8,8 +8,8 @@
 cobalt is the reference's look (ADR-0015), so moving the reference onto iro-ui should change nothing on screen. The
 reference doesn't keep all of ADR-0012's promises: fields and toggles rest on its plain line, not a 3:1 edge; its muted
 text and hints are darker; a focused field draws its accent ink at 70 % with a soft 2 px ring; invalid and valid fields
-use red and green at 70 %. Nari wants cobalt to match the reference exactly at normal contrast in every theme, and an
-app on cobalt to still have a setting that keeps every promise.
+use red and green at 70 %. cobalt has to match the reference exactly at normal contrast in every theme, and an
+app on cobalt still needs a setting that keeps every promise.
 
 ## Decision
 
@@ -43,7 +43,7 @@ app on cobalt to still have a setting that keeps every promise.
 ## Options considered
 
 - **3:1 edges in cobalt's normal look:** keeps the promises, but cobalt then isn't the reference, which ADR-0015 is
-  for. Rejected at Nari's call.
+  for. Rejected.
 - **The reference's own high contrast for cobalt's `more`:** lifts every text step, line and field, more than the
   promises need. Rejected.
 - **No promises for cobalt at all:** an app moving off the reference would have no accessible setting left. Rejected.

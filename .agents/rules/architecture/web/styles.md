@@ -1,9 +1,3 @@
----
-paths:
-  - "web/src/styles/**"
-  - "web/src/tailwind.css"
----
-
 # Styles
 
 ## A style

@@ -6,7 +6,7 @@
 ## Context
 
 Dashboards show trends, splits and totals: line and area charts, bars, donuts, split bars and small trend lines in
-stat tiles. The DevOps and AgentOps consoles Nari pointed to use all of them. A chart library would know nothing of the
+stat tiles. The DevOps and AgentOps consoles taken as examples use all of them. A chart library would know nothing of the
 style's tokens or motion modes. Charts also have a color problem the rest of the library doesn't: several series side
 by side must stay apart for readers who can't tell some colors apart, and a style's palette isn't picked for that.
 
@@ -56,5 +56,5 @@ by side must stay apart for readers who can't tell some colors apart, and a styl
   another way: the legend, the readout and the data table; `DonutChart` and `ShareBar` legends show the values.
 - **Public surface:** the five charts and their props types, `ChartSeries`, `ChartPart` and `ChartAxis`, the tokens
   `chart-1` to `chart-8`, and `ProgressBar`'s `segments`.
-- **Rules:** `.claude/rules/architecture/web/modules.md` (the `chart/` module), `web/components.md` (charts),
+- **Rules:** `.agents/rules/architecture/web/modules.md` (the `chart/` module), `web/components.md` (charts),
   `web/styles.md` (chart tokens).

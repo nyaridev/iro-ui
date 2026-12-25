@@ -1,8 +1,3 @@
----
-paths:
-  - "web/**"
----
-
 # The web library's modules
 
 The web library is one React package in `web/`. Styles are CSS files of `--iro-*` values, components read only those
@@ -10,25 +5,37 @@ values, and Base UI supplies the behavior. Paths below are inside `web/`.
 
 ## Modules
 
-| Module | May depend on |
+| Module | Holds | May depend on |
+|---|---|---|
+| `src/index.ts` | the public API, the main entry apps import | anything in `src/` but `src/editor/` |
+| `src/styles/<style>/` | one style's values, themes, accents and fonts, and how it shapes each component in its `components/` (ADR-0002, ADR-0021) | its `@fontsource-variable` fonts |
+| `src/styles/contract.ts` | every `--iro-*` token name, with what it's for | nothing |
+| `src/root/` | `IroRoot`, which sets style, theme, accent and motion on a subtree; `useIroLayer()`, where popups portal | React |
+| `src/components/<name>/` | one component: `<Name>.tsx`, its CSS, its Lab page, its tests | React, `react-dom`, `@base-ui/react`, `src/root/`, `src/effects/`, `src/icons/`, `src/components/shared/`, another component's `<Name>.tsx` and its helpers (`select/options.ts`) |
+| `src/components/shared/` | internal helpers, never exported: `cx()`, the small glyphs, `popup.css` (floating surfaces and option rows) | React, `src/icons/`, `src/components/icon/` |
+| `src/components/chart/` | the charts' shared parts, never exported: tick math, paths, frame, legend, readout, data table (ADR-0009) | React, `src/components/shared/` |
+| `src/components/syntax-editor/` | `SyntaxEditor` (ADR-0019), exported only from `src/editor/` | what a component may, and `@codemirror/*` |
+| `src/editor/` | the `iro-ui/editor` entry; CodeMirror is an optional peer dependency | `src/components/syntax-editor/` |
+| `src/components.css` | the list of component CSS files; each style's `index.css` imports it | `src/root/root.css`, the component CSS files |
+| `src/base.css`, `src/motion.css`, `src/animations.css` | scrollbars, selection, focus ring and the motion `off` switch; motion modes (`data-iro-motion`); shared animations (`data-iro-animate`, `data-iro-shine`) (ADR-0006) | the contract's tokens |
+| `src/effects/` | the `iro-ui/effects` entry (ADR-0007), in the parts below | the DOM and the contract's tokens; never React |
+| `src/icons/` | the `iro-ui/icons` entry (ADR-0008): `icon.ts` (the builder: one geometry, two drawings), `set/` (one file per category), `all.ts` (the categories in order, `allIcons`) | nothing: plain strings |
+| `src/tailwind.css` | Tailwind 4 names for the tokens | the contract's tokens |
+| `lab/shell/`, `lab/pages/` | the Design Lab's frame and its own pages (ADR-0005, `lab.md`) | anything in `src/` |
+| `lab/templates/` | example screens, built as an app would build them | only `src/index.ts`, `src/icons/index.ts`, `src/effects/index.ts` (Biome enforces it) |
+| `tests/` | contract, API snapshot and tooling tests; `visual/` screenshots; `ui/` the UI checks (ADR-0013) | `src/`, `lab/`, `scripts/`, Node |
+| `tests/ui/measure/` | the UI checks' measurements | nothing: plain functions that run in the page |
+| `scripts/` | the repo checks: `check-size.ts`, `check-css.ts` | `src/`, Node |
+| `dist/` | the built package, rebuilt only for a release (ADR-0004) | — |
+
+Inside `src/effects/`:
+
+| Part | Holds |
 |---|---|
-| `src/styles/<style>/` | its `@fontsource-variable` fonts |
-| `src/styles/contract.ts` | nothing |
-| `src/root/` | React |
-| `src/components/<name>/` | React, `@base-ui/react`, `src/root/`, `src/effects/`, `src/icons/`, `src/components/shared/`, another component's `<Name>.tsx` and its helpers (`select/options.ts`) |
-| `src/components/shared/` | React, `src/icons/`, `src/components/icon/` |
-| `src/components/chart/` | React, `src/components/shared/` (the charts' shared parts, ADR-0009; never exported) |
-| `src/components/syntax-editor/` | what a component may, and `@codemirror/*` (ADR-0019); exported only from `src/editor/` |
-| `src/editor/` | `src/components/syntax-editor/` (the `iro-ui/editor` entry) |
-| `src/base.css`, `src/motion.css`, `src/animations.css` | the contract's tokens |
-| `src/effects/` | the DOM and the contract's tokens; never React |
-| `src/icons/` | nothing: plain strings |
-| `src/components.css` | the component CSS files |
-| `src/index.ts`, `src/tailwind.css` | anything in `src/` |
-| `lab/shell/`, `lab/pages/` | anything in `src/` |
-| `lab/templates/` | only `src/index.ts`, `src/icons/index.ts`, `src/effects/index.ts` (Biome enforces it) |
-| `tests/`, `scripts/` | `src/`, `scripts/`, Node |
-| `tests/ui/measure/` | nothing: plain functions that run in the page |
+| `backdrop/` | the backdrop: `shader.ts` runs every shader, `layers.ts` joins the layers into one shader and applies their settings, `glsl/` has one file per layer, then `liquid.ts` and `pointer.ts` (ADR-0014) |
+| `window/` | each window effect as a `closeX`/`openX` pair: `state.ts` has the state and `transition()` they share, `picture/` pictures the window, `surface.ts` plays shaders on it (ADR-0022) |
+| `feedback/` | shake, burst, confetti and the rest, on `animate.ts` and `light.ts` |
+| `noise.ts`, `options.ts`, `color.ts`, `motion.ts`, `effects.css` | the noise every shader shares, the option types, colors, `motionOf`, their CSS |
 
 - Nothing in `src/` imports from `lab/`, `tests/` or `scripts/`.
 - Apps import only `iro-ui`, `iro-ui/effects`, `iro-ui/icons`, `iro-ui/editor`, `iro-ui/styles/<name>.css` and

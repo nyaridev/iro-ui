@@ -1,9 +1,3 @@
----
-paths:
-  - "web/lab/**"
-  - "web/src/components/**/*.lab.tsx"
----
-
 # The Design Lab
 
 ## Layout

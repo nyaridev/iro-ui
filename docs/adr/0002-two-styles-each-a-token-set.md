@@ -7,7 +7,7 @@
 
 iro-ui has two styles. **clean**, the default, is white and quiet, for desktop apps: hairlines, gray text, a near-black
 pill button, fine line icons, smooth motion. **cobalt** is deep blue-black, with flat fills and tight corners: the look
-of a web app of Nari's (ADR-0015). They differ in far more than color. Apps must switch style without touching
+of a reference web app (ADR-0015). They differ in far more than color. Apps must switch style without touching
 component code, and each style keeps its own themes and accents.
 
 ## Decision
@@ -46,4 +46,4 @@ component code, and each style keeps its own themes and accents.
 - **Easier:** a new style is a new folder; every component and the Lab pick it up with no other change.
 - **Harder:** the contract has to name everything a style might change; a component that needs a new value adds it
   to the contract and to every style in the same change.
-- **Rules:** `.claude/rules/architecture/web/styles.md`, `web/clean.md`.
+- **Rules:** `.agents/rules/architecture/web/styles.md`, `web/clean.md`.

@@ -58,4 +58,4 @@ with.
 - **Harder:** a full run takes minutes; heuristic checks (alignment, clipping) need exceptions now and then, each with
   its reason.
 - **Dependencies:** `web-features` (data only) and `@axe-core/playwright`, both dev-only.
-- **Rules:** `.claude/rules/architecture/web/ui-checks.md`; `web/lab.md` asks Lab pages to mark their overlay openers.
+- **Rules:** `.agents/rules/architecture/web/ui-checks.md`; `web/lab.md` asks Lab pages to mark their overlay openers.

@@ -51,4 +51,4 @@ also runs far below 60 frames a second, and every browser draws it a little diff
 - **Harder:** the picture is a moment of the window: a video or an animation in it stands still while an effect plays.
   What the page may not read (a picture from another site without CORS, an `iframe`) is missing from it.
 - **Public surface:** the `openX` and `closeX` pairs, their options types, `hideWindow` and `data-iro-reveal`.
-- **Rules:** `.claude/rules/architecture/web/modules.md` (A window effect).
+- **Rules:** `.agents/rules/architecture/web/modules.md` (A window effect).

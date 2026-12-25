@@ -5,7 +5,7 @@
 
 ## Context
 
-Each of Nari's apps has its own icons. One hand-drew about 140 line icons (24 px grid, round caps). Another uses about
+Each app iro-ui is for has its own icons. One hand-drew about 140 line icons (24 px grid, round caps). Another uses about
 60 filled icons from Phosphor. A third has about 20 small line icons and six chunky filled brand icons. The same idea (a
 folder, a refresh) looks different in each. A set gathered from several sources also ends up with many sizes for the
 same part (arrowheads from 3 to 6 units, five sizes of dot), so side by side some icons look smaller, thinner or more
@@ -54,5 +54,5 @@ crowded than others.
 - **Harder:** a new icon needs its parts sorted by role, and both drawings checked in the Lab.
 - **Public surface:** the `iro-ui/icons` path and its exports, `Icon` and its variants, and the tokens `icon-line`,
   `icon-solid`, `icon-stroke`.
-- **Rules:** `.claude/rules/architecture/web/icons.md` and the `icon-design` skill, `web/components.md` (icons in
+- **Rules:** `.agents/rules/architecture/web/icons.md` and the `icon-design` skill, `web/components.md` (icons in
   components).

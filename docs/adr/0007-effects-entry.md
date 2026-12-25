@@ -5,7 +5,7 @@
 
 ## Context
 
-Two of Nari's apps have effects that go past CSS animations: a window backdrop of soft glows, film grain, a vignette
+Two of the apps iro-ui is for have effects that go past CSS animations: a window backdrop of soft glows, film grain, a vignette
 and a flowing "liquid" WebGL shader; windows that open from their centre and close the same way backwards; a minimise
 that pours the window into a black hole; a sparkle burst for rewards. They're written in TypeScript against the DOM,
 driven frame by frame, and they follow the app's motion setting. Every new app would copy them, and the copies would
@@ -54,4 +54,4 @@ drift.
 - **Harder:** feedback writes inline styles while it plays, so an app's own inline styles there are overwritten until it
   ends. The element needs a position (`relative` is enough) for the backdrop and the parts drawn inside it.
 - **Public surface:** the `iro-ui/effects` path and its exports, the tokens above and `<Backdrop>`.
-- **Rules:** `.claude/rules/architecture/web/modules.md` (the effects rows) and `web/styles.md` (the tokens).
+- **Rules:** `.agents/rules/architecture/web/modules.md` (the effects rows) and `web/styles.md` (the tokens).

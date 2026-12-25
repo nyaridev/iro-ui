@@ -5,8 +5,8 @@
 
 ## Context
 
-cobalt has a reference: a web app of Nari's, with its own controls in `ui/` and its own Design Lab. The decisions call it
-"the reference". Nari wants the reference to move onto iro-ui with nothing in it looking or working differently, except
+cobalt has a reference: a web app with its own controls in `ui/` and its own Design Lab. The decisions call it
+"the reference". The reference is to move onto iro-ui with nothing in it looking or working differently, except
 improvements.
 
 The reference isn't consistent everywhere: the same role uses different values in different controls (an accent tint at

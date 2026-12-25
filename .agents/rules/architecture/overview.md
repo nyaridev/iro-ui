@@ -16,7 +16,7 @@ are in `docs/adr/`.
 ## Changing or adding a component
 
 1. The component, its Lab page, `pnpm check`.
-2. Look at it in every style, then offer `UI_PAGE=<Name> pnpm check:ui` (Playwright: only on Nari's yes, `AGENTS.md` →
+2. Look at it in every style, then offer `UI_PAGE=<Name> pnpm check:ui` (Playwright: only on the user's yes, `AGENTS.md` →
    Rules).
 
 - An app's differences from a style are tuned tokens, not a new style (ADR-0002).
@@ -26,7 +26,7 @@ are in `docs/adr/`.
 ## Versions
 
 - Releases are `vX.Y.Z` in `web/package.json`, with `web/CHANGELOG.md`. The major stays 1 (ADR-0004).
-- Releasing is in `AGENTS.md` → Releasing. Pushing and tagging wait for Nari's yes.
+- Releasing is in `AGENTS.md` → Releasing. Pushing and tagging wait for the user's yes.
 
 ## Changing the architecture
 

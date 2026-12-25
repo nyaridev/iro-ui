@@ -34,8 +34,8 @@ editor. CodeMirror is about 150 kB, which apps that never edit a prompt shouldn'
 - **A textarea with a highlighted copy behind it:** no extensions, no hover reasons, and slow on long prompts.
   Rejected.
 - **The editor in the main entry, CodeMirror a dependency:** every app would install it. Rejected.
-- **Keep the editor in the reference:** the app's Design Lab would no longer match iro-ui's. Rejected (Nari chose to
-  bring every app-bound piece in).
+- **Keep the editor in the reference:** the app's Design Lab would no longer match iro-ui's. Rejected: every
+  app-bound piece comes in.
 
 ## Consequences
 

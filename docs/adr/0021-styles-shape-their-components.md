@@ -32,4 +32,4 @@ reference does something a value can't say (ADR-0015).
 
 - **Easier:** a style can be as particular as it needs, and touching it can't break the other.
 - **Harder:** a change to a component's markup or class names has to be carried to each style's file for it too.
-- **Rules:** `.claude/rules/architecture/web/clean.md`, `web/styles.md`.
+- **Rules:** `.agents/rules/architecture/web/clean.md`, `web/styles.md`.

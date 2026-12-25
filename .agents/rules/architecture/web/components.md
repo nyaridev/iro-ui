@@ -1,9 +1,3 @@
----
-paths:
-  - "web/src/components/**"
-  - "web/src/index.ts"
----
-
 # Components
 
 ## Building one

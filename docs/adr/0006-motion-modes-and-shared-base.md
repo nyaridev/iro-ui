@@ -5,7 +5,7 @@
 
 ## Context
 
-Nari's apps share more than controls. Each has its own scrollbars, selection colour and focus ring, and two let people
+The apps iro-ui is for share more than controls. Each has its own scrollbars, selection colour and focus ring, and two let people
 choose how much motion they get (one: system, reduced, full; the other: arcade, smooth, reduced, off). They also
 animate the same few things the same way: arrivals pop in, exits fade out fast, rewards bounce, lists stagger,
 skeletons pulse, a new tab flashes, a card shines on hover. Motion tokens alone would leave every app to rebuild the
@@ -48,4 +48,4 @@ modes, the animations and the base styles.
 - **Harder:** `off` uses `!important` in the base layer, so an app can't animate inside an `off` root. That is the
   point of the mode.
 - **Effects** driven by JavaScript (ADR-0007) read the same mode from the root's `data-iro-motion`.
-- **Rules:** `.claude/rules/architecture/web/styles.md` (tokens, `index.css` layout) and `web/components.md` (Motion).
+- **Rules:** `.agents/rules/architecture/web/styles.md` (tokens, `index.css` layout) and `web/components.md` (Motion).

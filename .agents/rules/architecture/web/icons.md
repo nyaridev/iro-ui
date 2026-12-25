@@ -1,13 +1,6 @@
----
-paths:
-  - "web/src/icons/**"
-  - "web/src/components/icon/**"
-  - "web/lab/pages/IconsPage.tsx"
----
-
 # Icons
 
-The set's design, its sizes and its weights are ADR-0008. The `icon-design` skill (`.claude/skills/icon-design/`) covers choosing a symbol, drawing
+The set's design, its sizes and its weights are ADR-0008. The `icon-design` skill (`.agents/skills/icon-design/`) covers choosing a symbol, drawing
 it and judging it by eye. Read it before drawing or fixing an icon. Where the two differ, this file wins.
 
 ## What the skill needs to know here

@@ -6,8 +6,8 @@
 ## Context
 
 Menus, dialogs, selects, popovers, tooltips, sliders and tabs need focus management, keyboard support, ARIA roles
-and positioning. The largest of Nari's apps hand-built them on Floating UI, which works but means maintaining every edge
-case alone. Nari wants the library to stay current without redoing that work: when browsers or accessibility practice
+and positioning. The largest app iro-ui is for hand-built them on Floating UI, which works but means maintaining every edge
+case alone. The library has to stay current without redoing that work: when browsers or accessibility practice
 change, an update should bring the fix.
 
 ## Decision
@@ -37,4 +37,4 @@ change, an update should bring the fix.
 - **Harder:** one dependency to track; behaviors Base UI lacks (typing to filter in Select, for example) are built on
   top of its parts.
 - **Later:** a component Base UI doesn't have is built from its lower-level parts or as a plain element.
-- **Rules:** `.claude/rules/architecture/web/components.md` (Behavior).
+- **Rules:** `.agents/rules/architecture/web/components.md` (Behavior).

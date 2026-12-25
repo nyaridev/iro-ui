@@ -47,4 +47,4 @@ if it's built the way an app builds with it.
 - **Harder:** Lab files must keep their one shape (a default-exported component) or they won't render; templates can't
   reach component internals, so a piece they lack is written in the template, or added as a component first.
 - **Later:** a "View code" button reads a template's source (`?raw`); a playground is one more view.
-- **Rules:** `.claude/rules/architecture/web/lab.md`.
+- **Rules:** `.agents/rules/architecture/web/lab.md`.

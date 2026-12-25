@@ -5,10 +5,10 @@
 
 ## Context
 
-Nari's apps each built their own look: one in React and Tailwind (about 6,300 lines of hand-built controls), one in
+The apps iro-ui is for each built their own look: one in React and Tailwind (about 6,300 lines of hand-built controls), one in
 React and plain CSS, one in Svelte and plain CSS. iro-ui gives them one set of components with styles they can switch.
 It must drop into an existing app without restyling what the app already has, and start new apps quickly. The users are
-Nari's own React apps; one person maintains it.
+those apps, in React; one person maintains it.
 
 ## Decision
 
@@ -39,4 +39,4 @@ Nari's own React apps; one person maintains it.
 - **Easier:** adding iro-ui to an existing app is safe; a Svelte app could use the CSS on its own later.
 - **Harder:** no Tailwind shortcuts inside components; CSS files must stay disciplined (`web/components.md`).
 - **Later:** a Svelte wrapper package would be a new repo built on the same CSS, not a change here.
-- **Rules:** `.claude/rules/architecture/overview.md`, `web/code-organization.md`, `web/components.md`.
+- **Rules:** `.agents/rules/architecture/overview.md`, `web/code-organization.md`, `web/components.md`.

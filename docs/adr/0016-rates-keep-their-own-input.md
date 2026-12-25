@@ -29,4 +29,4 @@ parsing and stepping live in `number-field/exp.ts`, with tests. Without `exp`, `
 ## Consequences
 
 - `exp` follows its own keyboard rules; a change to NumberField's keys updates `ExpField.tsx` too.
-- `.claude/rules/architecture/web/components.md` lists it with the other exceptions.
+- `.agents/rules/architecture/web/components.md` lists it with the other exceptions.

@@ -9,7 +9,7 @@ target/
 /web/playwright-report/
 # Screenshot baselines match only the machine that made them: `pnpm test:visual --update-snapshots` makes them
 /web/tests/visual/screenshots/
-# What the project no longer uses, for Nari to empty
+# What the project no longer uses, kept until deleted by hand
 /_dump/
 
 # Local settings and secrets

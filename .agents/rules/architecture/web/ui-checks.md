@@ -22,7 +22,7 @@ its edges in both (ADR-0021): run `UI_STYLE=clean UI_CONTRAST=more pnpm check:ui
 
 ## Running them
 
-Everything here but `check:css` is Playwright: run it only when Nari asks or approves it first (`AGENTS.md` → Rules).
+Everything here but `check:css` is Playwright: run it only when the user asks or approves it first (`AGENTS.md` → Rules).
 
 | Command | What |
 |---|---|

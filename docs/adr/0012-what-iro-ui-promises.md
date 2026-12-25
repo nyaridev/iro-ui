@@ -54,5 +54,5 @@ iro-ui promises, for every component, in every style, theme and accent:
 - **Harder:** a design that falls under a promise changes; an exception is allowed only when the design is deliberate
   and keeps the promise in spirit.
 - **Public surface:** none by itself; the fixes it leads to are visual (patches or minors).
-- **Rules:** `.claude/rules/architecture/web/ui-checks.md` carries these promises in short; `web/components.md` points
+- **Rules:** `.agents/rules/architecture/web/ui-checks.md` carries these promises in short; `web/components.md` points
   to it.

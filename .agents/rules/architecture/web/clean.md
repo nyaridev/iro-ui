@@ -1,11 +1,6 @@
----
-paths:
-  - "web/src/styles/clean/**"
----
-
 # The clean style
 
-White, quiet and modern, the default for Nari's desktop apps. Its reference is a light macOS app window: hairlines, gray
+White, quiet and modern, the default, made for desktop apps. Its reference is a light macOS app window: hairlines, gray
 text, one near-black pill button, fine line icons, a soft gray behind what's picked, and a tiny sky-blue dot.
 
 ## What makes it clean
