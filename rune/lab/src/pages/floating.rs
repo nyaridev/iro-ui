@@ -47,6 +47,9 @@ pub struct State {
     // NavigationMenu: the open panel, and the last link pressed.
     pub nav: PerColumn<NavigationMenuState>,
     pub nav_last: String,
+    // AppSidebar: the page showing, and whether each column's sidebar is folded.
+    pub sidebar_page: String,
+    pub folded: PerColumn<bool>,
 }
 
 impl Default for State {
@@ -78,6 +81,8 @@ impl Default for State {
             menubar_last: "Nothing yet.".into(),
             nav: Default::default(),
             nav_last: "none yet".into(),
+            sidebar_page: "overview".into(),
+            folded: Default::default(),
         }
     }
 }

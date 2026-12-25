@@ -1,16 +1,17 @@
 //! The floating and navigation components' behavior, driven headless in each style this build has: a context menu
 //! opens at a right-click or Shift+F10 and acts, a hover card opens after a rest and stays while the pointer is on it,
 //! a sheet closes and resizes, a drawer closes when pulled, toasts close on time, when told and on their action, a
-//! command palette finds, moves and picks, and a tour goes on, back and is skipped.
+//! command palette finds, moves and picks, a tour goes on, back and is skipped, and the navigation (breadcrumbs, a
+//! stepper, a toolbar, a menubar, a navigation menu and an app sidebar) goes where it's pressed.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
-    BreadcrumbItem, Breadcrumbs, Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState,
-    MenuAction, MenuEntry, Menubar, MenubarMenu, NavigationItem, NavigationLink, NavigationMenu, NavigationMenuState,
-    PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep, Style, Toast, ToastTone, Toaster, Toasts,
-    Toolbar, ToolbarButton, Tour, TourState, TourStep,
+    AppSidebar, AppSidebarItem, AppSidebarSection, BreadcrumbItem, Breadcrumbs, Button, CommandPalette, ContextMenu,
+    Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry, Menubar, MenubarMenu, NavigationItem,
+    NavigationLink, NavigationMenu, NavigationMenuState, PaletteItem, PaletteState, Settings, Sheet, Stepper,
+    StepperStep, Style, Toast, ToastTone, Toaster, Toasts, Toolbar, ToolbarButton, Tour, TourState, TourStep,
 };
 
 static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
@@ -722,5 +723,57 @@ fn a_press_pins_a_navigation_panel_and_its_links_go() {
         rt.click("site-0-trigger");
         press(&mut rt, Key::Escape, false);
         assert_eq!(rt.state.nav.open(), None, "{style:?}: Esc closes it");
+    }
+}
+
+/// The sidebar takes a window's height, so it has a window of its own.
+#[derive(Default)]
+struct Side {
+    page: String,
+    folded: bool,
+}
+
+static SECTIONS: LazyLock<Vec<AppSidebarSection>> = LazyLock::new(|| {
+    vec![
+        AppSidebarSection::new(vec![AppSidebarItem::new("home", "Home", &iro_ui::icons::HOME)]),
+        AppSidebarSection::new(vec![
+            AppSidebarItem::new("team", "Team", &iro_ui::icons::USERS).badge("8"),
+        ])
+        .title("Workspace"),
+    ]
+});
+
+fn side_view(s: &Side, _: &mut Cx<Side>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let bar = AppSidebar::new("side", &SECTIONS)
+        .current(s.page.clone())
+        .collapsed(s.folded)
+        .on_change_folding(
+            |s: &mut Side, id: &str| s.page = id.to_string(),
+            |s: &mut Side, f| s.folded = f,
+        )
+        .build(&*look);
+    iro_ui::root(&look, row().h(400.0).child(bar), Vec::new())
+}
+
+#[test]
+fn a_sidebar_row_goes_to_its_page_and_the_fold_button_folds_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        STYLE.set(i);
+        let env = Env {
+            system_dark: false,
+            scale: 1.0,
+        };
+        let mut rt = Runtime::new(Side::default(), side_view, (640.0, 480.0), env);
+        rt.frame(0.0);
+        rt.click("side-team");
+        assert_eq!(rt.state.page, "team", "{style:?}: a row goes to its page");
+        rt.click("side-fold");
+        assert!(rt.state.folded, "{style:?}: the fold button folds it");
+        rt.frame(0.0);
+        rt.click("side-home");
+        assert_eq!(rt.state.page, "home", "{style:?}: folded, a row still goes");
+        rt.click("side-fold");
+        assert!(!rt.state.folded, "{style:?}: and it unfolds");
     }
 }

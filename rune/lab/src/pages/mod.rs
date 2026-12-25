@@ -1,6 +1,7 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod app_sidebar;
 pub mod breadcrumbs;
 pub mod button;
 pub mod checkbox;
@@ -68,6 +69,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Toolbar => toolbar::page(s, column, look, layer),
         Page::Menubar => menubar::page(s, column, look, layer),
         Page::NavigationMenu => navigation_menu::page(s, column, look, layer),
+        Page::AppSidebar => app_sidebar::page(s, column, look, layer),
     }
 }
 

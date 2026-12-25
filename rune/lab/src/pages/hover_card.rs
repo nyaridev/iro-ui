@@ -35,7 +35,7 @@ fn line(c: &Rc<Computed>, words: &str) -> El {
 }
 
 /// shortcut: drawn inline until Avatar is here; switch to it after the merge.
-fn avatar(within: &Rc<Computed>, name: &str, color: &str, size: f32) -> El {
+pub fn avatar(within: &Rc<Computed>, name: &str, color: &str, size: f32) -> El {
     let l = Looks::of(
         within,
         Node::new(&["span", "iro-avatar"])

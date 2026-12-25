@@ -1,5 +1,6 @@
 //! The components, one file each, named as on the web.
 
+pub mod app_sidebar;
 pub mod breadcrumbs;
 pub mod button;
 pub mod checkbox;
@@ -29,6 +30,7 @@ pub mod toolbar;
 pub mod tooltip;
 pub mod tour;
 
+pub use app_sidebar::{AppSidebar, AppSidebarItem, AppSidebarSection};
 pub use breadcrumbs::{BreadcrumbItem, Breadcrumbs};
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
