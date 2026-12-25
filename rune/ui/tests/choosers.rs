@@ -3,11 +3,11 @@
 
 use std::sync::LazyLock;
 
-use iro_ui::headless::{ComboboxState, DatePickerState, DateRange, DateValue, SelectState};
+use iro_ui::headless::{ComboboxState, DatePickerState, DateRange, DateValue, SelectState, TimeFieldState, TimeValue};
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
 use iro_ui::{
     Autocomplete, AutocompleteState, Calendar, DatePicker, MultiSelect, NativeSelect, RangeCalendar, SelectOption,
-    Settings, SingleSelect, Style, TagInput,
+    Settings, SingleSelect, Style, TagInput, TimeField,
 };
 
 #[derive(Default)]
@@ -277,7 +277,7 @@ fn the_autocomplete_suggests_and_takes_any_text() {
     }
 }
 
-/// The date choosers, in a view of their own: a calendar, a range calendar and a date picker.
+/// The date and time choosers, in a view of their own: a calendar, a range calendar, a date picker and a time field.
 struct Dates {
     calendar: DatePickerState,
     day: Option<DateValue>,
@@ -285,6 +285,9 @@ struct Dates {
     picked: Option<DateRange>,
     picker: DatePickerState,
     open: bool,
+    time: TimeFieldState,
+    timed: Option<TimeValue>,
+    time_open: bool,
 }
 
 fn date(m: u8, d: u8) -> DateValue {
@@ -320,6 +323,18 @@ fn dates_view(s: &Dates, _: &mut Cx<Dates>) -> El {
                     |_: &mut Dates, _, _| {},
                 )
                 .build(&*look, &mut layer),
+        )
+        .child(
+            TimeField::new("time", &s.time, s.time_open)
+                .label("Starts")
+                .on_change(
+                    |s: &mut Dates| &mut s.time,
+                    |s: &mut Dates, open| s.time_open = open,
+                    |s: &mut Dates, t, _| s.timed = t,
+                )
+                .min(TimeValue::hm(8, 0).unwrap())
+                .max(TimeValue::hm(18, 0).unwrap())
+                .build(&*look, &mut layer),
         );
     iro_ui::root(&look, body, layer)
 }
@@ -337,6 +352,9 @@ fn dates(style: usize) -> Runtime<Dates> {
         picked: None,
         picker: DatePickerState::with_focus(None, date(11, 9)),
         open: false,
+        time: TimeFieldState::new(TimeValue::hm(9, 30)),
+        timed: None,
+        time_open: false,
     };
     let mut rt = Runtime::new(app, dates_view, (480.0, 1200.0), env);
     rt.frame(0.0);
@@ -431,5 +449,50 @@ fn the_date_picker_opens_picks_and_closes() {
         rt.frame(1.0 / 60.0);
         press_on(&mut rt, Key::Escape);
         assert!(!rt.state.open, "{style:?}: Esc closes it");
+    }
+}
+
+#[test]
+fn the_time_field_steps_by_keys_and_picks_from_its_list() {
+    let at = |h, m| TimeValue::hm(h, m);
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = dates(i);
+        rt.update(|_, tx| tx.focus("time-hour", true));
+        rt.frame(1.0 / 60.0);
+        press_on(&mut rt, Key::Up);
+        assert_eq!(rt.state.time.value(), at(10, 30), "{style:?}: ↑ steps the hour");
+        rt.key(KeyEvent {
+            key: Key::Down,
+            mods: Mods {
+                alt: true,
+                ..Mods::default()
+            },
+        });
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.time_open, "{style:?}: Alt+↓ opens the list");
+        press_on(&mut rt, Key::Escape);
+        assert!(!rt.state.time_open, "{style:?}: Esc closes it");
+
+        rt.click("time-clock");
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.time_open, "{style:?}: the clock opens the list");
+        rt.frame(1.0 / 60.0);
+        rt.click("time-hour-12");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.timed,
+            at(12, 30),
+            "{style:?}: a row sets its part (the column opens on 10, the picked hour)"
+        );
+        rt.click("time-minute-32");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.time.value(), at(12, 32), "{style:?}: and keeps the others");
+        press_on(&mut rt, Key::Up);
+        assert_eq!(
+            rt.state.time.value(),
+            at(12, 31),
+            "{style:?}: the arrow keys pick in a column"
+        );
+        assert!(rt.state.time_open, "{style:?}: the list stays open for the next part");
     }
 }

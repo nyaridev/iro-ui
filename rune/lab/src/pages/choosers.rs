@@ -2,12 +2,12 @@
 //! DatePicker, RangeCalendar and TimeField.
 
 use iro_ui::AutocompleteState;
-use iro_ui::headless::{ComboboxState, DatePickerState, SelectState};
+use iro_ui::headless::{ComboboxState, DatePickerState, SelectState, TimeFieldState};
 use iro_ui::rune::{El, TextEdit, text};
 use iro_ui::style::Look;
 use iro_ui::{Style, paint};
 
-use super::{autocomplete, calendar, date_picker, multi_select, native_select, single_select, tag_input};
+use super::{autocomplete, calendar, date_picker, multi_select, native_select, single_select, tag_input, time_field};
 
 pub struct State {
     // SingleSelect: each column's open states, and the picks.
@@ -39,6 +39,9 @@ pub struct State {
     // DatePicker: each column's calendars, and whether each is open.
     pub dates: Vec<DatePickerState>,
     pub dates_open: Vec<bool>,
+    // TimeField: each column's fields, and whether each list is open.
+    pub times: Vec<TimeFieldState>,
+    pub times_open: Vec<bool>,
 }
 
 /// The Lab's `h3` (`lab/kit.css`): small muted capitals, 24 above and 8 below.
@@ -92,6 +95,8 @@ impl Default for State {
             ranges: Style::ALL.iter().flat_map(|_| calendar::ranges()).collect(),
             dates: Style::ALL.iter().flat_map(|_| date_picker::pickers()).collect(),
             dates_open: each(date_picker::COUNT),
+            times: Style::ALL.iter().flat_map(|_| time_field::fields()).collect(),
+            times_open: each(time_field::COUNT),
         }
     }
 }

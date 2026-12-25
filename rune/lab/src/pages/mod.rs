@@ -26,6 +26,7 @@ pub mod switch;
 pub mod tag_input;
 pub mod text_area;
 pub mod text_field;
+pub mod time_field;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -59,6 +60,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Calendar => calendar::page(s, column, look),
         Page::RangeCalendar => calendar::range_page(s, column, look),
         Page::DatePicker => date_picker::page(s, column, look, layer),
+        Page::TimeField => time_field::page(s, column, look, layer),
     }
 }
 

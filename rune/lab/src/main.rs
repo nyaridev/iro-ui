@@ -39,10 +39,11 @@ pub enum Page {
     Calendar,
     RangeCalendar,
     DatePicker,
+    TimeField,
 }
 
 impl Page {
-    pub const ALL: [Page; 23] = [
+    pub const ALL: [Page; 24] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -66,6 +67,7 @@ impl Page {
         Page::Calendar,
         Page::RangeCalendar,
         Page::DatePicker,
+        Page::TimeField,
     ];
 
     pub fn name(self) -> &'static str {
@@ -93,6 +95,7 @@ impl Page {
             Page::Calendar => "Calendar",
             Page::RangeCalendar => "RangeCalendar",
             Page::DatePicker => "DatePicker",
+            Page::TimeField => "TimeField",
         }
     }
 }
@@ -295,6 +298,13 @@ fn main() {
             ("calendar", |s| s.page = Page::Calendar),
             ("range-calendar", |s| s.page = Page::RangeCalendar),
             ("date-picker", |s| s.page = Page::DatePicker),
+            ("time-field", |s| s.page = Page::TimeField),
+            ("time-field-open", |s| {
+                s.page = Page::TimeField;
+                for i in 0..s.columns.len() {
+                    s.choosers.times_open[i * pages::time_field::COUNT] = true;
+                }
+            }),
             ("date-picker-open", |s| {
                 s.page = Page::DatePicker;
                 for i in 0..s.columns.len() {
