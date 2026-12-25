@@ -22,6 +22,8 @@ pub struct State {
     pub commit_open: bool,
     /// The SchemaView page's open object fields.
     pub schema_open: Vec<String>,
+    /// The TestResults page's open suites.
+    pub suites_open: Vec<String>,
 }
 
 impl Default for State {
@@ -38,6 +40,7 @@ impl Default for State {
             commit_copies: Default::default(),
             commit_open: true,
             schema_open: vec!["settings".into()],
+            suites_open: vec!["src/export.test.ts".into()],
         }
     }
 }
@@ -48,6 +51,14 @@ impl State {
             .iter_mut()
             .chain(&mut self.trace_copies)
             .chain(&mut self.commit_copies)
+    }
+}
+
+/// Opens what's shut and shuts what's open: a list of open folders, fields or suites.
+pub fn toggle(open: &mut Vec<String>, name: &str) {
+    match open.iter().position(|p| p == name) {
+        Some(i) => _ = open.remove(i),
+        None => open.push(name.to_string()),
     }
 }
 

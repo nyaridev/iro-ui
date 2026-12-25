@@ -7,6 +7,7 @@ use iro_ui::rune::El;
 use iro_ui::style::Look;
 use iro_ui::{SchemaField, SchemaView};
 
+use super::developer::toggle;
 use super::{lab_row, lab_stack, section};
 use crate::Lab;
 
@@ -44,13 +45,7 @@ pub fn page(s: &Lab, c: usize, look: &Look, _layer: &mut Vec<El>) -> El {
             .title("/v1/projects")
             .description("Creates a project and returns it.")
             .open(&d.schema_open)
-            .on_toggle(|s: &mut Lab, path: &str| {
-                let open = &mut s.developer.schema_open;
-                match open.iter().position(|p| p == path) {
-                    Some(i) => _ = open.remove(i),
-                    None => open.push(path.to_string()),
-                }
-            })
+            .on_toggle(|s: &mut Lab, path: &str| toggle(&mut s.developer.schema_open, path))
             .build(look)
             .self_stretch(),
         section(look, "Fields only"),
