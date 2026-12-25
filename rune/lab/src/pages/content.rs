@@ -9,6 +9,8 @@ pub struct State {
     pub prompts: Vec<TextEdit>,
     pub prompt_height: Option<f32>,
     pub submitted: usize,
+    // PickerField: how many times one was pressed
+    pub opened: usize,
 }
 
 impl Default for State {
@@ -19,6 +21,7 @@ impl Default for State {
                 .collect(),
             prompt_height: Some(syntax_editor::HEIGHT),
             submitted: 0,
+            opened: 0,
         }
     }
 }

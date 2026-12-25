@@ -160,6 +160,7 @@ pub mod transcription;
 // developer: exports
 
 // content: exports
+pub use picker_field::PickerField;
 pub use syntax_editor::SyntaxEditor;
 pub use syntax_text::SyntaxText;
 
