@@ -31,10 +31,13 @@ pub enum Page {
     Popover,
     Dialog,
     AlertDialog,
+    // Inputs
+    NumberField,
+    ScrubField,
 }
 
 impl Page {
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 17] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -50,6 +53,9 @@ impl Page {
         Page::Popover,
         Page::Dialog,
         Page::AlertDialog,
+        // Inputs
+        Page::NumberField,
+        Page::ScrubField,
     ];
 
     pub fn name(self) -> &'static str {
@@ -69,6 +75,9 @@ impl Page {
             Page::Popover => "Popover",
             Page::Dialog => "Dialog",
             Page::AlertDialog => "AlertDialog",
+            // Inputs
+            Page::NumberField => "NumberField",
+            Page::ScrubField => "ScrubField",
         }
     }
 }
@@ -247,6 +256,17 @@ fn main() {
             ("alert-open", |s| {
                 s.page = Page::AlertDialog;
                 s.overlays[1] = Some("delete".into());
+            }),
+            // Inputs
+            ("number-field", |s| s.page = Page::NumberField),
+            ("scrub-field", |s| s.page = Page::ScrubField),
+            ("scrub-field-open", |s| {
+                s.page = Page::ScrubField;
+                for c in 0..s.columns.len() {
+                    let zoom = &mut s.inputs.scrubbing[c * pages::inputs::SCRUBS];
+                    zoom.typing = true;
+                    zoom.number.set_value_formatted(Some(100.0), "100");
+                }
             }),
             ("select-open", |s| {
                 s.page = Page::Select;

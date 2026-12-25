@@ -1,0 +1,288 @@
+//! The input components' behavior, driven headless: steppers and keys move a number and keep it in its limits, typing
+//! commits, in each style this build has.
+
+use iro_ui::headless::NumberFieldState;
+use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
+use iro_ui::{NumberField, ScrubField, ScrubState, Settings, Style};
+
+struct App {
+    count: Option<f64>,
+    count_typing: NumberFieldState,
+    share: Option<f64>,
+    share_typing: NumberFieldState,
+    rate: Option<f64>,
+    rate_typing: NumberFieldState,
+    off: Option<f64>,
+    off_typing: NumberFieldState,
+    zoom: f64,
+    zoom_scrub: ScrubState,
+    locked: f64,
+    locked_scrub: ScrubState,
+}
+
+impl Default for App {
+    fn default() -> App {
+        App {
+            count: Some(149.0),
+            count_typing: NumberFieldState::empty(),
+            share: Some(0.35),
+            share_typing: NumberFieldState::empty(),
+            rate: Some(2e-4),
+            rate_typing: NumberFieldState::empty(),
+            off: Some(8.0),
+            off_typing: NumberFieldState::empty(),
+            zoom: 100.0,
+            zoom_scrub: ScrubState::default(),
+            locked: 20.0,
+            locked_scrub: ScrubState::default(),
+        }
+    }
+}
+
+thread_local! {
+    static STYLE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn view(s: &App, _: &mut Cx<App>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let body = col()
+        .gap(8.0)
+        .child(
+            NumberField::new("count", &s.count_typing)
+                .label("Count")
+                .range(1.0, 150.0)
+                .value(s.count)
+                .on_change(|s: &mut App| &mut s.count_typing, |s: &mut App, v| s.count = v)
+                .build(&*look),
+        )
+        .child(
+            NumberField::new("share", &s.share_typing)
+                .label("Share")
+                .step(0.05)
+                .percent()
+                .value(s.share)
+                .on_change(|s: &mut App| &mut s.share_typing, |s: &mut App, v| s.share = v)
+                .build(&*look),
+        )
+        .child(
+            NumberField::new("rate", &s.rate_typing)
+                .label("Rate")
+                .range(1e-6, 1.0)
+                .exp()
+                .value(s.rate)
+                .on_change(|s: &mut App| &mut s.rate_typing, |s: &mut App, v| s.rate = v)
+                .build(&*look),
+        )
+        .child(
+            NumberField::new("off", &s.off_typing)
+                .label("Off")
+                .disabled(true)
+                .value(s.off)
+                .on_change(|s: &mut App| &mut s.off_typing, |s: &mut App, v| s.off = v)
+                .build(&*look),
+        )
+        .child(
+            ScrubField::new("zoom", s.zoom, 25.0, 400.0, &s.zoom_scrub)
+                .label("Zoom")
+                .unit("%")
+                .step(5.0)
+                .default_value(100.0)
+                .on_change(|s: &mut App| &mut s.zoom_scrub, |s: &mut App, v| s.zoom = v)
+                .build(&*look),
+        )
+        .child(
+            ScrubField::new("locked", s.locked, 1.0, 50.0, &s.locked_scrub)
+                .label("Locked")
+                .disabled(true)
+                .on_change(|s: &mut App| &mut s.locked_scrub, |s: &mut App, v| s.locked = v)
+                .build(&*look),
+        );
+    iro_ui::root(&look, body, Vec::new())
+}
+
+fn runtime(style: usize) -> Runtime<App> {
+    STYLE.set(style);
+    let env = Env {
+        system_dark: false,
+        scale: 1.0,
+    };
+    let mut rt = Runtime::new(App::default(), view, (480.0, 520.0), env);
+    rt.frame(0.0);
+    rt
+}
+
+fn press(rt: &mut Runtime<App>, key: Key) {
+    rt.key(KeyEvent {
+        key,
+        mods: Mods::default(),
+    });
+    rt.frame(1.0 / 60.0);
+}
+
+fn select_all(rt: &mut Runtime<App>) {
+    rt.key(KeyEvent {
+        key: Key::Text("a".into()),
+        mods: Mods {
+            cmd: true,
+            ctrl: true,
+            ..Mods::default()
+        },
+    });
+    rt.frame(1.0 / 60.0);
+}
+
+#[test]
+fn number_fields_step_and_stay_in_their_limits() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("count-inc");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.count, Some(150.0), "{style:?}: + steps up");
+        rt.click("count-inc");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.count, Some(150.0), "{style:?}: and stops at the top");
+        rt.click("count-dec");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.count, Some(149.0), "{style:?}: − steps down");
+        rt.click("share-inc");
+        rt.frame(1.0 / 60.0);
+        assert!(
+            rt.state.share.is_some_and(|v| (v - 0.4).abs() < 1e-9),
+            "{style:?}: a percent steps by its step, {:?}",
+            rt.state.share
+        );
+        rt.click("rate-inc");
+        rt.frame(1.0 / 60.0);
+        assert!(
+            rt.state.rate.is_some_and(|v| (v - 3e-4).abs() < 1e-12),
+            "{style:?}: a rate steps by its leading digit, {:?}",
+            rt.state.rate
+        );
+        rt.click("off-inc");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.off, Some(8.0), "{style:?}: a disabled field stays put");
+    }
+}
+
+#[test]
+fn number_fields_take_typing_and_keys() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("count");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Down);
+        assert_eq!(rt.state.count, Some(148.0), "{style:?}: ↓ steps down");
+        select_all(&mut rt);
+        rt.paste("1000");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Enter);
+        assert_eq!(
+            rt.state.count,
+            Some(150.0),
+            "{style:?}: a typed number is kept in its limits"
+        );
+        rt.click("rate");
+        rt.frame(1.0 / 60.0);
+        select_all(&mut rt);
+        rt.paste("1.5e-5");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Enter);
+        assert!(
+            rt.state.rate.is_some_and(|v| (v - 1.5e-5).abs() < 1e-12),
+            "{style:?}: a rate takes e-notation, {:?}",
+            rt.state.rate
+        );
+    }
+}
+
+/// The middle of the element keyed `key`, and its width.
+fn spot(rt: &Runtime<App>, key: &str) -> (f32, f32, f32) {
+    let e = rt
+        .elements()
+        .into_iter()
+        .find(|e| e.key.as_deref() == Some(key))
+        .unwrap_or_else(|| panic!("{key}"));
+    (e.rect[0] + e.rect[2] / 2.0, e.rect[1] + e.rect[3] / 2.0, e.rect[2])
+}
+
+fn tick(rt: &mut Runtime<App>) {
+    rt.frame(1.0 / 60.0);
+}
+
+#[test]
+fn scrub_fields_step_and_drag() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("zoom");
+        tick(&mut rt);
+        // The click opened typing: Escape leaves it with the value as it was.
+        assert!(rt.state.zoom_scrub.typing, "{style:?}: a click types");
+        press(&mut rt, Key::Escape);
+        assert!(!rt.state.zoom_scrub.typing, "{style:?}: Escape stops typing");
+        assert_eq!(rt.state.zoom, 100.0, "{style:?}: and keeps the value");
+        press(&mut rt, Key::Right);
+        assert_eq!(rt.state.zoom, 105.0, "{style:?}: → steps up");
+        press(&mut rt, Key::PageDown);
+        assert_eq!(rt.state.zoom, 55.0, "{style:?}: Page Down steps ten");
+        press(&mut rt, Key::End);
+        assert_eq!(rt.state.zoom, 400.0, "{style:?}: End goes to the top");
+
+        // A quarter of the field's width is a quarter of the range, snapped to the step.
+        let (x, y, w) = spot(&rt, "zoom");
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        tick(&mut rt);
+        for k in 1..=4 {
+            rt.pointer_move(x - w / 4.0 * k as f32 / 4.0, y);
+            tick(&mut rt);
+        }
+        rt.pointer_up(x - w / 4.0, y);
+        tick(&mut rt);
+        assert_eq!(
+            rt.state.zoom, 305.0,
+            "{style:?}: a drag moves it by its share of the range"
+        );
+        assert!(!rt.state.zoom_scrub.typing, "{style:?}: and doesn't type");
+
+        let (x, y, _) = spot(&rt, "locked");
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        tick(&mut rt);
+        rt.pointer_move(x + 80.0, y);
+        tick(&mut rt);
+        rt.pointer_up(x + 80.0, y);
+        tick(&mut rt);
+        assert_eq!(rt.state.locked, 20.0, "{style:?}: a disabled field stays put");
+        assert!(!rt.state.locked_scrub.typing, "{style:?}: and isn't typed in");
+    }
+}
+
+#[test]
+fn scrub_fields_take_typing_and_reset() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("zoom");
+        tick(&mut rt);
+        select_all(&mut rt);
+        rt.paste("252");
+        tick(&mut rt);
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.zoom, 250.0, "{style:?}: a typed number snaps to the step");
+        assert!(!rt.state.zoom_scrub.typing, "{style:?}: Enter stops typing");
+        press(&mut rt, Key::Enter);
+        assert!(rt.state.zoom_scrub.typing, "{style:?}: Enter on the field types");
+        press(&mut rt, Key::Escape);
+
+        // A double-click: the first click opens typing, the second lands on its input.
+        let (x, y, _) = spot(&rt, "zoom");
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        tick(&mut rt);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        tick(&mut rt);
+        assert_eq!(rt.state.zoom, 100.0, "{style:?}: a double-click resets it");
+        assert!(!rt.state.zoom_scrub.typing, "{style:?}: and stops typing");
+    }
+}

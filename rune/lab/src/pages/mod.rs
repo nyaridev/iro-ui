@@ -11,8 +11,10 @@ pub mod floating;
 pub mod icon_button;
 pub mod inputs;
 pub mod menu;
+pub mod number_field;
 pub mod popover;
 pub mod radio_group;
+pub mod scrub_field;
 pub mod segmented;
 pub mod select;
 pub mod slider;
@@ -44,6 +46,9 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Popover => popover::page(s, column, look, layer),
         Page::Dialog => dialog::dialog_page(s, column, look, layer),
         Page::AlertDialog => dialog::alert_page(s, column, look, layer),
+        // Inputs
+        Page::NumberField => number_field::page(s, column, look),
+        Page::ScrubField => scrub_field::page(s, column, look),
     }
 }
 
