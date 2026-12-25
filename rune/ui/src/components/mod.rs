@@ -1,9 +1,11 @@
 //! The components, one file each, named as on the web.
 
+pub mod autocomplete;
 pub mod button;
 pub mod checkbox;
 pub mod dialog;
 pub mod field;
+pub(crate) mod field_ring;
 pub mod icon_button;
 pub mod menu;
 pub mod multi_select;
@@ -17,10 +19,12 @@ pub mod single_select;
 pub mod slider;
 pub mod spinner;
 pub mod switch;
+pub mod tag_input;
 pub mod text_area;
 pub mod text_field;
 pub mod tooltip;
 
+pub use autocomplete::{Autocomplete, AutocompleteState};
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
@@ -37,6 +41,7 @@ pub use single_select::SingleSelect;
 pub use slider::{Slider, SliderSize};
 pub use spinner::Spinner;
 pub use switch::{Switch, SwitchSize};
+pub use tag_input::TagInput;
 pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use tooltip::{help_look, tooltip};

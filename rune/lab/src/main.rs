@@ -34,10 +34,12 @@ pub enum Page {
     SingleSelect,
     MultiSelect,
     NativeSelect,
+    TagInput,
+    Autocomplete,
 }
 
 impl Page {
-    pub const ALL: [Page; 18] = [
+    pub const ALL: [Page; 20] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -56,6 +58,8 @@ impl Page {
         Page::SingleSelect,
         Page::MultiSelect,
         Page::NativeSelect,
+        Page::TagInput,
+        Page::Autocomplete,
     ];
 
     pub fn name(self) -> &'static str {
@@ -78,6 +82,8 @@ impl Page {
             Page::SingleSelect => "SingleSelect",
             Page::MultiSelect => "MultiSelect",
             Page::NativeSelect => "NativeSelect",
+            Page::TagInput => "TagInput",
+            Page::Autocomplete => "Autocomplete",
         }
     }
 }
@@ -275,6 +281,16 @@ fn main() {
             }),
             ("multi-select", |s| s.page = Page::MultiSelect),
             ("native-select", |s| s.page = Page::NativeSelect),
+            ("tag-input", |s| s.page = Page::TagInput),
+            ("autocomplete", |s| s.page = Page::Autocomplete),
+            ("autocomplete-open", |s| {
+                s.page = Page::Autocomplete;
+                for i in 0..s.columns.len() {
+                    let field = &mut s.choosers.autos[i * pages::autocomplete::COUNT];
+                    field.text.replace_text("b");
+                    field.open();
+                }
+            }),
             ("native-select-open", |s| {
                 s.page = Page::NativeSelect;
                 for i in 0..s.columns.len() {

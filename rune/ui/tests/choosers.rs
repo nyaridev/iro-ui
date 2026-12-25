@@ -4,8 +4,10 @@
 use std::sync::LazyLock;
 
 use iro_ui::headless::{ComboboxState, SelectState};
-use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
-use iro_ui::{MultiSelect, NativeSelect, SelectOption, Settings, SingleSelect, Style};
+use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
+use iro_ui::{
+    Autocomplete, AutocompleteState, MultiSelect, NativeSelect, SelectOption, Settings, SingleSelect, Style, TagInput,
+};
 
 #[derive(Default)]
 struct App {
@@ -15,6 +17,9 @@ struct App {
     picks: Vec<String>,
     native: SelectState,
     zone: Option<String>,
+    typed: TextEdit,
+    tags: Vec<String>,
+    auto: AutocompleteState,
 }
 
 static OPTIONS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
@@ -33,6 +38,8 @@ static ZONES: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
         SelectOption::new("est", "Eastern").group("Americas"),
     ]
 });
+
+const CITIES: [&str; 4] = ["Barcelona", "Berlin", "Lisbon", "London"];
 
 thread_local! {
     static STYLE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -71,6 +78,20 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                     |s: &mut App| &mut s.native,
                     |s: &mut App, v: &str, _| s.zone = Some(v.into()),
                 )
+                .build(&*look, &mut layer),
+        )
+        .child(
+            TagInput::new("tags", &s.tags, &s.typed)
+                .label("Tags")
+                .max(3)
+                .on_change(|s: &mut App| &mut s.typed, |s: &mut App, v, _| s.tags = v)
+                .build(&*look),
+        )
+        .child(
+            Autocomplete::new("auto", &CITIES, &s.auto)
+                .label("City")
+                .width(200.0)
+                .on_edit(|s: &mut App| &mut s.auto)
                 .build(&*look, &mut layer),
         );
     iro_ui::root(&look, body, layer)
@@ -179,5 +200,78 @@ fn the_native_select_picks_by_keys() {
             Some("est"),
             "{style:?}: a click picks across groups"
         );
+    }
+}
+
+#[test]
+fn the_tag_input_adds_and_removes_tags() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("tags");
+        rt.frame(1.0 / 60.0);
+        rt.paste("alpha");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.tags, ["alpha"], "{style:?}: Enter adds what's typed");
+        assert!(rt.state.typed.text.is_empty(), "{style:?}: and empties the field");
+        rt.paste("beta");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Text(",".into()));
+        assert_eq!(rt.state.tags, ["alpha", "beta"], "{style:?}: a comma adds too");
+        rt.paste("Alpha, gamma, delta");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.tags,
+            ["alpha", "beta", "gamma"],
+            "{style:?}: a pasted list adds the new ones, up to the limit"
+        );
+        press(&mut rt, Key::Backspace);
+        assert_eq!(
+            rt.state.tags,
+            ["alpha", "beta"],
+            "{style:?}: Backspace in the empty field removes the last"
+        );
+        rt.click("tags-remove0");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.tags, ["beta"], "{style:?}: a tag's × removes it");
+    }
+}
+
+#[test]
+fn the_autocomplete_suggests_and_takes_any_text() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("auto");
+        rt.frame(1.0 / 60.0);
+        rt.paste("b");
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.auto.is_open(), "{style:?}: typing opens the suggestions");
+        press(&mut rt, Key::Down);
+        press(&mut rt, Key::Down);
+        assert_eq!(
+            rt.state.auto.active(),
+            Some("Berlin"),
+            "{style:?}: ↓ marks the next match"
+        );
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.auto.value(), "Berlin", "{style:?}: Enter takes the marked one");
+        assert!(!rt.state.auto.is_open(), "{style:?}: and closes the list");
+        rt.paste("zz");
+        rt.frame(1.0 / 60.0);
+        assert!(
+            !rt.state.auto.is_open(),
+            "{style:?}: with no match and no empty text, no list"
+        );
+        assert_eq!(rt.state.auto.value(), "Berlinzz", "{style:?}: any text stays");
+
+        let mut rt = runtime(i);
+        rt.click("auto");
+        rt.frame(1.0 / 60.0);
+        rt.paste("lon");
+        rt.frame(1.0 / 60.0);
+        rt.click("auto-option-London");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.auto.value(), "London", "{style:?}: a click takes a suggestion");
+        assert!(!rt.state.auto.is_open(), "{style:?}: and closes the list");
     }
 }

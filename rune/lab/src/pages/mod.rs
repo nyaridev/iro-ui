@@ -1,6 +1,7 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod autocomplete;
 pub mod button;
 pub mod checkbox;
 pub mod choosers;
@@ -20,6 +21,7 @@ pub mod select;
 pub mod single_select;
 pub mod slider;
 pub mod switch;
+pub mod tag_input;
 pub mod text_area;
 pub mod text_field;
 
@@ -50,6 +52,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::SingleSelect => single_select::page(s, column, look, layer),
         Page::MultiSelect => multi_select::page(s, column, look, layer),
         Page::NativeSelect => native_select::page(s, column, look, layer),
+        Page::TagInput => tag_input::page(s, column, look),
+        Page::Autocomplete => autocomplete::page(s, column, look, layer),
     }
 }
 

@@ -1,12 +1,13 @@
 //! The state of the chooser pages: SingleSelect, MultiSelect, NativeSelect, TagInput, Autocomplete, Calendar,
 //! DatePicker, RangeCalendar and TimeField.
 
+use iro_ui::AutocompleteState;
 use iro_ui::headless::{ComboboxState, SelectState};
-use iro_ui::rune::{El, text};
+use iro_ui::rune::{El, TextEdit, text};
 use iro_ui::style::Look;
 use iro_ui::{Style, paint};
 
-use super::{multi_select, native_select, single_select};
+use super::{autocomplete, multi_select, native_select, single_select, tag_input};
 
 pub struct State {
     // SingleSelect: each column's open states, and the picks.
@@ -24,6 +25,14 @@ pub struct State {
     pub natives: Vec<SelectState>,
     pub country: String,
     pub zone: String,
+    // TagInput: the text being typed in each field, and the tags.
+    pub tag_edits: Vec<TextEdit>,
+    pub tags: Vec<String>,
+    pub emails: Vec<String>,
+    pub topics: Vec<String>,
+    pub archived: Vec<String>,
+    // Autocomplete: each column's fields.
+    pub autos: Vec<AutocompleteState>,
 }
 
 /// The Lab's `h3` (`lab/kit.css`): small muted capitals, 24 above and 8 below.
@@ -67,6 +76,12 @@ impl Default for State {
             natives: each(native_select::COUNT),
             country: "pt".into(),
             zone: "cet".into(),
+            tag_edits: (0..tag_input::COUNT).map(|_| TextEdit::default()).collect(),
+            tags: strings(&["design", "research", "q4"]),
+            emails: Vec::new(),
+            topics: strings(&["ui", "docs"]),
+            archived: strings(&["archived"]),
+            autos: each(autocomplete::COUNT),
         }
     }
 }
