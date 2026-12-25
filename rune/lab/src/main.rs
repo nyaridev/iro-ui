@@ -41,10 +41,11 @@ pub enum Page {
     Breadcrumbs,
     Stepper,
     Toolbar,
+    Menubar,
 }
 
 impl Page {
-    pub const ALL: [Page; 25] = [
+    pub const ALL: [Page; 26] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -70,6 +71,7 @@ impl Page {
         Page::Breadcrumbs,
         Page::Stepper,
         Page::Toolbar,
+        Page::Menubar,
     ];
 
     pub fn name(self) -> &'static str {
@@ -99,6 +101,7 @@ impl Page {
             Page::Breadcrumbs => "Breadcrumbs",
             Page::Stepper => "Stepper",
             Page::Toolbar => "Toolbar",
+            Page::Menubar => "Menubar",
         }
     }
 }
@@ -361,6 +364,11 @@ fn main() {
             }),
             ("stepper", |s| s.page = Page::Stepper),
             ("toolbar", |s| s.page = Page::Toolbar),
+            ("menubar", |s| s.page = Page::Menubar),
+            ("menubar-open", |s| {
+                s.page = Page::Menubar;
+                s.floating.menubar.fill(Some(1));
+            }),
             ("toaster", |s| s.page = Page::Toaster),
             ("toaster-open", |s| {
                 s.page = Page::Toaster;

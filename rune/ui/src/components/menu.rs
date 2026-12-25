@@ -144,7 +144,24 @@ pub(crate) fn popup(
     entries: &[MenuEntry],
     width: Option<f32>,
 ) -> headless::Menu {
-    let mut popup = Node::new(&["div", "iro-popup", "iro-popup-list", "iro-menu"]);
+    list_popup(
+        positioner,
+        &["div", "iro-popup", "iro-popup-list", "iro-menu"],
+        key,
+        entries,
+        width,
+    )
+}
+
+/// `popup` with its own classes: Menubar's menus aren't `.iro-menu`, so they keep the list's narrower minimum.
+pub(crate) fn list_popup(
+    positioner: &Rc<Computed>,
+    classes: &[&'static str],
+    key: String,
+    entries: &[MenuEntry],
+    width: Option<f32>,
+) -> headless::Menu {
+    let mut popup = Node::new(classes);
     if let Some(w) = width {
         popup = popup
             .style("width", format!("{w}px"))

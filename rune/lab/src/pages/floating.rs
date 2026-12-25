@@ -41,6 +41,9 @@ pub struct State {
     // Toolbar: the marks that are on, and the tool picked.
     pub marks: Vec<&'static str>,
     pub tool: &'static str,
+    // Menubar: the open menu, and the last pick.
+    pub menubar: PerColumn<Option<usize>>,
+    pub menubar_last: String,
 }
 
 impl Default for State {
@@ -68,6 +71,8 @@ impl Default for State {
             step: 1,
             marks: vec!["bold"],
             tool: "select",
+            menubar: Default::default(),
+            menubar_last: "Nothing yet.".into(),
         }
     }
 }

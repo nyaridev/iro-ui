@@ -8,8 +8,8 @@ use std::sync::LazyLock;
 use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
     BreadcrumbItem, Breadcrumbs, Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState,
-    MenuAction, MenuEntry, PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep, Style, Toast, ToastTone,
-    Toaster, Toasts, Toolbar, ToolbarButton, Tour, TourState, TourStep,
+    MenuAction, MenuEntry, Menubar, MenubarMenu, PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep,
+    Style, Toast, ToastTone, Toaster, Toasts, Toolbar, ToolbarButton, Tour, TourState, TourStep,
 };
 
 static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
@@ -38,6 +38,8 @@ struct App {
     step: Option<usize>,
     bold: bool,
     copied: usize,
+    bar: Option<usize>,
+    picked_from: Option<(usize, String)>,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -157,7 +159,18 @@ fn view(s: &App, cx: &mut Cx<App>) -> El {
         .separator()
         .button(ToolbarButton::new("copy", &iro_ui::icons::COPY, "Copy").on_press(|s: &mut App| s.copied += 1))
         .build(&*look);
-    let nav = col().gap(8.0).child(crumbs).child(stepper).child(bar);
+    let menus = [
+        MenubarMenu::new("File", ENTRIES.clone()),
+        MenubarMenu::new("Edit", ENTRIES.clone()),
+        MenubarMenu::new("View", ENTRIES.clone()),
+    ];
+    let menubar = Menubar::new("bar", &menus, s.bar)
+        .on_change(
+            |s: &mut App, open| s.bar = open,
+            |s: &mut App, i, label: &str| s.picked_from = Some((i, label.to_string())),
+        )
+        .build(&*look, &mut layer);
+    let nav = col().gap(8.0).child(menubar).child(crumbs).child(stepper).child(bar);
     let top = row().gap(20.0).child(area).child(nav);
     let page = col().padding(20.0).gap(120.0).child(top).child(card).child(openers);
     iro_ui::root(&look, page, layer)
@@ -594,5 +607,44 @@ fn a_toolbar_toggles_and_the_arrows_move_between_its_tools() {
         press(&mut rt, Key::Left, false);
         press(&mut rt, Key::Enter, false);
         assert!(!rt.state.bold, "{style:?}: ← goes back");
+    }
+}
+
+#[test]
+fn a_menubar_opens_by_press_moves_by_arrows_and_picks() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("bar-0-menu-trigger");
+        wait(&mut rt, 0.3);
+        assert_eq!(rt.state.bar, Some(0), "{style:?}: a press opens its menu");
+        press(&mut rt, Key::Right, false);
+        assert_eq!(rt.state.bar, Some(1), "{style:?}: → opens the next menu");
+        press(&mut rt, Key::Left, false);
+        press(&mut rt, Key::Left, false);
+        assert_eq!(rt.state.bar, Some(2), "{style:?}: ← wraps to the last");
+        wait(&mut rt, 0.3);
+        rt.click("bar-2-menu-content-item-Open");
+        assert_eq!(rt.state.picked_from, Some((2, "Open".into())), "{style:?}: a row picks");
+        assert_eq!(rt.state.bar, None, "{style:?}: and the menu closes");
+        rt.click("bar-1-menu-trigger");
+        rt.click("bar-1-menu-trigger");
+        assert_eq!(rt.state.bar, None, "{style:?}: a second press closes it");
+    }
+}
+
+#[test]
+fn pointing_at_another_menu_while_one_is_open_opens_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let (x, y) = rt.find("bar-2-menu-trigger").expect("the View menu");
+        rt.pointer_move(x, y);
+        assert_eq!(rt.state.bar, None, "{style:?}: pointing alone opens nothing");
+        rt.click("bar-0-menu-trigger");
+        wait(&mut rt, 0.3);
+        // The pointer slides along the bar onto View.
+        rt.pointer_move(x - 4.0, y);
+        rt.pointer_move(x, y);
+        wait(&mut rt, 0.1);
+        assert_eq!(rt.state.bar, Some(2), "{style:?}: with one open, pointing moves to it");
     }
 }
