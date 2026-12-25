@@ -157,6 +157,7 @@ pub mod transcription;
 pub use attachment::{Attachment, AttachmentStatus, format_bytes};
 pub use branch_picker::BranchPicker;
 pub use citation::Citation;
+pub use conversation::Conversation;
 pub use message::{Message, MessageContent, MessageFrom};
 pub use prose::{Block, Item, Prose, ProseSize, Words};
 pub use sources::{ChatSource, Sources, sources_label};
