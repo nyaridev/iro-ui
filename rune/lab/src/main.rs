@@ -307,6 +307,8 @@ pub struct Lab {
     pub nav_open: bool,
     pub nav_filter: TextEdit,
     pub nav_closed: Vec<&'static str>,
+    /// Whether the list last moved for a section opening or closing, which the web times slower than filtering.
+    pub nav_toggled: bool,
     pub columns: Vec<Column>,
     /// Each column slot's six pickers (style, theme, accent, motion, contrast, font).
     pub pickers: Vec<[ComboboxState; 6]>,
@@ -371,6 +373,7 @@ impl Default for Lab {
             nav_open: true,
             nav_filter: TextEdit::new(""),
             nav_closed: Vec::new(),
+            nav_toggled: false,
             pickers: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             columns,
             pressed: true,

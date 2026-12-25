@@ -86,6 +86,20 @@ impl<'a> TextField<'a> {
         self
     }
 
+    /// Lets what typing changes elsewhere move on its own transitions, where an edit's changes otherwise land at once:
+    /// a list the field filters, whose rows fold away as the web's do. The typed text itself stays immediate.
+    pub fn reflows(mut self) -> TextField<'a> {
+        let before = self.bind.take();
+        self.bind = Some(Box::new(move |e| {
+            match before {
+                Some(b) => b(e),
+                None => e,
+            }
+            .animate_edit_layout()
+        }));
+        self
+    }
+
     /// Shows a clear button while it has text; `f` empties it. The focus stays in the field.
     pub fn on_clear<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> TextField<'a> {
         self.clear = Some(Box::new(move |b, key| {

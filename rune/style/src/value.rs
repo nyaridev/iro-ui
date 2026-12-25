@@ -535,6 +535,36 @@ pub fn transitions(s: &str, duration: Option<&str>) -> Vec<Transition> {
         .collect()
 }
 
+/// A transition list written as longhands: `transition-property`, with `transition-duration`, `-timing-function`
+/// and `-delay` lists that repeat to its length, as CSS repeats them.
+pub fn transition_longhands(
+    property: &str,
+    duration: Option<&str>,
+    ease: Option<&str>,
+    delay: Option<&str>,
+) -> Vec<Transition> {
+    fn list(s: Option<&str>) -> Vec<&str> {
+        s.map(|s| split(s, Some(','))).unwrap_or_default()
+    }
+    fn at<'s>(l: &[&'s str], i: usize) -> Option<&'s str> {
+        l.get(i % l.len().max(1)).copied()
+    }
+    let (durations, eases, delays) = (list(duration), list(ease), list(delay));
+    split(property, Some(','))
+        .into_iter()
+        .enumerate()
+        .filter(|(_, p)| p.trim() != "none")
+        .map(|(i, p)| Transition {
+            property: p.trim().to_string(),
+            duration: at(&durations, i).and_then(time).unwrap_or(0.0),
+            ease: at(&eases, i)
+                .and_then(easing)
+                .unwrap_or(Ease::Cubic(0.25, 0.1, 0.25, 1.0)),
+            delay: at(&delays, i).and_then(time).unwrap_or(0.0),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 #[path = "value_tests.rs"]
 mod tests;

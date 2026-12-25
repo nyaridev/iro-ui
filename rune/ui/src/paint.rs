@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use iro_style::value::{Ease, call, shadows, split, transitions};
+use iro_style::value::{Ease, call, shadows, split, transition_longhands, transitions};
 use iro_style::{Computed, Node, Ps, Rgba};
 use rune::{Anim, Color, Cursor, Curve, Easing, El, Family, Shadow, Spring, TextStyle};
 
@@ -375,7 +375,16 @@ pub(crate) fn easing(e: &Ease) -> Easing {
 
 /// The transition a property changes on, as `(duration, easing)`.
 pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
-    let list = transitions(&c.get("transition")?, c.get("transition-duration").as_deref());
+    let duration = c.get("transition-duration");
+    let list = match c.get("transition") {
+        Some(t) => transitions(&t, duration.as_deref()),
+        None => transition_longhands(
+            &c.get("transition-property")?,
+            duration.as_deref(),
+            c.get("transition-timing-function").as_deref(),
+            c.get("transition-delay").as_deref(),
+        ),
+    };
     let t = list
         .iter()
         .find(|t| t.property == prop)

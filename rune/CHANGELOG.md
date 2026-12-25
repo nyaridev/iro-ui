@@ -18,7 +18,7 @@
     and Carousel
 - **Select:** Added typing to search, with the options under their groups, each option's icon and hint, and `fit()`
   for a field as wide as its value
-- **TextField:** Added the clear button
+- **TextField:** Added the clear button, and `reflows()` for a list it filters to fold on its own motion
 - **Field:** Added an action at the end of the label's line
 - **Button:** Added the loading state
 - **Icons:** Added every icon of the set, in both drawings; clean shows them filled, as on the web

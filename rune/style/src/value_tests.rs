@@ -63,3 +63,19 @@ fn shadows_and_transitions() {
     let t = transitions("color 240ms ease, background-color 240ms ease", Some("140ms"));
     assert!(t.iter().all(|t| (t.duration - 0.14).abs() < 1e-6));
 }
+
+#[test]
+fn transition_longhands_repeat_their_lists() {
+    let t = transition_longhands(
+        "grid-template-rows, height, opacity",
+        Some("150ms, 90ms"),
+        Some("cubic-bezier(0.2, 0.8, 0.2, 1)"),
+        None,
+    );
+    assert_eq!(t.len(), 3);
+    assert_eq!(t[1].property, "height");
+    assert!((t[1].duration - 0.09).abs() < 1e-6);
+    // The third takes the first duration again, and every one the one easing.
+    assert!((t[2].duration - 0.15).abs() < 1e-6);
+    assert_eq!(t[2].ease, Ease::Cubic(0.2, 0.8, 0.2, 1.0));
+}

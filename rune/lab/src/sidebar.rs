@@ -1,13 +1,15 @@
 //! The Lab's sidebar, as `web/lab/shell/Sidebar.tsx` and `sidebar.css` draw it: a filter box over the pages in
 //! sections that open and close. The filter finds pages by name and whole sections by theirs; Enter opens the first
-//! match. shortcut: rows and sections appear and go at once, where the web folds them and glides the highlight; add
-//! the motion once the Lab's frame has its own.
+//! match. Every row and section stays in the list and folds away when the filter leaves it out, on the timings
+//! `sidebar.css` gives the web's. shortcut: the highlight lands on a newly picked page at once, where the web glides
+//! it there (`glide.ts`); bring the glide over when the frame moves its own parts.
 
 use std::f32::consts::FRAC_PI_2;
 
-use iro_ui::paint::ink;
-use iro_ui::rune::{El, ScrollSpec, Tx, col, icon, row, spacer, text};
-use iro_ui::style::Look;
+use iro_ui::paint::{self, ink};
+use iro_ui::rune::{AnimExt, El, ScrollSpec, Spring, Transition, Tx, col, icon, row, spacer, text};
+use iro_ui::style::{Look, value};
+use iro_ui::{Computed, Node};
 use iro_ui::{Size, TextField, icons};
 
 use crate::header::{face, px};
@@ -199,7 +201,11 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         .start(&icons::SEARCH)
         .placeholder("Filter pages")
         .label("Filter pages")
-        .on_edit(|s: &mut Lab| &mut s.nav_filter)
+        .on_edit(|s: &mut Lab| {
+            s.nav_toggled = false;
+            &mut s.nav_filter
+        })
+        .reflows()
         .on_commit(|s: &mut Lab, _: &mut Tx| {
             if let Some(p) = first(s) {
                 pick(s, p)
@@ -215,13 +221,18 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
             ("font-variant-numeric", "tabular-nums"),
         ],
     );
+    // The web list's parts, for the timings its folds take from `sidebar.css`.
+    let at = c
+        .child(Node::new(&["nav", "lab-nav"]))
+        .child(Node::new(&["div", "lab-nav-list"]))
+        .child(Node::new(&["div", "lab-nav-items"]));
     let mut list = col().w_full();
     let mut any = false;
+    // Every section and row stays in the list, and folds away when the filter leaves it out.
     for (name, items, kept) in found(&query) {
-        if kept.is_empty() {
-            continue;
-        }
-        any = true;
+        let gone = kept.is_empty();
+        any |= !gone;
+        let group = at.child(Node::new(&["section", "lab-nav-group", "lab-nav-fold"]).flag("data-gone", gone));
         // While filtering, every match shows, and the headings only name the sections.
         let expanded = filtering || !s.nav_closed.contains(&name);
         let holds = !expanded && items.contains(&s.page);
@@ -237,7 +248,8 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
             title = title.group_color(ink_at("--iro-fg"));
             chevron = chevron.group_color(ink_at("--iro-fg"));
         }
-        let count = kept.len();
+        // A section on its way out keeps its number.
+        let count = if gone { items.len() } else { kept.len() };
         let mut head = row()
             .key(format!("lab-nav-section-{name}"))
             .w_full()
@@ -251,13 +263,14 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
             .child(spacer())
             .child(text(count.to_string()).font(count_font).color(ink_at("--iro-fg-4")))
             .child(chevron);
-        if !filtering {
+        if !filtering && !gone {
             head = head
                 .hover_group()
                 .focusable(true)
                 .role("button")
                 .label(name)
                 .on_press(move |s: &mut Lab| {
+                    s.nav_toggled = true;
                     if let Some(at) = s.nav_closed.iter().position(|n| *n == name) {
                         s.nav_closed.remove(at);
                     } else {
@@ -265,30 +278,68 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
                     }
                 });
         }
-        let mut section = col().w_full().child(head);
-        if expanded {
-            for page in kept {
-                section = section.child(item(s, frame, page));
-            }
-        }
-        // The room between sections.
-        list = list.child(section.mb(inset));
+        let rows_at = group
+            .child(Node::new(&["div"]))
+            .child(Node::new(&["div", "lab-nav-fold"]).flag("data-gone", !expanded));
+        let li_at = rows_at.child(Node::new(&["ul"]));
+        let rows = items.iter().map(|&page| {
+            let li = li_at.child(Node::new(&["li"]).flag("data-gone", !kept.contains(&page)));
+            item(s, frame, page, &li)
+        });
+        let rows = fold(
+            col().key(format!("lab-nav-rows-{name}")).w_full().children(rows),
+            &rows_at,
+        );
+        // The room between sections folds away with the one above it.
+        let section = col()
+            .key(format!("lab-nav-group-{name}"))
+            .w_full()
+            .child(head)
+            .child(rows)
+            .child(col().h(inset));
+        list = list.child(fold(section, &group));
     }
     if !any {
         let words = format!("Nothing matches \u{201c}{}\u{201d}", s.nav_filter.text.trim());
         let f = face(c, &[("font-size", "var(--iro-text-sm)")]);
+        // It fades in once the rows have folded away.
+        let note = at
+            .parent()
+            .map_or(c.clone(), |l| l.child(Node::new(&["p", "lab-nav-none"])));
+        let wait = note
+            .get("--iro-dur-fast")
+            .as_deref()
+            .and_then(value::time)
+            .unwrap_or(0.0);
+        let fade = paint::anim(paint::transition(&note, "opacity"));
         list = list.child(
             text(words)
+                .key("lab-nav-none")
                 .font(f)
                 .color(ink(c, "--iro-fg-3"))
                 .wrap()
                 .center()
                 .w_full()
                 .px(px(c, "--iro-space-4"))
-                .mt(px(c, "--iro-space-5")),
+                .mt(px(c, "--iro-space-5"))
+                .transition(Transition::opacity())
+                .transition_motion(fade.delay(wait), fade),
         );
     }
 
+    // Everything in the list moves together, as the web's one layout does: on the rows' fold while filtering, which
+    // answers every key, or the slower one of a section's rows opening or closing.
+    let group = at.child(Node::new(&["section", "lab-nav-group", "lab-nav-fold"]));
+    let fold_at = match s.nav_toggled {
+        true => group
+            .child(Node::new(&["div"]))
+            .child(Node::new(&["div", "lab-nav-fold"])),
+        false => group,
+    };
+    let moves = match paint::transition(&fold_at, "grid-template-rows") {
+        Some((d, _)) if d > 0.0 => Spring::new(d, 0.0),
+        _ => Spring::NONE,
+    };
     let side = px(c, "--iro-space-2");
     col()
         .key("lab-nav")
@@ -307,7 +358,8 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
                 .min_h(0.0)
                 // The web list's scrollbar takes its room at the right; Rune's lies over the rows.
                 .child(
-                    list.pl(side)
+                    list.motion(moves)
+                        .pl(side)
                         .pr(side + px(c, "--iro-scrollbar-size"))
                         .pb(px(c, "--iro-space-5")),
                 )
@@ -315,8 +367,8 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         )
 }
 
-/// One page's row: 28 points tall in a 32-point slot; the page shown is tinted, its name in full ink.
-fn item(s: &Lab, frame: &Look, page: Page) -> El {
+/// One page's row: 28 points tall in a 32-point slot, `li`; the page shown is tinted, its name in full ink.
+fn item(s: &Lab, frame: &Look, page: Page, li: &Computed) -> El {
     let c = frame.root();
     let current = page == s.page;
     let f = face(
@@ -349,8 +401,24 @@ fn item(s: &Lab, frame: &Look, page: Page) -> El {
     } else {
         b.hover_fill(ink_at("--iro-field-hover"))
     };
-    col()
-        .w_full()
-        .h(px(c, "--iro-control-sm") + px(c, "--iro-space-1"))
-        .child(b)
+    // Each row brings the room under it, so nothing is left of one that's gone.
+    let slot = col().key(format!("lab-nav-li-{}", page.name())).w_full();
+    fold(slot.h(li.length("height", 0.0).unwrap_or(0.0)).child(b), li)
+}
+
+/// What folds, a section or its rows: hidden (`data-gone`), it shuts to no height and takes its own opacity, which
+/// changes on the web part's `opacity` transition; its height moves with the list. It cuts off what it holds, as the
+/// web's fold does, so its rows never shrink faster than it does.
+fn fold(el: El, at: &Computed) -> El {
+    let el = el
+        .clip_rounded(0.0)
+        .opacity_motion(paint::anim(paint::transition(at, "opacity")));
+    match at.is("visibility", "hidden") {
+        true => el
+            .h(0.0)
+            .opacity(at.number("opacity").unwrap_or(1.0))
+            .inert()
+            .a11y_hidden(),
+        false => el,
+    }
 }
