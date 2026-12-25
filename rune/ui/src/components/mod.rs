@@ -164,6 +164,16 @@ pub use stat_strip::{StatStrip, StatStripItem};
 pub use usage_meter::UsageMeter;
 
 // chat: exports
+pub use attachment::{Attachment, AttachmentStatus, format_bytes};
+pub use branch_picker::BranchPicker;
+pub use citation::Citation;
+pub use conversation::Conversation;
+pub use marker::Marker;
+pub use message::{Message, MessageContent, MessageFrom};
+pub use prompt_input::{PromptInput, PromptSend};
+pub use prose::{Block, Item, Prose, ProseSize, Words};
+pub use sources::{ChatSource, Sources, sources_label};
+pub use suggestions::{SuggestionItem, Suggestions};
 
 // agent: exports
 pub use code_block::{CodeBlock, lines_of};
