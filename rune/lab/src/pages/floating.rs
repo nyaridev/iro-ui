@@ -3,10 +3,10 @@
 
 use iro_ui::rune::{El, TextEdit, row, text};
 use iro_ui::style::Look;
-use iro_ui::{DrawerState, HoverCardState, NavigationMenuState, PaletteState, Style, Toasts, TourState, paint};
+use iro_ui::{DrawerState, HoverCardState, NavigationMenuState, PaletteState, Toasts, TourState, paint};
 
 /// One value per column.
-pub type PerColumn<T> = [T; Style::ALL.len()];
+pub type PerColumn<T> = [T; crate::MAX_COLUMNS];
 
 pub struct State {
     // ContextMenu: which area's menu each column has open, and where.

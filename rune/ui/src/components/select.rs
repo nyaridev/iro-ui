@@ -121,6 +121,7 @@ pub struct Select<'a> {
     invalid: bool,
     disabled: bool,
     width: f32,
+    fit: bool,
     wire: Option<Wire<'a>>,
 }
 
@@ -138,6 +139,7 @@ impl<'a> Select<'a> {
             invalid: false,
             disabled: false,
             width: 240.0,
+            fit: false,
             wire: None,
         }
     }
@@ -213,6 +215,14 @@ impl<'a> Select<'a> {
     /// its anchor yet, so the list takes it from here (the web reads the field's own width).
     pub fn width(mut self, w: f32) -> Select<'a> {
         self.width = w;
+        self.fit = false;
+        self
+    }
+
+    /// As wide as its value, as a field with `width: auto` is; its list opens at least as wide as its longest
+    /// option.
+    pub fn fit(mut self) -> Select<'a> {
+        self.fit = true;
         self
     }
 
@@ -229,14 +239,45 @@ impl<'a> Select<'a> {
             .flag("data-popup-open", open)
             .flag("data-disabled", self.disabled)
             .has(input.clone())
-            .style("width", format!("{}px", self.width));
+            .style(
+                "width",
+                if self.fit {
+                    "auto".into()
+                } else {
+                    format!("{}px", self.width)
+                },
+            );
         let l = Looks::of(within.computed(), field);
         let shown = l.part(input);
         let placeholder_ink = ink(&shown.rest.child(shown.rest.node().pseudo("placeholder")), "color");
+        // shortcut: a fitted field's list and search field take a width from its longest option at an average
+        // letter's width, since a Rune view can't measure text; measure it when Rune can.
+        let width = if self.fit {
+            let longest = self.options.iter().map(|o| o.label.chars().count()).max().unwrap_or(0);
+            let lead = if self.options.iter().any(|o| o.icon.is_some()) {
+                2.0
+            } else {
+                0.0
+            };
+            (longest as f32 + lead) * font(&shown.rest).size * 0.6 + 48.0
+        } else {
+            self.width
+        };
+        // The picked option's icon leads the field, as on the web; the search glass takes its place while open.
+        let lead = match picked.and_then(|o| o.icon) {
+            Some(i) if !open => {
+                let part = l.part(Node::new(&["span", "iro-select-lead"]));
+                Some(decorate(row(), &part).child(glyph(&part, &["svg", "iro-icon"], i, 14.0)))
+            }
+            _ => None,
+        };
 
         // The field: the pick, or the search glass while open (the search field lies over it then).
         let search_icon = l.part(Node::new(&["span", "iro-select-search"]));
         let mut trigger = decorate(row(), &l).no_focus_ring();
+        if let Some(lead) = lead {
+            trigger = trigger.child(lead);
+        }
         if open {
             trigger = trigger.child(decorate(row(), &search_icon).child(glyph(
                 &search_icon,
@@ -298,7 +339,7 @@ impl<'a> Select<'a> {
         let search = text_input(self.state.search(), style)
             .single_line()
             .key("search")
-            .w((self.width - left - right).max(0.0))
+            .w((width - left - right).max(0.0))
             .h(line)
             .mt((height - line) / 2.0)
             .mb((height - line) / 2.0)
@@ -310,13 +351,13 @@ impl<'a> Select<'a> {
 
         // The list, under the field: the popup's surface with the list's padding inside it.
         let mut positioner = Node::new(&["div", "iro-positioner"]);
-        positioner = positioner.style("--anchor-width", format!("{}px", self.width));
+        positioner = positioner.style("--anchor-width", format!("{}px", width));
         let positioner = l.rest.child(positioner);
         let popup = Looks::of(&positioner, Node::new(&["div", "iro-popup"]));
         let rows = popup.rest.child(Node::new(&["div", "iro-popup-list"]));
         let list = decorate(col(), &popup)
             .mt(OFFSET)
-            .min_w(rows.length("min-width", 0.0).unwrap_or(self.width))
+            .min_w(rows.length("min-width", 0.0).unwrap_or(width))
             .pt(px(&rows, "padding-top"))
             .pr(px(&rows, "padding-right"))
             .pb(px(&rows, "padding-bottom"))
@@ -338,10 +379,13 @@ impl<'a> Select<'a> {
             .map(|o| o.group.clone())
             .collect();
         let rows_rc = rows.clone();
+        let extras: Vec<(Option<&'static Icon>, Option<String>)> =
+            self.options.iter().map(|o| (o.icon, o.hint.clone())).collect();
         let render = Box::new(move |o: ComboboxOptionState<'_>| {
             let group = groups.get(o.option_index).cloned().flatten();
             let first = o.index == 0 || shown_groups.get(o.index - 1).cloned().flatten() != group;
-            option(&rows_rc, &o, group.filter(|_| first).as_deref())
+            let (icon, hint) = extras.get(o.option_index).cloned().unwrap_or_default();
+            option(&rows_rc, &o, icon, hint.as_deref(), group.filter(|_| first).as_deref())
         });
         let parts = Parts {
             key: self.key,
@@ -356,7 +400,7 @@ impl<'a> Select<'a> {
             invalid: self.invalid,
             trigger,
             search,
-            surface: col().w(self.width),
+            surface: col().w(width),
             list,
             empty,
             gap: -height,
@@ -368,7 +412,13 @@ impl<'a> Select<'a> {
 
 /// An option row: a check slot for the picked one, then the label, lit while highlighted; under a group's label when
 /// it's the group's first.
-fn option(list: &Rc<Computed>, o: &ComboboxOptionState<'_>, group: Option<&str>) -> El {
+fn option(
+    list: &Rc<Computed>,
+    o: &ComboboxOptionState<'_>,
+    icon: Option<&'static Icon>,
+    hint: Option<&str>,
+    group: Option<&str>,
+) -> El {
     let node = |highlighted: bool| {
         Node::new(&["div", "iro-option"])
             .flag("data-selected", o.selected)
@@ -395,12 +445,23 @@ fn option(list: &Rc<Computed>, o: &ComboboxOptionState<'_>, group: Option<&str>)
             14.0,
         )));
     }
+    e = e.child(slot_el);
+    if let Some(i) = icon {
+        let part = l.part(Node::new(&["span", "iro-option-icon"]));
+        e = e.child(decorate(row(), &part).child(glyph(&part, &["svg", "iro-icon"], i, 16.0)));
+    }
     let label = l.part(Node::new(&["span", "iro-option-label"]));
     let words = text(o.option.label.clone())
         .font(font(&label.rest))
         .color(ink(&label.rest, "color"))
         .truncate();
-    let row_el = e.child(slot_el).child(decorate(row(), &label).child(words));
+    let mut row_el = e.child(decorate(row(), &label).child(words));
+    if let Some(h) = hint {
+        let end = l.part(Node::new(&["span", "iro-option-end"]));
+        row_el = row_el.child(
+            decorate(row(), &end).child(text(h.to_string()).font(font(&end.rest)).color(ink(&end.rest, "color"))),
+        );
+    }
     match group {
         Some(g) => col().child(group_label(list, g)).child(row_el),
         None => row_el,

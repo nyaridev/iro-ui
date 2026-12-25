@@ -31,7 +31,7 @@ crowded than others.
   body's outline 0.25 under it. Four variants, `normal`, `bold`, `fill` and `fill-bold`, are either drawing at a stroke
   of 1.75 or 2.25; an `Icon` takes one or shows its style's look, so `icon-stroke` sets both.
 - **The style picks the drawing through tokens** (ADR-0002): `--iro-icon-line` and `--iro-icon-solid` are the
-  `display` of each drawing. Both styles show the line drawing; `variant="fill"` shows the solid one. No code looks at
+  `display` of each drawing. clean shows the solid drawing and cobalt the line one; `variant` picks either. No code looks at
   the style.
 - **A third entry, `iro-ui/icons`,** exports each icon as plain data (`FolderIcon`: its name and both drawings as SVG
   markup), so apps bundle only the icons they import and non-React apps can use them. React apps draw one with

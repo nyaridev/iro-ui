@@ -575,10 +575,10 @@
 }
 
 /* ── Icons ─────────────────────────────── */
-/* Fine line icons. */
+/* Filled icons, at a fine weight. */
 [data-iro-style="clean"] {
-  --iro-icon-line: inline;
-  --iro-icon-solid: none;
+  --iro-icon-line: none;
+  --iro-icon-solid: inline;
   --iro-icon-stroke: 1.8;
   --iro-icon-end: 0.6;
 }

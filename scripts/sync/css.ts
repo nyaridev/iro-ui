@@ -68,9 +68,9 @@ export function importOrder(src: string, style: string): Import[] {
   return out.filter((one) => !one.path.endsWith("/index.css"));
 }
 
-/** Reads one file's rules. */
-export function readCss(web: string, path: string): CssFile {
-  const css = readFileSync(join(web, "src", path), "utf8");
+/** Reads one file's rules: `path` from `web/src`, or from another folder of `web`. */
+export function readCss(web: string, path: string, dir = "src"): CssFile {
+  const css = readFileSync(join(web, dir, path), "utf8");
   const root = postcss(web).parse(css, { from: path });
   const rules: Rule[] = [];
   const gaps: string[] = [];

@@ -4,7 +4,7 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::TextEdit;
-use iro_ui::{ColorState, CopyState, DropState, OtpState, ScrubState, Style, WindowDropState};
+use iro_ui::{ColorState, CopyState, DropState, OtpState, ScrubState, WindowDropState};
 
 use super::drop_zone;
 
@@ -81,7 +81,7 @@ pub struct State {
 
 impl Default for State {
     fn default() -> State {
-        let columns = Style::ALL.len();
+        let columns = crate::MAX_COLUMNS;
         State {
             numbers: NUMBERS,
             typing: (0..columns * NUMBERS.len())

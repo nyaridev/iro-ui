@@ -127,3 +127,40 @@ fn any_sibling_before_is_a_place_after_the_first() {
     let tuck = at(1).length("margin-left", 0.0).unwrap();
     assert!((tuck + 28.0 * 0.12).abs() < 0.01, "got {tuck}");
 }
+
+/// An app's own rule, outside every layer: `.iro-button { padding-left: 99px }`.
+static OWN: &[crate::sheet::Rule] = &[crate::sheet::Rule {
+    sels: &[crate::sheet::S {
+        spec: 100,
+        steps: &[crate::sheet::St {
+            comb: crate::sheet::C::None,
+            c: crate::sheet::Co {
+                names: &["iro-button"],
+                conds: &[],
+                pseudo: None,
+            },
+        }],
+    }],
+    decls: &[crate::sheet::D("padding-left", "99px", false)],
+    at: &[],
+}];
+static OWN_FILES: &[(crate::sheet::Layer, &[crate::sheet::Rule])] = &[(crate::sheet::Layer::Unlayered, OWN)];
+
+#[cfg(feature = "clean")]
+#[test]
+fn an_apps_own_sheet_and_font_lay_over_the_style() {
+    let plain = Look::new(Style::Clean, Settings::default());
+    let own = Look::new(
+        Style::Clean,
+        Settings {
+            sheet: crate::Sheet(OWN_FILES),
+            font: Some("Inter, sans-serif".into()),
+            ..Settings::default()
+        },
+    );
+    let button = |l: &Look| l.root().child(Node::new(&["button", "iro-button"]));
+    // Unlayered, it wins over the style's layered rule; the plain look keeps the style's.
+    assert_eq!(button(&own).length("padding-left", 0.0), Some(99.0));
+    assert_ne!(button(&plain).length("padding-left", 0.0), Some(99.0));
+    assert_eq!(own.root().get("--iro-font-ui").as_deref(), Some("Inter, sans-serif"));
+}

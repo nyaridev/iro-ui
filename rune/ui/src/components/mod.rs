@@ -198,6 +198,12 @@ pub(crate) fn glyph(parent: &Looks, names: &[&'static str], i: &'static Icon, fa
     let size = (svg.rest.length("width", 0.0).unwrap_or(em) * 8.0).round() / 8.0;
     let line = svg.rest.child(Node::new(&["g", "iro-icon-line"]));
     let stroke = line.number("stroke-width").unwrap_or(iro_style::icon::STROKE);
+    // The style shows the drawing its tokens pick (`--iro-icon-solid`), as the web's two groups do.
+    let solid = svg.rest.child(Node::new(&["g", "iro-icon-solid"]));
+    let i = match solid.is("display", "none") {
+        false => crate::icons::solid::of(i.name).unwrap_or(i),
+        true => i,
+    };
     let mut e = icon(i, size)
         .color(ink(&svg.rest, "color"))
         .icon_stroke_scale(stroke / iro_style::icon::STROKE);

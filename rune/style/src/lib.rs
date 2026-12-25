@@ -26,4 +26,4 @@ pub use color::Rgba;
 pub use generated::icons;
 pub use icon::IconData;
 pub use look::{Look, Settings, Style};
-pub use sheet::Ps;
+pub use sheet::{Ps, Sheet};

@@ -1,6 +1,7 @@
 // Brings the web library's looks to the Rune crates (ADR-0024): every style's CSS as rules for the Rust cascade, the
-// icons and the fonts. The web is the source; this writes rune/style/src/generated/, rune/ui/src/icons.rs,
-// rune/ui/fonts/ and rune/style/untranslated.md.
+// icons, the fonts, and the web Lab's own CSS for the Rune Lab. The web is the source; this writes
+// rune/style/src/generated/, rune/ui/src/icons.rs, rune/ui/fonts/, rune/lab/src/generated.rs and
+// rune/style/untranslated.md.
 //
 //   node scripts/sync-rune.ts            write what changed
 //   node scripts/sync-rune.ts --check    fail when something is out of date (part of `pnpm check`)
@@ -16,6 +17,7 @@ import {
   type IconData,
   generatedMod,
   iconsModule,
+  labModule,
   report,
   runeIconsModule,
   sharedModule,
@@ -26,6 +28,7 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = join(ROOT, "web");
 const SRC = join(WEB, "src");
+const LAB = join(WEB, "lab");
 const RUNE = join(ROOT, "rune");
 /** The fonts the styles name, in the scripts they cover (Latin and its extension). */
 const FONTS: [string, string][] = [
@@ -87,7 +90,14 @@ async function build(): Promise<{ outputs: Map<string, string | Buffer>; summary
   for (const [pkg, file] of FONTS) outputs.set(join(RUNE, "ui", "fonts", file), readFileSync(join(fontDir, pkg, "files", file)));
   outputs.set(join(RUNE, "ui", "fonts", "LICENSE"), readFileSync(join(fontDir, "geist", "LICENSE")));
 
-  const all = [...files.values()];
+  // The Lab's own CSS, in lab.css's order; the Templates' and fullscreen's aren't the Rune Lab's.
+  const labFiles = [...readFileSync(join(LAB, "lab.css"), "utf8").matchAll(/@import\s+"\.\/([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((path) => !/fullscreen|templates/.test(path))
+    .map((path) => readCss(WEB, path, "lab"));
+  outputs.set(join(RUNE, "lab", "src", "generated.rs"), labModule(labFiles));
+
+  const all = [...files.values(), ...labFiles];
   outputs.set(join(RUNE, "style", "untranslated.md"), report(all));
   const rules = all.reduce((n, f) => n + f.rules.length, 0);
   const gaps = all.reduce((n, f) => n + f.gaps.length, 0);
@@ -131,11 +141,14 @@ if (mode === "--check") {
   await run();
   if (mode === "--watch") {
     let timer: NodeJS.Timeout | undefined;
-    watch(SRC, { recursive: true }, (_, file) => {
+    const changed = (_: unknown, file: string | null) => {
       if (!file || !/\.(css|ts)$/.test(file)) return;
       clearTimeout(timer);
       timer = setTimeout(run, 150);
-    });
-    console.log("Rune sync: watching web/src");
+    };
+    watch(SRC, { recursive: true }, changed);
+    // The Lab's own CSS too.
+    watch(LAB, { recursive: true }, (e, file) => file?.endsWith(".css") && changed(e, file));
+    console.log("Rune sync: watching web/src and web/lab");
   }
 }

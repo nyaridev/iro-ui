@@ -246,13 +246,13 @@ pub(crate) struct Index {
 }
 
 impl Index {
-    pub(crate) fn new(files: &'static [(Layer, &'static [Rule])]) -> Index {
+    pub(crate) fn new(files: &'static [(Layer, &'static [Rule])], more: &'static [(Layer, &'static [Rule])]) -> Index {
         let mut index = Index {
             by_name: HashMap::new(),
             any: Vec::new(),
         };
         let mut order = 0;
-        for &(layer, rules) in crate::agent::FILES.iter().chain(files) {
+        for &(layer, rules) in crate::agent::FILES.iter().chain(files).chain(more) {
             for rule in rules {
                 order += 1;
                 for sel in rule.sels {

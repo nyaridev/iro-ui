@@ -14,7 +14,7 @@ use crate::header::{face, px};
 use crate::{Lab, Page};
 
 /// `--nav-w: 15.5rem`, its right line included.
-const WIDTH: f32 = 15.5 * 16.0;
+pub const WIDTH: f32 = 15.5 * 16.0;
 
 /// Where each page sits: `web/lab/shell/groups.ts`'s `GROUPS`, in its order. A page none lists goes under "Other".
 const GROUPS: &[(&str, &[&str])] = &[

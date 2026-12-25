@@ -10,6 +10,27 @@ pub enum Layer {
     Tokens,
     Components,
     Flourish,
+    /// An app's own CSS, outside every layer, so over all of them (`Settings::sheet`).
+    Unlayered,
+}
+
+/// An app's own rules, as the sync writes them for it, laid over the style's (`Settings::sheet`). Two sheets are the same
+/// when they are the same files.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Sheet(pub &'static [(Layer, &'static [Rule])]);
+
+impl PartialEq for Sheet {
+    fn eq(&self, other: &Sheet) -> bool {
+        std::ptr::eq(self.0, other.0)
+    }
+}
+
+impl Eq for Sheet {}
+
+impl std::hash::Hash for Sheet {
+    fn hash<H: std::hash::Hasher>(&self, h: &mut H) {
+        (self.0.as_ptr() as usize).hash(h);
+    }
 }
 
 /// A rule: a selector list, its declarations and the at-rules around it.

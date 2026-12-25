@@ -9,7 +9,7 @@ Rust cascade reads (ADR-0024). Paths below are inside the repo.
 |---|---|---|
 | `rune/style/` (`iro-style`) | the cascade (`cascade.rs`, `value.rs`, `color.rs`), the looks (`look.rs`), the browser's defaults (`agent.rs`), and `src/generated/` | nothing: no UI framework |
 | `rune/ui/` (`iro-ui`) | `paint.rs` (a computed box onto a Rune element), `components/<name>.rs`, `fonts.rs`, the generated `icons.rs` | `iro-style`, `rune`, `rune-headless` |
-| `rune/lab/` | the Rune Design Lab: `header.rs` (also the window's title bar), `sidebar.rs`, `frame.rs` (the columns), `pages/<name>.rs` | `iro-ui` |
+| `rune/lab/` | the Rune Design Lab: `header.rs` (also the window's title bar), `sidebar.rs`, `frame.rs` (the columns), `pages/<name>.rs`, and `generated.rs` (the web Lab's CSS, synced) | `iro-ui` |
 
 - **Never edit `generated/`, `ui/src/icons.rs`, `ui/fonts/` or `style/untranslated.md`:** change the web and run
   `node scripts/sync-rune.ts`. `pnpm check` fails while they're behind.

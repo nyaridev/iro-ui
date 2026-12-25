@@ -2,10 +2,10 @@
 //! (`data-iro-style`, `data-iro-theme`…), and the root element every component's values descend from.
 
 use std::rc::Rc;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use crate::cascade::{Computed, Env, Index, Node};
-use crate::sheet::{K, Layer, Ps, Rule};
+use crate::sheet::{K, Layer, Ps, Rule, Sheet};
 
 /// A style this build has (each one is a feature).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -47,7 +47,22 @@ impl Style {
     fn index(self) -> &'static Index {
         static INDEX: [OnceLock<Index>; 2] = [OnceLock::new(), OnceLock::new()];
         let slot = Style::ALL.iter().position(|s| *s == self).unwrap_or(0);
-        INDEX[slot].get_or_init(|| Index::new(self.files()))
+        INDEX[slot].get_or_init(|| Index::new(self.files(), &[]))
+    }
+
+    /// The style's rules with an app's own over them. Each pair is indexed once and kept: an app has a sheet or two.
+    fn index_with(self, sheet: Sheet) -> &'static Index {
+        if sheet.0.is_empty() {
+            return self.index();
+        }
+        static MORE: Mutex<Vec<(Style, Sheet, &'static Index)>> = Mutex::new(Vec::new());
+        let mut more = MORE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((.., index)) = more.iter().find(|(s, sh, _)| *s == self && *sh == sheet) {
+            return index;
+        }
+        let index: &'static Index = Box::leak(Box::new(Index::new(self.files(), sheet.0)));
+        more.push((self, sheet, index));
+        index
     }
 
     /// The values a root attribute takes in this style's own files, in the order they're written: its themes
@@ -91,6 +106,10 @@ pub struct Settings {
     pub more_contrast: bool,
     /// `smooth`, `reduced` or `off` (ADR-0006); none follows the system.
     pub motion: Option<String>,
+    /// The UI text's font, as a CSS font-family list; none keeps the style's (`IroRoot`'s `font`).
+    pub font: Option<String>,
+    /// The app's own rules over the style's, as the app's CSS is on the web; empty by default.
+    pub sheet: Sheet,
     pub env: Env,
 }
 
@@ -103,14 +122,17 @@ pub struct Look {
 
 impl Look {
     pub fn new(style: Style, settings: Settings) -> Look {
-        let node = Node::new(&["iro-root"])
+        let mut node = Node::new(&["iro-root"])
             .attr("data-iro-style", Some(style.name()))
             .attr("data-iro-theme", settings.theme.clone())
             .attr("data-iro-accent", settings.accent.clone())
             .attr("data-iro-contrast", settings.more_contrast.then_some("more"))
             .attr("data-iro-motion", settings.motion.clone())
             .state(Ps::Root, true);
-        let root = Computed::root(style.index(), settings.env, node);
+        if let Some(font) = &settings.font {
+            node = node.style("--iro-font-ui", font.clone());
+        }
+        let root = Computed::root(style.index_with(settings.sheet), settings.env, node);
         Look { style, settings, root }
     }
 

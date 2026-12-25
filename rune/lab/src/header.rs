@@ -26,6 +26,34 @@ static MARK: Icon = Icon {
            rx=\"14\"/></g>",
 };
 
+/// The window buttons' drawings: outlines in any style, as a title bar's are, all 13 units across so the three stand
+/// the same height (the set's minus, square and cross are 15, 17 and 12). Their names aren't the set's, so a style
+/// that fills icons keeps these as lines.
+macro_rules! caption {
+    ($name:literal, $parts:literal) => {
+        Icon {
+            name: $name,
+            view: 24.0,
+            body: concat!(
+                "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" ",
+                "stroke-linejoin=\"round\">",
+                $parts,
+                "</g>"
+            ),
+        }
+    };
+}
+static MINIMIZE: Icon = caption!("lab-window-minimize", "<path d=\"M5.5 12h13\"/>");
+static MAXIMIZE: Icon = caption!(
+    "lab-window-maximize",
+    "<rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"2\"/>"
+);
+static RESTORE: Icon = caption!(
+    "lab-window-restore",
+    "<rect x=\"5.5\" y=\"8.5\" width=\"10\" height=\"10\" rx=\"2\"/><path d=\"M8.5 5.5h8a2 2 0 0 1 2 2v8\"/>"
+);
+static CLOSE: Icon = caption!("lab-window-close", "<path d=\"m6 6 12 12M18 6 6 18\"/>");
+
 /// A token's length in points.
 pub fn px(c: &Computed, name: &str) -> f32 {
     c.length(name, 0.0).unwrap_or(0.0)
@@ -127,13 +155,13 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool) 
         .gap(px(c, "--iro-space-2"))
         .items_center()
         .child(scheme)
-        .child(window(&icons::MINUS, "Minimize", "lab-minimize", |tx| tx.minimize()))
+        .child(window(&MINIMIZE, "Minimize", "lab-minimize", |tx| tx.minimize()))
         .child(if maximized {
-            window(&icons::COPY, "Restore", "lab-maximize", |tx| tx.toggle_maximized())
+            window(&RESTORE, "Restore", "lab-maximize", |tx| tx.toggle_maximized())
         } else {
-            window(&icons::SQUARE, "Maximize", "lab-maximize", |tx| tx.toggle_maximized())
+            window(&MAXIMIZE, "Maximize", "lab-maximize", |tx| tx.toggle_maximized())
         })
-        .child(window(&icons::CLOSE, "Close", "lab-close", |tx| tx.close_window()));
+        .child(window(&CLOSE, "Close", "lab-close", |tx| tx.close_window()));
 
     row()
         .key("lab-top")

@@ -119,6 +119,14 @@ export function styleModule(style: string, own: CssFile[], order: Import[], shar
   return `${HEADER}//! The ${style} style's own rules, and every file it uses in cascade order (its index.css).\n\n${USE}use crate::sheet::Layer;\n\n/// Every file of ${style}, in cascade order, with its layer.\npub static FILES: &[(Layer, &[Rule])] = &[\n${files}\n];\n\n${own.map(rules).join("\n")}`;
 }
 
+/** The web Lab's own CSS for the Rune Lab: outside every layer, over the styles, as on the web (`Settings::sheet`). */
+export function labModule(files: CssFile[]): string {
+  const list = files.map((f) => `    (Layer::Unlayered, ${constName(f.path.split("/").pop()?.replace(".css", "") ?? "")}),`);
+  const header = HEADER.replace("from web/src", "from web/lab");
+  const use = "#[allow(unused_imports)]\nuse iro_ui::style::sheet::{A, C, Co, D, K, Layer, Ps, Rule, S, St};\n";
+  return `${header}//! The web Lab's own CSS: its frame and its foundation pages.\n\n${use}\n/// Every file, in the order lab.css imports them.\npub static FILES: &[(Layer, &[Rule])] = &[\n${list.join("\n")}\n];\n\n${files.map(rules).join("\n")}`;
+}
+
 /** The generated module list. */
 export function generatedMod(styles: string[]): string {
   const mods = styles.map((s) => `#[cfg(feature = "${s}")]\n#[rustfmt::skip]\npub mod ${s};`).join("\n");
@@ -134,7 +142,11 @@ export function iconsModule(icons: IconData[]): string {
     const solid = `${WRAP}${icon.solid
       .replaceAll("__ID__", id)
       .replace(/class="iro-icon-lines"( stroke-width="[^"]*")?/g, 'class="iro-icon-lines" stroke-width="2.5"')
-      .replace(/class="iro-icon-shape"( stroke-width="[^"]*")?/g, 'class="iro-icon-shape" stroke-width="1.75"')}</g>`;
+      .replace(/class="iro-icon-shape"( stroke-width="[^"]*")?/g, 'class="iro-icon-shape" stroke-width="1.75"')
+      // Rune draws masks only in its full renderer, which it picks for an icon that names a hex color: a mask's white
+      // and black say so.
+      .replace(/(fill|stroke|color)="white"/g, '$1="#fff"')
+      .replace(/(fill|stroke|color)="black"/g, '$1="#000"')}</g>`;
     return `pub const ${constName(icon.name)}: IconData = IconData { name: ${rs(icon.name)}, line: ${rs(line)}, solid: ${rs(solid)} };`;
   });
   const all = icons.map((icon) => constName(icon.name)).join(", ");
@@ -145,7 +157,10 @@ export function iconsModule(icons: IconData[]): string {
 export function runeIconsModule(icons: IconData[]): string {
   const one = (icon: IconData, drawing: "line" | "solid") =>
     `pub static ${constName(icon.name)}: Icon = Icon { name: ${rs(icon.name)}, view: 24.0, body: d::${constName(icon.name)}.${drawing} };`;
-  return `${HEADER}//! Every icon as a Rune \`Icon\`: the line drawing here, the solid one in \`solid\`.\n\nuse iro_style::icons as d;\nuse rune::Icon;\n\n${icons.map((i) => one(i, "line")).join("\n")}\n\n/// The solid drawings, for \`variant = fill\`.\npub mod solid {\n    use iro_style::icons as d;\n    use rune::Icon;\n\n${icons.map((i) => `    ${one(i, "solid")}`).join("\n")}\n}\n`;
+  return `${HEADER}//! Every icon as a Rune \`Icon\`: the line drawing here, the solid one in \`solid\`.\n\nuse iro_style::icons as d;\nuse rune::Icon;\n\n${icons.map((i) => one(i, "line")).join("\n")}\n\n/// The solid drawings, for \`variant = fill\`.\npub mod solid {\n    use iro_style::icons as d;\n    use rune::Icon;\n\n${icons.map((i) => `    ${one(i, "solid")}`).join("\n")}\n\n    /// Every solid drawing, by name, for a style that shows them (\`--iro-icon-solid\`).\n    static ALL: &[&Icon] = &[${[...icons]
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map((i) => `&${constName(i.name)}`)
+    .join(", ")}];\n\n    /// The solid drawing of the icon with this name.\n    pub fn of(name: &str) -> Option<&'static Icon> {\n        ALL.binary_search_by(|i| i.name.cmp(name)).ok().map(|i| ALL[i])\n    }\n}\n`;
 }
 
 /** The report of what the Rust cascade doesn't take yet, file by file. */

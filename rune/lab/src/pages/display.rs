@@ -5,7 +5,7 @@ use iro_ui::headless::NumberFieldState;
 use iro_ui::paint;
 use iro_ui::rune::{El, TextCase, col, row, text};
 use iro_ui::style::{Look, Node};
-use iro_ui::{CarouselState, Style, Within};
+use iro_ui::{CarouselState, Within};
 
 pub struct State {
     // Chip
@@ -87,7 +87,7 @@ impl Default for State {
             start: "inpaint".into(),
             controlnet: false,
             hires: true,
-            menus: vec![None; Style::ALL.len()],
+            menus: vec![None; crate::MAX_COLUMNS],
             count: 3,
             lines: 1240.0,
             progress: 0.42,
@@ -99,7 +99,7 @@ impl Default for State {
             autosave: true,
             denoise: 0.38,
             numbers: [Some(14.0), Some(5.0)],
-            typing: (0..Style::ALL.len() * 2).map(|_| NumberFieldState::empty()).collect(),
+            typing: (0..crate::MAX_COLUMNS * 2).map(|_| NumberFieldState::empty()).collect(),
             own_steps: false,
             params: 0.6,
             share: 0.4,
@@ -116,7 +116,7 @@ impl Default for State {
             banner: true,
             veiled: true,
             revealed: [false; 5],
-            slides: vec![Default::default(); Style::ALL.len()],
+            slides: vec![Default::default(); crate::MAX_COLUMNS],
         }
     }
 }

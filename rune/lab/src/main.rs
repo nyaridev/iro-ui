@@ -5,6 +5,8 @@
 //! `cargo run -p iro-lab` opens it; `-- --snap button.png --scene button` renders a page without a window.
 
 mod frame;
+#[rustfmt::skip]
+mod generated;
 mod header;
 mod pages;
 mod sidebar;
@@ -279,11 +281,22 @@ impl Page {
     }
 }
 
-/// A column's look.
+/// The most columns the Lab shows side by side, as on the web (`looks.ts`).
+pub const MAX_COLUMNS: usize = 4;
+
+/// A column's look, as the web Lab's `Look`: the style, theme and accent it shows, and how it behaves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Column {
+    /// Its slot in each page's state and keys: it stays when a column before it is removed (the web's `id`).
+    pub id: usize,
     pub style: Style,
-    pub settings: Settings,
+    pub theme: String,
+    pub accent: String,
+    pub motion: &'static str,
+    pub contrast: &'static str,
+    pub font: &'static str,
+    /// The theme and accent last picked: a style without them shows the closest it has, and the next gets them back.
+    pub picked: (String, String),
 }
 
 pub struct Lab {
@@ -295,8 +308,8 @@ pub struct Lab {
     pub nav_filter: TextEdit,
     pub nav_closed: Vec<&'static str>,
     pub columns: Vec<Column>,
-    /// Each column's theme and accent pickers.
-    pub pickers: Vec<[ComboboxState; 2]>,
+    /// Each column slot's six pickers (style, theme, accent, motion, contrast, font).
+    pub pickers: Vec<[ComboboxState; 6]>,
     // Button
     pub pressed: bool,
     pub second: bool,
@@ -350,20 +363,15 @@ pub struct Lab {
 
 impl Default for Lab {
     fn default() -> Lab {
-        let columns: Vec<Column> = Style::ALL
-            .iter()
-            .map(|s| Column {
-                style: *s,
-                settings: Settings::default(),
-            })
-            .collect();
+        // One column, in the style pages open in; the header's + adds another to compare.
+        let columns = vec![frame::look(0, frame::STYLE)];
         Lab {
             page: Page::default(),
             dark: None,
             nav_open: true,
             nav_filter: TextEdit::new(""),
             nav_closed: Vec::new(),
-            pickers: columns.iter().map(|_| Default::default()).collect(),
+            pickers: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             columns,
             pressed: true,
             second: false,
@@ -388,14 +396,14 @@ impl Default for Lab {
             amount: 0.38,
             fields: pages::text_field::TEXTS.iter().copied().map(TextEdit::new).collect(),
             areas: pages::text_area::TEXTS.iter().copied().map(TextEdit::new).collect(),
-            opens: (0..pages::select::COUNT * Style::ALL.len())
+            opens: (0..pages::select::COUNT * crate::MAX_COLUMNS)
                 .map(|_| ComboboxState::default())
                 .collect(),
             format: Some("webp".into()),
             font: Some("sans".into()),
             place: Some("computer".into()),
             wrong: None,
-            overlays: vec![None; Style::ALL.len()],
+            overlays: vec![None; crate::MAX_COLUMNS],
             start: "Inpaint".into(),
             last: "nothing yet".into(),
             alias: false,
@@ -418,6 +426,7 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         frame::STYLE,
         &Settings {
             theme: Some(if dark { "dark" } else { "light" }.into()),
+            sheet: frame::SHEET,
             ..Settings::default()
         },
     );
@@ -425,11 +434,15 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     cx.help_look(iro_ui::help_look(&*frame));
     let (w, h) = cx.window_size();
     iro_ui::set_viewport(w, h);
-    let columns = s
+    // Each column's width, as the web's grid shares the room: at least 18rem, the window scrolling sideways past that.
+    let nav = if s.nav_open { sidebar::WIDTH } else { 0.0 };
+    let room = ((w - nav) / s.columns.len() as f32).max(18.0 * 16.0);
+    let columns: Vec<El> = s
         .columns
         .iter()
         .enumerate()
-        .map(|(i, c)| frame::column(s, i, c, &mut layer));
+        .map(|(i, c)| frame::column(s, i, c, frame.root(), room, &mut layer))
+        .collect();
     let body = row()
         .w_full()
         .grow(1.0)
@@ -454,6 +467,10 @@ fn main() {
             ("nav-nothing", |s| s.nav_filter = TextEdit::new("zebra")),
             ("nav-closed", |s| s.nav_closed = vec!["Inputs"]),
             ("nav-hidden", |s| s.nav_open = false),
+            // Two columns, as the header's + adds them: clean, then cobalt.
+            ("compare", |s| {
+                s.columns.push(frame::look(1, Style::ALL[Style::ALL.len() - 1]))
+            }),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),
@@ -603,7 +620,7 @@ fn main() {
                 s.floating.person = [iro_ui::HoverCardState {
                     link: true,
                     ..Default::default()
-                }; Style::ALL.len()];
+                }; crate::MAX_COLUMNS];
             }),
             ("sheet", |s| s.page = Page::Sheet),
             ("sheet-open", |s| {

@@ -194,6 +194,13 @@ function parseCompound(text: string, i: number, gaps: string[]): [Compound, numb
       i++;
     } else if (ch === "&") {
       throw new Error(`nested CSS isn't supported: ${text}`);
+    } else if (ch === "#") {
+      // An id names one page's element (the Lab's `#root`): a Rune view has none.
+      const id = text.slice(i).match(/^#[\w-]+/)?.[0] ?? "#";
+      c.conds.push({ kind: "never", why: id });
+      gaps.push(id);
+      spec += 10000;
+      i += id.length;
     } else {
       const m = text.slice(i).match(/^[a-zA-Z][\w-]*/);
       if (!m) throw new Error(`unexpected "${ch}" in ${text}`);

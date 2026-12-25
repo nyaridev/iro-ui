@@ -3,9 +3,9 @@
 
 use iro_ui::AutocompleteState;
 use iro_ui::headless::{ComboboxState, DatePickerState, SelectState, TimeFieldState};
+use iro_ui::paint;
 use iro_ui::rune::{El, TextEdit, text};
 use iro_ui::style::Look;
-use iro_ui::{Style, paint};
 
 use super::{autocomplete, calendar, date_picker, multi_select, native_select, single_select, tag_input, time_field};
 
@@ -63,7 +63,7 @@ pub fn h3(look: &Look, words: &str) -> El {
 
 /// One open state for each of a page's `count` controls in every column.
 fn each<T: Default>(count: usize) -> Vec<T> {
-    (0..count * Style::ALL.len()).map(|_| T::default()).collect()
+    (0..count * crate::MAX_COLUMNS).map(|_| T::default()).collect()
 }
 
 fn strings(v: &[&str]) -> Vec<String> {
@@ -91,11 +91,11 @@ impl Default for State {
             topics: strings(&["ui", "docs"]),
             archived: strings(&["archived"]),
             autos: each(autocomplete::COUNT),
-            calendars: Style::ALL.iter().flat_map(|_| calendar::calendars()).collect(),
-            ranges: Style::ALL.iter().flat_map(|_| calendar::ranges()).collect(),
-            dates: Style::ALL.iter().flat_map(|_| date_picker::pickers()).collect(),
+            calendars: (0..crate::MAX_COLUMNS).flat_map(|_| calendar::calendars()).collect(),
+            ranges: (0..crate::MAX_COLUMNS).flat_map(|_| calendar::ranges()).collect(),
+            dates: (0..crate::MAX_COLUMNS).flat_map(|_| date_picker::pickers()).collect(),
             dates_open: each(date_picker::COUNT),
-            times: Style::ALL.iter().flat_map(|_| time_field::fields()).collect(),
+            times: (0..crate::MAX_COLUMNS).flat_map(|_| time_field::fields()).collect(),
             times_open: each(time_field::COUNT),
         }
     }
