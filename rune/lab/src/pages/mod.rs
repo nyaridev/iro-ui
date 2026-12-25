@@ -5,7 +5,9 @@ pub mod accordion;
 pub mod avatar;
 pub mod avatar_group;
 pub mod badge;
+pub mod banner;
 pub mod button;
+pub mod carousel;
 pub mod checkbox;
 pub mod chip;
 pub mod choosers;
@@ -19,6 +21,7 @@ pub mod empty_state;
 pub mod field;
 pub mod floating;
 pub mod icon_button;
+pub mod icon_well;
 pub mod inputs;
 pub mod kbd;
 pub mod menu;
@@ -28,6 +31,7 @@ pub mod panel;
 pub mod popover;
 pub mod progress_bar;
 pub mod progress_ring;
+pub mod property_list;
 pub mod radio_group;
 pub mod resize_grip;
 pub mod scroll_area;
@@ -37,12 +41,16 @@ pub mod select;
 pub mod skeleton;
 pub mod slider;
 pub mod splitter;
+pub mod star_rating;
+pub mod stat;
 pub mod status_dot;
 pub mod switch;
 pub mod tabs;
 pub mod text_area;
 pub mod text_field;
 pub mod tree_row;
+pub mod trend;
+pub mod veil;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -92,6 +100,14 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Splitter => splitter::page(s, column, look),
         Page::ResizeGrip => resize_grip::page(s, column, look),
         Page::TreeRow => tree_row::page(s, column, look),
+        Page::Stat => stat::page(look),
+        Page::Trend => trend::page(look),
+        Page::Banner => banner::page(s, look),
+        Page::StarRating => star_rating::page(s, column, look),
+        Page::IconWell => icon_well::page(look),
+        Page::PropertyList => property_list::page(column, look),
+        Page::Veil => veil::page(s, look),
+        Page::Carousel => carousel::page(s, column, look),
     }
 }
 

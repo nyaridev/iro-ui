@@ -1,14 +1,16 @@
 //! The display and layout components' behavior, driven headless: tabs pick by press and by arrow keys, a tab's
 //! checkbox toggles without picking it, chips toggle and remove, a counter takes each new value, an avatar group counts
 //! the people past its max, a collapsible opens from its header, an accordion opens one or many, a splitter and a
-//! resize grip follow drags and keys, a folder row opens, in each style this build has.
+//! resize grip follow drags and keys, a folder row opens, stars set and clear, a carousel pages, in each style this
+//! build has.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col, el, row, text};
 use iro_ui::{
-    Accordion, AccordionItem, Avatar, AvatarGroup, Button, Chip, Collapsible, CountBubble, Counter, Resize, ResizeAxis,
-    ResizeGrip, Settings, ShareChange, ShareLimits, Splitter, Style, Tab, Tabs, TabsVariant, TreeRow,
+    Accordion, AccordionItem, Avatar, AvatarGroup, Button, Carousel, CarouselState, Chip, Collapsible, CountBubble,
+    Counter, Resize, ResizeAxis, ResizeGrip, Settings, ShareChange, ShareLimits, Splitter, StarRating, Style, Tab,
+    Tabs, TabsVariant, TreeRow,
 };
 
 struct App {
@@ -502,6 +504,114 @@ fn a_resize_grip_resizes_its_box_and_fits_it_to_its_content() {
             [Some(300.0), None],
             "{style:?}: wider to its content, its own height where the content is shorter"
         );
+    }
+}
+
+#[derive(Default)]
+struct Rated {
+    rating: u8,
+    slides: CarouselState,
+}
+
+fn rated(s: &Rated, _: &mut Cx<Rated>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let body = col()
+        .child(
+            StarRating::new("stars", s.rating)
+                .on_change(|s: &mut Rated, v| s.rating = v)
+                .build(&*look),
+        )
+        .child(
+            Carousel::new("news", &s.slides, 4)
+                .label("News")
+                .state(|s: &mut Rated| &mut s.slides)
+                .build(&*look, |_, i| el().key(format!("slide-{i}")).h(40.0)),
+        );
+    iro_ui::root(&look, body, Vec::new())
+}
+
+fn ratings(style: usize) -> Runtime<Rated> {
+    STYLE.set(style);
+    let env = Env {
+        system_dark: false,
+        scale: 1.0,
+    };
+    let mut rt = Runtime::new(Rated::default(), rated, (400.0, 300.0), env);
+    rt.frame(0.0);
+    rt.frame(1.0 / 60.0);
+    rt
+}
+
+fn rect<S: 'static>(rt: &Runtime<S>, key: &str) -> [f32; 4] {
+    rt.elements()
+        .into_iter()
+        .find(|e| e.key.as_deref() == Some(key))
+        .map(|e| e.rect)
+        .unwrap_or_else(|| panic!("{key} is drawn"))
+}
+
+#[test]
+fn a_star_rating_sets_clears_and_takes_its_number_keys() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = ratings(i);
+        rt.click_by_role("radio", "3 stars");
+        rt.frame(1.0);
+        assert_eq!(rt.state.rating, 3, "{style:?}: a press sets the rating");
+        rt.click_by_role("radio", "3 stars");
+        rt.frame(2.0);
+        assert_eq!(rt.state.rating, 0, "{style:?}: the same star clears it");
+        rt.click_by_role("radio", "2 stars");
+        rt.frame(3.0);
+        rt.key(KeyEvent {
+            key: Key::Text("5".into()),
+            mods: Mods::default(),
+        });
+        rt.frame(4.0);
+        assert_eq!(rt.state.rating, 5, "{style:?}: a number key sets it");
+        rt.key(KeyEvent {
+            key: Key::Delete,
+            mods: Mods::default(),
+        });
+        rt.frame(5.0);
+        assert_eq!(rt.state.rating, 0, "{style:?}: Delete clears it");
+    }
+}
+
+#[test]
+fn a_carousel_fills_its_row_and_pages_from_its_arrows_dots_and_keys() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = ratings(i);
+        let track = rect(&rt, "news-track");
+        let first = rect(&rt, "news-slide-0");
+        assert!(
+            (first[2] - track[2]).abs() < 0.5,
+            "{style:?}: one slide fills the row ({} of {}, {:?})",
+            first[2],
+            track[2],
+            rt.state.slides
+        );
+        rt.click_by_role("button", "Next slide");
+        rt.frame(1.0);
+        assert_eq!(rt.state.slides.index, 1, "{style:?}: the arrow moves on one");
+        rt.frame(3.0);
+        let second = rect(&rt, "news-slide-1");
+        assert!(
+            (second[0] - track[0]).abs() < 1.0,
+            "{style:?}: and scrolls the next slide into place ({} vs {})",
+            second[0],
+            track[0]
+        );
+        rt.click_by_role("button", "Go to slide 4");
+        rt.frame(4.0);
+        assert_eq!(rt.state.slides.index, 3, "{style:?}: a dot goes straight to its slide");
+        rt.click("news-track");
+        rt.frame(5.0);
+        rt.key(KeyEvent {
+            key: Key::Left,
+            mods: Mods::default(),
+        });
+        rt.frame(6.0);
+        assert_eq!(rt.state.slides.index, 2, "{style:?}: ← goes back one");
     }
 }
 

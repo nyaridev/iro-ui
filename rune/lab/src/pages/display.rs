@@ -4,7 +4,7 @@
 use iro_ui::paint;
 use iro_ui::rune::{El, TextCase, TextEdit, col, row, text};
 use iro_ui::style::{Look, Node};
-use iro_ui::{Style, Within};
+use iro_ui::{CarouselState, Style, Within};
 
 pub struct State {
     // Chip
@@ -55,6 +55,14 @@ pub struct State {
     pub characters: bool,
     pub places: bool,
     pub picked: String,
+    // StarRating, Banner, Veil and Carousel
+    pub rating: u8,
+    pub banner: bool,
+    pub veiled: bool,
+    /// Which of the page's veils were pressed open.
+    pub revealed: [bool; 5],
+    /// Each column's two carousels: their rows differ in width from style to style.
+    pub slides: Vec<[CarouselState; 2]>,
 }
 
 impl Default for State {
@@ -98,6 +106,11 @@ impl Default for State {
             characters: true,
             places: false,
             picked: "hero.txt".into(),
+            rating: 3,
+            banner: true,
+            veiled: true,
+            revealed: [false; 5],
+            slides: vec![Default::default(); Style::ALL.len()],
         }
     }
 }

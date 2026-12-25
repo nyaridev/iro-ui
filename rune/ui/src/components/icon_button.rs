@@ -69,6 +69,7 @@ pub struct IconButton {
     loading: bool,
     disabled: bool,
     tooltip: bool,
+    class: Option<&'static str>,
     press: Option<Box<dyn FnOnce(headless::Button) -> headless::Button>>,
 }
 
@@ -85,6 +86,7 @@ impl IconButton {
             loading: false,
             disabled: false,
             tooltip: true,
+            class: None,
             press: None,
         }
     }
@@ -132,9 +134,17 @@ impl IconButton {
         self
     }
 
+    /// One more class, for the component it sits in (a property row's copy button).
+    pub(crate) fn class(mut self, c: &'static str) -> IconButton {
+        self.class = Some(c);
+        self
+    }
+
     pub fn build(self, within: &impl Within) -> El {
         let off = self.disabled || self.loading;
-        let node = Node::new(&["button", "iro-icon-button"])
+        let mut classes = vec!["button", "iro-icon-button"];
+        classes.extend(self.class);
+        let node = Node::new(&classes)
             .attr("data-variant", Some(self.variant.name()))
             .attr("data-size", Some(self.size.name()))
             .attr("aria-pressed", self.active.map(|a| a.to_string()))

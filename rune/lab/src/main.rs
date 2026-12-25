@@ -55,10 +55,18 @@ pub enum Page {
     Splitter,
     ResizeGrip,
     TreeRow,
+    Stat,
+    Trend,
+    Banner,
+    StarRating,
+    IconWell,
+    PropertyList,
+    Veil,
+    Carousel,
 }
 
 impl Page {
-    pub const ALL: [Page; 39] = [
+    pub const ALL: [Page; 47] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -98,6 +106,14 @@ impl Page {
         Page::Splitter,
         Page::ResizeGrip,
         Page::TreeRow,
+        Page::Stat,
+        Page::Trend,
+        Page::Banner,
+        Page::StarRating,
+        Page::IconWell,
+        Page::PropertyList,
+        Page::Veil,
+        Page::Carousel,
     ];
 
     pub fn name(self) -> &'static str {
@@ -141,6 +157,14 @@ impl Page {
             Page::Splitter => "Splitter",
             Page::ResizeGrip => "ResizeGrip",
             Page::TreeRow => "TreeRow",
+            Page::Stat => "Stat",
+            Page::Trend => "Trend",
+            Page::Banner => "Banner",
+            Page::StarRating => "StarRating",
+            Page::IconWell => "IconWell",
+            Page::PropertyList => "PropertyList",
+            Page::Veil => "Veil",
+            Page::Carousel => "Carousel",
         }
     }
 }
@@ -360,6 +384,22 @@ fn main() {
                 s.display.places = true;
                 s.display.picked = "roomier".into();
             }),
+            ("stat", |s| s.page = Page::Stat),
+            ("trend", |s| s.page = Page::Trend),
+            ("banner", |s| s.page = Page::Banner),
+            ("banner-open", |s| {
+                s.page = Page::Banner;
+                s.display.banner = false;
+            }),
+            ("star-rating", |s| s.page = Page::StarRating),
+            ("icon-well", |s| s.page = Page::IconWell),
+            ("property-list", |s| s.page = Page::PropertyList),
+            ("veil", |s| s.page = Page::Veil),
+            ("veil-open", |s| {
+                s.page = Page::Veil;
+                s.display.revealed = [true, false, false, true, false];
+            }),
+            ("carousel", |s| s.page = Page::Carousel),
             ("tabs-open", |s| {
                 s.page = Page::Tabs;
                 for (i, m) in s.display.menus.iter_mut().enumerate() {
