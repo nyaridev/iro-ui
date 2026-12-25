@@ -3,10 +3,11 @@
 
 use std::sync::LazyLock;
 
-use iro_ui::headless::{ComboboxState, SelectState};
+use iro_ui::headless::{ComboboxState, DatePickerState, DateRange, DateValue, SelectState};
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
 use iro_ui::{
-    Autocomplete, AutocompleteState, MultiSelect, NativeSelect, SelectOption, Settings, SingleSelect, Style, TagInput,
+    Autocomplete, AutocompleteState, Calendar, DatePicker, MultiSelect, NativeSelect, RangeCalendar, SelectOption,
+    Settings, SingleSelect, Style, TagInput,
 };
 
 #[derive(Default)]
@@ -273,5 +274,162 @@ fn the_autocomplete_suggests_and_takes_any_text() {
         rt.frame(1.0 / 60.0);
         assert_eq!(rt.state.auto.value(), "London", "{style:?}: a click takes a suggestion");
         assert!(!rt.state.auto.is_open(), "{style:?}: and closes the list");
+    }
+}
+
+/// The date choosers, in a view of their own: a calendar, a range calendar and a date picker.
+struct Dates {
+    calendar: DatePickerState,
+    day: Option<DateValue>,
+    range: DatePickerState,
+    picked: Option<DateRange>,
+    picker: DatePickerState,
+    open: bool,
+}
+
+fn date(m: u8, d: u8) -> DateValue {
+    DateValue::new(2026, m, d).unwrap()
+}
+
+fn dates_view(s: &Dates, _: &mut Cx<Dates>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let mut layer = Vec::new();
+    let body = col()
+        .gap(8.0)
+        .child(
+            Calendar::new("cal", &s.calendar)
+                .today(date(11, 9))
+                .is_day_disabled(|d| d == date(11, 13))
+                .on_change(|s: &mut Dates| &mut s.calendar, |s: &mut Dates, d, _| s.day = Some(d))
+                .build(&*look),
+        )
+        .child(
+            RangeCalendar::new("range", &s.range)
+                .today(date(11, 30))
+                .max_days(7)
+                .on_change(|s: &mut Dates| &mut s.range, |s: &mut Dates, r, _| s.picked = Some(r))
+                .build(&*look),
+        )
+        .child(
+            DatePicker::new("due", &s.picker, s.open)
+                .label("Due")
+                .today(date(11, 9))
+                .on_change(
+                    |s: &mut Dates| &mut s.picker,
+                    |s: &mut Dates, open| s.open = open,
+                    |_: &mut Dates, _, _| {},
+                )
+                .build(&*look, &mut layer),
+        );
+    iro_ui::root(&look, body, layer)
+}
+
+fn dates(style: usize) -> Runtime<Dates> {
+    STYLE.set(style);
+    let env = Env {
+        system_dark: false,
+        scale: 1.0,
+    };
+    let app = Dates {
+        calendar: DatePickerState::with_focus(None, date(11, 9)),
+        day: None,
+        range: DatePickerState::with_range_focus(None, date(11, 9)),
+        picked: None,
+        picker: DatePickerState::with_focus(None, date(11, 9)),
+        open: false,
+    };
+    let mut rt = Runtime::new(app, dates_view, (480.0, 1200.0), env);
+    rt.frame(0.0);
+    rt
+}
+
+fn press_on(rt: &mut Runtime<Dates>, key: Key) {
+    rt.key(KeyEvent {
+        key,
+        mods: Mods::default(),
+    });
+    rt.frame(1.0 / 60.0);
+}
+
+#[test]
+fn the_calendar_picks_by_click_and_keys() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = dates(i);
+        rt.click("cal-day-2026-11-12");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.day, Some(date(11, 12)), "{style:?}: a click picks the day");
+        press_on(&mut rt, Key::Right);
+        press_on(&mut rt, Key::Enter);
+        assert_eq!(
+            rt.state.day,
+            Some(date(11, 12)),
+            "{style:?}: → reaches a disabled day, which Enter can't pick"
+        );
+        press_on(&mut rt, Key::Down);
+        press_on(&mut rt, Key::Enter);
+        assert_eq!(
+            rt.state.day,
+            Some(date(11, 20)),
+            "{style:?}: ↓ moves a week, Enter picks"
+        );
+        rt.click("cal-next");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.calendar.view_month().title(),
+            "December 2026",
+            "{style:?}: the arrow shows the next month"
+        );
+    }
+}
+
+#[test]
+fn the_range_calendar_takes_two_picks() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = dates(i);
+        rt.click("range-day-2026-11-06");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.range.range_anchor(),
+            Some(date(11, 6)),
+            "{style:?}: the first pick starts it"
+        );
+        assert_eq!(rt.state.picked, None, "{style:?}: nothing is picked yet");
+        rt.click("range-day-2026-11-02");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.picked,
+            Some(DateRange::new(date(11, 2), date(11, 6))),
+            "{style:?}: the second pick ends it, in either order"
+        );
+        rt.click("range-day-2026-11-10");
+        rt.frame(1.0 / 60.0);
+        press_on(&mut rt, Key::Escape);
+        assert_eq!(
+            rt.state.range.range_anchor(),
+            None,
+            "{style:?}: Esc drops a started range"
+        );
+    }
+}
+
+#[test]
+fn the_date_picker_opens_picks_and_closes() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = dates(i);
+        rt.click("due-field");
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.open, "{style:?}: a press opens the calendar");
+        rt.click("due-calendar-day-2026-11-16");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(
+            rt.state.picker.selected(),
+            Some(date(11, 16)),
+            "{style:?}: a click picks"
+        );
+        assert!(!rt.state.open, "{style:?}: and closes it");
+        rt.click("due-field");
+        rt.frame(1.0 / 60.0);
+        press_on(&mut rt, Key::Escape);
+        assert!(!rt.state.open, "{style:?}: Esc closes it");
     }
 }

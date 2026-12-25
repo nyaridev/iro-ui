@@ -3,8 +3,10 @@
 
 pub mod autocomplete;
 pub mod button;
+pub mod calendar;
 pub mod checkbox;
 pub mod choosers;
+pub mod date_picker;
 pub mod dialog;
 pub mod display;
 pub mod field;
@@ -54,6 +56,9 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::NativeSelect => native_select::page(s, column, look, layer),
         Page::TagInput => tag_input::page(s, column, look),
         Page::Autocomplete => autocomplete::page(s, column, look, layer),
+        Page::Calendar => calendar::page(s, column, look),
+        Page::RangeCalendar => calendar::range_page(s, column, look),
+        Page::DatePicker => date_picker::page(s, column, look, layer),
     }
 }
 

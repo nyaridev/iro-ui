@@ -36,10 +36,13 @@ pub enum Page {
     NativeSelect,
     TagInput,
     Autocomplete,
+    Calendar,
+    RangeCalendar,
+    DatePicker,
 }
 
 impl Page {
-    pub const ALL: [Page; 20] = [
+    pub const ALL: [Page; 23] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -60,6 +63,9 @@ impl Page {
         Page::NativeSelect,
         Page::TagInput,
         Page::Autocomplete,
+        Page::Calendar,
+        Page::RangeCalendar,
+        Page::DatePicker,
     ];
 
     pub fn name(self) -> &'static str {
@@ -84,6 +90,9 @@ impl Page {
             Page::NativeSelect => "NativeSelect",
             Page::TagInput => "TagInput",
             Page::Autocomplete => "Autocomplete",
+            Page::Calendar => "Calendar",
+            Page::RangeCalendar => "RangeCalendar",
+            Page::DatePicker => "DatePicker",
         }
     }
 }
@@ -283,6 +292,15 @@ fn main() {
             ("native-select", |s| s.page = Page::NativeSelect),
             ("tag-input", |s| s.page = Page::TagInput),
             ("autocomplete", |s| s.page = Page::Autocomplete),
+            ("calendar", |s| s.page = Page::Calendar),
+            ("range-calendar", |s| s.page = Page::RangeCalendar),
+            ("date-picker", |s| s.page = Page::DatePicker),
+            ("date-picker-open", |s| {
+                s.page = Page::DatePicker;
+                for i in 0..s.columns.len() {
+                    s.choosers.dates_open[i * pages::date_picker::COUNT] = true;
+                }
+            }),
             ("autocomplete-open", |s| {
                 s.page = Page::Autocomplete;
                 for i in 0..s.columns.len() {

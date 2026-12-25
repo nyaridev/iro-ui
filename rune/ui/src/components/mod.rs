@@ -2,7 +2,10 @@
 
 pub mod autocomplete;
 pub mod button;
+pub mod calendar;
+pub(crate) mod calendar_grid;
 pub mod checkbox;
+pub mod date_picker;
 pub mod dialog;
 pub mod field;
 pub(crate) mod field_ring;
@@ -13,6 +16,7 @@ pub mod native_select;
 pub mod popover;
 pub(crate) mod popup_rows;
 pub mod radio_group;
+pub mod range_calendar;
 pub mod segmented;
 pub mod select;
 pub mod single_select;
@@ -26,7 +30,9 @@ pub mod tooltip;
 
 pub use autocomplete::{Autocomplete, AutocompleteState};
 pub use button::{Button, Size, Tone, Variant};
+pub use calendar::Calendar;
 pub use checkbox::Checkbox;
+pub use date_picker::DatePicker;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use field::{Field, FieldLayout};
 pub use icon_button::{IconButton, IconSize, IconVariant};
@@ -35,6 +41,7 @@ pub use multi_select::MultiSelect;
 pub use native_select::NativeSelect;
 pub use popover::Popover;
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
+pub use range_calendar::RangeCalendar;
 pub use segmented::{Segmented, SegmentedOption, SegmentedSize};
 pub use select::{Select, SelectOption};
 pub use single_select::SingleSelect;

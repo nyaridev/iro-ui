@@ -2,12 +2,12 @@
 //! DatePicker, RangeCalendar and TimeField.
 
 use iro_ui::AutocompleteState;
-use iro_ui::headless::{ComboboxState, SelectState};
+use iro_ui::headless::{ComboboxState, DatePickerState, SelectState};
 use iro_ui::rune::{El, TextEdit, text};
 use iro_ui::style::Look;
 use iro_ui::{Style, paint};
 
-use super::{autocomplete, multi_select, native_select, single_select, tag_input};
+use super::{autocomplete, calendar, date_picker, multi_select, native_select, single_select, tag_input};
 
 pub struct State {
     // SingleSelect: each column's open states, and the picks.
@@ -33,6 +33,12 @@ pub struct State {
     pub archived: Vec<String>,
     // Autocomplete: each column's fields.
     pub autos: Vec<AutocompleteState>,
+    // Calendar and RangeCalendar: each column's.
+    pub calendars: Vec<DatePickerState>,
+    pub ranges: Vec<DatePickerState>,
+    // DatePicker: each column's calendars, and whether each is open.
+    pub dates: Vec<DatePickerState>,
+    pub dates_open: Vec<bool>,
 }
 
 /// The Lab's `h3` (`lab/kit.css`): small muted capitals, 24 above and 8 below.
@@ -82,6 +88,10 @@ impl Default for State {
             topics: strings(&["ui", "docs"]),
             archived: strings(&["archived"]),
             autos: each(autocomplete::COUNT),
+            calendars: Style::ALL.iter().flat_map(|_| calendar::calendars()).collect(),
+            ranges: Style::ALL.iter().flat_map(|_| calendar::ranges()).collect(),
+            dates: Style::ALL.iter().flat_map(|_| date_picker::pickers()).collect(),
+            dates_open: each(date_picker::COUNT),
         }
     }
 }
