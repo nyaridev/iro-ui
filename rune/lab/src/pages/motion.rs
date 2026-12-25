@@ -4,7 +4,7 @@
 
 use iro_ui::rune::{El, col, el};
 use iro_ui::style::Look;
-use iro_ui::{Animate, Button, Node, Size, Variant, shine};
+use iro_ui::{Animate, Button, Computed, Node, Size, Variant, paint, shine};
 
 use super::display::{h3, lab_card, lab_chip, words};
 use super::lab_row;
@@ -33,6 +33,14 @@ fn demo(s: &Lab, look: &Look, key: String, name: &str, about: &str, demo: impl F
         .child(Node::new(&["figure", "lab-token"]))
         .child(Node::new(&["figcaption"]));
     let replay = key.clone();
+    let (code, small) = (
+        caption.child(Node::new(&["code"])),
+        caption.child(Node::new(&["small"])),
+    );
+    let line = |c: &Computed| paint::font(c).line_height;
+    // The figure is a grid stretched to its row's tallest, which adds what's over alike to its rows (the stage, the
+    // caption and the button's), and the caption to its two lines. Each grows from its height on one line, as a grid
+    // track grows from its content; a caption that wraps is the row's tallest, with nothing over.
     col()
         .min_w(0.0)
         .gap(space(look, "--iro-space-2", 8.0))
@@ -40,22 +48,29 @@ fn demo(s: &Lab, look: &Look, key: String, name: &str, about: &str, demo: impl F
         .child(
             col()
                 .w_full()
+                .grow(1.0)
+                .flex_basis(96.0)
                 .min_h(96.0)
                 .justify_center()
                 .child(demo(format!("{key}-{round}"))),
         )
         .child(
             col()
-                .child(words(&caption.child(Node::new(&["code"])), name).wrap())
-                .child(words(&caption.child(Node::new(&["small"])), about).wrap()),
+                .grow(1.0)
+                .flex_basis(line(&code) + line(&small))
+                .mt(caption.length("margin-top", 0.0).unwrap_or(0.0))
+                .child(words(&code, name).wrap().grow(1.0).flex_basis(line(&code)))
+                .child(words(&small, about).wrap().grow(1.0).flex_basis(line(&small))),
         )
         .child(
-            Button::new("Replay")
-                .key(format!("{key}-replay"))
-                .size(Size::Sm)
-                .variant(Variant::Ghost)
-                .on_press(move |s: &mut Lab| *s.foundations.rounds.entry(replay.clone()).or_default() += 1)
-                .build(look),
+            col().grow(1.0).flex_basis(space(look, "--iro-control-sm", 28.0)).child(
+                Button::new("Replay")
+                    .key(format!("{key}-replay"))
+                    .size(Size::Sm)
+                    .variant(Variant::Ghost)
+                    .on_press(move |s: &mut Lab| *s.foundations.rounds.entry(replay.clone()).or_default() += 1)
+                    .build(look),
+            ),
         )
 }
 
@@ -118,8 +133,7 @@ pub fn page(s: &Lab, column: usize, look: &Look) -> El {
         ),
     ]);
 
-    col()
-        .w_full()
+    super::opens_with_margin(col().w_full())
         .child(h3(look, "animations"))
         .child(animations)
         .child(h3(look, "stagger and shine"))

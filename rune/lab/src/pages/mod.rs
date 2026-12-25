@@ -364,6 +364,13 @@ pub fn section(look: &Look, words: &str) -> El {
         .mb(8.0)
 }
 
+/// A page that opens with a block keeping 8 or more above it (an `h3`'s 24, a hint's 1em): on the web that margin
+/// and the title's 8 below collapse into the larger, where here the stage keeps 8 after the title and the block its
+/// own margin, so the page reaches back over the 8.
+pub fn opens_with_margin(page: El) -> El {
+    page.mt(-8.0)
+}
+
 /// A page's `h2`, in the size and line height `.lab-page h2` gives it (`kit.css`). Read from its tokens: the
 /// cascade can't read the rule's `:not([class*="iro-"], .iro-prose *)`, so it doesn't take the rule.
 pub fn heading(look: &Look, words: &str) -> El {

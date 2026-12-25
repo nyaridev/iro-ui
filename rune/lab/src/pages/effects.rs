@@ -4,11 +4,11 @@
 
 use iro_ui::backdrop::{LIQUID, Layer, Pointer, Setting};
 use iro_ui::headless::ComboboxState;
-use iro_ui::paint::{self, Looks, decorate};
+use iro_ui::paint::{Looks, decorate};
 use iro_ui::window_effect::{self, WindowEffect};
 use std::time::Duration;
 
-use iro_ui::rune::{El, Live, Span, Tx, col, row, text};
+use iro_ui::rune::{El, Live, Span, Tx, col, row};
 use iro_ui::style::Look;
 use iro_ui::{
     Avatar, AvatarColor, Backdrop, Badge, BadgeTone, Button, Feedback, Field, ListItem, Node, ProgressBar,
@@ -111,6 +111,16 @@ fn tuned_name(layer: Option<Layer>) -> &'static str {
     layer.map_or("liquid", Layer::name)
 }
 
+/// A `lab-window`'s padding and border across and down. The web's sizes are its content's (`box-sizing:
+/// content-box`): these come on top.
+fn edges(w: &Looks) -> (f32, f32) {
+    let edge = |side: &str| {
+        w.rest.length(&format!("padding-{side}"), 0.0).unwrap_or(0.0)
+            + w.rest.length(&format!("border-{side}-width"), 0.0).unwrap_or(0.0)
+    };
+    (edge("left") + edge("right"), edge("top") + edge("bottom"))
+}
+
 /// A small app window (`lab-window`) of `width` by `height`, with `backdrop` behind its title and `content`.
 fn window(look: &Look, key: String, size: (Option<f32>, f32), backdrop: Backdrop, title: &str, content: El) -> El {
     let root = look.root();
@@ -122,12 +132,7 @@ fn window(look: &Look, key: String, size: (Option<f32>, f32), backdrop: Backdrop
             .style("font-size", "var(--iro-text-lg)")
             .style("font-weight", "700"),
     );
-    // The web's sizes are its content's (`box-sizing: content-box`): the padding and border come on top.
-    let edge = |side: &str| {
-        w.rest.length(&format!("padding-{side}"), 0.0).unwrap_or(0.0)
-            + w.rest.length(&format!("border-{side}-width"), 0.0).unwrap_or(0.0)
-    };
-    let (across, down) = (edge("left") + edge("right"), edge("top") + edge("bottom"));
+    let (across, down) = edges(&w);
     let frame = decorate(col(), &w)
         .key(key)
         .h(size.1 + down)
@@ -228,6 +233,7 @@ fn tuner(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         c if c.is_empty() => name.to_string(),
         c => format!("{name}={{{{ {c} }}}}"),
     };
+    let (across, _) = edges(&Looks::of(root, Node::new(&["div", "lab-window", "lab-tuner-window"])));
     let shown = me.tuner.track(
         window(
             look,
@@ -237,10 +243,10 @@ fn tuner(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
             name,
             hint(look, code.clone(), &[&code]),
         )
-        .flex_basis(340.0)
+        .flex_basis(340.0 + across)
         .grow(1.0)
         .shrink()
-        .max_w(560.0),
+        .max_w(560.0 + across),
     );
 
     let options: Vec<SelectOption> = std::iter::once("liquid")
@@ -368,18 +374,11 @@ fn label(f: Feedback) -> &'static str {
 
 /// `lab-hint` text with its code in mono.
 fn hint(look: &Look, words: String, code: &[&str]) -> El {
-    let c = look.root();
-    let mut style = paint::font(c);
-    style.size = c.length("--iro-text-2xs", 0.0).unwrap_or(11.0);
     let spans: Vec<Span> = code
         .iter()
         .filter_map(|w| words.find(w).map(|at| Span::new(at, at + w.len()).mono()))
         .collect();
-    text(words)
-        .font(style)
-        .color(paint::ink(c, "--iro-fg-3"))
-        .spans(spans)
-        .wrap()
+    super::display::hint(look, words, spans)
 }
 
 /// What fills the window: a title, people at work and a bar, so each effect shows what it does to them.
@@ -542,10 +541,10 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                 .key(format!("c{column}-{way}-{effect:?}"))
         });
         col()
-            .gap(8.0)
+            .gap(12.0)
             .items_start()
             .child(words(&strong, if opening { "Open with" } else { "Close with" }))
-            .child(row().flex_wrap().gap(8.0).children(buttons))
+            .child(row().flex_wrap().gap(12.0).children(buttons))
     });
     let buttons = Feedback::ALL.map(|f| {
         let seconds = f.seconds(look, me.speed);
@@ -593,10 +592,10 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                 .w_full(),
         )
         .child(words(&strong, "Feedback, by what happened"))
-        .child(row().flex_wrap().gap(8.0).children(buttons))
+        .child(row().flex_wrap().gap(12.0).children(buttons))
         .child(hint(look, line, &me.code.as_deref().into_iter().collect::<Vec<_>>()));
 
-    col()
+    super::opens_with_margin(col())
         .w_full()
         .child(
             hint(
@@ -606,7 +605,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                     .to_string(),
                 &["use iro_ui::{Backdrop, Feedback}"],
             )
-            .my(space("--iro-text-2xs")),
+            // Its 1em below collapses into the `h3`'s 24 on the web.
+            .mt(space("--iro-text-2xs")),
         )
         .child(h3(look, "backdrop"))
         .child(backdrops(s, column, look))
@@ -619,7 +619,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                     .to_string(),
                 &["Backdrop::new().layer(Layer::Dust, &[(\"count\", 2.0)])"],
             )
-            .mb(space("--iro-space-3")),
+            .mt(space("--iro-text-2xs") - 8.0).mb(space("--iro-text-2xs")),
         )
         .child(tuner(s, column, look, layer))
         .child(h3(look, "window effects"))
@@ -630,7 +630,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                     .to_string(),
                 &[],
             )
-            .mb(space("--iro-space-3")),
+            .mt(space("--iro-text-2xs") - 8.0).mb(space("--iro-text-2xs")),
         )
         .child(
             row()

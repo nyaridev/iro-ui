@@ -3,7 +3,7 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::paint;
-use iro_ui::rune::{El, TextCase, col, row, text};
+use iro_ui::rune::{El, Span, TextCase, col, row, text};
 use iro_ui::style::{Look, Node};
 use iro_ui::{CarouselState, Within};
 
@@ -131,24 +131,49 @@ pub fn words(within: &impl Within, words: &str) -> El {
 
 /// A `<p className="lab-hint">`: small muted text, with a paragraph's margins.
 pub fn note(look: &Look, text: &str) -> El {
-    let p = look.root().child(
+    let p = hint_node(look);
+    paragraph(&p, text)
+}
+
+/// A `lab-hint`'s text without its margins, with `spans` (its `code`, say) marked: the page sets the margins, as
+/// they collapse with what's beside it on the web.
+pub fn hint(look: &Look, words: String, spans: Vec<Span>) -> El {
+    let p = hint_node(look);
+    // shortcut: a line with code stays the hint's line height, where the browser grows it by about 1 point around
+    // the mono font's metrics; reading them needs `rune-font`, which isn't a dependency. Upgrade if Rune exposes them.
+    text(words)
+        .font(paint::font(&p))
+        .color(paint::ink(&p, "color"))
+        .spans(spans)
+        .wrap()
+}
+
+fn hint_node(look: &Look) -> std::rc::Rc<iro_ui::Computed> {
+    look.root().child(
         Node::new(&["p", "lab-hint"])
             .style("color", "var(--iro-fg-3)")
             .style("font-size", "var(--iro-text-2xs)"),
-    );
-    paragraph(&p, text)
+    )
 }
 
 /// The page's `h3` (`kit.css`): small, bold, muted capitals, 24 below what comes before and 8 above what follows.
 pub fn h3(look: &Look, text: &str) -> El {
-    let c = look.root().child(
+    words(&h3_node(look), text)
+        .text_case(TextCase::Uppercase)
+        .mt(24.0)
+        .mb(8.0)
+}
+
+/// The page's `h3` as the cascade sees it, for what sits inside it. Its look is set here, as the cascade can't read
+/// the `:not()` of the rule that gives it.
+pub fn h3_node(look: &Look) -> std::rc::Rc<iro_ui::Computed> {
+    look.root().child(
         Node::new(&["h3"])
             .style("font-weight", "700")
             .style("color", "var(--iro-fg-3)")
             .style("font-size", "var(--iro-text-xs)")
             .style("letter-spacing", "0.08em"),
-    );
-    words(&c, text).text_case(TextCase::Uppercase).mt(24.0).mb(8.0)
+    )
 }
 
 fn space(within: &impl Within, token: &str, fallback: f32) -> f32 {

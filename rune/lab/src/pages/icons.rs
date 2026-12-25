@@ -6,8 +6,8 @@
 //! in the same way if the page is slow to open on a slow machine.
 
 use iro_ui::headless::ComboboxState;
-use iro_ui::paint::{self, Looks, decorate};
-use iro_ui::rune::{El, Span, TextEdit, Tx, col, el, row, text};
+use iro_ui::paint::{Looks, decorate};
+use iro_ui::rune::{El, Span, TextEdit, Tx, col, el, row};
 use iro_ui::style::Look;
 use iro_ui::{
     Drawing, Glyph, Node, Segmented, SegmentedOption, SegmentedSize, Select, SelectOption, Size, TextField, icons,
@@ -100,15 +100,8 @@ fn lead(look: &Look, total: usize, copied: &str) -> El {
         words.push_str(" copied");
     }
     words.push('.');
-    let c = look.root();
-    let mut style = paint::font(c);
-    style.size = c.length("--iro-text-2xs", 0.0).unwrap_or(11.0);
-    text(words)
-        .font(style)
-        .color(paint::ink(c, "--iro-fg-3"))
-        .spans(code)
-        .wrap()
-        .my(style.size)
+    let em = look.root().length("--iro-text-2xs", 0.0).unwrap_or(11.0);
+    super::display::hint(look, words, code).my(em)
 }
 
 fn space(look: &Look, token: &str) -> f32 {
@@ -197,14 +190,22 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
     let name = tile.rest.child(Node::new(&["span", "lab-icon-name"]));
     let art_gap = space(look, "--iro-space-3");
     let wide = 88f32.max(drawings.len() as f32 * (size + 16.0) + 16.0);
-    let heading = look.root().child(Node::new(&["h3"]));
+    let heading = super::display::h3_node(look);
     let count = heading.child(Node::new(&["span", "lab-icons-count"]));
 
-    let mut page = col().w_full().child(lead(look, total, &me.copied)).child(tools);
-    for (category, list) in &categories {
+    let mut page = super::opens_with_margin(col().w_full())
+        .child(lead(look, total, &me.copied))
+        .child(tools);
+    for (n, (category, list)) in categories.iter().enumerate() {
+        // The first `h3`'s 24 above collapses with the tools' margin below on the web: it adds only what it has over.
+        let above = if n == 0 {
+            24.0 - space(look, "--iro-space-4")
+        } else {
+            24.0
+        };
         let title = row()
             .items_baseline()
-            .mt(24.0)
+            .mt(above.max(0.0))
             .mb(8.0)
             .child(super::display::h3(look, category).my(0.0))
             .child(words(&count, &list.len().to_string()).ml(count.length("margin-left", 0.0).unwrap_or(4.0)));

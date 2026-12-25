@@ -6,7 +6,7 @@ use iro_ui::paint::{self, Looks, decorate};
 use iro_ui::rune::{El, col, el, row};
 use iro_ui::style::Look;
 
-use super::display::{h3, note, words};
+use super::display::{h3, words};
 use super::foundations::figure;
 use crate::Lab;
 use crate::generated::CONTRACT;
@@ -50,10 +50,27 @@ fn shape(look: &Look, style: (&'static str, String)) -> El {
     decorate(el(), &part(look, "lab-shape", &[style]))
 }
 
+/// A section's note, under its `h3`: on the web the `h3`'s 8 below collapses into the note's 1em above, where here
+/// they'd add up, so the note keeps only what its margin has over the 8.
+fn note(look: &Look, words: &str) -> El {
+    let above = look.root().length("--iro-text-2xs", 0.0).unwrap_or(11.0);
+    super::display::note(look, words).mt((above - 8.0).max(0.0))
+}
+
 /// Text in `style`, inline.
 fn sample(look: &Look, style: &[(&'static str, String)], words_: &str) -> El {
     let node = style.iter().fold(Node::new(&["p"]), |n, (p, v)| n.style(p, v.clone()));
     words(&look.root().child(node), words_).wrap()
+}
+
+/// Text at `size` in a `span`, on a line of the page's own text: the line is as tall as the page's line height at
+/// least, the text on its baseline, as the browser draws a smaller `span` in a block.
+fn inline_sample(look: &Look, size: String, words_: &str) -> El {
+    let strut = words(look.root(), "\u{200b}");
+    row()
+        .items_baseline()
+        .child(strut)
+        .child(sample(look, &[("font-size", size)], words_).grow(1.0).min_w(0.0))
 }
 
 /// A grid of figures, one per token in the group, each drawn by `draw` from the token's `var()`.
@@ -127,12 +144,12 @@ fn press(s: &Lab, look: &Look, key: String) -> El {
 }
 
 pub fn page(s: &Lab, column: usize, look: &Look) -> El {
-    let mut page = col().w_full();
+    let mut page = super::opens_with_margin(col().w_full());
     for name in COLOR_GROUPS {
         page = page.child(h3(look, name)).child(grid(look, name, |token, value| {
             // The one that isn't a color: the prompt editor's text size.
             match token.contains("-size") {
-                true => sample(look, &[("font-size", value)], SAMPLE),
+                true => inline_sample(look, value, SAMPLE),
                 false => swatch(look, value),
             }
         }));
@@ -155,7 +172,8 @@ pub fn page(s: &Lab, column: usize, look: &Look) -> El {
                     } else {
                         sample(look, &[("line-height", value)], &format!("{SAMPLE}. {SAMPLE}.")).max_w(220.0)
                     };
-                    figure(look, visual.mb(4.0), token, about)
+                    // The sample's `p` keeps 4 below, which collapses with the caption's 4 above on the web.
+                    figure(look, visual, token, about)
                 })),
         );
 
@@ -179,7 +197,7 @@ pub fn page(s: &Lab, column: usize, look: &Look) -> El {
         .child(grid(look, "controls", |token, value| {
             let says = |words: &[&str]| words.iter().any(|w| token.contains(w));
             if token.contains("size") {
-                sample(look, &[("font-size", value)], "Aa")
+                inline_sample(look, value, "Aa")
             } else if says(&["pad", "gap", "min", "height", "indent", "rule", "label-width"]) {
                 bar(look, value, "12px".into())
             } else if says(&["opacity", "order", "cursor"]) {

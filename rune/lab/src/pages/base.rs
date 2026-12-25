@@ -10,10 +10,10 @@ use iro_ui::style::Look;
 use iro_ui::{Computed, Node};
 use std::rc::Rc;
 
-use super::display::{h3, words};
+use super::display::{h3, note, words};
 use super::foundations::figure;
 use super::hover_card::link;
-use super::{hint, lab_row};
+use super::lab_row;
 use crate::Lab;
 
 const LINE: &str = "the quick brown fox jumps over the lazy dog";
@@ -62,7 +62,8 @@ fn plain_button(look: &Look, key: String, dark: bool) -> El {
             .focusable(true)
             .items_center()
             .h(21.0)
-            .px(6.0)
+            // Chrome lays it out with a 2 point border and paints 1: the text starts 6 + 2 in.
+            .px(8.0)
             .fill(hex(fill))
             .border(1.0, hex(edge))
             .child(text("A plain button").font(paint::font(&ua)).color(hex(ink))),
@@ -123,8 +124,7 @@ pub fn page(s: &Lab, column: usize, look: &Look) -> El {
     let dark = c.get("color-scheme").is_some_and(|v| v.contains("dark"));
     let selection = paint::ink(c, "--iro-selection");
     let body = paint::font(c);
-    col()
-        .w_full()
+    super::opens_with_margin(col().w_full())
         .child(h3(look, "scrollbars"))
         .child(
             row()
@@ -162,7 +162,7 @@ pub fn page(s: &Lab, column: usize, look: &Look) -> El {
                     ring(look, link(look, format!("c{column}-base-link"), "A plain link", body)),
                     plain_input(s, look, column, dark),
                 ]))
-                .child(hint(
+                .child(note(
                     look,
                     "Press Tab to move the focus ring across these unstyled elements.",
                 )),
