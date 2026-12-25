@@ -849,7 +849,11 @@ fn main() {
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
         // Copy checks and toasts end when their time is up.
-        poll: Some(|s: &mut Lab, now, tx| pages::inputs::poll(&mut s.inputs, now) | s.floating.toasts.poll(now, tx)),
+        poll: Some(|s: &mut Lab, now, tx| {
+            pages::inputs::poll(&mut s.inputs, now)
+                | s.floating.toasts.poll(now, tx)
+                | pages::effects::poll(&mut s.effects, now, tx)
+        }),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     })
     .titlebar(bar)
