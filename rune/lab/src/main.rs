@@ -43,6 +43,7 @@ pub enum Page {
     // Inputs
     NumberField,
     ScrubField,
+    InheritField,
     ButtonGroup,
     CopyButton,
     MultiSegmented,
@@ -101,7 +102,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 79] = [
+    pub const ALL: [Page; 80] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -129,6 +130,7 @@ impl Page {
         // Inputs
         Page::NumberField,
         Page::ScrubField,
+        Page::InheritField,
         Page::ButtonGroup,
         Page::CopyButton,
         Page::MultiSegmented,
@@ -215,6 +217,7 @@ impl Page {
             // Inputs
             Page::NumberField => "NumberField",
             Page::ScrubField => "ScrubField",
+            Page::InheritField => "InheritField",
             Page::ButtonGroup => "ButtonGroup",
             Page::CopyButton => "CopyButton",
             Page::MultiSegmented => "MultiSegmented",
@@ -452,6 +455,7 @@ fn main() {
             // Inputs
             ("number-field", |s| s.page = Page::NumberField),
             ("scrub-field", |s| s.page = Page::ScrubField),
+            ("inherit-field", |s| s.page = Page::InheritField),
             ("button-group", |s| s.page = Page::ButtonGroup),
             ("copy-button", |s| s.page = Page::CopyButton),
             ("multi-segmented", |s| s.page = Page::MultiSegmented),

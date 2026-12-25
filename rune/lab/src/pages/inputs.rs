@@ -1,5 +1,5 @@
 //! The state of the input pages: NumberField, ScrubField, ButtonGroup, MultiSegmented, InlineInput, CopyButton,
-//! OtpField, ColorPicker, DropZone and WindowDrop. What's done in one column shows in all of them; what each column
+//! OtpField, ColorPicker, DropZone, WindowDrop and InheritField. What's done in one column shows in all of them; what each column
 //! types into is its own.
 
 use iro_ui::headless::NumberFieldState;
@@ -57,6 +57,12 @@ pub struct State {
     pub kinds: Vec<String>,
     /// The InlineInput page's texts (`INLINE`).
     pub inline: Vec<TextEdit>,
+    /// The InheritField page: whether Steps and Sampler have their own values, the steps with each column's typing
+    /// in them, and the sampler.
+    pub own: [bool; 2],
+    pub steps: Option<f64>,
+    pub steps_typing: Vec<NumberFieldState>,
+    pub sampler: TextEdit,
     /// The OtpField page's codes in each column, and the one last filled in there.
     pub otp: [[OtpState; 3]; 4],
     pub otp_done: [Option<String>; 4],
@@ -88,6 +94,10 @@ impl Default for State {
             copies: [CopyState::default(); 4],
             kinds: vec!["images".to_string()],
             inline: INLINE.map(TextEdit::new).to_vec(),
+            own: [false, true],
+            steps: Some(14.0),
+            steps_typing: (0..columns).map(|_| NumberFieldState::empty()).collect(),
+            sampler: TextEdit::new("Euler a"),
             otp: std::array::from_fn(|_| [OtpState::default(), OtpState::new("1234"), OtpState::default()]),
             otp_done: Default::default(),
             drops: Default::default(),

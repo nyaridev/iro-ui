@@ -35,6 +35,7 @@ pub mod floating;
 pub mod hover_card;
 pub mod icon_button;
 pub mod icon_well;
+pub mod inherit_field;
 pub mod inline_input;
 pub mod inputs;
 pub mod kbd;
@@ -119,6 +120,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         // Inputs
         Page::NumberField => number_field::page(s, column, look),
         Page::ScrubField => scrub_field::page(s, column, look),
+        Page::InheritField => inherit_field::page(s, column, look),
         Page::ButtonGroup => button_group::page(s, column, look, layer),
         Page::CopyButton => copy_button::page(s, column, look),
         Page::MultiSegmented => multi_segmented::page(s, column, look),

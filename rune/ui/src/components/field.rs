@@ -25,7 +25,11 @@ pub struct Field {
     error: Option<String>,
     layout: FieldLayout,
     disabled: bool,
+    action: Option<Action>,
 }
+
+/// What sits at the end of the label's line, built in its look.
+type Action = Box<dyn FnOnce(&Rc<Computed>) -> El>;
 
 impl Field {
     pub fn new(label: impl Into<String>) -> Field {
@@ -35,6 +39,7 @@ impl Field {
             error: None,
             layout: FieldLayout::Top,
             disabled: false,
+            action: None,
         }
     }
 
@@ -61,6 +66,12 @@ impl Field {
         self
     }
 
+    /// Something at the end of the label's line (a small "Reset" button), built in that line's look.
+    pub fn action(mut self, f: impl FnOnce(&Rc<Computed>) -> El + 'static) -> Field {
+        self.action = Some(Box::new(f));
+        self
+    }
+
     /// The field around the control `control` builds in its body, from the body's values and the field's label (its
     /// accessible name, as Base UI's field gives it on the web). `control_names` are the control's classes, for the
     /// field's `:has()` rules (a Select's label sits closer).
@@ -80,12 +91,23 @@ impl Field {
                 .flag("data-invalid", self.error.is_some())
                 .has(body_node.clone()),
         );
-        let label = root.part(Node::new(&["label", "iro-field-label"]));
-        let label_el = decorate(row(), &label).child(
+        // With an action, the label and the action share a line (`.iro-field-head`).
+        let head = self
+            .action
+            .is_some()
+            .then(|| root.part(Node::new(&["div", "iro-field-head"])));
+        let label = head
+            .as_ref()
+            .unwrap_or(&root)
+            .part(Node::new(&["label", "iro-field-label"]));
+        let mut label_el = decorate(row(), &label).child(
             text(self.label.clone())
                 .font(font(&label.rest))
                 .color(ink(&label.rest, "color")),
         );
+        if let (Some(head), Some(action)) = (head, self.action) {
+            label_el = decorate(row(), &head).child(label_el).child(action(&head.rest));
+        }
         let body = root.part(body_node);
         let mut body_el = decorate(col(), &body).child(control(&body.rest, &self.label));
         if let Some(e) = &self.error {

@@ -1,8 +1,9 @@
 //! The state of the display and layout pages: Kbd, Badge, Chip, Avatar, the progress and status pieces, Notice,
 //! EmptyState, Tabs, Accordion, Collapsible, Splitter and the rest of the layout parts; and the body text they share.
 
+use iro_ui::headless::NumberFieldState;
 use iro_ui::paint;
-use iro_ui::rune::{El, TextCase, TextEdit, col, row, text};
+use iro_ui::rune::{El, TextCase, col, row, text};
 use iro_ui::style::{Look, Node};
 use iro_ui::{CarouselState, Style, Within};
 
@@ -40,7 +41,10 @@ pub struct State {
     pub adetailer: bool,
     pub autosave: bool,
     pub denoise: f32,
-    pub numbers: Vec<TextEdit>,
+    /// Steps and Minutes, each column's typing in them (column × field), and whether Steps has its own value.
+    pub numbers: [Option<f64>; 2],
+    pub typing: Vec<NumberFieldState>,
+    pub own_steps: bool,
     // Splitter: the params row's share, the panes' share and the saved one
     pub params: f32,
     pub share: f32,
@@ -94,7 +98,9 @@ impl Default for State {
             adetailer: false,
             autosave: true,
             denoise: 0.38,
-            numbers: ["14", "5"].map(TextEdit::new).to_vec(),
+            numbers: [Some(14.0), Some(5.0)],
+            typing: (0..Style::ALL.len() * 2).map(|_| NumberFieldState::empty()).collect(),
+            own_steps: false,
             params: 0.6,
             share: 0.4,
             saved: 0.4,

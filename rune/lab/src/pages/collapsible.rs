@@ -6,7 +6,7 @@ use iro_ui::rune::{El, col};
 use std::rc::Rc;
 
 use iro_ui::style::{Computed, Look, Node};
-use iro_ui::{Collapsible, CollapsibleTone, Field, FieldLayout, Panel, Slider, TextField, icons};
+use iro_ui::{Collapsible, CollapsibleTone, Field, FieldLayout, InheritField, NumberField, Panel, Slider, icons};
 
 use super::display::words;
 use super::lab_stack;
@@ -24,12 +24,17 @@ fn say(c: &Rc<Computed>, text: &str) -> El {
     words(&p, text)
 }
 
-// shortcut: Steps and Minutes are drawn as text fields until InheritField and NumberField are here; switch to them
-// after the merge.
-fn number<'a>(s: &'a Lab, c: usize, i: usize) -> TextField<'a> {
-    TextField::new(format!("c{c}-number-{i}"), &s.display.numbers[i])
-        .mono(true)
-        .on_edit(move |s: &mut Lab| &mut s.display.numbers[i])
+/// Steps (0) or Minutes (1), bound to column `c`'s typing.
+fn number(s: &Lab, c: usize, i: usize, max: f64) -> NumberField<'_> {
+    let t = c * 2 + i;
+    NumberField::new(format!("c{c}-number-{i}"), &s.display.typing[t])
+        .value(s.display.numbers[i])
+        .min(1.0)
+        .max(max)
+        .on_change(
+            move |s: &mut Lab| &mut s.display.typing[t],
+            move |s: &mut Lab, v| s.display.numbers[i] = v,
+        )
 }
 
 pub fn page(s: &Lab, c: usize, look: &Look) -> El {
@@ -51,7 +56,13 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
                         .on_change(|s: &mut Lab, v| s.display.denoise = v)
                         .build(b),
                 )
-                .child(Field::new("Steps").build(b, &["input", "iro-input"], |f, _| number(s, c, 0).build(f)))
+                .child(
+                    InheritField::new(format!("c{c}-steps-link"), Field::new("Steps"), "28", d.own_steps)
+                        .on_toggle(|s: &mut Lab| s.display.own_steps = !s.display.own_steps)
+                        .build(b, &["span", "iro-number-field"], |f, name| {
+                            number(s, c, 0, 100.0).label(name).build(f)
+                        }),
+                )
         })
         .build(look);
     let side = col()
@@ -96,17 +107,14 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
                 .body(|b| say(b, "Body"))
                 .build(look),
         );
-    let minutes = d.numbers[1].text.as_str();
+    let minutes = d.numbers[1].map_or("?".to_string(), |m| m.to_string());
     let plain = lab_stack([
         fold(s, c, 5, "Advanced")
             .body(|b| words(b, "Anything that most people never need to touch.").wrap())
             .build(look),
         fold(s, c, 6, "Auto-save")
             .summary(if d.autosave {
-                format!(
-                    "every {} min · 10 versions",
-                    if minutes.is_empty() { "?" } else { minutes }
-                )
+                format!("every {minutes} min · 10 versions")
             } else {
                 "off".into()
             })
@@ -116,7 +124,9 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
             .body(|b| {
                 Field::new("Minutes")
                     .layout(FieldLayout::Left)
-                    .build(b, &["input", "iro-input"], |f, _| number(s, c, 1).build(f))
+                    .build(b, &["span", "iro-number-field"], |f, name| {
+                        number(s, c, 1, 60.0).label(name).build(f)
+                    })
             })
             .build(look),
         fold(s, c, 7, "Inset section")
