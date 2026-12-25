@@ -320,7 +320,7 @@ fn tag(parent: &Looks, label: &str, end: bool) -> El {
     e
 }
 
-fn blur(filter: &str) -> Option<f32> {
+pub(super) fn blur(filter: &str) -> Option<f32> {
     match call(filter.trim())? {
         ("blur", a) => iro_style::value::length(a, 0.0, 0.0),
         _ => None,
@@ -328,7 +328,7 @@ fn blur(filter: &str) -> Option<f32> {
 }
 
 /// `transform: scale(…)`.
-fn scale(c: &Computed) -> Option<f32> {
+pub(super) fn scale(c: &Computed) -> Option<f32> {
     let t = c.get("transform")?;
     split(&t, None).iter().find_map(|f| match call(f)? {
         ("scale", a) => number(a),

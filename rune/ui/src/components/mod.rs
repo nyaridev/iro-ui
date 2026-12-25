@@ -169,6 +169,7 @@ pub use image_compare::{
     ImageCompare, ImageCompareDialog, ImageCompareDialogState, ImageCompareMode, ImageCompareSide, ImageCompareState,
 };
 pub use image_strip::{ImageStrip, ImageStripState};
+pub use media_card::{MediaCard, MediaCardMark, MediaCardTone};
 pub use placeholder_art::PlaceholderArt;
 
 // editing: exports

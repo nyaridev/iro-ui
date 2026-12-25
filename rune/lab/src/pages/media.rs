@@ -23,6 +23,13 @@ pub struct State {
     pub compare: ImageCompareState,
     pub compare_mode: ImageCompareMode,
     pub compare_dialog: ImageCompareDialogState,
+    // MediaCard
+    /// The picked card, the hearted ones, whether NSFW pictures blur and which were clicked open, and the last action.
+    pub card_selected: String,
+    pub favorites: Vec<&'static str>,
+    pub blur_nsfw: bool,
+    pub card_revealed: Vec<&'static str>,
+    pub card_last: String,
 }
 
 impl Default for State {
@@ -36,6 +43,11 @@ impl Default for State {
             compare: ImageCompareState::default(),
             compare_mode: ImageCompareMode::Slider,
             compare_dialog: ImageCompareDialogState::default(),
+            card_selected: "WAI Illustrious v14".into(),
+            favorites: vec!["Detailer Slider XL"],
+            blur_nsfw: true,
+            card_revealed: Vec::new(),
+            card_last: "Nothing yet".into(),
         }
     }
 }
