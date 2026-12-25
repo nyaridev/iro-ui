@@ -156,6 +156,16 @@ pub mod transcription;
 // chat: exports
 
 // agent: exports
+pub use code_block::{CodeBlock, lines_of};
+pub use confirmation::{Confirmation, ConfirmationState};
+pub use package_info::PackageInfo;
+pub use plan::{Plan, PlanStep, StepStatus};
+pub use questionnaire::{Answers, Question, QuestionOption, Questionnaire};
+pub use queue::{Queue, QueueItem};
+pub use reasoning::Reasoning;
+pub use shimmer::Shimmer;
+pub use snippet::Snippet;
+pub use tool_call::{ToolCall, ToolStatus};
 
 // developer: exports
 
