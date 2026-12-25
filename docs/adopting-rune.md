@@ -60,9 +60,15 @@ open. The app keeps whether each one is open, and its handlers set it.
 
 ## Components
 
-Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select, Menu,
-Popover, Dialog, AlertDialog and tooltips so far; the rest come over in the milestones of
-[adr/README.md](adr/README.md#milestones). What each one takes is in its rustdoc (`cargo doc -p iro-ui --open`).
+The everyday components are there: the controls, the selects and date pickers, menus, dialogs and the other floating
+parts, navigation, display and layout (the list is in `rune/CHANGELOG.md`). Charts, data, content, chat, developer,
+media and effects come over in the milestones of [adr/README.md](adr/README.md#milestones). What each one takes is in
+its rustdoc (`cargo doc -p iro-ui --open`).
+
+Components that remember something between frames take a state the app keeps: a Select's `ComboboxState`, a
+DatePicker's `DatePickerState`, a Carousel's `CarouselState`, the Toaster's `Toasts`, and so on. Each one's rustdoc
+names it. A CopyButton's check and a toast close on a timer, so an app that has them passes a `poll` in its `AppSpec`
+that calls `CopyState::poll` and `Toasts::poll`.
 
 Tooltips are Rune's own (`El::help`) in the style's look: set it once per view with
 `cx.help_look(iro_ui::help_look(&*look))`, then `iro_ui::tooltip(el, "Save the file")`. A window has one tooltip look.

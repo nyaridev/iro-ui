@@ -8,7 +8,7 @@ iro-ui is a React component library with swappable styles, in `web/`. Apps pick 
 **clean** (white and quiet, the default) or **cobalt** (deep blue-black, flat, tight corners, moving at clean's
 pace), ADR-0002. It comes with a Design Lab that shows every component in every style, up to four looks side by side.
 The same components for Rust apps on Rune live in `rune/`, drawn from the web CSS (ADR-0024). Public, MIT. Status:
-M0–M2 and R1 are done. The latest release is `v1.0.0`; later work waits under `## Unreleased` in `web/CHANGELOG.md`
+M0–M2, R1 and R2 are done. The latest release is `v1.0.0`; later work waits under `## Unreleased` in `web/CHANGELOG.md`
 and `rune/CHANGELOG.md`.
 
 ## Commands
