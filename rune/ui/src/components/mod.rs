@@ -153,6 +153,7 @@ pub mod transcription;
 
 // charts: exports
 pub use chart::{AxisTicks, ChartAxis, ChartPart, ChartSeries, Format, compact, format_plain, percent};
+pub use bar_chart::BarChart;
 pub use line_chart::LineChart;
 pub use sparkline::Sparkline;
 
