@@ -164,6 +164,7 @@ pub mod transcription;
 // media: exports
 
 // editing: exports
+pub use crop_box::{CropBox, CropBoxState, CropRect, MinCrop};
 
 // playback: exports
 
