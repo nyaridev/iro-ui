@@ -180,6 +180,17 @@ pub use tool_call::{ToolCall, ToolStatus};
 // developer: exports
 
 // content: exports
+pub use data_table::{
+    ColumnAlign, DataTable, DataTableColumn, DataTableSort, ShownRow, SortDirection, SortValue, next_sort, shown_rows,
+    sort_rows,
+};
+pub use floating_bar::FloatingBar;
+pub use list_item::ListItem;
+pub use pagination::{PageItem, Pagination, page_list};
+pub use picker_field::PickerField;
+pub use syntax_editor::SyntaxEditor;
+pub use syntax_text::SyntaxText;
+pub use timeline::{Timeline, TimelineItem, TimelineTone};
 
 // media: exports
 pub use fallback_face::FallbackFace;
