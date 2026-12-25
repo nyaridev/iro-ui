@@ -1,11 +1,11 @@
-//! Select's page: grouped, flat, every size, invalid and disabled (`web/src/components/select/Select.lab.tsx`; the
-//! Field labels come with Field).
+//! Select's page: grouped, flat, in Fields, every size, invalid and disabled
+//! (`web/src/components/select/Select.lab.tsx`).
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{El, col};
 use iro_ui::style::Look;
-use iro_ui::{Select, SelectOption, Size};
+use iro_ui::{Field, Select, SelectOption, Size};
 
 use crate::Lab;
 
@@ -41,7 +41,7 @@ static FORMATS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
 });
 
 /// Where select `at` keeps its open state.
-fn open(at: usize) -> impl for<'a> Fn(&'a mut Lab) -> &'a mut iro_ui::headless::SelectState + 'static {
+fn open(at: usize) -> impl for<'a> Fn(&'a mut Lab) -> &'a mut iro_ui::headless::ComboboxState + 'static {
     move |s: &mut Lab| &mut s.opens[at]
 }
 
@@ -54,20 +54,29 @@ pub fn page<'a>(s: &'a Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
             .value(value.as_deref())
             .width(360.0)
     };
+    let names = ["div", "iro-select"];
     let parts = [
-        one(0, formats, &s.format)
-            .label("Select (grouped)")
-            .on_choose(open(0), |s: &mut Lab, v: &str, _| s.format = Some(v.into()))
-            .build(look, layer),
-        one(1, fonts, &s.font)
-            .label("Font")
-            .on_choose(open(1), |s: &mut Lab, v: &str, _| s.font = Some(v.into()))
-            .build(look, layer),
-        one(2, places, &s.place)
-            .label("Save to")
-            .placeholder("Pick a place")
-            .on_choose(open(2), |s: &mut Lab, v: &str, _| s.place = Some(v.into()))
-            .build(look, layer),
+        Field::new("Select (grouped)").build(look, &names, |b, _| {
+            one(0, formats, &s.format)
+                .label("Select (grouped)")
+                .on_choose(open(0), |s: &mut Lab, v: &str, _| s.format = Some(v.into()))
+                .build(b, layer)
+        }),
+        Field::new("Font").build(look, &names, |b, _| {
+            one(1, fonts, &s.font)
+                .label("Font")
+                .on_choose(open(1), |s: &mut Lab, v: &str, _| s.font = Some(v.into()))
+                .build(b, layer)
+        }),
+        Field::new("Save to")
+            .hint("Type \"drive\" to filter.")
+            .build(look, &names, |b, _| {
+                one(2, places, &s.place)
+                    .label("Save to")
+                    .placeholder("Pick a place")
+                    .on_choose(open(2), |s: &mut Lab, v: &str, _| s.place = Some(v.into()))
+                    .build(b, layer)
+            }),
         one(3, fonts, &s.font)
             .size(Size::Sm)
             .label("Small")

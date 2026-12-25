@@ -50,6 +50,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, layer: &mut Vec<El>) -> El {
         let theme = Select::new(format!("c{i}-theme"), &themes, &s.pickers[i][0])
             .label("Theme")
             .size(Size::Sm)
+            .width(150.0)
             .value(Some(
                 c.settings
                     .theme
@@ -64,6 +65,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, layer: &mut Vec<El>) -> El {
         let accent = Select::new(format!("c{i}-accent"), &accents, &s.pickers[i][1])
             .label("Accent")
             .size(Size::Sm)
+            .width(150.0)
             .value(Some(
                 c.settings
                     .accent

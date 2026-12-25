@@ -1,12 +1,22 @@
 //! The components, one file each, named as on the web.
 
 pub mod button;
+pub mod checkbox;
+pub mod field;
+pub mod icon_button;
+pub mod radio_group;
 pub mod select;
+pub mod spinner;
 pub mod switch;
 pub mod text_field;
 
 pub use button::{Button, Size, Tone, Variant};
+pub use checkbox::Checkbox;
+pub use field::{Field, FieldLayout};
+pub use icon_button::{IconButton, IconSize, IconVariant};
+pub use radio_group::{Orientation, RadioGroup, RadioOption};
 pub use select::{Select, SelectOption};
+pub use spinner::Spinner;
 pub use switch::{Switch, SwitchSize};
 pub use text_field::TextField;
 

@@ -7,6 +7,7 @@ use iro_style::{Node, Ps};
 use rune::{El, Icon, IntoPressHandler, row, text};
 
 use super::glyph;
+use super::spinner::spinner;
 use crate::Within;
 use crate::headless;
 use crate::paint::{Looks, decorate, font, ink};
@@ -77,6 +78,7 @@ pub struct Button {
     tone: Tone,
     invalid: bool,
     disabled: bool,
+    loading: bool,
     fill: Option<(String, String)>,
     style: Vec<(&'static str, String)>,
     press: Option<Box<dyn FnOnce(headless::Button) -> headless::Button>>,
@@ -97,6 +99,7 @@ impl Button {
             tone: Tone::default(),
             invalid: false,
             disabled: false,
+            loading: false,
             fill: None,
             style: Vec::new(),
             press: None,
@@ -165,6 +168,12 @@ impl Button {
         self
     }
 
+    /// Working: a spinner in place of the icon, and no clicks until it's done.
+    pub fn loading(mut self, on: bool) -> Button {
+        self.loading = on;
+        self
+    }
+
     pub fn on_press<M: 'static>(mut self, f: impl IntoPressHandler<M> + 'static) -> Button {
         self.press = Some(Box::new(move |b| b.on_press(f)));
         self
@@ -184,7 +193,8 @@ impl Button {
             .attr("data-tone", (self.tone == Tone::Action).then_some("action"))
             .attr("aria-pressed", self.pressed.map(|p| p.to_string()))
             .attr("aria-invalid", self.invalid.then_some("true"))
-            .state(Ps::Disabled, self.disabled);
+            .attr("aria-busy", self.loading.then_some("true"))
+            .state(Ps::Disabled, self.disabled || self.loading);
         if let Some((fill, ink)) = &self.fill {
             node = node
                 .style("--button-fill", fill.clone())
@@ -195,7 +205,9 @@ impl Button {
         }
         let l = Looks::of(within.computed(), node);
         let mut content = decorate(row(), &l).hover_group();
-        if let Some(i) = self.icon {
+        if self.loading {
+            content = content.child(spinner(&l.rest, None));
+        } else if let Some(i) = self.icon {
             content = content.child(glyph(&l, &["svg", "iro-icon"], i, 15.0));
         }
         content = content.child(label(&l.rest, &l, &self.label));
@@ -210,7 +222,7 @@ impl Button {
         if let Some(key) = self.key {
             content = content.key(key);
         }
-        let mut b = headless::Button::new(content).disabled(self.disabled);
+        let mut b = headless::Button::new(content).disabled(self.disabled || self.loading);
         if let Some(p) = self.pressed {
             b = b.pressed(p);
         }

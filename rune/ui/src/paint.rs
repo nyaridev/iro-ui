@@ -45,6 +45,9 @@ pub struct Looks {
     pub hover: Rc<Computed>,
     pub active: Rc<Computed>,
     pub focus: Rc<Computed>,
+    /// A part of another element: its hover and press are that element's (`.label:hover > .box`), so they paint
+    /// through Rune's hover group.
+    pub group: bool,
 }
 
 impl Looks {
@@ -63,6 +66,7 @@ impl Looks {
             hover,
             active,
             focus,
+            group: false,
         }
     }
 
@@ -73,6 +77,7 @@ impl Looks {
             hover: self.hover.child(node.clone()),
             active: self.active.child(node.clone()),
             focus: self.focus.child(node),
+            group: true,
         }
     }
 }
@@ -100,8 +105,10 @@ fn border_color(c: &Computed) -> Color {
     ink(c, "border-top-color")
 }
 
-fn radii(c: &Computed) -> [f32; 4] {
-    ["top-left", "top-right", "bottom-right", "bottom-left"].map(|k| px(c, &format!("border-{k}-radius")))
+/// The corner radii; a percentage is of the box's width (`50%` on a square is a circle).
+fn radii(c: &Computed, width: f32) -> [f32; 4] {
+    ["top-left", "top-right", "bottom-right", "bottom-left"]
+        .map(|k| c.length(&format!("border-{k}-radius"), width).unwrap_or(0.0))
 }
 
 /// A size property in points, `None` for `auto` and what isn't a length; a percentage in `frac`.
@@ -148,10 +155,27 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         Some(Err(f)) => el = el.h_frac(f),
         None => {}
     }
+    let mut outer_w = 0.0;
     match size(c, "width") {
-        Some(Ok(w)) => el = el.w(w + extra_w),
+        Some(Ok(w)) => {
+            outer_w = w + extra_w;
+            el = el.w(outer_w)
+        }
         Some(Err(f)) => el = el.w_frac(f),
         None => {}
+    }
+    // Margins in points; `auto` and percentages are left to the layout.
+    for (side, set) in [
+        ("top", El::mt as fn(El, f32) -> El),
+        ("right", El::mr),
+        ("bottom", El::mb),
+        ("left", El::ml),
+    ] {
+        if let Some(Ok(m)) = size(c, &format!("margin-{side}"))
+            && m != 0.0
+        {
+            el = set(el, m);
+        }
     }
     if let Some(Ok(h)) = size(c, "min-height") {
         el = el.min_h(h + extra_h);
@@ -174,13 +198,17 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         el = el.border_layout();
         let (hover, press) = (border_color(&l.hover), border_color(&l.active));
         if hover != col {
-            el = el.hover_border(hover);
+            el = if l.group {
+                el.group_border(hover)
+            } else {
+                el.hover_border(hover)
+            };
         }
         if press != hover {
             el = el.press_border(press);
         }
     }
-    let r = radii(c);
+    let r = radii(c, outer_w);
     el = if r.iter().all(|v| *v == r[0]) {
         el.radius(r[0])
     } else {
@@ -193,8 +221,14 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     }
     let (hover, press) = (ink(&l.hover, "background-color"), ink(&l.active, "background-color"));
     if hover != fill {
-        el = el.hover_fill(hover);
+        el = if l.group {
+            el.group_fill(hover)
+        } else {
+            el.hover_fill(hover)
+        };
     }
+    // A part takes its press from its group; an element of its own is a group for its parts.
+    el = if l.group { el.group_press() } else { el.hover_group() };
     if press != hover {
         el = el.press_fill(press);
     }
@@ -264,6 +298,11 @@ fn layout(mut el: El, c: &Computed) -> El {
         Some("flex-end" | "end") => el.justify_end(),
         _ => el,
     };
+    // A grid box of one cell (`display: grid; place-items: center`) lays out as a centered row.
+    let grid = c.get("display").is_some_and(|d| d.ends_with("grid"));
+    if grid && c.is("justify-items", "center") {
+        el = el.justify_center();
+    }
     let (row, column) = (px(c, "row-gap"), px(c, "column-gap"));
     if row > 0.0 || column > 0.0 {
         el = el.gaps(row, column);

@@ -2,6 +2,10 @@
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
 pub mod button;
+pub mod checkbox;
+pub mod field;
+pub mod icon_button;
+pub mod radio_group;
 pub mod select;
 pub mod switch;
 pub mod text_field;
@@ -16,8 +20,12 @@ use crate::{Lab, Page};
 pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
     match s.page {
         Page::Button => button::page(s, column, look),
+        Page::IconButton => icon_button::page(s, column, look),
         Page::Switch => switch::page(s, column, look),
+        Page::Checkbox => checkbox::page(s, column, look),
+        Page::RadioGroup => radio_group::page(s, column, look),
         Page::TextField => text_field::page(s, column, look),
+        Page::Field => field::page(s, column, look),
         Page::Select => select::page(s, column, look, layer),
     }
 }

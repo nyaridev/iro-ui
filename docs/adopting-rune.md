@@ -58,8 +58,20 @@ Popups (a Select's list) open in the `layer` the root takes, so pass the same `V
 
 ## Components
 
-Button, Switch, TextField and Select so far; the rest come over in the milestones of
-[adr/README.md](adr/README.md#milestones). What each one takes is in its rustdoc (`cargo doc -p iro-ui --open`).
+Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, TextField, Field and Select so far; the rest come over in the
+milestones of [adr/README.md](adr/README.md#milestones). What each one takes is in its rustdoc
+(`cargo doc -p iro-ui --open`).
+
+A Field builds its control inside its body and hands it the label, so the control is named for screen readers:
+
+```rust
+Field::new("Project name").hint("Shown on the project card.").build(&*look, &["span", "iro-text-field"], |body, name| {
+    TextField::new("name", &s.name).on_edit(|s: &mut App| &mut s.name).label(name).build(body)
+})
+```
+
+A Select keeps its open state and what's typed in a `ComboboxState` (`iro_ui::headless::ComboboxState`) in the app's
+state.
 
 ## Updating
 

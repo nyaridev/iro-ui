@@ -1,14 +1,18 @@
-//! TextField: a one-line text input, with optional content before and after the text (an icon, a unit), and valid
-//! and invalid outlines. Mirrors `web/src/components/text-field/TextField.tsx`.
-//! shortcut: no clear button yet (it's an `IconButton`, which comes with R2's controls).
+//! TextField: a one-line text input, with optional content before and after the text (an icon, a unit), a clear
+//! button while it has text, and valid and invalid outlines. Mirrors `web/src/components/text-field/TextField.tsx`.
+
+use std::rc::Rc;
 
 use iro_style::{Node, Ps};
-use rune::{El, Icon, TextEdit, col, row, text, text_input};
+use rune::{El, Icon, TextEdit, Tx, col, row, text, text_input};
 
-use super::Size;
 use super::glyph;
-use crate::Within;
+use super::{IconButton, IconSize, Size};
 use crate::paint::{Looks, decorate, font, ink};
+use crate::{Within, icons};
+
+/// Wires the clear button's press, typed on the app's state.
+type Clear<'a> = Box<dyn FnOnce(IconButton, Rc<str>) -> IconButton + 'a>;
 
 /// A text input in the style's field look. The app keeps the text in a `TextEdit` and lends it through `on_edit`.
 pub struct TextField<'a> {
@@ -25,6 +29,8 @@ pub struct TextField<'a> {
     mono: bool,
     disabled: bool,
     bind: Option<Box<dyn FnOnce(El) -> El + 'a>>,
+    clear: Option<Clear<'a>>,
+    clear_label: String,
 }
 
 impl<'a> TextField<'a> {
@@ -44,12 +50,31 @@ impl<'a> TextField<'a> {
             mono: false,
             disabled: false,
             bind: None,
+            clear: None,
+            clear_label: "Clear".into(),
         }
     }
 
     /// Binds it to the `TextEdit` in the app's state, so typing changes it.
     pub fn on_edit<S: 'static>(mut self, f: impl for<'b> Fn(&'b mut S) -> &'b mut TextEdit + 'static) -> TextField<'a> {
         self.bind = Some(Box::new(move |e| e.on_edit(f)));
+        self
+    }
+
+    /// Shows a clear button while it has text; `f` empties it. The focus stays in the field.
+    pub fn on_clear<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> TextField<'a> {
+        self.clear = Some(Box::new(move |b, key| {
+            b.on_press(move |s: &mut S, tx: &mut Tx| {
+                f(s);
+                tx.focus(key.to_string(), false);
+            })
+        }));
+        self
+    }
+
+    /// The clear button's accessible name (default "Clear").
+    pub fn clear_label(mut self, l: impl Into<String>) -> TextField<'a> {
+        self.clear_label = l.into();
         self
     }
 
@@ -114,12 +139,18 @@ impl<'a> TextField<'a> {
         let input = Node::new(&["input", "iro-text-field-input"])
             .attr("aria-invalid", self.invalid.then_some("true"))
             .state(Ps::Disabled, self.disabled);
-        let field = Node::new(&["span", "iro-text-field"])
+        let clears = self.clear.is_some() && !self.edit.text.is_empty() && !self.disabled;
+        let mut field = Node::new(&["span", "iro-text-field"])
             .attr("data-size", Some(self.size.name()))
             .flag("data-invalid", self.invalid)
             .flag("data-valid", self.valid && !self.invalid)
             .flag("data-mono", self.mono)
             .has(input.clone());
+        if clears && self.end.is_none() && self.end_icon.is_none() {
+            // shortcut: the web's `:has(> .iro-text-field-slot:last-child > .iro-icon-button)` takes two steps, which
+            // the cascade's `:has()` doesn't; its one declaration is set here until it does.
+            field = field.style("padding-right", "var(--iro-space-1)");
+        }
         let l = Looks::of(within.computed(), field.clone());
         // `:focus-within` shows as a ring Rune draws while the input inside has focus: the CSS's focused edge laid
         // over the border, then its focus ring around it.
@@ -171,6 +202,16 @@ impl<'a> TextField<'a> {
         if let Some(t) = self.end {
             let s = slot(&l);
             root = root.child(decorate(row(), &s).child(text(t).font(font(&s.rest)).color(ink(&s.rest, "color"))));
+        }
+        if let Some(clear) = self.clear.filter(|_| clears) {
+            // The button sits as far from the field's top, bottom and end as the field's padding (`--field-h`).
+            let s = slot(&l);
+            let button = IconButton::new(&icons::CLOSE, self.clear_label.clone())
+                .size(IconSize::Xs)
+                .tooltip(false)
+                .key(format!("{}-clear", self.key));
+            let button = clear(button, Rc::from(self.key.as_str())).build(&s.rest);
+            root = root.child(decorate(row(), &s).child(button));
         }
         if let Some(i) = self.end_icon {
             let s = slot(&l);

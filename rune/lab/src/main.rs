@@ -7,7 +7,7 @@
 mod frame;
 mod pages;
 
-use iro_ui::headless::SelectState;
+use iro_ui::headless::{ComboboxEvent, ComboboxState};
 use iro_ui::rune::{AppSpec, Cx, El, TextEdit, col, row};
 use iro_ui::{Settings, Style};
 
@@ -17,19 +17,36 @@ use iro_ui::{Settings, Style};
 pub enum Page {
     #[default]
     Button,
+    IconButton,
     Switch,
+    Checkbox,
+    RadioGroup,
     TextField,
+    Field,
     Select,
 }
 
 impl Page {
-    pub const ALL: [Page; 4] = [Page::Button, Page::Switch, Page::TextField, Page::Select];
+    pub const ALL: [Page; 8] = [
+        Page::Button,
+        Page::IconButton,
+        Page::Switch,
+        Page::Checkbox,
+        Page::RadioGroup,
+        Page::TextField,
+        Page::Field,
+        Page::Select,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Page::Button => "Button",
+            Page::IconButton => "IconButton",
             Page::Switch => "Switch",
+            Page::Checkbox => "Checkbox",
+            Page::RadioGroup => "RadioGroup",
             Page::TextField => "TextField",
+            Page::Field => "Field",
             Page::Select => "Select",
         }
     }
@@ -46,18 +63,28 @@ pub struct Lab {
     pub page: Page,
     pub columns: Vec<Column>,
     /// Each column's theme and accent pickers.
-    pub pickers: Vec<[SelectState; 2]>,
+    pub pickers: Vec<[ComboboxState; 2]>,
     // Button
     pub pressed: bool,
     pub second: bool,
     pub looping: bool,
+    // IconButton
+    pub compare: bool,
     // Switch
     pub on: bool,
     pub small_on: bool,
-    // TextField
+    // Checkbox
+    pub picked: Vec<&'static str>,
+    pub some: Option<bool>,
+    pub first_on: bool,
+    pub backup: bool,
+    // RadioGroup
+    pub plan: String,
+    pub notify: String,
+    // TextField and Field
     pub fields: Vec<TextEdit>,
     // Select
-    pub opens: Vec<SelectState>,
+    pub opens: Vec<ComboboxState>,
     pub format: Option<String>,
     pub font: Option<String>,
     pub place: Option<String>,
@@ -80,14 +107,18 @@ impl Default for Lab {
             pressed: true,
             second: false,
             looping: true,
+            compare: true,
             on: true,
             small_on: true,
-            fields: ["", "", "", "", "1024", "Not a path", "Disabled"]
-                .into_iter()
-                .map(TextEdit::new)
-                .collect(),
+            picked: vec!["Documents"],
+            some: None,
+            first_on: true,
+            backup: true,
+            plan: "team".into(),
+            notify: "mentions".into(),
+            fields: pages::text_field::TEXTS.iter().copied().map(TextEdit::new).collect(),
             opens: (0..pages::select::COUNT * Style::ALL.len())
-                .map(|_| SelectState::default())
+                .map(|_| ComboboxState::default())
                 .collect(),
             format: Some("webp".into()),
             font: Some("sans".into()),
@@ -120,12 +151,19 @@ fn main() {
         scenes: &[
             ("button", |s| s.page = Page::Button),
             ("switch", |s| s.page = Page::Switch),
+            ("icon-button", |s| s.page = Page::IconButton),
+            ("checkbox", |s| s.page = Page::Checkbox),
+            ("radio-group", |s| s.page = Page::RadioGroup),
+            ("field", |s| s.page = Page::Field),
             ("text-field", |s| s.page = Page::TextField),
             ("select", |s| s.page = Page::Select),
             ("select-open", |s| {
                 s.page = Page::Select;
                 for i in 0..s.columns.len() {
-                    s.opens[i * pages::select::COUNT].open();
+                    let current = s.format.clone();
+                    s.opens[i * pages::select::COUNT].step(ComboboxEvent::Toggle {
+                        current: current.as_deref(),
+                    });
                 }
             }),
         ],

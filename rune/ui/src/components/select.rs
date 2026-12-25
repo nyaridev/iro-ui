@@ -1,14 +1,25 @@
-//! Select: pick one option from a list, under groups if it has them. ↑ ↓ move, Enter picks, Esc closes. Mirrors
+//! Select: pick one option from a list you can type into. Opening empties the field (the pick stays as its
+//! placeholder) so typing starts a search: it keeps the options whose label has every word typed and marks the first,
+//! so Enter picks it. ↑ ↓ move, Esc closes. Options can sit under groups. Mirrors
 //! `web/src/components/select/Select.tsx` and the shared popup rows (`shared/popup.css`).
-//! shortcut: no typing to search yet (the web field filters as you type); it comes with R2's combobox.
+//!
+//! Rune's combobox puts its search field in the popup; here the popup opens over the field, its search field exactly
+//! where the field's text is, so the field takes the typing as on the web.
+
+use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Tx, col, row, text};
-use rune_headless::{SelectOptionState, SelectState};
+use rune::{El, Tx, col, row, text, text_input};
+use rune_headless::{
+    Combobox, ComboboxFilter, ComboboxOption, ComboboxOptionState, ComboboxState, FloatingPlacement, Placement,
+};
 
 use super::{Size, glyph};
 use crate::paint::{Looks, decorate, font, ink};
-use crate::{Within, headless, icons};
+use crate::{Within, icons};
+
+/// The list's distance from the field (`Select.tsx`'s `OFFSET`).
+const OFFSET: f32 = 4.0;
 
 /// One option: its id, the label it shows, and the group it sits under.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,23 +51,49 @@ impl SelectOption {
     }
 }
 
-/// A dropdown that picks one option. The app keeps its open state in a `SelectState`.
+/// Whether `label` has every word of `query` (`options.ts`'s `matchesAllWords`).
+fn matches_all_words(label: &str, query: &str) -> bool {
+    let label = label.to_lowercase();
+    query.to_lowercase().split_whitespace().all(|w| label.contains(w))
+}
+
+/// What `build` hands the combobox once the app's state type is known.
+struct Parts {
+    key: String,
+    options: Vec<ComboboxOption>,
+    value: Option<String>,
+    name: String,
+    disabled: bool,
+    invalid: bool,
+    trigger: El,
+    search: El,
+    surface: El,
+    list: El,
+    empty: El,
+    gap: f32,
+    render: Box<dyn Fn(ComboboxOptionState<'_>) -> El>,
+}
+
+type Wire<'a> = Box<dyn FnOnce(Parts, &mut Vec<El>) -> El + 'a>;
+
+/// A searchable dropdown that picks one option. The app keeps its open state and query in a `ComboboxState`.
 pub struct Select<'a> {
     key: String,
     options: &'a [SelectOption],
     value: Option<&'a str>,
-    state: &'a SelectState,
+    state: &'a ComboboxState,
     placeholder: Option<String>,
     label: Option<String>,
+    empty: String,
     size: Size,
     invalid: bool,
     disabled: bool,
-    width: Option<f32>,
-    wire: Option<Box<dyn FnOnce(headless::Select) -> headless::Select + 'a>>,
+    width: f32,
+    wire: Option<Wire<'a>>,
 }
 
 impl<'a> Select<'a> {
-    pub fn new(key: impl Into<String>, options: &'a [SelectOption], state: &'a SelectState) -> Select<'a> {
+    pub fn new(key: impl Into<String>, options: &'a [SelectOption], state: &'a ComboboxState) -> Select<'a> {
         Select {
             key: key.into(),
             options,
@@ -64,19 +101,13 @@ impl<'a> Select<'a> {
             state,
             placeholder: None,
             label: None,
+            empty: "No matches".into(),
             size: Size::Md,
             invalid: false,
             disabled: false,
-            width: None,
+            width: 240.0,
             wire: None,
         }
-    }
-
-    /// Its width in points, and its list's least width. Rune doesn't size an overlay to its anchor yet, so the
-    /// list takes it from here (the web reads the field's own width).
-    pub fn width(mut self, w: f32) -> Select<'a> {
-        self.width = Some(w);
-        self
     }
 
     /// The picked option's value.
@@ -85,14 +116,32 @@ impl<'a> Select<'a> {
         self
     }
 
-    /// Where its open state lives in the app's state, and what to do with a pick.
+    /// Where its state lives in the app's state, and what to do with a pick. Without it, it only shows its value.
     pub fn on_choose<S: 'static>(
         mut self,
-        state: impl for<'b> Fn(&'b mut S) -> &'b mut SelectState + 'static,
-        choose: impl Fn(&mut S, &str, &mut Tx) + Clone + 'static,
+        state: impl for<'b> Fn(&'b mut S) -> &'b mut ComboboxState + 'static,
+        choose: impl Fn(&mut S, &str, &mut Tx) + 'static,
     ) -> Select<'a> {
-        let open = self.state;
-        self.wire = Some(Box::new(move |s| s.open_state(open, state).on_choose(choose)));
+        let snapshot = self.state;
+        self.wire = Some(Box::new(move |p: Parts, layer: &mut Vec<El>| {
+            let words = ComboboxFilter::predicate(|o: &ComboboxOption, q: &str| matches_all_words(&o.label, q));
+            let render = p.render;
+            Combobox::new(p.key, snapshot, &p.options, state)
+                .label(p.name)
+                .current(p.value.as_deref())
+                .disabled(p.disabled)
+                .invalid(p.invalid)
+                .filter_mode(words)
+                .floating(FloatingPlacement::new(Placement::BottomStart).gap(p.gap).flip(false))
+                .trigger(p.trigger)
+                .search_input(p.search)
+                .surface(p.surface)
+                .list_container(p.list)
+                .empty_content(p.empty)
+                .render_option(render)
+                .on_choose(choose)
+                .build(layer)
+        }));
         self
     }
 
@@ -104,6 +153,12 @@ impl<'a> Select<'a> {
     /// The accessible name when it isn't inside a Field.
     pub fn label(mut self, l: impl Into<String>) -> Select<'a> {
         self.label = Some(l.into());
+        self
+    }
+
+    /// Shown when typing matches nothing.
+    pub fn empty_text(mut self, t: impl Into<String>) -> Select<'a> {
+        self.empty = t.into();
         self
     }
 
@@ -122,102 +177,179 @@ impl<'a> Select<'a> {
         self
     }
 
-    /// The trigger in place, and its list in `layer` while open.
+    /// Its width in points (default 240), which its list opens at least as wide as. Rune doesn't size an overlay to
+    /// its anchor yet, so the list takes it from here (the web reads the field's own width).
+    pub fn width(mut self, w: f32) -> Select<'a> {
+        self.width = w;
+        self
+    }
+
+    /// The field in place, and its list in `layer` while open.
     pub fn build(self, within: &impl Within, layer: &mut Vec<El>) -> El {
-        let open = self.state.is_open() && !self.disabled;
+        let open = self.state.is_open() && !self.disabled && self.wire.is_some();
         let picked = self.options.iter().find(|o| Some(o.value.as_str()) == self.value);
         let input = Node::new(&["input", "iro-select-input"])
             .attr("aria-invalid", self.invalid.then_some("true"))
             .state(Ps::Disabled, self.disabled);
-        let mut field = Node::new(&["div", "iro-select"])
+        let field = Node::new(&["div", "iro-select"])
             .attr("data-size", Some(self.size.name()))
             .flag("data-invalid", self.invalid)
             .flag("data-popup-open", open)
             .flag("data-disabled", self.disabled)
-            .has(input.clone());
-        if let Some(w) = self.width {
-            field = field.style("width", format!("{w}px"));
-        }
+            .has(input.clone())
+            .style("width", format!("{}px", self.width));
         let l = Looks::of(within.computed(), field);
         let shown = l.part(input);
-        let (words, ink_of) = match picked {
-            Some(o) => (o.label.clone(), shown.rest.clone()),
-            None => (
-                self.placeholder.clone().unwrap_or_default(),
-                shown.rest.child(shown.rest.node().pseudo("placeholder")),
-            ),
-        };
-        let value = text(words)
-            .font(font(&shown.rest))
-            .color(ink(&ink_of, "color"))
-            .truncate()
-            .grow(1.0)
-            .min_w(0.0);
+        let placeholder_ink = ink(&shown.rest.child(shown.rest.node().pseudo("placeholder")), "color");
+
+        // The field: the pick, or the search glass while open (the search field lies over it then).
+        let search_icon = l.part(Node::new(&["span", "iro-select-search"]));
+        let mut trigger = decorate(row(), &l).no_focus_ring();
+        if open {
+            trigger = trigger.child(decorate(row(), &search_icon).child(glyph(
+                &search_icon,
+                &["svg", "iro-icon", "iro-glyph"],
+                &icons::SEARCH,
+                14.0,
+            )));
+            trigger = trigger.child(row().grow(1.0));
+        } else {
+            let (words, color) = match picked {
+                Some(o) => (o.label.clone(), ink(&shown.rest, "color")),
+                None => (self.placeholder.clone().unwrap_or_default(), placeholder_ink),
+            };
+            trigger = trigger.child(
+                text(words)
+                    .font(font(&shown.rest))
+                    .color(color)
+                    .truncate()
+                    .grow(1.0)
+                    .min_w(0.0),
+            );
+        }
         let chevron = l.part(Node::new(&["button", "iro-select-icon"]));
-        let arrow = decorate(row(), &chevron).child(glyph(
+        trigger = trigger.child(decorate(row(), &chevron).child(glyph(
             &chevron,
             &["svg", "iro-icon", "iro-glyph"],
             &icons::CHEVRON_DOWN,
             15.0,
-        ));
-        let trigger = decorate(row(), &l).no_focus_ring().child(value).child(arrow);
+        )));
+        let name = self.label.clone().or(self.placeholder.clone()).unwrap_or_default();
+        let Some(wire) = self.wire else {
+            return trigger
+                .role("combobox")
+                .label(name)
+                .disabled(self.disabled)
+                .focusable(!self.disabled);
+        };
 
-        // The list is at least as wide as the field: Base UI's `--anchor-width` hook, which the CSS reads.
+        // The search field, over the field's text: its left after the padding and the glass, its right before the
+        // chevron.
+        let px = |c: &Computed, p: &str| c.length(p, 0.0).unwrap_or(0.0);
+        let height = l.rest.length("height", 0.0).unwrap_or(32.0);
+        let border = px(&l.rest, "border-left-width");
+        let gap = px(&l.rest, "column-gap");
+        let glass = search_icon.rest.length("width", 0.0).unwrap_or(14.0);
+        let left = border + px(&l.rest, "padding-left") + glass + gap;
+        let right = border + px(&l.rest, "padding-right") + chevron.rest.length("width", 0.0).unwrap_or(24.0) + gap;
+        let hint = picked
+            .map(|o| o.label.clone())
+            .or(self.placeholder.clone())
+            .unwrap_or_default();
+        // One line, centered in the field as the field centers its own text.
+        let style = font(&shown.rest);
+        let line = if style.line_height > 0.0 {
+            style.line_height
+        } else {
+            style.size * 1.25
+        };
+        let search = text_input(self.state.search(), style)
+            .single_line()
+            .key("search")
+            .w((self.width - left - right).max(0.0))
+            .h(line)
+            .mt((height - line) / 2.0)
+            .mb((height - line) / 2.0)
+            .ml(left)
+            .color(ink(&shown.rest, "color"))
+            .caret_color(ink(&shown.rest, "color"))
+            .placeholder(hint, placeholder_ink)
+            .no_focus_ring();
+
+        // The list, under the field: the popup's surface with the list's padding inside it.
         let mut positioner = Node::new(&["div", "iro-positioner"]);
-        if let Some(w) = self.width {
-            positioner = positioner.style("--anchor-width", format!("{w}px"));
-        }
+        positioner = positioner.style("--anchor-width", format!("{}px", self.width));
         let positioner = l.rest.child(positioner);
-        let popup = positioner.child(Node::new(&["div", "iro-popup"]));
-        let list = popup.child(Node::new(&["div", "iro-popup-list"]));
-        let surface = decorate(col(), &Looks::of(&positioner, Node::new(&["div", "iro-popup"])));
-        let rows = decorate(col(), &Looks::of(&popup, Node::new(&["div", "iro-popup-list"])));
-        let render_list = list.clone();
-        let mut s = headless::Select::new(self.key)
-            .options(self.options.iter().map(|o| {
-                let one = rune_headless::SelectOption::new(o.value.clone(), o.label.clone()).disabled(o.disabled);
-                match &o.group {
-                    Some(g) => one.group(g.clone()),
-                    None => one,
-                }
-            }))
-            .current(self.value)
-            .placeholder(self.placeholder.clone().unwrap_or_default())
-            .disabled(self.disabled)
-            .press_on_return(true)
-            .trigger(trigger)
-            .surface(surface)
-            .rows_container(rows)
-            .render_option(move |o| option(&render_list, &o))
-            .render_group({
-                let list = list.clone();
-                move |i, g| group_label(&list, i, g)
-            });
-        if let Some(label) = self.label {
-            s = s.label(label);
-        }
-        if let Some(wire) = self.wire {
-            s = wire(s);
-        }
-        s.build(layer)
+        let popup = Looks::of(&positioner, Node::new(&["div", "iro-popup"]));
+        let rows = popup.rest.child(Node::new(&["div", "iro-popup-list"]));
+        let list = decorate(col(), &popup)
+            .mt(OFFSET)
+            .min_w(rows.length("min-width", 0.0).unwrap_or(self.width))
+            .pt(px(&rows, "padding-top"))
+            .pr(px(&rows, "padding-right"))
+            .pb(px(&rows, "padding-bottom"))
+            .pl(px(&rows, "padding-left"));
+        let empty_node = Looks::of(&popup.rest, Node::new(&["div", "iro-popup-empty"]));
+        let empty = decorate(row(), &empty_node).child(
+            text(self.empty.clone())
+                .font(font(&empty_node.rest))
+                .color(ink(&empty_node.rest, "color")),
+        );
+
+        // Which options show, for the group labels: a label before the first shown option of each group.
+        let groups: Vec<Option<String>> = self.options.iter().map(|o| o.group.clone()).collect();
+        let query = self.state.search().text.clone();
+        let shown_groups: Vec<Option<String>> = self
+            .options
+            .iter()
+            .filter(|o| query.trim().is_empty() || matches_all_words(&o.label, &query))
+            .map(|o| o.group.clone())
+            .collect();
+        let rows_rc = rows.clone();
+        let render = Box::new(move |o: ComboboxOptionState<'_>| {
+            let group = groups.get(o.option_index).cloned().flatten();
+            let first = o.index == 0 || shown_groups.get(o.index - 1).cloned().flatten() != group;
+            option(&rows_rc, &o, group.filter(|_| first).as_deref())
+        });
+        let parts = Parts {
+            key: self.key,
+            options: self
+                .options
+                .iter()
+                .map(|o| ComboboxOption::new(o.value.clone(), o.label.clone()).disabled(o.disabled))
+                .collect(),
+            value: self.value.map(str::to_string),
+            name,
+            disabled: self.disabled,
+            invalid: self.invalid,
+            trigger,
+            search,
+            surface: col().w(self.width),
+            list,
+            empty,
+            gap: -height,
+            render,
+        };
+        wire(parts, layer)
     }
 }
 
-/// An option row: a check slot for the picked one, then the label, lit while highlighted.
-fn option(list: &std::rc::Rc<Computed>, o: &SelectOptionState<'_>) -> El {
+/// An option row: a check slot for the picked one, then the label, lit while highlighted; under a group's label when
+/// it's the group's first.
+fn option(list: &Rc<Computed>, o: &ComboboxOptionState<'_>, group: Option<&str>) -> El {
     let node = |highlighted: bool| {
         Node::new(&["div", "iro-option"])
             .flag("data-selected", o.selected)
             .flag("data-highlighted", highlighted)
-            .flag("data-disabled", o.disabled)
-            .state(Ps::Disabled, o.disabled)
+            .flag("data-disabled", o.option.disabled)
+            .state(Ps::Disabled, o.option.disabled)
     };
-    let l = Looks::of(list, node(o.highlighted));
+    let l = Looks::of(list, node(o.active));
     let lit = list.child(node(true));
     let mut e = decorate(row(), &l);
     // Base UI's highlight: the row the keyboard or the pointer is on, the picked one when the list opens.
     let fill = ink(&lit, "background-color");
-    if !o.disabled && fill.a > 0.0 {
+    if !o.option.disabled && fill.a > 0.0 {
         e = e.focus_highlight(fill);
     }
     let slot = l.part(Node::new(&["span", "iro-option-slot"]));
@@ -232,17 +364,19 @@ fn option(list: &std::rc::Rc<Computed>, o: &SelectOptionState<'_>) -> El {
         )));
     }
     let label = l.part(Node::new(&["span", "iro-option-label"]));
-    let words = text(o.label.to_string())
+    let words = text(o.option.label.clone())
         .font(font(&label.rest))
         .color(ink(&label.rest, "color"))
         .truncate();
-    e.child(slot_el).child(decorate(row(), &label).child(words))
+    let row_el = e.child(slot_el).child(decorate(row(), &label).child(words));
+    match group {
+        Some(g) => col().child(group_label(list, g)).child(row_el),
+        None => row_el,
+    }
 }
 
-fn group_label(list: &std::rc::Rc<Computed>, i: usize, g: &str) -> El {
+fn group_label(list: &Rc<Computed>, g: &str) -> El {
     let group = list.child(Node::new(&["div", "iro-popup-group"]));
     let l = Looks::of(&group, Node::new(&["div", "iro-popup-label"]));
-    decorate(row(), &l)
-        .key(format!("group{i}"))
-        .child(text(g.to_string()).font(font(&l.rest)).color(ink(&l.rest, "color")))
+    decorate(row(), &l).child(text(g.to_string()).font(font(&l.rest)).color(ink(&l.rest, "color")))
 }

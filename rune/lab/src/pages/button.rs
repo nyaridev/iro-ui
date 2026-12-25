@@ -63,11 +63,16 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
     ]));
     parts.push(hint(
         look,
-        "Disabled: filled ones turn a solid quiet fill, bare ones only dim",
+        "Loading and disabled: filled ones turn a solid quiet fill, bare ones only dim",
     ));
-    let mut disabled: Vec<El> = VARIANTS
-        .map(|(v, name)| Button::new(name).variant(v).disabled(true).build(look))
-        .into();
+    let mut disabled: Vec<El> = vec![
+        Button::new("Loading").loading(true).build(look),
+        Button::new("Saving")
+            .variant(Variant::Primary)
+            .loading(true)
+            .build(look),
+    ];
+    disabled.extend(VARIANTS.map(|(v, name)| Button::new(name).variant(v).disabled(true).build(look)));
     disabled.push(
         Button::new("Ghost")
             .variant(Variant::Ghost)
