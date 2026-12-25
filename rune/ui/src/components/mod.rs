@@ -1,11 +1,13 @@
 //! The components, one file each, named as on the web.
 
+pub mod accordion;
 pub mod avatar;
 pub mod avatar_group;
 pub mod badge;
 pub mod button;
 pub mod checkbox;
 pub mod chip;
+pub mod collapsible;
 pub mod count_bubble;
 pub mod counter;
 pub mod dialog;
@@ -22,25 +24,31 @@ pub mod popover;
 pub mod progress_bar;
 pub mod progress_ring;
 pub mod radio_group;
+pub mod resize_grip;
+pub mod scroll_area;
 pub mod section_title;
 pub mod segmented;
 pub mod select;
 pub mod skeleton;
 pub mod slider;
 pub mod spinner;
+pub mod splitter;
 pub mod status_dot;
 pub mod switch;
 pub mod tabs;
 pub mod text_area;
 pub mod text_field;
 pub mod tooltip;
+pub mod tree_row;
 
+pub use accordion::{Accordion, AccordionItem};
 pub use avatar::{Avatar, AvatarColor};
 pub use avatar_group::AvatarGroup;
 pub use badge::{Badge, BadgeTone};
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
 pub use chip::{Chip, ChipSize};
+pub use collapsible::{Collapsible, CollapsibleTone};
 pub use count_bubble::CountBubble;
 pub use counter::Counter;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
@@ -57,18 +65,22 @@ pub use popover::Popover;
 pub use progress_bar::{ProgressBar, ProgressTone};
 pub use progress_ring::ProgressRing;
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
+pub use resize_grip::{Resize, ResizeAxis, ResizeGrip, ResizeSide};
+pub use scroll_area::{ScrollArea, ScrollDirection};
 pub use section_title::SectionTitle;
 pub use segmented::{Segmented, SegmentedOption, SegmentedSize};
 pub use select::{Select, SelectOption};
 pub use skeleton::Skeleton;
 pub use slider::{Slider, SliderSize};
 pub use spinner::Spinner;
+pub use splitter::{ShareChange, ShareLimits, Splitter, clamp_share};
 pub use status_dot::{DotTone, Pulse, StatusDot};
 pub use switch::{Switch, SwitchSize};
 pub use tabs::{Tab, Tabs, TabsVariant};
 pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use tooltip::{help_look, tooltip};
+pub use tree_row::TreeRow;
 
 use std::rc::Rc;
 

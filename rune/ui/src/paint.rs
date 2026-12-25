@@ -101,8 +101,15 @@ fn border_widths(c: &Computed) -> [f32; 4] {
     })
 }
 
+/// The border's one color: that of the first side drawn (top, right, bottom, left), so a lone `border-bottom` keeps
+/// its own.
 fn border_color(c: &Computed) -> Color {
-    ink(c, "border-top-color")
+    let [t, r, b, l] = border_widths(c);
+    let side = [(t, "top"), (r, "right"), (b, "bottom"), (l, "left")]
+        .into_iter()
+        .find(|(w, _)| *w > 0.0)
+        .map_or("top", |(_, s)| s);
+    ink(c, &format!("border-{side}-color"))
 }
 
 /// The corner radii; a percentage is of the box's width (`50%` on a square is a circle).
@@ -265,6 +272,10 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         Some("pointer") => el.cursor(Cursor::Pointer),
         Some("not-allowed") => el.cursor(Cursor::NotAllowed),
         Some("text") => el.cursor(Cursor::Text),
+        Some("col-resize") => el.cursor(Cursor::ResizeColumn),
+        Some("ew-resize") => el.cursor(Cursor::ResizeEw),
+        Some("ns-resize") => el.cursor(Cursor::ResizeNs),
+        Some("nwse-resize") => el.cursor(Cursor::ResizeNwse),
         _ => el,
     };
     el = layout(el, c);
@@ -290,6 +301,15 @@ fn focus_ring(el: El, focus: &Computed) -> El {
         return el.no_focus_ring();
     }
     el.focus_ring(width, px(focus, "outline-offset"), ink(focus, "outline-color"))
+}
+
+/// The ring of a part that takes focus itself (a row's button, a scroll viewport): its own `:focus-visible`, which a
+/// part's looks don't hold, since their states are its parent's.
+pub(crate) fn own_focus_ring(el: El, parent: &Rc<Computed>, node: Node) -> El {
+    focus_ring(
+        el,
+        &parent.child(node.state(Ps::Focus, true).state(Ps::FocusVisible, true)),
+    )
 }
 
 /// Flex alignment and gaps.

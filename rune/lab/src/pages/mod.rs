@@ -1,6 +1,7 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod accordion;
 pub mod avatar;
 pub mod avatar_group;
 pub mod badge;
@@ -8,6 +9,7 @@ pub mod button;
 pub mod checkbox;
 pub mod chip;
 pub mod choosers;
+pub mod collapsible;
 pub mod count_bubble;
 pub mod counter;
 pub mod dialog;
@@ -27,16 +29,20 @@ pub mod popover;
 pub mod progress_bar;
 pub mod progress_ring;
 pub mod radio_group;
+pub mod resize_grip;
+pub mod scroll_area;
 pub mod section_title;
 pub mod segmented;
 pub mod select;
 pub mod skeleton;
 pub mod slider;
+pub mod splitter;
 pub mod status_dot;
 pub mod switch;
 pub mod tabs;
 pub mod text_area;
 pub mod text_field;
+pub mod tree_row;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -80,6 +86,12 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Skeleton => skeleton::page(look),
         Page::Avatar => avatar::page(look),
         Page::AvatarGroup => avatar_group::page(look),
+        Page::Accordion => accordion::page(s, column, look),
+        Page::Collapsible => collapsible::page(s, column, look),
+        Page::ScrollArea => scroll_area::page(column, look),
+        Page::Splitter => splitter::page(s, column, look),
+        Page::ResizeGrip => resize_grip::page(s, column, look),
+        Page::TreeRow => tree_row::page(s, column, look),
     }
 }
 

@@ -1,11 +1,15 @@
 //! The display and layout components' behavior, driven headless: tabs pick by press and by arrow keys, a tab's
 //! checkbox toggles without picking it, chips toggle and remove, a counter takes each new value, an avatar group counts
-//! the people past its max, in each style this build has.
+//! the people past its max, a collapsible opens from its header, an accordion opens one or many, a splitter and a
+//! resize grip follow drags and keys, a folder row opens, in each style this build has.
 
 use std::sync::LazyLock;
 
-use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
-use iro_ui::{Avatar, AvatarGroup, Button, Chip, CountBubble, Counter, Settings, Style, Tab, Tabs, TabsVariant};
+use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col, el, row, text};
+use iro_ui::{
+    Accordion, AccordionItem, Avatar, AvatarGroup, Button, Chip, Collapsible, CountBubble, Counter, Resize, ResizeAxis,
+    ResizeGrip, Settings, ShareChange, ShareLimits, Splitter, Style, Tab, Tabs, TabsVariant, TreeRow,
+};
 
 struct App {
     tab: String,
@@ -241,5 +245,275 @@ fn an_avatar_group_shows_a_count_only_for_two_or_more_hidden() {
             rt.find_by_role("group", names).is_ok(),
             "{style:?}: the group still names everyone"
         );
+    }
+}
+
+#[derive(Default)]
+struct Folds {
+    open: bool,
+    on: bool,
+    one: Vec<String>,
+    many: Vec<String>,
+}
+
+static ITEMS: LazyLock<Vec<AccordionItem>> = LazyLock::new(|| {
+    vec![
+        AccordionItem::new("a", "Alpha", "First"),
+        AccordionItem::new("b", "Beta", "Second"),
+        AccordionItem::new("c", "Gamma", "Third").disabled(true),
+    ]
+});
+
+fn folds(s: &Folds, _: &mut Cx<Folds>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let body = col()
+        .child(
+            Collapsible::new("fold", "Advanced", s.open)
+                .enabled(s.on, "Enable", |s: &mut Folds| s.on = !s.on)
+                .on_toggle(|s: &mut Folds| s.open = !s.open)
+                .body(|_| text("Inside").key("inside"))
+                .build(&*look),
+        )
+        .child(
+            Accordion::new("one", &ITEMS, &s.one)
+                .on_change(|s: &mut Folds, open| s.one = open)
+                .build(&*look),
+        )
+        .child(
+            Accordion::new("many", &ITEMS, &s.many)
+                .multiple(true)
+                .on_change(|s: &mut Folds, open| s.many = open)
+                .build(&*look),
+        );
+    iro_ui::root(&look, body, Vec::new())
+}
+
+#[test]
+fn a_collapsible_opens_from_its_header_and_its_switch_leaves_it_be() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        STYLE.set(i);
+        let env = Env {
+            system_dark: false,
+            scale: 1.0,
+        };
+        let mut rt = Runtime::new(Folds::default(), folds, (480.0, 640.0), env);
+        rt.frame(0.0);
+        assert!(rt.find("inside").is_none(), "{style:?}: shut at first");
+        rt.click("fold-trigger");
+        rt.frame(1.0);
+        assert!(rt.state.open, "{style:?}: the header opens it");
+        assert!(rt.find("inside").is_some(), "{style:?}: and shows what's inside");
+        rt.click("fold-switch");
+        rt.frame(1.0);
+        assert!(
+            rt.state.on && rt.state.open,
+            "{style:?}: the switch turns it on and leaves it open"
+        );
+        rt.click("fold-trigger");
+        rt.frame(2.0);
+        assert!(!rt.state.open, "{style:?}: the header shuts it again");
+    }
+}
+
+#[test]
+fn an_accordion_opens_one_at_a_time_or_many_and_skips_a_turned_off_section() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        STYLE.set(i);
+        let env = Env {
+            system_dark: false,
+            scale: 1.0,
+        };
+        let mut rt = Runtime::new(Folds::default(), folds, (480.0, 640.0), env);
+        rt.frame(0.0);
+        rt.click("one-a-trigger");
+        rt.frame(1.0);
+        rt.click("one-b-trigger");
+        rt.frame(2.0);
+        assert_eq!(rt.state.one, ["b"], "{style:?}: opening one shuts the other");
+        rt.click("many-a-trigger");
+        rt.frame(3.0);
+        rt.click("many-b-trigger");
+        rt.frame(4.0);
+        assert_eq!(rt.state.many, ["a", "b"], "{style:?}: many stay open");
+        let _ = rt.try_click("many-c-trigger");
+        rt.frame(5.0);
+        assert_eq!(
+            rt.state.many,
+            ["a", "b"],
+            "{style:?}: a turned-off section doesn't open"
+        );
+        rt.click("many-a-trigger");
+        rt.frame(6.0);
+        assert_eq!(rt.state.many, ["b"], "{style:?}: pressing an open one shuts it");
+    }
+}
+
+// ── Splitter, ResizeGrip and TreeRow ──────
+
+#[derive(Default)]
+struct Layout {
+    share: f32,
+    saved: f32,
+    resets: usize,
+    size: [Option<f32>; 2],
+    fitted: bool,
+    open: bool,
+}
+
+fn layout(s: &Layout, _: &mut Cx<Layout>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let [w, h] = s.size;
+    let panes = row()
+        .key("panes")
+        .w(500.0)
+        .h(100.0)
+        .child(el().w_frac(s.share).h_full())
+        .child(
+            Splitter::new("panes", s.share)
+                .limits(ShareLimits {
+                    min_start: 150.0,
+                    ..ShareLimits::default()
+                })
+                .on_change(|s: &mut Layout, e| match e {
+                    ShareChange::Moved(v) => s.share = v,
+                    ShareChange::Committed(v) => s.saved = v,
+                    ShareChange::Reset => {
+                        s.resets += 1;
+                        s.share = 0.5;
+                    }
+                })
+                .build(&*look)
+                .key("split"),
+        )
+        .child(el().grow(1.0).h_full());
+    let grip = ResizeGrip::new("box", ResizeAxis::Both)
+        .fit([300.0, 60.0], [200.0, 100.0])
+        .on_resize(|s: &mut Layout, r| match r {
+            Resize::To { width, height } => {
+                s.size = [width.or(s.size[0]), height.or(s.size[1])];
+                s.fitted = false;
+            }
+            Resize::Fit { width, height } => {
+                s.size = [width, height];
+                s.fitted = true;
+            }
+        })
+        .build(&*look)
+        .key("grip");
+    let sized = col().key("box").w(w.unwrap_or(200.0)).h(h.unwrap_or(100.0)).child(grip);
+    let tree = TreeRow::new("folder")
+        .open(s.open)
+        .key("folder")
+        .on_press(|s: &mut Layout| s.open = !s.open)
+        .build(&*look);
+    iro_ui::root(&look, col().child(panes).child(sized).child(tree), Vec::new())
+}
+
+fn layouts(style: usize) -> Runtime<Layout> {
+    STYLE.set(style);
+    let env = Env {
+        system_dark: false,
+        scale: 1.0,
+    };
+    let start = Layout {
+        share: 0.5,
+        saved: 0.5,
+        ..Layout::default()
+    };
+    let mut rt = Runtime::new(start, layout, (640.0, 480.0), env);
+    rt.frame(0.0);
+    rt
+}
+
+fn press(rt: &mut Runtime<Layout>, k: Key, shift: bool) {
+    rt.key(KeyEvent {
+        key: k,
+        mods: Mods {
+            shift,
+            ..Mods::default()
+        },
+    });
+    rt.frame(1.0);
+}
+
+#[test]
+fn a_splitter_follows_a_drag_and_the_arrow_keys_within_its_limits() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = layouts(i);
+        let (x, y) = rt.find("split").expect("the splitter is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_move(x + 50.0, y);
+        rt.frame(0.1);
+        assert!(
+            (rt.state.share - 0.6).abs() < 1e-3,
+            "{style:?}: 50 of 500 is a tenth more"
+        );
+        assert_eq!(rt.state.saved, 0.5, "{style:?}: nothing's saved mid-drag");
+        rt.pointer_move(x - 200.0, y);
+        rt.pointer_up(x - 200.0, y);
+        rt.frame(0.2);
+        assert!(
+            (rt.state.share - 0.3).abs() < 1e-3,
+            "{style:?}: the start pane keeps 150 of 500"
+        );
+        assert_eq!(rt.state.saved, rt.state.share, "{style:?}: the drag's end is saved");
+        // The press has focused it: the keys step by 2%, 5% with Shift.
+        press(&mut rt, Key::Right, false);
+        assert!((rt.state.share - 0.32).abs() < 1e-3, "{style:?}: → steps 2%");
+        press(&mut rt, Key::Right, true);
+        assert!((rt.state.share - 0.37).abs() < 1e-3, "{style:?}: Shift → steps 5%");
+        assert_eq!(rt.state.saved, rt.state.share, "{style:?}: each key is saved");
+        let (x, y) = rt.find("split").expect("the splitter is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.5);
+        assert_eq!(rt.state.resets, 1, "{style:?}: a double-click resets it once");
+        assert_eq!(rt.state.share, 0.5, "{style:?}: back to the default");
+    }
+}
+
+#[test]
+fn a_resize_grip_resizes_its_box_and_fits_it_to_its_content() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = layouts(i);
+        let (x, y) = rt.find("grip").expect("the grip is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_move(x + 30.0, y + 20.0);
+        rt.frame(0.1);
+        rt.pointer_up(x + 30.0, y + 20.0);
+        rt.frame(0.2);
+        assert_eq!(
+            rt.state.size,
+            [Some(230.0), Some(120.0)],
+            "{style:?}: the corner follows the drag"
+        );
+        press(&mut rt, Key::Down, true);
+        assert_eq!(
+            rt.state.size,
+            [Some(230.0), Some(184.0)],
+            "{style:?}: Shift ↓ grows it 64"
+        );
+        press(&mut rt, Key::Enter, false);
+        assert!(rt.state.fitted, "{style:?}: Enter fits it");
+        assert_eq!(
+            rt.state.size,
+            [Some(300.0), None],
+            "{style:?}: wider to its content, its own height where the content is shorter"
+        );
+    }
+}
+
+#[test]
+fn a_folder_row_opens_and_shuts_from_a_press() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = layouts(i);
+        rt.click("folder");
+        rt.frame(1.0);
+        assert!(rt.state.open, "{style:?}: a press opens it");
+        rt.click("folder");
+        rt.frame(2.0);
+        assert!(!rt.state.open, "{style:?}: and shuts it");
     }
 }

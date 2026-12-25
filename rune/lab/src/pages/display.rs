@@ -2,7 +2,7 @@
 //! EmptyState, Tabs, Accordion, Collapsible, Splitter and the rest of the layout parts; and the body text they share.
 
 use iro_ui::paint;
-use iro_ui::rune::{El, text};
+use iro_ui::rune::{El, TextCase, TextEdit, col, row, text};
 use iro_ui::style::{Look, Node};
 use iro_ui::{Style, Within};
 
@@ -31,6 +31,30 @@ pub struct State {
     pub lines: f64,
     // ProgressBar
     pub progress: f32,
+    // Accordion
+    pub one: Vec<String>,
+    pub many: Vec<String>,
+    // Collapsible: which are open, the switches, the slider and the number fields
+    pub folds: Vec<bool>,
+    pub stage: bool,
+    pub adetailer: bool,
+    pub autosave: bool,
+    pub denoise: f32,
+    pub numbers: Vec<TextEdit>,
+    // Splitter: the params row's share, the panes' share and the saved one
+    pub params: f32,
+    pub share: f32,
+    pub saved: f32,
+    // ResizeGrip: each box's size (`None`: its own) and the boxes' measured text
+    pub sizes: Vec<[Option<f32>; 2]>,
+    pub texts: Vec<[f32; 2]>,
+    // TreeRow
+    pub outfits: bool,
+    pub file: String,
+    pub shelf: String,
+    pub characters: bool,
+    pub places: bool,
+    pub picked: String,
 }
 
 impl Default for State {
@@ -55,6 +79,25 @@ impl Default for State {
             count: 3,
             lines: 1240.0,
             progress: 0.42,
+            one: vec!["export".into()],
+            many: vec!["export".into(), "seats".into()],
+            folds: vec![true, false, false, false, false, true, false, false],
+            stage: true,
+            adetailer: false,
+            autosave: true,
+            denoise: 0.38,
+            numbers: ["14", "5"].map(TextEdit::new).to_vec(),
+            params: 0.6,
+            share: 0.4,
+            saved: 0.4,
+            sizes: vec![[None; 2]; 6],
+            texts: vec![[0.0; 2]; 3],
+            outfits: true,
+            file: "fantasy.txt".into(),
+            shelf: "All".into(),
+            characters: true,
+            places: false,
+            picked: "hero.txt".into(),
         }
     }
 }
@@ -75,6 +118,48 @@ pub fn note(look: &Look, text: &str) -> El {
             .style("font-size", "var(--iro-text-2xs)"),
     );
     paragraph(&p, text)
+}
+
+/// The page's `h3` (`kit.css`): small, bold, muted capitals, 24 below what comes before and 8 above what follows.
+pub fn h3(look: &Look, text: &str) -> El {
+    let c = look.root().child(
+        Node::new(&["h3"])
+            .style("font-weight", "700")
+            .style("color", "var(--iro-fg-3)")
+            .style("font-size", "var(--iro-text-xs)")
+            .style("letter-spacing", "0.08em"),
+    );
+    words(&c, text).text_case(TextCase::Uppercase).mt(24.0).mb(8.0)
+}
+
+fn space(within: &impl Within, token: &str, fallback: f32) -> f32 {
+    within.computed().length(token, 0.0).unwrap_or(fallback)
+}
+
+/// `lab-chip`: the page's own chip, a small bordered box.
+pub fn lab_chip(within: &impl Within) -> El {
+    let c = within.computed();
+    row()
+        .items_center()
+        .py(space(within, "--iro-space-1", 4.0))
+        .px(space(within, "--iro-space-3", 12.0))
+        .fill(paint::ink(c, "--iro-surface-2"))
+        .border(1.0, paint::ink(c, "--iro-line"))
+        .border_layout()
+        .radius(space(within, "--iro-radius-md", 6.0))
+}
+
+/// `lab-card`: a stand-in for real content, a dashed card padded 24 × 32.
+pub fn lab_card(within: &impl Within) -> El {
+    let c = within.computed();
+    col()
+        .py(24.0)
+        .px(32.0)
+        .fill(paint::ink(c, "--iro-surface-2"))
+        .border(1.0, paint::ink(c, "--iro-line-strong"))
+        .border_dash(3.0, 3.0)
+        .border_layout()
+        .radius(space(within, "--iro-radius-lg", 10.0))
 }
 
 /// A `<p>`: text with the browser's margin of a line above and below.

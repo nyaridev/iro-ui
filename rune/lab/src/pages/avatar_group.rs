@@ -1,11 +1,11 @@
 //! AvatarGroup's page: everyone showing, the rest as a count, and three sizes
 //! (`web/src/components/avatar-group/AvatarGroup.lab.tsx`).
 
-use iro_ui::rune::{El, TextCase};
-use iro_ui::style::{Look, Node};
+use iro_ui::rune::El;
+use iro_ui::style::Look;
 use iro_ui::{Avatar, AvatarColor, AvatarGroup};
 
-use super::display::words;
+use super::display::h3;
 use super::{lab_row, lab_stack};
 
 fn team() -> Vec<Avatar> {
@@ -23,18 +23,6 @@ fn team() -> Vec<Avatar> {
     .into_iter()
     .map(|(name, color)| Avatar::new(name).color(color))
     .collect()
-}
-
-/// The page's `h3` (`kit.css`): small, bold, muted capitals, 24 below what comes before and 8 above what follows.
-fn h3(look: &Look, text: &str) -> El {
-    let c = look.root().child(
-        Node::new(&["h3"])
-            .style("font-weight", "700")
-            .style("color", "var(--iro-fg-3)")
-            .style("font-size", "var(--iro-text-xs)")
-            .style("letter-spacing", "0.08em"),
-    );
-    words(&c, text).text_case(TextCase::Uppercase).mt(24.0).mb(8.0)
 }
 
 pub fn page(look: &Look) -> El {

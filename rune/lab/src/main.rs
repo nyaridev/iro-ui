@@ -49,10 +49,16 @@ pub enum Page {
     Skeleton,
     Avatar,
     AvatarGroup,
+    Accordion,
+    Collapsible,
+    ScrollArea,
+    Splitter,
+    ResizeGrip,
+    TreeRow,
 }
 
 impl Page {
-    pub const ALL: [Page; 33] = [
+    pub const ALL: [Page; 39] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -86,6 +92,12 @@ impl Page {
         Page::Skeleton,
         Page::Avatar,
         Page::AvatarGroup,
+        Page::Accordion,
+        Page::Collapsible,
+        Page::ScrollArea,
+        Page::Splitter,
+        Page::ResizeGrip,
+        Page::TreeRow,
     ];
 
     pub fn name(self) -> &'static str {
@@ -123,6 +135,12 @@ impl Page {
             Page::Skeleton => "Skeleton",
             Page::Avatar => "Avatar",
             Page::AvatarGroup => "AvatarGroup",
+            Page::Accordion => "Accordion",
+            Page::Collapsible => "Collapsible",
+            Page::ScrollArea => "ScrollArea",
+            Page::Splitter => "Splitter",
+            Page::ResizeGrip => "ResizeGrip",
+            Page::TreeRow => "TreeRow",
         }
     }
 }
@@ -320,6 +338,28 @@ fn main() {
             ("skeleton", |s| s.page = Page::Skeleton),
             ("avatar", |s| s.page = Page::Avatar),
             ("avatar-group", |s| s.page = Page::AvatarGroup),
+            ("accordion", |s| s.page = Page::Accordion),
+            ("accordion-open", |s| {
+                s.page = Page::Accordion;
+                s.display.one = vec!["seats".into()];
+            }),
+            ("collapsible", |s| s.page = Page::Collapsible),
+            ("collapsible-open", |s| {
+                s.page = Page::Collapsible;
+                s.display.folds = vec![false; 8];
+                s.display.folds[1] = true;
+                s.display.adetailer = true;
+            }),
+            ("scroll-area", |s| s.page = Page::ScrollArea),
+            ("splitter", |s| s.page = Page::Splitter),
+            ("resize-grip", |s| s.page = Page::ResizeGrip),
+            ("tree-row", |s| s.page = Page::TreeRow),
+            ("tree-row-open", |s| {
+                s.page = Page::TreeRow;
+                s.display.outfits = false;
+                s.display.places = true;
+                s.display.picked = "roomier".into();
+            }),
             ("tabs-open", |s| {
                 s.page = Page::Tabs;
                 for (i, m) in s.display.menus.iter_mut().enumerate() {
