@@ -3,11 +3,12 @@
 //! stroke, the heartbeat's warmth and success's comets.
 
 use rune::{
-    Beat, Color, Easing, El, ElementShader, Live, LoopSpec, Sequence, ShaderSpec, Shadow, ShadowBeat, ShadowSequence,
-    Transition, el,
+    Beat, Color, Easing, El, ElementShader, Live, LoopSpec, Sequence, Shadow, ShadowBeat, ShadowSequence, Transition,
+    el,
 };
 
 use super::{Parts, Played, kept, layer, rim, sampled, smooth, warmth};
+use crate::paint::shader;
 
 /// When success's comets meet, 0 to 1.
 pub(super) const MET: f32 = 0.4;
@@ -311,21 +312,6 @@ impl Played {
             .uniform_vec4([w, h, self.radius, COMET_ROOM]);
         layer(COMET_ROOM).fill(Color::TRANSPARENT).shader(shader)
     }
-}
-
-/// A shader's spec, made once per name: a spec's text is hashed to find its compiled pipeline.
-pub(super) fn shader(name: &'static str, wgsl: &'static str) -> ShaderSpec {
-    use std::cell::RefCell;
-    use std::collections::HashMap;
-    thread_local! {
-        static SPECS: RefCell<HashMap<&'static str, ShaderSpec>> = RefCell::default();
-    }
-    SPECS.with(|m| {
-        m.borrow_mut()
-            .entry(name)
-            .or_insert_with(|| ShaderSpec::new(wgsl))
-            .clone()
-    })
 }
 
 /// A shadow's offset and strength at `count + 1` moments of `seconds`.

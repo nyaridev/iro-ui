@@ -4,9 +4,9 @@
 
 use rune::{Beat, Color, El, ElementShader, Icon, Live, LoopSpec, Sequence, Transition, el, icon};
 
-use super::light::shader;
 use super::{Played, kept, sampled, smooth};
 use crate::paint::ink;
+use crate::paint::shader;
 use iro_style::Look;
 
 /// How long the slowest piece of a burst flies, in seconds.

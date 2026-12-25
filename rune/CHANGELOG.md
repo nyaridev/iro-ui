@@ -29,7 +29,10 @@
   `shine` for the hover light
 - **Feedback:** Added `Feedback` for the web's ten feedbacks on an element (shake, pulse, flash, success, bounce,
   wiggle, heartbeat, tap, burst and confetti), in each motion mode
+- **Backdrop:** Added `Backdrop` for the background behind a window, with the glows, the liquid and the nine layers
+  (`Layer`), each with the web's settings, and `Pointer` for the spotlight and dot grid to follow the mouse
 - **Design Lab:** Added the Rune Lab, under the web Lab's header and page list, with one column to start and up to four
   to compare, each set by the web's six pickers
 - **Design Lab:** Added its own minimize, maximize and close buttons
-- **Design Lab:** Added the Foundations pages: Tokens, Base, Motion, Effects (feedback so far) and Icons
+- **Design Lab:** Added the Foundations pages: Tokens, Base, Motion, Effects (backdrops, the tuner and feedback so
+  far) and Icons

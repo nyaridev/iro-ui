@@ -11,6 +11,7 @@
 //! ```
 
 pub mod animate;
+pub mod backdrop;
 pub mod components;
 pub mod feedback;
 pub mod fonts;
@@ -21,6 +22,7 @@ pub mod paint;
 use std::rc::Rc;
 
 pub use animate::{Animate, shine};
+pub use backdrop::{Backdrop, Layer};
 pub use components::*;
 pub use feedback::Feedback;
 pub use iro_style::value::set_viewport;

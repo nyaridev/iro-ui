@@ -525,6 +525,12 @@ fn main() {
                 s.page = Page::Effects;
                 s.columns[0].motion = "reduced";
             }),
+            // The backdrops in a dark theme, where most layers glow instead of shade.
+            ("effects-dark", |s| {
+                s.page = Page::Effects;
+                s.dark = Some(true);
+                s.columns[0].theme = "dark".into();
+            }),
             ("icons", |s| s.page = Page::Icons),
             // Every icon in all four variants, at 20 points.
             ("icons-variants", |s| {

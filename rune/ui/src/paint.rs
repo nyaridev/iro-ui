@@ -373,6 +373,20 @@ pub(crate) fn easing(e: &Ease) -> Easing {
     }
 }
 
+/// A shader's spec, made once per name: Rune hashes a spec's text to find its compiled pipeline, and a backdrop or a
+/// feedback is built every frame it plays.
+pub(crate) fn shader(name: &'static str, wgsl: &'static str) -> rune::ShaderSpec {
+    thread_local! {
+        static SPECS: RefCell<HashMap<&'static str, rune::ShaderSpec>> = RefCell::default();
+    }
+    SPECS.with(|m| {
+        m.borrow_mut()
+            .entry(name)
+            .or_insert_with(|| rune::ShaderSpec::new(wgsl))
+            .clone()
+    })
+}
+
 /// The transition a property changes on, as `(duration, easing)`; none when it takes no time (as under reduced
 /// motion), so a spring is never built without one.
 pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
