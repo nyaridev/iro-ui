@@ -33,6 +33,14 @@ pub struct State {
     pub tour: PerColumn<TourState>,
     pub sample_tour: PerColumn<TourState>,
     pub tour_result: &'static str,
+    // Breadcrumbs: how deep the long path goes, and whether its ⋯ menu is open.
+    pub depth: usize,
+    pub crumbs_more: PerColumn<bool>,
+    // Stepper: the step the setup is on.
+    pub step: usize,
+    // Toolbar: the marks that are on, and the tool picked.
+    pub marks: Vec<&'static str>,
+    pub tool: &'static str,
 }
 
 impl Default for State {
@@ -55,6 +63,11 @@ impl Default for State {
             tour: Default::default(),
             sample_tour: Default::default(),
             tour_result: "not taken yet",
+            depth: 6,
+            crumbs_more: Default::default(),
+            step: 1,
+            marks: vec!["bold"],
+            tool: "select",
         }
     }
 }
@@ -85,4 +98,17 @@ pub fn lab_card(look: &Look, s: &str) -> El {
         .border_layout()
         .radius(token(look, "--iro-radius-lg", 8.0))
         .child(words(look, s, "--iro-text-sm", "--iro-fg-2"))
+}
+
+/// A Lab page's `h3`: small spaced capitals over a section (`kit.css`).
+pub fn section(look: &Look, s: &str) -> El {
+    let mut style = paint::font(look.root());
+    style.size = token(look, "--iro-text-xs", 12.0);
+    // The browser draws an `h3` bold.
+    style.weight = 700.0;
+    style.tracking = style.size * 0.08;
+    let title = text(s.to_uppercase())
+        .font(style)
+        .color(paint::ink(look.root(), "--iro-fg-3"));
+    row().mt(24.0).mb(8.0).child(title)
 }

@@ -38,10 +38,13 @@ pub enum Page {
     Toaster,
     CommandPalette,
     Tour,
+    Breadcrumbs,
+    Stepper,
+    Toolbar,
 }
 
 impl Page {
-    pub const ALL: [Page; 22] = [
+    pub const ALL: [Page; 25] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -64,6 +67,9 @@ impl Page {
         Page::Toaster,
         Page::CommandPalette,
         Page::Tour,
+        Page::Breadcrumbs,
+        Page::Stepper,
+        Page::Toolbar,
     ];
 
     pub fn name(self) -> &'static str {
@@ -90,6 +96,9 @@ impl Page {
             Page::Toaster => "Toaster",
             Page::CommandPalette => "CommandPalette",
             Page::Tour => "Tour",
+            Page::Breadcrumbs => "Breadcrumbs",
+            Page::Stepper => "Stepper",
+            Page::Toolbar => "Toolbar",
         }
     }
 }
@@ -341,6 +350,17 @@ fn main() {
                 s.floating.tour[0].open = true;
                 s.floating.tour[0].index = 3;
             }),
+            ("breadcrumbs", |s| s.page = Page::Breadcrumbs),
+            ("breadcrumbs-open", |s| {
+                s.page = Page::Breadcrumbs;
+                s.floating.crumbs_more[0] = true;
+            }),
+            ("breadcrumbs-open-2", |s| {
+                s.page = Page::Breadcrumbs;
+                s.floating.crumbs_more[1] = true;
+            }),
+            ("stepper", |s| s.page = Page::Stepper),
+            ("toolbar", |s| s.page = Page::Toolbar),
             ("toaster", |s| s.page = Page::Toaster),
             ("toaster-open", |s| {
                 s.page = Page::Toaster;

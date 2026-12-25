@@ -1,6 +1,7 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod breadcrumbs;
 pub mod button;
 pub mod checkbox;
 pub mod choosers;
@@ -21,10 +22,12 @@ pub mod segmented;
 pub mod select;
 pub mod sheet;
 pub mod slider;
+pub mod stepper;
 pub mod switch;
 pub mod text_area;
 pub mod text_field;
 pub mod toaster;
+pub mod toolbar;
 pub mod tour;
 
 use iro_ui::paint;
@@ -58,6 +61,9 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Toaster => toaster::page(s, column, look, layer),
         Page::CommandPalette => command_palette::page(s, column, look, layer),
         Page::Tour => tour::page(s, column, look, layer),
+        Page::Breadcrumbs => breadcrumbs::page(s, column, look, layer),
+        Page::Stepper => stepper::page(s, column, look, layer),
+        Page::Toolbar => toolbar::page(s, column, look, layer),
     }
 }
 

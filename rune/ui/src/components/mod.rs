@@ -1,5 +1,6 @@
 //! The components, one file each, named as on the web.
 
+pub mod breadcrumbs;
 pub mod button;
 pub mod checkbox;
 pub mod command_palette;
@@ -17,13 +18,16 @@ pub mod select;
 pub mod sheet;
 pub mod slider;
 pub mod spinner;
+pub mod stepper;
 pub mod switch;
 pub mod text_area;
 pub mod text_field;
 pub mod toaster;
+pub mod toolbar;
 pub mod tooltip;
 pub mod tour;
 
+pub use breadcrumbs::{BreadcrumbItem, Breadcrumbs};
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
 pub use command_palette::{CommandPalette, PaletteItem, PaletteState};
@@ -41,10 +45,12 @@ pub use select::{Select, SelectOption};
 pub use sheet::{Sheet, SheetSide};
 pub use slider::{Slider, SliderSize};
 pub use spinner::Spinner;
+pub use stepper::{Stepper, StepperOrientation, StepperStep};
 pub use switch::{Switch, SwitchSize};
 pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use toaster::{ShownToast, Toast, ToastTone, Toaster, Toasts};
+pub use toolbar::{Toolbar, ToolbarButton, ToolbarItem};
 pub use tooltip::{help_look, tooltip};
 pub use tour::{Tour, TourPlacement, TourState, TourStep};
 

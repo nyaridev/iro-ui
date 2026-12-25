@@ -7,8 +7,9 @@ use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
-    Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry,
-    PaletteItem, PaletteState, Settings, Sheet, Style, Toast, ToastTone, Toaster, Toasts, Tour, TourState, TourStep,
+    BreadcrumbItem, Breadcrumbs, Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState,
+    MenuAction, MenuEntry, PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep, Style, Toast, ToastTone,
+    Toaster, Toasts, Toolbar, ToolbarButton, Tour, TourState, TourStep,
 };
 
 static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
@@ -32,6 +33,11 @@ struct App {
     palette: PaletteState,
     tour: TourState,
     finished: Option<bool>,
+    went: Option<usize>,
+    more: bool,
+    step: Option<usize>,
+    bold: bool,
+    copied: usize,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -126,7 +132,34 @@ fn view(s: &App, cx: &mut Cx<App>) -> El {
         .on_press(|s: &mut App, tx: &mut Tx| s.tour.open("tour", tx))
         .build(&*look);
     let openers = openers.child(Tour::target(start, "first", |s: &mut App| &mut s.tour));
-    let page = col().padding(20.0).gap(120.0).child(area).child(card).child(openers);
+    let path: Vec<BreadcrumbItem> = ["Home", "Projects", "Site", "Pages", "Hero"]
+        .map(BreadcrumbItem::new)
+        .into();
+    let crumbs = Breadcrumbs::new("crumbs", &path)
+        .max(3)
+        .more_open(s.more)
+        .on_change(|s: &mut App, open| s.more = open, |s: &mut App, i| s.went = Some(i))
+        .build(&*look, &mut layer);
+    let steps = [
+        StepperStep::new("One"),
+        StepperStep::new("Two"),
+        StepperStep::new("Three"),
+    ];
+    let stepper = Stepper::new("stepper", &steps, 1)
+        .on_step(|s: &mut App, i| s.step = Some(i))
+        .build(&*look);
+    let bar = Toolbar::new("Formatting")
+        .button(
+            ToolbarButton::new("bold", &iro_ui::icons::TYPE, "Bold")
+                .active(s.bold)
+                .on_press(|s: &mut App| s.bold = !s.bold),
+        )
+        .separator()
+        .button(ToolbarButton::new("copy", &iro_ui::icons::COPY, "Copy").on_press(|s: &mut App| s.copied += 1))
+        .build(&*look);
+    let nav = col().gap(8.0).child(crumbs).child(stepper).child(bar);
+    let top = row().gap(20.0).child(area).child(nav);
+    let page = col().padding(20.0).gap(120.0).child(top).child(card).child(openers);
     iro_ui::root(&look, page, layer)
 }
 
@@ -514,5 +547,52 @@ fn the_tour_skips_by_its_button_and_esc_but_not_a_press_outside() {
         assert_eq!(rt.state.tour.index, 0, "{style:?}: it starts over");
         press(&mut rt, Key::Escape, false);
         assert!(!rt.state.tour.open, "{style:?}: Esc skips");
+    }
+}
+
+#[test]
+fn a_breadcrumb_goes_back_up_and_the_folded_ones_go_from_the_menu() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        assert!(rt.find("crumbs-1").is_none(), "{style:?}: the middle folds");
+        assert!(rt.find("crumbs-4").is_some(), "{style:?}: the last shows");
+        rt.click("crumbs-0");
+        assert_eq!(rt.state.went, Some(0), "{style:?}: a step goes there");
+        rt.click("crumbs-more");
+        wait(&mut rt, 0.3);
+        assert!(rt.state.more, "{style:?}: ⋯ opens the menu");
+        rt.click_by_role("menuitem", "Site");
+        assert_eq!(rt.state.went, Some(2), "{style:?}: a folded step goes there");
+        assert!(!rt.state.more, "{style:?}: and the menu closes");
+    }
+}
+
+#[test]
+fn a_finished_step_goes_back_and_the_others_cant_be_pressed() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        assert!(
+            rt.find("stepper-1").is_none(),
+            "{style:?}: the current step isn't a button"
+        );
+        rt.click("stepper-0");
+        assert_eq!(rt.state.step, Some(0), "{style:?}: a finished one is");
+    }
+}
+
+#[test]
+fn a_toolbar_toggles_and_the_arrows_move_between_its_tools() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("bold");
+        assert!(rt.state.bold, "{style:?}: a press toggles it");
+        // Enter presses the focused tool, so it shows where the arrows took the focus.
+        press(&mut rt, Key::Right, false);
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(rt.state.copied, 1, "{style:?}: → goes to the next tool");
+        assert!(rt.state.bold, "{style:?}: and leaves bold alone");
+        press(&mut rt, Key::Left, false);
+        press(&mut rt, Key::Enter, false);
+        assert!(!rt.state.bold, "{style:?}: ← goes back");
     }
 }
