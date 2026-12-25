@@ -11,7 +11,8 @@ use crate::Lab;
 pub fn page(s: &Lab, c: usize, look: &Look, _layer: &mut Vec<El>) -> El {
     let opened = s.content.opened;
     let open = |s: &mut Lab| s.content.opened += 1;
-    let grid = col().gap(12.0).items_stretch().w_full().children([
+    // `.lab-grid` of one column: as wide as its widest field, and no wider than the page.
+    let grid = col().gap(12.0).items_stretch().max_w(576.0).children([
         PickerField::new(Some("brand-kit"), "Pick a file")
             .detail("assets/brand-kit/logo-final.svg")
             .key(format!("c{c}-picker"))

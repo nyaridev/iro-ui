@@ -509,12 +509,9 @@ impl<'a, R> DataTable<'a, R> {
     }
 }
 
-/// A cell (`th` or `td`): placed among its siblings, and sized as a table sizes cells (its height holds its padding).
+/// A cell (`th` or `td`), placed among its siblings.
 fn td_node(names: &[&'static str], align: Option<&'static str>, index: usize, count: usize) -> Node {
-    let mut n = Node::new(names)
-        .attr("data-align", align)
-        .nth(index, count)
-        .style("box-sizing", "border-box");
+    let mut n = Node::new(names).attr("data-align", align).nth(index, count);
     // `width: 1%` keeps a table's check column narrow; the grid sizes that column to its content instead.
     if names.contains(&"iro-data-table-check") {
         n = n.style("width", "auto");
