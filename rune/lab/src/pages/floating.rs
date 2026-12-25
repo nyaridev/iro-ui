@@ -1,9 +1,9 @@
 //! The state of the floating and navigation pages: ContextMenu, HoverCard, Sheet, Drawer, Toaster, CommandPalette,
 //! Tour, AppSidebar, Breadcrumbs, Menubar, NavigationMenu, Stepper and Toolbar; and the Lab helpers only they use.
 
-use iro_ui::rune::{El, row, text};
+use iro_ui::rune::{El, TextEdit, row, text};
 use iro_ui::style::Look;
-use iro_ui::{HoverCardState, Style, paint};
+use iro_ui::{DrawerState, HoverCardState, Style, paint};
 
 /// One value per column.
 pub type PerColumn<T> = [T; Style::ALL.len()];
@@ -15,6 +15,14 @@ pub struct State {
     // HoverCard: the person's and the release's cards.
     pub person: PerColumn<HoverCardState>,
     pub release: PerColumn<HoverCardState>,
+    // Sheet: which sheet each column has open, the width the details sheet was given and the libraries shown.
+    pub sheet: PerColumn<Option<&'static str>>,
+    pub sheet_width: Option<f32>,
+    pub libraries: [bool; 3],
+    // Drawer: the share drawer, with its email, and the long list.
+    pub share: PerColumn<DrawerState>,
+    pub email: TextEdit,
+    pub recent: PerColumn<DrawerState>,
 }
 
 impl Default for State {
@@ -24,6 +32,12 @@ impl Default for State {
             picked: "nothing yet".into(),
             person: Default::default(),
             release: Default::default(),
+            sheet: Default::default(),
+            sheet_width: None,
+            libraries: [true, false, false],
+            share: Default::default(),
+            email: TextEdit::default(),
+            recent: Default::default(),
         }
     }
 }

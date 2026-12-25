@@ -7,6 +7,7 @@ pub mod choosers;
 pub mod context_menu;
 pub mod dialog;
 pub mod display;
+pub mod drawer;
 pub mod field;
 pub mod floating;
 pub mod hover_card;
@@ -17,6 +18,7 @@ pub mod popover;
 pub mod radio_group;
 pub mod segmented;
 pub mod select;
+pub mod sheet;
 pub mod slider;
 pub mod switch;
 pub mod text_area;
@@ -48,6 +50,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::AlertDialog => dialog::alert_page(s, column, look, layer),
         Page::ContextMenu => context_menu::page(s, column, look, layer),
         Page::HoverCard => hover_card::page(s, column, look, layer),
+        Page::Sheet => sheet::page(s, column, look, layer),
+        Page::Drawer => drawer::page(s, column, look, layer),
     }
 }
 

@@ -33,10 +33,12 @@ pub enum Page {
     AlertDialog,
     ContextMenu,
     HoverCard,
+    Sheet,
+    Drawer,
 }
 
 impl Page {
-    pub const ALL: [Page; 17] = [
+    pub const ALL: [Page; 19] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -54,6 +56,8 @@ impl Page {
         Page::AlertDialog,
         Page::ContextMenu,
         Page::HoverCard,
+        Page::Sheet,
+        Page::Drawer,
     ];
 
     pub fn name(self) -> &'static str {
@@ -75,6 +79,8 @@ impl Page {
             Page::AlertDialog => "AlertDialog",
             Page::ContextMenu => "ContextMenu",
             Page::HoverCard => "HoverCard",
+            Page::Sheet => "Sheet",
+            Page::Drawer => "Drawer",
         }
     }
 }
@@ -267,6 +273,32 @@ fn main() {
                     link: true,
                     ..Default::default()
                 }; Style::ALL.len()];
+            }),
+            ("sheet", |s| s.page = Page::Sheet),
+            ("sheet-open", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[0] = Some("details");
+            }),
+            ("sheet-open-2", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[1] = Some("details");
+            }),
+            ("sheet-open-bare", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[0] = Some("left");
+            }),
+            ("drawer", |s| s.page = Page::Drawer),
+            ("drawer-open", |s| {
+                s.page = Page::Drawer;
+                s.floating.share[0].open = true;
+            }),
+            ("drawer-open-2", |s| {
+                s.page = Page::Drawer;
+                s.floating.share[1].open = true;
+            }),
+            ("drawer-open-list", |s| {
+                s.page = Page::Drawer;
+                s.floating.recent[0].open = true;
             }),
             ("select-open", |s| {
                 s.page = Page::Select;

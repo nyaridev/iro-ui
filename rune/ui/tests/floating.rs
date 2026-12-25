@@ -1,16 +1,22 @@
 //! The floating and navigation components' behavior, driven headless in each style this build has: a context menu
-//! opens at a right-click or Shift+F10 and acts, a hover card opens after a rest and stays while the pointer is on it.
+//! opens at a right-click or Shift+F10 and acts, a hover card opens after a rest and stays while the pointer is on it,
+//! a sheet closes and resizes, a drawer closes when pulled.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col, el, row, text};
-use iro_ui::{ContextMenu, HoverCard, HoverCardState, MenuAction, MenuEntry, Settings, Style};
+use iro_ui::{
+    Button, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState, MenuAction, MenuEntry, Settings, Sheet, Style,
+};
 
 #[derive(Default)]
 struct App {
     at: Option<(f32, f32)>,
     chosen: String,
     card: HoverCardState,
+    sheet: bool,
+    width: Option<f32>,
+    drawer: DrawerState,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -38,7 +44,33 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
         .on_change(|s: &mut App| &mut s.card)
         .content(|_| el().key("card-body").w(160.0).h(60.0))
         .build(&*look, &mut layer);
-    iro_ui::root(&look, col().padding(20.0).gap(120.0).child(area).child(card), layer)
+    Sheet::new("sheet", s.sheet)
+        .title("Details")
+        .width(s.width)
+        .on_resize(|s: &mut App, w| s.width = w)
+        .on_close(|s: &mut App| s.sheet = false)
+        .body(|_| el().w(100.0).h(20.0))
+        .build(&*look, &mut layer);
+    Drawer::new("drawer", s.drawer, "Share")
+        .on_change(|s: &mut App| &mut s.drawer)
+        .body(|_| el().w(100.0).h(40.0))
+        .build(&*look, &mut layer);
+    let openers = row()
+        .gap(8.0)
+        .child(
+            Button::new("Sheet")
+                .key("open-sheet")
+                .on_press(|s: &mut App| s.sheet = true)
+                .build(&*look),
+        )
+        .child(
+            Button::new("Drawer")
+                .key("open-drawer")
+                .on_press(|s: &mut App| s.drawer.open = true)
+                .build(&*look),
+        );
+    let page = col().padding(20.0).gap(120.0).child(area).child(card).child(openers);
+    iro_ui::root(&look, page, layer)
 }
 
 fn runtime(style: usize) -> Runtime<App> {
@@ -147,5 +179,97 @@ fn the_hover_card_opens_after_a_rest_and_stays_on_the_card() {
         wait(&mut rt, 0.8);
         press(&mut rt, Key::Escape, false);
         assert!(!rt.state.card.is_open(), "{style:?}: Esc closes it");
+    }
+}
+
+fn drag(rt: &mut Runtime<App>, from: (f32, f32), to: (f32, f32)) {
+    rt.pointer_down(from.0, from.1);
+    rt.pointer_move(to.0, to.1);
+    rt.pointer_up(to.0, to.1);
+    wait(rt, 0.1);
+}
+
+fn open_sheet(rt: &mut Runtime<App>) {
+    rt.click("open-sheet");
+    wait(rt, 0.1);
+}
+
+#[test]
+fn the_sheet_closes_by_its_x_esc_and_a_press_outside() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        open_sheet(&mut rt);
+        rt.click_by_role("button", "Close");
+        wait(&mut rt, 0.1);
+        assert!(!rt.state.sheet, "{style:?}: the × closes it");
+        open_sheet(&mut rt);
+        press(&mut rt, Key::Escape, false);
+        assert!(!rt.state.sheet, "{style:?}: Esc closes it");
+        open_sheet(&mut rt);
+        rt.pointer_down(20.0, 240.0);
+        rt.pointer_up(20.0, 240.0);
+        wait(&mut rt, 0.1);
+        assert!(!rt.state.sheet, "{style:?}: a press beside it closes it");
+    }
+}
+
+#[test]
+fn the_sheets_grip_resizes_it_and_a_double_click_resets() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        open_sheet(&mut rt);
+        let (x, y) = rt.find("sheet-grip").expect("the grip");
+        drag(&mut rt, (x, y), (x - 40.0, y));
+        let wide = rt.state.width.expect("a drag gives a width");
+        drag(&mut rt, (x - 40.0, y), (x - 40.0, y));
+        assert_eq!(rt.state.width, Some(wide), "{style:?}: a press alone keeps it");
+        wait(&mut rt, 1.0);
+        rt.click("sheet-grip");
+        press(&mut rt, Key::Left, false);
+        assert_eq!(
+            rt.state.width,
+            Some(wide + 16.0),
+            "{style:?}: an arrow away from it widens it"
+        );
+        press(&mut rt, Key::Right, true);
+        assert_eq!(
+            rt.state.width,
+            Some(wide + 16.0 - 64.0),
+            "{style:?}: Shift takes bigger steps"
+        );
+        press(&mut rt, Key::Enter, false);
+        assert_eq!(rt.state.width, None, "{style:?}: Enter goes back to the style's width");
+        drag(&mut rt, (x, y), (x - 40.0, y));
+        let (gx, gy) = rt.find("sheet-grip").expect("the grip");
+        for _ in 0..2 {
+            rt.pointer_down(gx, gy);
+            rt.pointer_up(gx, gy);
+        }
+        wait(&mut rt, 0.1);
+        assert_eq!(rt.state.width, None, "{style:?}: so does a double-click");
+    }
+}
+
+#[test]
+fn the_drawer_closes_when_pulled_past_half_and_springs_back_short_of_it() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("open-drawer");
+        wait(&mut rt, 0.1);
+        let (x, y) = rt.find("drawer-dialog").expect("the drawer");
+        rt.pointer_down(x, y);
+        rt.pointer_move(x, y + 12.0);
+        wait(&mut rt, 0.1);
+        assert_eq!(rt.state.drawer.pull, 12.0, "{style:?}: it follows the pointer");
+        rt.pointer_up(x, y + 12.0);
+        wait(&mut rt, 0.1);
+        assert!(rt.state.drawer.open, "{style:?}: a short pull leaves it open");
+        assert_eq!(rt.state.drawer.pull, 0.0, "{style:?}: and back in place");
+        drag(&mut rt, (x, y), (x, y + 300.0));
+        assert!(!rt.state.drawer.open, "{style:?}: a long pull closes it");
+        rt.click("open-drawer");
+        wait(&mut rt, 0.1);
+        press(&mut rt, Key::Escape, false);
+        assert!(!rt.state.drawer.open, "{style:?}: Esc closes it");
     }
 }
