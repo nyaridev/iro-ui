@@ -166,6 +166,7 @@ pub mod transcription;
 // editing: exports
 
 // playback: exports
+pub use audio_player::{AudioPlayer, AudioState};
 
 pub use autocomplete::{Autocomplete, AutocompleteState};
 pub mod toaster;
