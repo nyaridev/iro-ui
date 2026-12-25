@@ -161,6 +161,7 @@ pub mod transcription;
 
 // content: exports
 pub use list_item::ListItem;
+pub use pagination::{PageItem, Pagination, page_list};
 pub use picker_field::PickerField;
 pub use syntax_editor::SyntaxEditor;
 pub use syntax_text::SyntaxText;

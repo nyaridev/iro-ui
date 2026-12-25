@@ -1,5 +1,6 @@
 //! The state of the content pages: DataTable, Pagination, ListItem, Timeline, PickerField, SyntaxText, SyntaxEditor, FloatingBar, Spinner, Tooltip. What's done in one column shows in all of them.
 
+use iro_ui::headless::ComboboxState;
 use iro_ui::rune::{TextEdit, Tx};
 
 use super::{list_item, syntax_editor};
@@ -17,6 +18,11 @@ pub struct State {
     pub file: String,
     pub open: Option<String>,
     pub tag: Option<String>,
+    // Pagination: the long list's page and size, the short list's page; each column's rows-per-page select
+    pub page: usize,
+    pub page_size: usize,
+    pub short: usize,
+    pub size_opens: Vec<ComboboxState>,
 }
 
 impl Default for State {
@@ -33,6 +39,10 @@ impl Default for State {
             file: list_item::FILES[0].into(),
             open: Some("Harbor".into()),
             tag: None,
+            page: 12,
+            page_size: 10,
+            short: 1,
+            size_opens: (0..crate::MAX_COLUMNS).map(|_| ComboboxState::default()).collect(),
         }
     }
 }
