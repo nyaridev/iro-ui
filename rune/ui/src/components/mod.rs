@@ -169,6 +169,7 @@ pub use pagination::{PageItem, Pagination, page_list};
 pub use picker_field::PickerField;
 pub use syntax_editor::SyntaxEditor;
 pub use syntax_text::SyntaxText;
+pub use timeline::{Timeline, TimelineItem, TimelineTone};
 
 // media: exports
 
