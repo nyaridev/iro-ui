@@ -201,9 +201,11 @@ fn ancestors(comb: C, rest: &[crate::sheet::St], at: &Chain<'_>) -> bool {
     let Some((step, more)) = rest.split_first() else {
         return true;
     };
-    // Siblings aren't known here (`untranslated.md`).
+    // Siblings aren't known here (`untranslated.md`), only a place among them: `* + x` and `* ~ x` ask for any
+    // sibling before it, and that sibling's ancestors are its own.
     if matches!(comb, C::Next | C::Later) {
-        return false;
+        let any = step.c.names.is_empty() && step.c.conds.is_empty() && step.c.pseudo.is_none();
+        return any && at.node.nth.is_some_and(|(i, _)| i > 0) && ancestors(step.comb, more, at);
     }
     let mut cur = at.parent();
     while let Some(c) = cur {

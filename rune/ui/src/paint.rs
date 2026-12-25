@@ -250,10 +250,13 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     if let Some(o) = c.number("opacity").filter(|o| *o < 1.0) {
         el = el.opacity(o);
     }
+    // CSS paints its first shadow on top, Rune its last: a ring's gap (`0 0 0 2px bg, 0 0 0 4px color`) needs that order.
     for s in c
         .get("box-shadow")
         .and_then(|v| shadows(&v, c.current()))
         .unwrap_or_default()
+        .into_iter()
+        .rev()
     {
         el = el.box_shadow(shadow(s));
     }
@@ -327,7 +330,7 @@ thread_local! {
     static STOPS: RefCell<HashMap<Vec<u32>, &'static [[f32; 2]]>> = RefCell::default();
 }
 
-fn easing(e: &Ease) -> Easing {
+pub(crate) fn easing(e: &Ease) -> Easing {
     match e {
         Ease::Linear => Easing::LINEAR,
         Ease::Cubic(a, b, c, d) => Easing::cubic(*a, *b, *c, *d),

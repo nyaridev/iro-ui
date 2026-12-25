@@ -1,11 +1,11 @@
 //! The display and layout components' behavior, driven headless: tabs pick by press and by arrow keys, a tab's
-//! checkbox toggles without picking it, chips toggle and remove, a counter takes each new value, in each style this
-//! build has.
+//! checkbox toggles without picking it, chips toggle and remove, a counter takes each new value, an avatar group counts
+//! the people past its max, in each style this build has.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
-use iro_ui::{Button, Chip, CountBubble, Counter, Settings, Style, Tab, Tabs, TabsVariant};
+use iro_ui::{Avatar, AvatarGroup, Button, Chip, CountBubble, Counter, Settings, Style, Tab, Tabs, TabsVariant};
 
 struct App {
     tab: String,
@@ -190,5 +190,56 @@ fn a_counter_takes_each_new_value_and_a_bubble_shows_only_a_positive_count() {
         assert!(rt.find("n-1,377").is_some(), "{style:?}: the new value takes its place");
         assert!(rt.find("n-1,240").is_none(), "{style:?}: and the old one is gone");
         assert!(rt.find("bubble").is_some(), "{style:?}: a positive count shows");
+    }
+}
+
+fn grouped(n: &usize, _: &mut Cx<usize>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let people = [
+        "Maya Chen",
+        "Leo Park",
+        "Sara Novak",
+        "Tom Reyes",
+        "Ines Ferreira",
+        "Ravi Shah",
+    ];
+    let group = AvatarGroup::new(people.iter().take(*n).map(|p| Avatar::new(*p))).build(&*look);
+    iro_ui::root(&look, group, Vec::new())
+}
+
+#[test]
+fn an_avatar_group_shows_a_count_only_for_two_or_more_hidden() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        STYLE.set(i);
+        let env = Env {
+            system_dark: false,
+            scale: 1.0,
+        };
+        // Five past a max of four: the fifth takes the count's room, so it shows.
+        let mut rt = Runtime::new(5, grouped, (320.0, 120.0), env);
+        rt.frame(0.0);
+        assert!(
+            rt.find_by_role("img", "Ines Ferreira").is_ok(),
+            "{style:?}: one past the max shows"
+        );
+        assert!(
+            rt.find_all_by_role("img", "1 more").is_empty(),
+            "{style:?}: no count for one"
+        );
+        let names = "Maya Chen, Leo Park, Sara Novak, Tom Reyes, Ines Ferreira, Ravi Shah";
+        let mut rt = Runtime::new(6, grouped, (320.0, 120.0), env);
+        rt.frame(0.0);
+        assert!(
+            rt.find_by_role("img", "2 more").is_ok(),
+            "{style:?}: two hidden make a count"
+        );
+        assert!(
+            rt.find_all_by_role("img", "Ines Ferreira").is_empty(),
+            "{style:?}: and leave the avatars"
+        );
+        assert!(
+            rt.find_by_role("group", names).is_ok(),
+            "{style:?}: the group still names everyone"
+        );
     }
 }

@@ -1,8 +1,10 @@
 //! Notice's page: every tone, with a title, actions and a custom icon (`web/src/components/notice/Notice.lab.tsx`).
 
-use iro_ui::rune::El;
-use iro_ui::style::Look;
-use iro_ui::{Button, Notice, NoticeTone, Size, Variant, icons};
+use iro_ui::rune::{El, col};
+use iro_ui::style::{Look, Node};
+use iro_ui::{Button, Notice, NoticeTone, ProgressBar, Size, Variant, icons};
+
+use super::display::words;
 
 use super::lab_stack;
 
@@ -41,6 +43,28 @@ pub fn page(look: &Look) -> El {
             button("ComfyUI Impact Pack", Ghost, Some(&icons::GLOBE)),
             button("Check again", Ghost, Some(&icons::REFRESH)),
         ]),
+        Notice::new("Install ComfyUI Impact Pack's packages")
+            .title("Installing custom nodes · 4 of 7")
+            .actions([button("Stop", Ghost, Some(&icons::STOP))])
+            .body(|c| {
+                let detail = c.child(
+                    Node::new(&["span"])
+                        .style("color", "var(--iro-fg-3)")
+                        .style("font-family", "var(--iro-font-mono)")
+                        .style("font-size", "11px"),
+                );
+                col()
+                    .gap(6.0)
+                    .child(words(c, "Install ComfyUI Impact Pack's packages"))
+                    .child(
+                        ProgressBar::new(Some(0.4))
+                            .label("Installing packages")
+                            .small(true)
+                            .build(c)
+                            .self_stretch(),
+                    )
+                    .child(words(&detail, "Downloading ultralytics (1.0MiB)"))
+            }),
         Notice::new(
             "ComfyUI didn't load ComfyUI Impact Subpack. Open ComfyUI's log from the status menu to see why (often a \
              package that failed to install), then install again.",

@@ -1,6 +1,8 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod avatar;
+pub mod avatar_group;
 pub mod badge;
 pub mod button;
 pub mod checkbox;
@@ -18,13 +20,17 @@ pub mod icon_button;
 pub mod inputs;
 pub mod kbd;
 pub mod menu;
+pub mod meter;
 pub mod notice;
 pub mod panel;
 pub mod popover;
+pub mod progress_bar;
+pub mod progress_ring;
 pub mod radio_group;
 pub mod section_title;
 pub mod segmented;
 pub mod select;
+pub mod skeleton;
 pub mod slider;
 pub mod status_dot;
 pub mod switch;
@@ -68,6 +74,12 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::StatusDot => status_dot::page(look),
         Page::CountBubble => count_bubble::page(s, look),
         Page::Counter => counter::page(s, look),
+        Page::ProgressBar => progress_bar::page(s, column, look),
+        Page::ProgressRing => progress_ring::page(look),
+        Page::Meter => meter::page(look),
+        Page::Skeleton => skeleton::page(look),
+        Page::Avatar => avatar::page(look),
+        Page::AvatarGroup => avatar_group::page(look),
     }
 }
 

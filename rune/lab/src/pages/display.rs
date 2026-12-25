@@ -29,6 +29,8 @@ pub struct State {
     // CountBubble and Counter
     pub count: i64,
     pub lines: f64,
+    // ProgressBar
+    pub progress: f32,
 }
 
 impl Default for State {
@@ -52,6 +54,7 @@ impl Default for State {
             menus: vec![None; Style::ALL.len()],
             count: 3,
             lines: 1240.0,
+            progress: 0.42,
         }
     }
 }

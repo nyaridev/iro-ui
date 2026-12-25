@@ -43,10 +43,16 @@ pub enum Page {
     StatusDot,
     CountBubble,
     Counter,
+    ProgressBar,
+    ProgressRing,
+    Meter,
+    Skeleton,
+    Avatar,
+    AvatarGroup,
 }
 
 impl Page {
-    pub const ALL: [Page; 27] = [
+    pub const ALL: [Page; 33] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -74,6 +80,12 @@ impl Page {
         Page::StatusDot,
         Page::CountBubble,
         Page::Counter,
+        Page::ProgressBar,
+        Page::ProgressRing,
+        Page::Meter,
+        Page::Skeleton,
+        Page::Avatar,
+        Page::AvatarGroup,
     ];
 
     pub fn name(self) -> &'static str {
@@ -105,6 +117,12 @@ impl Page {
             Page::StatusDot => "StatusDot",
             Page::CountBubble => "CountBubble",
             Page::Counter => "Counter",
+            Page::ProgressBar => "ProgressBar",
+            Page::ProgressRing => "ProgressRing",
+            Page::Meter => "Meter",
+            Page::Skeleton => "Skeleton",
+            Page::Avatar => "Avatar",
+            Page::AvatarGroup => "AvatarGroup",
         }
     }
 }
@@ -296,6 +314,12 @@ fn main() {
             ("status-dot", |s| s.page = Page::StatusDot),
             ("count-bubble", |s| s.page = Page::CountBubble),
             ("counter", |s| s.page = Page::Counter),
+            ("progress-bar", |s| s.page = Page::ProgressBar),
+            ("progress-ring", |s| s.page = Page::ProgressRing),
+            ("meter", |s| s.page = Page::Meter),
+            ("skeleton", |s| s.page = Page::Skeleton),
+            ("avatar", |s| s.page = Page::Avatar),
+            ("avatar-group", |s| s.page = Page::AvatarGroup),
             ("tabs-open", |s| {
                 s.page = Page::Tabs;
                 for (i, m) in s.display.menus.iter_mut().enumerate() {
