@@ -162,6 +162,7 @@ pub mod transcription;
 // content: exports
 
 // media: exports
+pub use fallback_face::FallbackFace;
 pub use image::{Image, ImageFit};
 pub use placeholder_art::PlaceholderArt;
 
