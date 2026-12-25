@@ -1,8 +1,8 @@
 //! The state of the editing pages: CropBox, ImageFramer, MaskPainter, SpeechInput. What's done in one column shows in all of them.
 
 use iro_ui::headless::NumberFieldState;
-use iro_ui::rune::{Color, El, Shape, Tx, el};
-use iro_ui::{CropBoxState, CropRect, ImageFrame, ImageFramerState};
+use iro_ui::rune::{Color, El, Pixels, Shape, Tx, el};
+use iro_ui::{CropBoxState, CropRect, ImageFrame, ImageFramerState, MaskPainterState};
 
 use crate::MAX_COLUMNS;
 
@@ -18,6 +18,10 @@ pub struct State {
     pub frame: ImageFrame,
     pub canvas: String,
     pub framers: Vec<ImageFramerState>,
+    // MaskPainter: the mask and its view (one for every column), whether anything is painted, and the last saved mask
+    pub mask: MaskPainterState,
+    pub painted: bool,
+    pub saved: Option<Pixels>,
 }
 
 impl Default for State {
@@ -31,6 +35,9 @@ impl Default for State {
             frame: ImageFrame::default(),
             canvas: "wide".into(),
             framers: vec![ImageFramerState::default(); MAX_COLUMNS],
+            mask: MaskPainterState::new(SAMPLE_SIZE[0] as usize, SAMPLE_SIZE[1] as usize),
+            painted: false,
+            saved: None,
         }
     }
 }
