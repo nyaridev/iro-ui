@@ -8,6 +8,8 @@ pub struct State {
     pub cards: Vec<[HoverCardState; 4]>,
     /// Sources: whether the folded one and the open one are open.
     pub sources: [bool; 2],
+    /// BranchPicker: the version the message shows, and the picker kept at its first.
+    pub versions: [usize; 2],
     /// Attachment: which of the removable files are still there.
     pub files: [bool; 3],
 }
@@ -18,6 +20,7 @@ impl Default for State {
             cards: vec![Default::default(); crate::MAX_COLUMNS],
             sources: [false, true],
             files: [true; 3],
+            versions: [2, 0],
         }
     }
 }

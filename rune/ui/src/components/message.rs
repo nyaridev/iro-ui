@@ -12,6 +12,7 @@ use iro_style::{Computed, Node, Ps};
 use rune::{Beat, Easing, El, Icon, InlineBox, LoopSpec, Sequence, StepPosition, col, el, row, text};
 
 use super::attachment::Attachment;
+use super::branch_picker::BranchPicker;
 use super::glyph;
 use super::prose::{Prose, Words};
 use crate::Within;
@@ -68,7 +69,7 @@ pub struct Message<'a> {
     name: Option<String>,
     time: Option<String>,
     attachments: Vec<Attachment>,
-    picker: Option<El>,
+    picker: Option<BranchPicker>,
     actions: Vec<El>,
     streaming: bool,
     nth: (usize, usize),
@@ -127,7 +128,7 @@ impl<'a> Message<'a> {
     }
 
     /// A BranchPicker before the actions; it always shows, since which version you're reading is news.
-    pub fn branch_picker(mut self, picker: El) -> Message<'a> {
+    pub fn branch_picker(mut self, picker: BranchPicker) -> Message<'a> {
         self.picker = Some(picker);
         self
     }
@@ -223,7 +224,7 @@ impl<'a> Message<'a> {
         if self.picker.is_some() || !self.actions.is_empty() {
             let bar = main.part(Node::new(&["div", "iro-message-actions"]));
             let mut b = decorate(row(), &bar);
-            if let Some(p) = self.picker {
+            if let Some(p) = self.picker.and_then(|p| p.build(&bar.rest)) {
                 b = b.child(p);
             }
             // A button among the actions at rest, and while the message is hovered or holds focus.
