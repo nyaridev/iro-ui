@@ -1,5 +1,72 @@
 //! The state of the chooser pages: SingleSelect, MultiSelect, NativeSelect, TagInput, Autocomplete, Calendar,
 //! DatePicker, RangeCalendar and TimeField.
 
-#[derive(Default)]
-pub struct State {}
+use iro_ui::headless::{ComboboxState, SelectState};
+use iro_ui::rune::{El, text};
+use iro_ui::style::Look;
+use iro_ui::{Style, paint};
+
+use super::{multi_select, native_select, single_select};
+
+pub struct State {
+    // SingleSelect: each column's open states, and the picks.
+    pub singles: Vec<SelectState>,
+    pub kind: Option<String>,
+    pub sort: Option<String>,
+    pub view: Option<String>,
+    pub sized: Option<String>,
+    // MultiSelect
+    pub multis: Vec<ComboboxState>,
+    pub types: Vec<String>,
+    pub languages: Vec<String>,
+    pub kinds: Vec<String>,
+    // NativeSelect
+    pub natives: Vec<SelectState>,
+    pub country: String,
+    pub zone: String,
+}
+
+/// The Lab's `h3` (`lab/kit.css`): small muted capitals, 24 above and 8 below.
+pub fn h3(look: &Look, words: &str) -> El {
+    let root = look.root();
+    let mut style = paint::font(root);
+    style.size = root.length("--iro-text-xs", 0.0).unwrap_or(12.0);
+    // The browser draws an `h3` bold.
+    style.weight = 700.0;
+    // `line-height: normal`, which Geist sets at one and a half.
+    style.line_height = style.size * 1.5;
+    style.tracking = style.size * 0.08;
+    text(words.to_uppercase())
+        .font(style)
+        .color(paint::ink(root, "--iro-fg-3"))
+        .mt(24.0)
+        .mb(8.0)
+}
+
+/// One open state for each of a page's `count` controls in every column.
+fn each<T: Default>(count: usize) -> Vec<T> {
+    (0..count * Style::ALL.len()).map(|_| T::default()).collect()
+}
+
+fn strings(v: &[&str]) -> Vec<String> {
+    v.iter().map(|s| s.to_string()).collect()
+}
+
+impl Default for State {
+    fn default() -> State {
+        State {
+            singles: each(single_select::COUNT),
+            kind: Some("all".into()),
+            sort: None,
+            view: Some("grid".into()),
+            sized: Some("images".into()),
+            multis: each(multi_select::COUNT),
+            types: strings(&["jpeg", "png"]),
+            languages: strings(&["en", "ja"]),
+            kinds: Vec::new(),
+            natives: each(native_select::COUNT),
+            country: "pt".into(),
+            zone: "cet".into(),
+        }
+    }
+}

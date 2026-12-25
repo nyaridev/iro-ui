@@ -11,10 +11,13 @@ pub mod floating;
 pub mod icon_button;
 pub mod inputs;
 pub mod menu;
+pub mod multi_select;
+pub mod native_select;
 pub mod popover;
 pub mod radio_group;
 pub mod segmented;
 pub mod select;
+pub mod single_select;
 pub mod slider;
 pub mod switch;
 pub mod text_area;
@@ -44,6 +47,9 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Popover => popover::page(s, column, look, layer),
         Page::Dialog => dialog::dialog_page(s, column, look, layer),
         Page::AlertDialog => dialog::alert_page(s, column, look, layer),
+        Page::SingleSelect => single_select::page(s, column, look, layer),
+        Page::MultiSelect => multi_select::page(s, column, look, layer),
+        Page::NativeSelect => native_select::page(s, column, look, layer),
     }
 }
 

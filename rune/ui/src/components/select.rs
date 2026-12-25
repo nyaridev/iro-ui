@@ -9,7 +9,7 @@
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Tx, col, row, text, text_input};
+use rune::{El, Icon, Tx, col, row, text, text_input};
 use rune_headless::{
     Combobox, ComboboxFilter, ComboboxOption, ComboboxOptionState, ComboboxState, FloatingPlacement, Placement,
 };
@@ -21,14 +21,34 @@ use crate::{Within, icons};
 /// The list's distance from the field (`Select.tsx`'s `OFFSET`).
 const OFFSET: f32 = 4.0;
 
-/// One option: its id, the label it shows, and the group it sits under.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// One option: its id, the label it shows, and the group it sits under. SingleSelect and MultiSelect also draw its
+/// icon and hint.
+#[derive(Clone, Debug)]
 pub struct SelectOption {
     pub value: String,
     pub label: String,
     pub group: Option<String>,
     pub disabled: bool,
+    /// Drawn before the label, in the list and (SingleSelect) in the field once picked.
+    pub icon: Option<&'static Icon>,
+    /// A short note at the row's end: a size, a count. Typing doesn't match it.
+    pub hint: Option<String>,
 }
+
+// Icons are compared by which one they are: Rune's icons have no equality of their own.
+impl PartialEq for SelectOption {
+    fn eq(&self, o: &SelectOption) -> bool {
+        let icons = match (self.icon, o.icon) {
+            (Some(a), Some(b)) => std::ptr::eq(a, b),
+            (a, b) => a.is_none() && b.is_none(),
+        };
+        icons
+            && (&self.value, &self.label, &self.group, self.disabled, &self.hint)
+                == (&o.value, &o.label, &o.group, o.disabled, &o.hint)
+    }
+}
+
+impl Eq for SelectOption {}
 
 impl SelectOption {
     pub fn new(value: impl Into<String>, label: impl Into<String>) -> SelectOption {
@@ -37,6 +57,8 @@ impl SelectOption {
             label: label.into(),
             group: None,
             disabled: false,
+            icon: None,
+            hint: None,
         }
     }
 
@@ -49,10 +71,20 @@ impl SelectOption {
         self.disabled = on;
         self
     }
+
+    pub fn icon(mut self, i: &'static Icon) -> SelectOption {
+        self.icon = Some(i);
+        self
+    }
+
+    pub fn hint(mut self, h: impl Into<String>) -> SelectOption {
+        self.hint = Some(h.into());
+        self
+    }
 }
 
 /// Whether `label` has every word of `query` (`options.ts`'s `matchesAllWords`).
-fn matches_all_words(label: &str, query: &str) -> bool {
+pub(crate) fn matches_all_words(label: &str, query: &str) -> bool {
     let label = label.to_lowercase();
     query.to_lowercase().split_whitespace().all(|w| label.contains(w))
 }

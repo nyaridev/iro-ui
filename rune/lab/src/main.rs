@@ -31,10 +31,13 @@ pub enum Page {
     Popover,
     Dialog,
     AlertDialog,
+    SingleSelect,
+    MultiSelect,
+    NativeSelect,
 }
 
 impl Page {
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 18] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -50,6 +53,9 @@ impl Page {
         Page::Popover,
         Page::Dialog,
         Page::AlertDialog,
+        Page::SingleSelect,
+        Page::MultiSelect,
+        Page::NativeSelect,
     ];
 
     pub fn name(self) -> &'static str {
@@ -69,6 +75,9 @@ impl Page {
             Page::Popover => "Popover",
             Page::Dialog => "Dialog",
             Page::AlertDialog => "AlertDialog",
+            Page::SingleSelect => "SingleSelect",
+            Page::MultiSelect => "MultiSelect",
+            Page::NativeSelect => "NativeSelect",
         }
     }
 }
@@ -255,6 +264,27 @@ fn main() {
                     s.opens[i * pages::select::COUNT].step(ComboboxEvent::Toggle {
                         current: current.as_deref(),
                     });
+                }
+            }),
+            ("single-select", |s| s.page = Page::SingleSelect),
+            ("single-select-open", |s| {
+                s.page = Page::SingleSelect;
+                for i in 0..s.columns.len() {
+                    s.choosers.singles[i * pages::single_select::COUNT].open();
+                }
+            }),
+            ("multi-select", |s| s.page = Page::MultiSelect),
+            ("native-select", |s| s.page = Page::NativeSelect),
+            ("native-select-open", |s| {
+                s.page = Page::NativeSelect;
+                for i in 0..s.columns.len() {
+                    s.choosers.natives[i * pages::native_select::COUNT + 1].open();
+                }
+            }),
+            ("multi-select-open", |s| {
+                s.page = Page::MultiSelect;
+                for i in 0..s.columns.len() {
+                    s.choosers.multis[i * pages::multi_select::COUNT].step(ComboboxEvent::Toggle { current: None });
                 }
             }),
         ],
