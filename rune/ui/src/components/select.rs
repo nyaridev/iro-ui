@@ -263,49 +263,56 @@ impl<'a> Select<'a> {
         } else {
             self.width
         };
-        // The picked option's icon leads the field, as on the web; the search glass takes its place while open.
-        let lead = match picked.and_then(|o| o.icon) {
-            Some(i) if !open => {
-                let part = l.part(Node::new(&["span", "iro-select-lead"]));
-                Some(decorate(row(), &part).child(glyph(&part, &["svg", "iro-icon"], i, 14.0)))
-            }
-            _ => None,
-        };
-
-        // The field: the pick, or the search glass while open (the search field lies over it then).
+        // The picked option's icon leads the field, as on the web. While open the search glass lies over it, or
+        // before the text, unless the look hides the glass (the Lab's pickers do) or keeps the icon showing.
+        let lead_part = l.part(Node::new(&["span", "iro-select-lead"]));
         let search_icon = l.part(Node::new(&["span", "iro-select-search"]));
-        let mut trigger = decorate(row(), &l).no_focus_ring();
-        if let Some(lead) = lead {
-            trigger = trigger.child(lead);
-        }
-        if open {
-            trigger = trigger.child(decorate(row(), &search_icon).child(glyph(
+        let glass_shown = open && !search_icon.rest.is("display", "none");
+        let glass = || {
+            decorate(row(), &search_icon).child(glyph(
                 &search_icon,
                 &["svg", "iro-icon", "iro-glyph"],
                 &icons::SEARCH,
                 14.0,
-            )));
-            trigger = trigger.child(row().grow(1.0));
-        } else {
-            let (words, color) = match picked {
-                Some(o) => (o.label.clone(), ink(&shown.rest, "color")),
-                None => (self.placeholder.clone().unwrap_or_default(), placeholder_ink),
-            };
-            trigger = trigger.child(
-                text(words)
-                    .font(font(&shown.rest))
-                    .color(color)
-                    .truncate()
-                    .grow(1.0)
-                    .min_w(0.0),
-            );
+            ))
+        };
+        let lead = picked.and_then(|o| o.icon).map(|i| {
+            let slot = decorate(row(), &lead_part).w(14.0).h(14.0);
+            if !lead_part.rest.is("visibility", "hidden") {
+                slot.child(glyph(&lead_part, &["svg", "iro-icon"], i, 14.0))
+            } else if glass_shown {
+                slot.child(glass())
+            } else {
+                slot
+            }
+        });
+
+        // The field: the pick, or while open the search field over it.
+        let mut trigger = decorate(row(), &l).no_focus_ring();
+        let has_lead = lead.is_some();
+        if let Some(lead) = lead {
+            trigger = trigger.child(lead);
         }
+        let (words, color) = match picked {
+            Some(o) => (o.label.clone(), ink(&shown.rest, "color")),
+            None => (self.placeholder.clone().unwrap_or_default(), placeholder_ink),
+        };
+        if open && glass_shown && !has_lead {
+            trigger = trigger.child(glass());
+        }
+        // While open the search field draws the pick over its place; the pick stays, unseen, so a fitted field keeps
+        // its width.
+        let words = text(words).font(font(&shown.rest)).truncate().grow(1.0).min_w(0.0);
+        trigger = trigger.child(if open {
+            words.color(rune::Color::TRANSPARENT).a11y_hidden()
+        } else {
+            words.color(color)
+        });
         let chevron = l.part(Node::new(&["button", "iro-select-icon"]));
-        trigger = trigger.child(decorate(row(), &chevron).child(glyph(
-            &chevron,
-            &["svg", "iro-icon", "iro-glyph"],
-            &icons::CHEVRON_DOWN,
-            15.0,
+        let svg = chevron.rest.child(Node::new(&["svg", "iro-icon", "iro-glyph"]));
+        trigger = trigger.child(decorate(row(), &chevron).child(super::popup_rows::rotated(
+            glyph(&chevron, &["svg", "iro-icon", "iro-glyph"], &icons::CHEVRON_DOWN, 15.0),
+            &svg,
         )));
         let name = self.label.clone().or(self.placeholder.clone()).unwrap_or_default();
         let Some(wire) = self.wire else {
@@ -316,14 +323,22 @@ impl<'a> Select<'a> {
                 .focusable(!self.disabled);
         };
 
-        // The search field, over the field's text: its left after the padding and the glass, its right before the
-        // chevron.
+        // The search field, over the field's text: its left after the padding, the picked icon and the room the
+        // input keeps for the glass, its right before the chevron.
         let px = |c: &Computed, p: &str| c.length(p, 0.0).unwrap_or(0.0);
         let height = l.rest.length("height", 0.0).unwrap_or(32.0);
         let border = px(&l.rest, "border-left-width");
         let gap = px(&l.rest, "column-gap");
         let glass = search_icon.rest.length("width", 0.0).unwrap_or(14.0);
-        let left = border + px(&l.rest, "padding-left") + glass + gap;
+        let lead_room = if has_lead {
+            14.0 + px(&lead_part.rest, "margin-right") + gap
+        } else if glass_shown {
+            // The input makes room for the glass by its padding on the web (`1.1em` and a gap).
+            px(&shown.rest, "padding-left").max(glass + gap)
+        } else {
+            0.0
+        };
+        let left = border + px(&l.rest, "padding-left") + lead_room;
         let right = border + px(&l.rest, "padding-right") + chevron.rest.length("width", 0.0).unwrap_or(24.0) + gap;
         let hint = picked
             .map(|o| o.label.clone())
@@ -419,49 +434,20 @@ fn option(
     hint: Option<&str>,
     group: Option<&str>,
 ) -> El {
-    let node = |highlighted: bool| {
-        Node::new(&["div", "iro-option"])
-            .flag("data-selected", o.selected)
-            .flag("data-highlighted", highlighted)
-            .flag("data-disabled", o.option.disabled)
-            .state(Ps::Disabled, o.option.disabled)
-    };
-    let l = Looks::of(list, node(o.active));
-    let lit = list.child(node(true));
-    let mut e = decorate(row(), &l);
     // Base UI's highlight: the row the keyboard or the pointer is on, the picked one when the list opens.
-    let fill = ink(&lit, "background-color");
-    if !o.option.disabled && fill.a > 0.0 {
-        e = e.focus_highlight(fill);
-    }
-    let slot = l.part(Node::new(&["span", "iro-option-slot"]));
-    let mut slot_el = decorate(row(), &slot);
-    if o.selected {
-        let check = slot.part(Node::new(&["span", "iro-option-check"]));
-        slot_el = slot_el.child(decorate(row(), &check).child(glyph(
-            &check,
-            &["svg", "iro-icon", "iro-glyph"],
-            &icons::CHECK,
-            14.0,
-        )));
-    }
-    e = e.child(slot_el);
-    if let Some(i) = icon {
-        let part = l.part(Node::new(&["span", "iro-option-icon"]));
-        e = e.child(decorate(row(), &part).child(glyph(&part, &["svg", "iro-icon"], i, 16.0)));
-    }
-    let label = l.part(Node::new(&["span", "iro-option-label"]));
-    let words = text(o.option.label.clone())
-        .font(font(&label.rest))
-        .color(ink(&label.rest, "color"))
-        .truncate();
-    let mut row_el = e.child(decorate(row(), &label).child(words));
-    if let Some(h) = hint {
-        let end = l.part(Node::new(&["span", "iro-option-end"]));
-        row_el = row_el.child(
-            decorate(row(), &end).child(text(h.to_string()).font(font(&end.rest)).color(ink(&end.rest, "color"))),
-        );
-    }
+    let row_el = super::popup_rows::option(
+        list,
+        &super::popup_rows::Row {
+            label: &o.option.label,
+            icon,
+            hint,
+            selected: o.selected,
+            highlighted: o.active,
+            disabled: o.option.disabled,
+            clear: false,
+            slot: true,
+        },
+    );
     match group {
         Some(g) => col().child(group_label(list, g)).child(row_el),
         None => row_el,
