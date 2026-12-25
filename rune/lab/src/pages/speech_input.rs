@@ -5,7 +5,7 @@
 
 use iro_ui::rune::{El, col, row};
 use iro_ui::style::Look;
-use iro_ui::{IconSize, SpeechInput, TextArea};
+use iro_ui::{IconSize, Resize, SpeechInput, TextArea};
 
 use super::{lab_row, section};
 use crate::Lab;
@@ -22,6 +22,13 @@ pub fn page(s: &Lab, c: usize, look: &Look, _layer: &mut Vec<El>) -> El {
         .on_edit(move |s: &mut Lab| &mut s.editing.notes[c])
         .label("Notes")
         .placeholder("Press the microphone and speak")
+        .height(s.editing.notes_height)
+        .on_resize(|s: &mut Lab, r: Resize| {
+            s.editing.notes_height = match r {
+                Resize::To { height, .. } => height.or(s.editing.notes_height),
+                Resize::Fit { .. } => None,
+            }
+        })
         .build(look);
     let field = row()
         .flex_wrap()

@@ -22,8 +22,10 @@ pub struct State {
     pub mask: MaskPainterState,
     pub painted: bool,
     pub saved: Option<Pixels>,
-    // SpeechInput: each column's notes, and whether each of the page's four microphones listens
+    // SpeechInput: each column's notes, the height picked with their grip, and whether each of the page's four
+    // microphones listens
     pub notes: Vec<TextEdit>,
+    pub notes_height: Option<f32>,
     pub listening: [bool; 4],
 }
 
@@ -42,6 +44,7 @@ impl Default for State {
             painted: false,
             saved: None,
             notes: (0..MAX_COLUMNS).map(|_| TextEdit::default()).collect(),
+            notes_height: None,
             listening: [false; 4],
         }
     }

@@ -44,7 +44,9 @@
   (`Layer`), each with the web's settings, and `Pointer` for the spotlight and dot grid to follow the mouse
 - **Window effects:** Added `WindowEffect` for the web's eleven ways to close a window and open it again (reveal,
   black hole, CRT, genie, burn, shatter, ripple, ink bleed, fold, disperse and peel), in each motion mode
-- **TextField:** Added `search()` for a search field's own small clear cross- **Select:** Fixed the picked option's check, now on the side the style puts it, and an open field that kept the
+- **TextField:** Added `search()` for a search field's own small clear cross
+- **TextArea:** Added the resize grip under the box (`on_resize`) and `height()` for a size of its own
+- **Select:** Fixed the picked option's check, now on the side the style puts it, and an open field that kept the
   search icon its look hides or shrank to less than its value
 - **Design Lab:** Added the Rune Lab, under the web Lab's header and page list, with one column to start and up to four
   to compare, each set by the web's six pickers

@@ -1,10 +1,10 @@
-//! TextArea: a text box of several lines that grows with its text, up to `max_rows`. Mirrors
-//! `web/src/components/text-area/TextArea.tsx`.
-//! shortcut: no resize grip yet (it's ResizeGrip, which comes with the layout parts).
+//! TextArea: a text box of several lines that grows with its text, up to `max_rows`, with a grip under it that
+//! resizes it once the app takes `on_resize`. Mirrors `web/src/components/text-area/TextArea.tsx`.
 
 use iro_style::{Node, Ps};
 use rune::{El, ScrollSpec, TextEdit, col, text_input};
 
+use super::{Resize, ResizeAxis, ResizeGrip};
 use crate::Within;
 use crate::paint::{Looks, decorate, font, ink};
 
@@ -18,7 +18,9 @@ pub struct TextArea<'a> {
     mono: bool,
     disabled: bool,
     max_rows: usize,
+    height: Option<f32>,
     bind: Option<Box<dyn FnOnce(El) -> El + 'a>>,
+    resize: Option<Box<dyn FnOnce(ResizeGrip) -> ResizeGrip + 'a>>,
 }
 
 impl<'a> TextArea<'a> {
@@ -33,7 +35,9 @@ impl<'a> TextArea<'a> {
             mono: false,
             disabled: false,
             max_rows: 12,
+            height: None,
             bind: None,
+            resize: None,
         }
     }
 
@@ -76,11 +80,25 @@ impl<'a> TextArea<'a> {
         self
     }
 
+    /// A height of its own, borders included, where it stays whatever the text; `None` grows with the text.
+    pub fn height(mut self, h: Option<f32>) -> TextArea<'a> {
+        self.height = h;
+        self
+    }
+
+    /// What the grip under it says its height should become; without it the grip doesn't show. On a fit, give it
+    /// `height(None)`: it fits its text and grows with it again, as the web's does.
+    pub fn on_resize<S: 'static>(mut self, f: impl Fn(&mut S, Resize) + 'static) -> TextArea<'a> {
+        self.resize = Some(Box::new(move |g| g.on_resize(f)));
+        self
+    }
+
     pub fn build(self, within: &impl Within) -> El {
         let node = Node::new(&["textarea", "iro-text-area"])
             .attr("aria-invalid", self.invalid.then_some("true"))
             .flag("data-invalid", self.invalid)
             .flag("data-mono", self.mono)
+            .flag("data-resizable", self.resize.is_some())
             .state(Ps::Disabled, self.disabled);
         let l = Looks::of(within.computed(), node.clone());
         // Focused, it takes the edge and ring `:focus-visible` gives, drawn as rings while the text has focus.
@@ -93,10 +111,8 @@ impl<'a> TextArea<'a> {
         } else {
             style.size * 1.25
         };
-        let pad = |p: &str| l.rest.length(p, 0.0).unwrap_or(0.0);
-        let most = line * self.max_rows as f32 + pad("padding-top") + pad("padding-bottom") + 2.0;
         let mut input = text_input(self.edit, style)
-            .key(self.key)
+            .key(self.key.clone())
             .w_full()
             .color(ink(&l.rest, "color"))
             .caret_color(ink(&l.rest, "color"))
@@ -114,12 +130,26 @@ impl<'a> TextArea<'a> {
         {
             input = bind(input);
         }
-        // The box grows with the text to `max_rows`, then scrolls; it opens at the top, as the web does.
-        let boxed = decorate(col(), &l)
+        // The text scrolls past `max_rows`, or past the height the app gave it; it opens at the top, as the web does.
+        let rows = line * self.max_rows as f32;
+        let radius = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
+        let text = col()
             .w_full()
-            .max_h(most)
+            .clip_rounded(radius)
             .scroll(ScrollSpec::default())
             .child(input);
+        let mut boxed = decorate(col(), &l).key(format!("{}-box", self.key)).w_full();
+        boxed = match self.height {
+            Some(h) => boxed.h(h).child(text.h_full()),
+            None => boxed.child(text.max_h(rows)),
+        };
+        if let Some(wire) = self.resize {
+            boxed = boxed.child(
+                wire(ResizeGrip::new(format!("{}-box", self.key), ResizeAxis::Y))
+                    .label("Resize the text box")
+                    .build(&l.rest),
+            );
+        }
         super::field_ring::focus_rings(&l.rest, &focused, boxed).w_full()
     }
 }
