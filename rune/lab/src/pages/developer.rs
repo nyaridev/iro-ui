@@ -1,7 +1,7 @@
 //! The state of the developer pages: Commit, EnvironmentVariables, FileTree, SchemaView, StackTrace, Terminal, TestResults, WebPreview. What's done in one column shows in all of them.
 
-use iro_ui::CopyState;
 use iro_ui::rune::Tx;
+use iro_ui::{CopyState, EnvVariable, EnvVarsState};
 
 pub struct State {
     /// The Terminal page's copy buttons, and how many of the test run's lines have printed, with when the next one
@@ -24,6 +24,9 @@ pub struct State {
     pub schema_open: Vec<String>,
     /// The TestResults page's open suites.
     pub suites_open: Vec<String>,
+    /// The EnvironmentVariables page's three lists' reveals and add row, and the variables it edits.
+    pub env: [EnvVarsState; 3],
+    pub env_edited: Vec<EnvVariable>,
 }
 
 impl Default for State {
@@ -41,6 +44,11 @@ impl Default for State {
             commit_open: true,
             schema_open: vec!["settings".into()],
             suites_open: vec!["src/export.test.ts".into()],
+            env: Default::default(),
+            env_edited: vec![
+                EnvVariable::new("API_URL", "https://api.example.com"),
+                EnvVariable::new("API_KEY", "example-key-not-real").secret(),
+            ],
         }
     }
 }
@@ -67,6 +75,9 @@ pub fn poll(s: &mut State, clock: f64, tx: &mut Tx) -> bool {
     let mut changed = false;
     for c in s.copies() {
         changed |= c.poll(clock);
+    }
+    for e in &mut s.env {
+        changed |= e.poll(clock);
     }
     if let Some(at) = s.tests_next.filter(|at| clock >= *at) {
         s.tests += 1;

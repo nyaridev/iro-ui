@@ -159,6 +159,7 @@ pub mod transcription;
 
 // developer: exports
 pub use commit::{Commit, CommitFile, FileStatus};
+pub use environment_variables::{EnvVariable, EnvVarsState, EnvironmentVariables};
 pub use file_tree::{FileNode, FileTree};
 pub use schema_view::{SchemaField, SchemaView};
 pub use stack_trace::{StackFrame, StackTrace, parse_stack};
