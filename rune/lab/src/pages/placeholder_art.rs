@@ -28,7 +28,7 @@ pub fn page(_s: &Lab, _column: usize, look: &Look, _layer: &mut Vec<El>) -> El {
                     .ratio(16.0 / 9.0)
                     .build(look)
                     .radius(round)
-                    // `width: 100%; max-width: 200px` in a wrapping row: 200 wide where it fits.
+                    // `width: 100%; max-width: 200px`: 200 wide, on a line of its own (see the row's width).
                     .w(200.0)
                     .child(
                         text("On top of the art")
@@ -36,6 +36,9 @@ pub fn page(_s: &Lab, _column: usize, look: &Look, _layer: &mut Vec<El>) -> El {
                             .color(ink(&label, "color"))
                             .pin(Some(8.0), None, None, Some(6.0)),
                     )]),
-        ),
+        )
+        // On the web a card `width: 100%` adds nothing to the row's width, so the row is as wide as the four
+        // fixed cards and their gaps, and the wide card wraps to the next line.
+        .max_w(4.0 * (112.0 + 12.0)),
     ])
 }
