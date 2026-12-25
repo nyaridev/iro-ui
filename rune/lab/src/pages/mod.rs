@@ -3,21 +3,30 @@
 
 pub mod autocomplete;
 pub mod button;
+pub mod button_group;
 pub mod calendar;
 pub mod checkbox;
 pub mod choosers;
+pub mod color_picker;
+pub mod copy_button;
 pub mod date_picker;
 pub mod dialog;
 pub mod display;
+pub mod drop_zone;
 pub mod field;
 pub mod floating;
 pub mod icon_button;
+pub mod inline_input;
 pub mod inputs;
 pub mod menu;
+pub mod multi_segmented;
 pub mod multi_select;
 pub mod native_select;
+pub mod number_field;
+pub mod otp_field;
 pub mod popover;
 pub mod radio_group;
+pub mod scrub_field;
 pub mod segmented;
 pub mod select;
 pub mod single_select;
@@ -27,6 +36,7 @@ pub mod tag_input;
 pub mod text_area;
 pub mod text_field;
 pub mod time_field;
+pub mod window_drop;
 
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
@@ -61,6 +71,17 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::RangeCalendar => calendar::range_page(s, column, look),
         Page::DatePicker => date_picker::page(s, column, look, layer),
         Page::TimeField => time_field::page(s, column, look, layer),
+        // Inputs
+        Page::NumberField => number_field::page(s, column, look),
+        Page::ScrubField => scrub_field::page(s, column, look),
+        Page::ButtonGroup => button_group::page(s, column, look, layer),
+        Page::CopyButton => copy_button::page(s, column, look),
+        Page::MultiSegmented => multi_segmented::page(s, column, look),
+        Page::InlineInput => inline_input::page(s, column, look),
+        Page::OtpField => otp_field::page(s, column, look),
+        Page::DropZone => drop_zone::page(s, column, look),
+        Page::WindowDrop => window_drop::page(s, column, look, layer),
+        Page::ColorPicker => color_picker::page(s, column, look, layer),
     }
 }
 
@@ -84,6 +105,19 @@ pub fn hint(look: &Look, words: &str) -> El {
     text(words.to_string())
         .font(style)
         .color(paint::ink(look.root(), "--iro-fg-3"))
+}
+
+/// A section's `h3` (`kit.css`): small muted capitals, 24 above and 8 below.
+pub fn section(look: &Look, words: &str) -> El {
+    let mut style = paint::font(look.root());
+    style.size = token(look, "--iro-text-xs", 12.0);
+    style.weight = 700.0;
+    style.tracking = style.size * 0.08;
+    text(words.to_uppercase())
+        .font(style)
+        .color(paint::ink(look.root(), "--iro-fg-3"))
+        .mt(24.0)
+        .mb(8.0)
 }
 
 /// A page's `h2`, in the display font.

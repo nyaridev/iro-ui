@@ -40,10 +40,21 @@ pub enum Page {
     RangeCalendar,
     DatePicker,
     TimeField,
+    // Inputs
+    NumberField,
+    ScrubField,
+    ButtonGroup,
+    CopyButton,
+    MultiSegmented,
+    InlineInput,
+    OtpField,
+    DropZone,
+    WindowDrop,
+    ColorPicker,
 }
 
 impl Page {
-    pub const ALL: [Page; 24] = [
+    pub const ALL: [Page; 34] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -68,6 +79,17 @@ impl Page {
         Page::RangeCalendar,
         Page::DatePicker,
         Page::TimeField,
+        // Inputs
+        Page::NumberField,
+        Page::ScrubField,
+        Page::ButtonGroup,
+        Page::CopyButton,
+        Page::MultiSegmented,
+        Page::InlineInput,
+        Page::OtpField,
+        Page::DropZone,
+        Page::WindowDrop,
+        Page::ColorPicker,
     ];
 
     pub fn name(self) -> &'static str {
@@ -96,6 +118,17 @@ impl Page {
             Page::RangeCalendar => "RangeCalendar",
             Page::DatePicker => "DatePicker",
             Page::TimeField => "TimeField",
+            // Inputs
+            Page::NumberField => "NumberField",
+            Page::ScrubField => "ScrubField",
+            Page::ButtonGroup => "ButtonGroup",
+            Page::CopyButton => "CopyButton",
+            Page::MultiSegmented => "MultiSegmented",
+            Page::InlineInput => "InlineInput",
+            Page::OtpField => "OtpField",
+            Page::DropZone => "DropZone",
+            Page::WindowDrop => "WindowDrop",
+            Page::ColorPicker => "ColorPicker",
         }
     }
 }
@@ -275,6 +308,56 @@ fn main() {
                 s.page = Page::AlertDialog;
                 s.overlays[1] = Some("delete".into());
             }),
+            // Inputs
+            ("number-field", |s| s.page = Page::NumberField),
+            ("scrub-field", |s| s.page = Page::ScrubField),
+            ("button-group", |s| s.page = Page::ButtonGroup),
+            ("copy-button", |s| s.page = Page::CopyButton),
+            ("multi-segmented", |s| s.page = Page::MultiSegmented),
+            ("inline-input", |s| s.page = Page::InlineInput),
+            ("otp-field", |s| {
+                s.page = Page::OtpField;
+                s.inputs.otp[0][0].value = "1234".into();
+                s.inputs.otp[1][0].value = "1234".into();
+            }),
+            ("drop-zone", |s| s.page = Page::DropZone),
+            ("window-drop", |s| s.page = Page::WindowDrop),
+            ("color-picker", |s| s.page = Page::ColorPicker),
+            ("color-picker-open", |s| {
+                s.page = Page::ColorPicker;
+                for c in &mut s.inputs.colors[..2] {
+                    c[0].open_at("#2a78d6");
+                }
+            }),
+            ("window-drop-open", |s| {
+                s.page = Page::WindowDrop;
+                s.inputs.window_open[0] = true;
+            }),
+            ("window-drop-open-right", |s| {
+                s.page = Page::WindowDrop;
+                s.inputs.window_open[1] = true;
+            }),
+            ("drop-zone-over", |s| {
+                s.page = Page::DropZone;
+                for c in &mut s.inputs.drops {
+                    c[0].over = true;
+                    c[4].over = true;
+                }
+            }),
+            ("button-group-open", |s| {
+                s.page = Page::ButtonGroup;
+                for c in 0..s.columns.len() {
+                    s.overlays[c] = Some("publish".into());
+                }
+            }),
+            ("scrub-field-open", |s| {
+                s.page = Page::ScrubField;
+                for c in 0..s.columns.len() {
+                    let zoom = &mut s.inputs.scrubbing[c * pages::inputs::SCRUBS];
+                    zoom.typing = true;
+                    zoom.number.set_value_formatted(Some(100.0), "100");
+                }
+            }),
             ("select-open", |s| {
                 s.page = Page::Select;
                 for i in 0..s.columns.len() {
@@ -334,6 +417,7 @@ fn main() {
         ],
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
+        poll: Some(|s: &mut Lab, clock, _| pages::inputs::poll(&mut s.inputs, clock)),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     });
 }

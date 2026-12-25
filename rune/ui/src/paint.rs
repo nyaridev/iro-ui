@@ -101,8 +101,15 @@ fn border_widths(c: &Computed) -> [f32; 4] {
     })
 }
 
+/// The border's color: the first side that has one drawn (a fill's `border-right` alone), else the top's.
 fn border_color(c: &Computed) -> Color {
-    ink(c, "border-top-color")
+    let widths = border_widths(c);
+    let side = SIDES
+        .iter()
+        .zip(widths)
+        .find(|(_, w)| *w > 0.0)
+        .map_or("top", |(s, _)| *s);
+    ink(c, &format!("border-{side}-color"))
 }
 
 /// The corner radii; a percentage is of the box's width (`50%` on a square is a circle).
@@ -190,6 +197,11 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
 
     if [bt, br, bb, bl].iter().any(|w| *w > 0.0) {
         let col = border_color(c);
+        // shortcut: dashes and gaps three widths long, near a browser's but not its exact pattern; match it when an
+        // edge must line up dash for dash.
+        if c.get("border-top-style").is_some_and(|s| &*s == "dashed") {
+            el = el.border_dash(3.0 * bt, 3.0 * bt);
+        }
         el = if bt == br && br == bb && bb == bl {
             el.border(bt, col)
         } else {
