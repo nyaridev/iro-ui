@@ -15,7 +15,7 @@ use rune_headless::{
 };
 
 use super::{Size, glyph};
-use crate::paint::{Looks, decorate, font, ink};
+use crate::paint::{Looks, color, decorate, font, ink};
 use crate::{Within, icons};
 
 /// The list's distance from the field (`Select.tsx`'s `OFFSET`).
@@ -248,11 +248,8 @@ impl<'a> Select<'a> {
                 },
             );
         let l = Looks::of(within.computed(), field.clone());
-        // `:focus-within`: the focused edge (on the field, which takes focus) and the ring around it, from a pointer
-        // or a key, as the web's text input inside the field is always focus-visible.
-        // shortcut: the fill stays the rest's or the hover's while focused, where the web's can differ (a Lab
-        // picker's turns from none to the field's); Rune changes only a ring on focus. Add it if Rune gets a focus
-        // fill.
+        // `:focus-within`: the focused edge (on the field, which takes focus), its fill and the ring around it,
+        // from a pointer or a key, as the web's text input inside the field is always focus-visible.
         let focused = within.computed().child(field.state(Ps::FocusWithin, true));
         let shown = l.part(input);
         let placeholder_ink = ink(&shown.rest.child(shown.rest.node().pseudo("placeholder")), "color");
@@ -295,6 +292,9 @@ impl<'a> Select<'a> {
 
         // The field: the pick, or while open the search field over it.
         let mut trigger = decorate(row(), &l).no_focus_ring();
+        if let Some(under) = focused_fill(&l.rest, &focused) {
+            trigger = trigger.child(under);
+        }
         let has_lead = lead.is_some();
         if let Some(lead) = lead {
             trigger = trigger.child(lead);
@@ -458,6 +458,27 @@ fn option(
         Some(g) => col().child(group_label(list, g)).child(row_el),
         None => row_el,
     }
+}
+
+/// The field's fill while focused, where it differs from its fill at rest (a Lab picker's turns from none to the
+/// field's): a ring as deep as half the field, inside its edge, on a layer under the field's content. Rune changes
+/// no fill on pointer focus, but draws a visual child's ring for any focus with `focus_ring_always`.
+fn focused_fill(rest: &Computed, focused: &Computed) -> Option<El> {
+    let fill = focused.color("background-color")?;
+    if fill.a <= 0.0 || rest.color("background-color") == Some(fill) {
+        return None;
+    }
+    let edge = rest.length("border-top-width", 0.0).unwrap_or(0.0);
+    let depth = rest.length("height", 0.0).unwrap_or(32.0) / 2.0;
+    let corner = (rest.length("border-top-left-radius", 0.0).unwrap_or(0.0) - edge).max(0.0);
+    Some(
+        rune::el()
+            .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+            .inert()
+            .focus_ring(depth, -depth, color(fill))
+            .focus_ring_radius(corner)
+            .focus_ring_always(),
+    )
 }
 
 fn group_label(list: &Rc<Computed>, g: &str) -> El {
