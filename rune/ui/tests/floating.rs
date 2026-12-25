@@ -8,8 +8,9 @@ use std::sync::LazyLock;
 use iro_ui::rune::{Cx, El, Env, Ime, Key, KeyEvent, Mods, Runtime, Tx, col, el, row, text};
 use iro_ui::{
     BreadcrumbItem, Breadcrumbs, Button, CommandPalette, ContextMenu, Drawer, DrawerState, HoverCard, HoverCardState,
-    MenuAction, MenuEntry, Menubar, MenubarMenu, PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep,
-    Style, Toast, ToastTone, Toaster, Toasts, Toolbar, ToolbarButton, Tour, TourState, TourStep,
+    MenuAction, MenuEntry, Menubar, MenubarMenu, NavigationItem, NavigationLink, NavigationMenu, NavigationMenuState,
+    PaletteItem, PaletteState, Settings, Sheet, Stepper, StepperStep, Style, Toast, ToastTone, Toaster, Toasts,
+    Toolbar, ToolbarButton, Tour, TourState, TourStep,
 };
 
 static ITEMS: LazyLock<Vec<PaletteItem>> = LazyLock::new(|| {
@@ -40,6 +41,8 @@ struct App {
     copied: usize,
     bar: Option<usize>,
     picked_from: Option<(usize, String)>,
+    nav: NavigationMenuState,
+    went_to: Option<String>,
 }
 
 static ENTRIES: LazyLock<Vec<MenuEntry>> = LazyLock::new(|| {
@@ -170,7 +173,24 @@ fn view(s: &App, cx: &mut Cx<App>) -> El {
             |s: &mut App, i, label: &str| s.picked_from = Some((i, label.to_string())),
         )
         .build(&*look, &mut layer);
-    let nav = col().gap(8.0).child(menubar).child(crumbs).child(stepper).child(bar);
+    let site = NavigationMenu::new("site", s.nav)
+        .item(NavigationItem::links(
+            "Docs",
+            vec![NavigationLink::new("Guides"), NavigationLink::new("Reference")],
+        ))
+        .item(NavigationItem::links("More", vec![NavigationLink::new("Blog")]))
+        .item(NavigationItem::link("Pricing"))
+        .on_change(
+            |s: &mut App| &mut s.nav,
+            |s: &mut App, to: &str| s.went_to = Some(to.to_string()),
+        )
+        .build(&*look, &mut layer);
+    let nav = col()
+        .gap(8.0)
+        .child(row().gap(8.0).child(site).child(menubar))
+        .child(crumbs)
+        .child(stepper)
+        .child(bar);
     let top = row().gap(20.0).child(area).child(nav);
     let page = col().padding(20.0).gap(120.0).child(top).child(card).child(openers);
     iro_ui::root(&look, page, layer)
@@ -646,5 +666,61 @@ fn pointing_at_another_menu_while_one_is_open_opens_it() {
         rt.pointer_move(x, y);
         wait(&mut rt, 0.1);
         assert_eq!(rt.state.bar, Some(2), "{style:?}: with one open, pointing moves to it");
+    }
+}
+
+#[test]
+fn a_navigation_panel_opens_on_pointing_follows_the_pointer_and_closes_when_it_leaves() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let (x, y) = rt.find("site-0-trigger").expect("Docs");
+        rt.pointer_move(x, y);
+        wait(&mut rt, 0.2);
+        assert_eq!(rt.state.nav.open(), Some(0), "{style:?}: pointing opens its panel");
+        let (mx, my) = rt.find("site-1-trigger").expect("More");
+        rt.pointer_move(mx, my);
+        wait(&mut rt, 0.3);
+        assert_eq!(
+            rt.state.nav.open(),
+            Some(1),
+            "{style:?}: the panel follows to the next item"
+        );
+        let (px, py) = rt.find("site-1-link-0").expect("its panel");
+        rt.pointer_move(px, py);
+        wait(&mut rt, 0.3);
+        assert_eq!(
+            rt.state.nav.open(),
+            Some(1),
+            "{style:?}: it stays while the pointer is on it"
+        );
+        rt.pointer_move(620.0, 470.0);
+        wait(&mut rt, 0.3);
+        assert_eq!(rt.state.nav.open(), None, "{style:?}: and closes once it has left both");
+    }
+}
+
+#[test]
+fn a_press_pins_a_navigation_panel_and_its_links_go() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("site-0-trigger");
+        rt.pointer_move(620.0, 470.0);
+        wait(&mut rt, 0.3);
+        assert_eq!(rt.state.nav.open(), Some(0), "{style:?}: a press keeps it open");
+        rt.click("site-0-link-1");
+        assert_eq!(rt.state.went_to.as_deref(), Some("Reference"), "{style:?}: a link goes");
+        assert_eq!(rt.state.nav.open(), None, "{style:?}: and closes the panel");
+        rt.click("site-0-trigger");
+        rt.click_by_role("link", "Pricing");
+        assert_eq!(rt.state.nav.open(), None, "{style:?}: a press outside closes it");
+        rt.click("site-2");
+        assert_eq!(
+            rt.state.went_to.as_deref(),
+            Some("Pricing"),
+            "{style:?}: a plain link goes"
+        );
+        rt.click("site-0-trigger");
+        press(&mut rt, Key::Escape, false);
+        assert_eq!(rt.state.nav.open(), None, "{style:?}: Esc closes it");
     }
 }

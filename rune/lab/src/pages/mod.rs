@@ -17,6 +17,7 @@ pub mod icon_button;
 pub mod inputs;
 pub mod menu;
 pub mod menubar;
+pub mod navigation_menu;
 pub mod popover;
 pub mod radio_group;
 pub mod segmented;
@@ -66,6 +67,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Stepper => stepper::page(s, column, look, layer),
         Page::Toolbar => toolbar::page(s, column, look, layer),
         Page::Menubar => menubar::page(s, column, look, layer),
+        Page::NavigationMenu => navigation_menu::page(s, column, look, layer),
     }
 }
 

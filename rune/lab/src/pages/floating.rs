@@ -3,7 +3,7 @@
 
 use iro_ui::rune::{El, TextEdit, row, text};
 use iro_ui::style::Look;
-use iro_ui::{DrawerState, HoverCardState, PaletteState, Style, Toasts, TourState, paint};
+use iro_ui::{DrawerState, HoverCardState, NavigationMenuState, PaletteState, Style, Toasts, TourState, paint};
 
 /// One value per column.
 pub type PerColumn<T> = [T; Style::ALL.len()];
@@ -44,6 +44,9 @@ pub struct State {
     // Menubar: the open menu, and the last pick.
     pub menubar: PerColumn<Option<usize>>,
     pub menubar_last: String,
+    // NavigationMenu: the open panel, and the last link pressed.
+    pub nav: PerColumn<NavigationMenuState>,
+    pub nav_last: String,
 }
 
 impl Default for State {
@@ -73,6 +76,8 @@ impl Default for State {
             tool: "select",
             menubar: Default::default(),
             menubar_last: "Nothing yet.".into(),
+            nav: Default::default(),
+            nav_last: "none yet".into(),
         }
     }
 }

@@ -42,10 +42,11 @@ pub enum Page {
     Stepper,
     Toolbar,
     Menubar,
+    NavigationMenu,
 }
 
 impl Page {
-    pub const ALL: [Page; 26] = [
+    pub const ALL: [Page; 27] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -72,6 +73,7 @@ impl Page {
         Page::Stepper,
         Page::Toolbar,
         Page::Menubar,
+        Page::NavigationMenu,
     ];
 
     pub fn name(self) -> &'static str {
@@ -102,6 +104,7 @@ impl Page {
             Page::Stepper => "Stepper",
             Page::Toolbar => "Toolbar",
             Page::Menubar => "Menubar",
+            Page::NavigationMenu => "NavigationMenu",
         }
     }
 }
@@ -365,6 +368,21 @@ fn main() {
             ("stepper", |s| s.page = Page::Stepper),
             ("toolbar", |s| s.page = Page::Toolbar),
             ("menubar", |s| s.page = Page::Menubar),
+            ("navigation-menu", |s| s.page = Page::NavigationMenu),
+            ("navigation-menu-open", |s| {
+                s.page = Page::NavigationMenu;
+                for n in &mut s.floating.nav {
+                    n.item = Some(0);
+                    n.pinned = true;
+                }
+            }),
+            ("navigation-menu-open-docs", |s| {
+                s.page = Page::NavigationMenu;
+                for n in &mut s.floating.nav {
+                    n.item = Some(1);
+                    n.pinned = true;
+                }
+            }),
             ("menubar-open", |s| {
                 s.page = Page::Menubar;
                 s.floating.menubar.fill(Some(1));
