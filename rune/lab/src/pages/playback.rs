@@ -1,8 +1,8 @@
 //! The state of the playback pages: AudioPlayer, Transcription, Lightbox. What's done in one column shows in all of
-//! them; a lightbox, which covers the window, opens from one column at a time.
+//! them, but a lightbox, which covers the window, is kept by column, in its column's look.
 
-use iro_ui::AudioState;
 use iro_ui::rune::{AudioClip, Tx};
+use iro_ui::{AudioState, LightboxState};
 
 pub struct State {
     /// AudioPlayer's two players, each its own sound.
@@ -10,6 +10,12 @@ pub struct State {
     pub bare: AudioState,
     /// Transcription's player, which the transcript follows.
     pub standup: AudioState,
+    /// Lightbox's four, by column: the gallery's, the button's, the video's and the viewer's.
+    pub boxes: Vec<[LightboxState; 4]>,
+    /// The viewer shows the samples with previews.
+    pub previews: bool,
+    /// The sunrise video's sound.
+    pub sunrise: AudioClip,
 }
 
 impl Default for State {
@@ -18,6 +24,9 @@ impl Default for State {
             note: AudioState::new(tone(12)),
             bare: AudioState::new(tone(12)),
             standup: AudioState::new(tone(12)),
+            boxes: (0..crate::MAX_COLUMNS).map(|_| Default::default()).collect(),
+            previews: false,
+            sunrise: tone(8),
         }
     }
 }
@@ -43,6 +52,9 @@ pub fn poll(s: &mut State, clock: f64, tx: &mut Tx) -> bool {
     let mut changed = false;
     for a in [&mut s.note, &mut s.bare, &mut s.standup] {
         changed |= a.poll(clock, tx);
+    }
+    for b in s.boxes.iter_mut().flatten() {
+        changed |= b.poll(clock, tx);
     }
     changed
 }

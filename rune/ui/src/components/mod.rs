@@ -167,6 +167,7 @@ pub mod transcription;
 
 // playback: exports
 pub use audio_player::{AudioPlayer, AudioState};
+pub use lightbox::{Lightbox, LightboxImage, LightboxState};
 pub use transcription::{TranscriptSegment, Transcription};
 
 pub use autocomplete::{Autocomplete, AutocompleteState};

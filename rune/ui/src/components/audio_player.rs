@@ -40,7 +40,8 @@ pub struct AudioState {
     out: Option<AudioClipPlayer>,
     duration: f32,
     time: f32,
-    /// While playing: the clock and the time it started from.
+    /// While playing: the clock and the time it started from. The clock is NaN until the next poll reads it: a press
+    /// can come after a long idle, when the last poll's clock is old.
     since: Option<(f64, f32)>,
     muted: bool,
     looping: bool,
@@ -97,7 +98,7 @@ impl AudioState {
         if self.time >= self.duration {
             self.time = 0.0;
         }
-        self.since = Some((self.now, self.time));
+        self.since = Some((f64::NAN, self.time));
         if self.out.is_none() {
             // No output to open (no device): it still plays, silently, on the clock.
             self.out = self.clip.clone().and_then(|c| AudioClipPlayer::open(c).ok());
@@ -126,7 +127,7 @@ impl AudioState {
     pub fn seek(&mut self, seconds: f32) {
         self.time = seconds.clamp(0.0, self.duration);
         if self.playing() {
-            self.since = Some((self.now, self.time));
+            self.since = Some((f64::NAN, self.time));
         }
         if let Some(out) = &self.out {
             out.seek(Duration::from_secs_f32(self.time));
@@ -142,7 +143,7 @@ impl AudioState {
 
     fn at(&self, clock: f64) -> f32 {
         match self.since {
-            Some((from, start)) => {
+            Some((from, start)) if !from.is_nan() => {
                 let t = start + (clock - from).max(0.0) as f32;
                 if self.looping && self.duration > 0.0 {
                     t % self.duration
@@ -150,6 +151,7 @@ impl AudioState {
                     t.min(self.duration)
                 }
             }
+            Some((_, start)) => start,
             None => self.time,
         }
     }
@@ -157,8 +159,11 @@ impl AudioState {
     /// For the app's `poll`: moves the time on while playing and stops at the end; true when the time shown moved.
     pub fn poll(&mut self, clock: f64, tx: &mut Tx) -> bool {
         self.now = clock;
-        if !self.playing() {
+        let Some((from, start)) = self.since else {
             return false;
+        };
+        if from.is_nan() {
+            self.since = Some((clock, start));
         }
         let t = self.at(clock);
         if !self.looping && t >= self.duration {
