@@ -205,16 +205,17 @@ fn ancestors(comb: C, rest: &[crate::sheet::St], at: &Chain<'_>) -> bool {
     let Some((step, more)) = rest.split_first() else {
         return true;
     };
-    // The sibling just before is known when the parent placed its child (`Computed::slot`); others aren't.
-    if comb == C::Next {
-        return at
-            .node
-            .prev
-            .as_deref()
-            .is_some_and(|p| compound(&step.c, p, false) && ancestors(step.comb, more, &Chain { node: p, up: at.up }));
+    // The sibling just before is known when the parent placed its child (`Computed::slot`).
+    if comb == C::Next
+        && let Some(p) = at.node.prev.as_deref()
+    {
+        return compound(&step.c, p, false) && ancestors(step.comb, more, &Chain { node: p, up: at.up });
     }
-    if comb == C::Later {
-        return false;
+    // Otherwise only a place among them is (`untranslated.md`): `* + x` and `* ~ x` ask for any sibling before it,
+    // and that sibling's ancestors are its own.
+    if matches!(comb, C::Next | C::Later) {
+        let any = step.c.names.is_empty() && step.c.conds.is_empty() && step.c.pseudo.is_none();
+        return any && at.node.nth.is_some_and(|(i, _)| i > 0) && ancestors(step.comb, more, at);
     }
     let mut cur = at.parent();
     while let Some(c) = cur {

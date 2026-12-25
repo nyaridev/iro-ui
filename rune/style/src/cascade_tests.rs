@@ -97,3 +97,17 @@ fn a_slot_places_its_child_among_siblings() {
     assert_eq!(middle.length("border-top-left-radius", 0.0), Some(0.0));
     assert_eq!(middle.length("margin-left", 0.0), Some(-1.0));
 }
+
+#[cfg(feature = "clean")]
+#[test]
+fn any_sibling_before_is_a_place_after_the_first() {
+    let l = look(Style::Clean, None, None);
+    let group = l
+        .root()
+        .child(Node::new(&["div", "iro-avatar-group"]).style("--avatar-size", "28px"));
+    let at = |i| group.child(Node::new(&["span", "iro-avatar"]).nth(i, 3));
+    // `.iro-avatar-group > * + *`: every avatar but the first tucks under the one before.
+    assert_eq!(at(0).length("margin-left", 0.0).unwrap_or(0.0), 0.0);
+    let tuck = at(1).length("margin-left", 0.0).unwrap();
+    assert!((tuck + 28.0 * 0.12).abs() < 0.01, "got {tuck}");
+}

@@ -18,7 +18,9 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         .gap(4.0)
         .pt(16.0)
         .px(12.0)
-        .border_sides([0.0, 1.0, 0.0, 0.0], paint::ink(c, "--iro-line"));
+        .border_sides([0.0, 1.0, 0.0, 0.0], paint::ink(c, "--iro-line"))
+        // More pages than a short window holds.
+        .scroll(ScrollSpec::default());
     list = list.child(
         text("iro-ui Lab")
             .font(paint::font(c))

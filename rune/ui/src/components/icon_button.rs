@@ -146,7 +146,8 @@ impl IconButton {
         self
     }
 
-    /// A class of the component it's part of, for that component's rules about it (`iro-app-sidebar-fold`).
+    /// A class of the component it's part of, for that component's rules about it (`iro-app-sidebar-fold`, a
+    /// property row's copy button).
     pub(crate) fn class(mut self, c: &'static str) -> IconButton {
         self.class = Some(c);
         self

@@ -65,10 +65,43 @@ pub enum Page {
     Menubar,
     NavigationMenu,
     AppSidebar,
+    // Display and layout
+    Kbd,
+    Badge,
+    Chip,
+    Divider,
+    Tabs,
+    Notice,
+    EmptyState,
+    SectionTitle,
+    Panel,
+    StatusDot,
+    CountBubble,
+    Counter,
+    ProgressBar,
+    ProgressRing,
+    Meter,
+    Skeleton,
+    Avatar,
+    AvatarGroup,
+    Accordion,
+    Collapsible,
+    ScrollArea,
+    Splitter,
+    ResizeGrip,
+    TreeRow,
+    Stat,
+    Trend,
+    Banner,
+    StarRating,
+    IconWell,
+    PropertyList,
+    Veil,
+    Carousel,
 }
 
 impl Page {
-    pub const ALL: [Page; 47] = [
+    pub const ALL: [Page; 79] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -118,6 +151,39 @@ impl Page {
         Page::Menubar,
         Page::NavigationMenu,
         Page::AppSidebar,
+        // Display and layout
+        Page::Kbd,
+        Page::Badge,
+        Page::Chip,
+        Page::Divider,
+        Page::Tabs,
+        Page::Notice,
+        Page::EmptyState,
+        Page::SectionTitle,
+        Page::Panel,
+        Page::StatusDot,
+        Page::CountBubble,
+        Page::Counter,
+        Page::ProgressBar,
+        Page::ProgressRing,
+        Page::Meter,
+        Page::Skeleton,
+        Page::Avatar,
+        Page::AvatarGroup,
+        Page::Accordion,
+        Page::Collapsible,
+        Page::ScrollArea,
+        Page::Splitter,
+        Page::ResizeGrip,
+        Page::TreeRow,
+        Page::Stat,
+        Page::Trend,
+        Page::Banner,
+        Page::StarRating,
+        Page::IconWell,
+        Page::PropertyList,
+        Page::Veil,
+        Page::Carousel,
     ];
 
     pub fn name(self) -> &'static str {
@@ -171,6 +237,39 @@ impl Page {
             Page::Menubar => "Menubar",
             Page::NavigationMenu => "NavigationMenu",
             Page::AppSidebar => "AppSidebar",
+            // Display and layout
+            Page::Kbd => "Kbd",
+            Page::Badge => "Badge",
+            Page::Chip => "Chip",
+            Page::Divider => "Divider",
+            Page::Tabs => "Tabs",
+            Page::Notice => "Notice",
+            Page::EmptyState => "EmptyState",
+            Page::SectionTitle => "SectionTitle",
+            Page::Panel => "Panel",
+            Page::StatusDot => "StatusDot",
+            Page::CountBubble => "CountBubble",
+            Page::Counter => "Counter",
+            Page::ProgressBar => "ProgressBar",
+            Page::ProgressRing => "ProgressRing",
+            Page::Meter => "Meter",
+            Page::Skeleton => "Skeleton",
+            Page::Avatar => "Avatar",
+            Page::AvatarGroup => "AvatarGroup",
+            Page::Accordion => "Accordion",
+            Page::Collapsible => "Collapsible",
+            Page::ScrollArea => "ScrollArea",
+            Page::Splitter => "Splitter",
+            Page::ResizeGrip => "ResizeGrip",
+            Page::TreeRow => "TreeRow",
+            Page::Stat => "Stat",
+            Page::Trend => "Trend",
+            Page::Banner => "Banner",
+            Page::StarRating => "StarRating",
+            Page::IconWell => "IconWell",
+            Page::PropertyList => "PropertyList",
+            Page::Veil => "Veil",
+            Page::Carousel => "Carousel",
         }
     }
 }
@@ -569,6 +668,68 @@ fn main() {
                 s.page = Page::Toaster;
                 for name in ["success", "error", "undo"] {
                     s.floating.toasts.show(pages::toaster::toast_of(name), 0.0);
+                }
+            }),
+            ("kbd", |s| s.page = Page::Kbd),
+            ("badge", |s| s.page = Page::Badge),
+            ("chip", |s| s.page = Page::Chip),
+            ("divider", |s| s.page = Page::Divider),
+            ("tabs", |s| s.page = Page::Tabs),
+            ("notice", |s| s.page = Page::Notice),
+            ("empty-state", |s| s.page = Page::EmptyState),
+            ("section-title", |s| s.page = Page::SectionTitle),
+            ("panel", |s| s.page = Page::Panel),
+            ("status-dot", |s| s.page = Page::StatusDot),
+            ("count-bubble", |s| s.page = Page::CountBubble),
+            ("counter", |s| s.page = Page::Counter),
+            ("progress-bar", |s| s.page = Page::ProgressBar),
+            ("progress-ring", |s| s.page = Page::ProgressRing),
+            ("meter", |s| s.page = Page::Meter),
+            ("skeleton", |s| s.page = Page::Skeleton),
+            ("avatar", |s| s.page = Page::Avatar),
+            ("avatar-group", |s| s.page = Page::AvatarGroup),
+            ("accordion", |s| s.page = Page::Accordion),
+            ("accordion-open", |s| {
+                s.page = Page::Accordion;
+                s.display.one = vec!["seats".into()];
+            }),
+            ("collapsible", |s| s.page = Page::Collapsible),
+            ("collapsible-open", |s| {
+                s.page = Page::Collapsible;
+                s.display.folds = vec![false; 8];
+                s.display.folds[1] = true;
+                s.display.adetailer = true;
+            }),
+            ("scroll-area", |s| s.page = Page::ScrollArea),
+            ("splitter", |s| s.page = Page::Splitter),
+            ("resize-grip", |s| s.page = Page::ResizeGrip),
+            ("tree-row", |s| s.page = Page::TreeRow),
+            ("tree-row-open", |s| {
+                s.page = Page::TreeRow;
+                s.display.outfits = false;
+                s.display.places = true;
+                s.display.picked = "roomier".into();
+            }),
+            ("stat", |s| s.page = Page::Stat),
+            ("trend", |s| s.page = Page::Trend),
+            ("banner", |s| s.page = Page::Banner),
+            ("banner-open", |s| {
+                s.page = Page::Banner;
+                s.display.banner = false;
+            }),
+            ("star-rating", |s| s.page = Page::StarRating),
+            ("icon-well", |s| s.page = Page::IconWell),
+            ("property-list", |s| s.page = Page::PropertyList),
+            ("veil", |s| s.page = Page::Veil),
+            ("veil-open", |s| {
+                s.page = Page::Veil;
+                s.display.revealed = [true, false, false, true, false];
+            }),
+            ("carousel", |s| s.page = Page::Carousel),
+            ("tabs-open", |s| {
+                s.page = Page::Tabs;
+                for (i, m) in s.display.menus.iter_mut().enumerate() {
+                    *m = Some((format!("c{i}-passes"), "first".into()));
                 }
             }),
         ],

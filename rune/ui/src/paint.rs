@@ -101,7 +101,8 @@ fn border_widths(c: &Computed) -> [f32; 4] {
     })
 }
 
-/// The border's color: the first side that has one drawn (a fill's `border-right` alone), else the top's.
+/// The border's one color: that of the first side drawn (top, right, bottom, left), so a lone `border-bottom` or a
+/// fill's `border-right` keeps its own; else the top's.
 fn border_color(c: &Computed) -> Color {
     let widths = border_widths(c);
     let side = SIDES
@@ -262,10 +263,13 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     if let Some(o) = c.number("opacity").filter(|o| *o < 1.0) {
         el = el.opacity(o);
     }
+    // CSS paints its first shadow on top, Rune its last: a ring's gap (`0 0 0 2px bg, 0 0 0 4px color`) needs that order.
     for s in c
         .get("box-shadow")
         .and_then(|v| shadows(&v, c.current()))
         .unwrap_or_default()
+        .into_iter()
+        .rev()
     {
         el = el.box_shadow(shadow(s));
     }
@@ -274,6 +278,10 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         Some("pointer") => el.cursor(Cursor::Pointer),
         Some("not-allowed") => el.cursor(Cursor::NotAllowed),
         Some("text") => el.cursor(Cursor::Text),
+        Some("col-resize") => el.cursor(Cursor::ResizeColumn),
+        Some("ew-resize") => el.cursor(Cursor::ResizeEw),
+        Some("ns-resize") => el.cursor(Cursor::ResizeNs),
+        Some("nwse-resize") => el.cursor(Cursor::ResizeNwse),
         _ => el,
     };
     el = layout(el, c);
@@ -299,6 +307,15 @@ fn focus_ring(el: El, focus: &Computed) -> El {
         return el.no_focus_ring();
     }
     el.focus_ring(width, px(focus, "outline-offset"), ink(focus, "outline-color"))
+}
+
+/// The ring of a part that takes focus itself (a row's button, a scroll viewport): its own `:focus-visible`, which a
+/// part's looks don't hold, since their states are its parent's.
+pub(crate) fn own_focus_ring(el: El, parent: &Rc<Computed>, node: Node) -> El {
+    focus_ring(
+        el,
+        &parent.child(node.state(Ps::Focus, true).state(Ps::FocusVisible, true)),
+    )
 }
 
 /// Flex alignment and gaps.
@@ -339,7 +356,7 @@ thread_local! {
     static STOPS: RefCell<HashMap<Vec<u32>, &'static [[f32; 2]]>> = RefCell::default();
 }
 
-fn easing(e: &Ease) -> Easing {
+pub(crate) fn easing(e: &Ease) -> Easing {
     match e {
         Ease::Linear => Easing::LINEAR,
         Ease::Cubic(a, b, c, d) => Easing::cubic(*a, *b, *c, *d),
@@ -417,6 +434,12 @@ pub fn font(c: &Computed) -> TextStyle {
         },
     };
     style.tracking = c.length("letter-spacing", 0.0).unwrap_or(0.0);
+    // Even digits, for counts that change in place.
+    if c.get("font-variant-numeric")
+        .is_some_and(|v| v.contains("tabular-nums"))
+    {
+        style.features = "'tnum' 1";
+    }
     style
 }
 
