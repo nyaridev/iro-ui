@@ -691,7 +691,7 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     iro_ui::set_viewport(w, h);
     // Each column's width, as the web's grid shares the room: at least 18rem, the window scrolling sideways past that.
     let nav = if s.nav_open { sidebar::WIDTH } else { 0.0 };
-    let room = ((w - nav) / s.columns.len() as f32).max(18.0 * 16.0);
+    let room = ((w - nav - frame::gutter(frame.root())) / s.columns.len() as f32).max(18.0 * 16.0);
     let columns: Vec<El> = s
         .columns
         .iter()

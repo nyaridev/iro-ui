@@ -60,3 +60,4 @@
 - **MediaCard:** Fixed cobalt's picked card, whose glow tinted the whole picture instead of lighting its edge
 - **Select:** Fixed the focused field, which showed no edge or ring
 - **Fields:** Fixed the focused edge of cobalt's fields, which came out darker than on the web
+- **Design Lab:** Fixed the columns, now as wide as on the web, with room for the page's scrollbar at the right

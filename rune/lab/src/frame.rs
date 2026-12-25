@@ -356,14 +356,21 @@ fn head(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &
         .items_start()
         .gap(space("--iro-space-2"))
         .py(space("--iro-space-1"))
-        .pl(space("--iro-space-4"))
-        // The web's page scrollbar takes its room at the right; Rune's lies over the page.
-        .pr(space("--iro-space-4") + frame.length("--iro-scrollbar-size", 0.0).unwrap_or(0.0))
+        .px(space("--iro-space-4"))
         .fill(paint::ink(&bar, "--iro-surface"))
         .border_sides([0.0, 0.0, 1.0, left], paint::ink(&bar, "--iro-line"))
+        .border_layout()
         .child(lines.min_w(0.0))
         .child(spacer())
         .child(actions)
+}
+
+/// The room the web's page keeps for its scrollbar, at the right of the last column.
+pub fn gutter(frame: &Rc<Computed>) -> f32 {
+    frame
+        .child(Node::new(&["div", "lab-stage"]))
+        .length("--iro-scrollbar-size", 0.0)
+        .unwrap_or(0.0)
 }
 
 /// Column `i`: the line of pickers in the Lab's look, then the page in the column's own. `room` is its width.
@@ -380,6 +387,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         .child(title)
         .child(page)
         .scroll(ScrollSpec::default())
+        .fill(paint::ink(root, "--iro-bg"))
         .on_scroll_offset_state(move |s: &mut Lab, at: ScrollPos, tx| {
             tx.live_only();
             s.stage_max.insert(id, at.max[1]);
@@ -396,11 +404,15 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         })
         .grow(1.0);
     let left = if i > 0 { 1.0 } else { 0.0 };
+    // The web's page keeps room for its scrollbar at the right (`scrollbar-gutter: stable`), so its columns share
+    // what's left; here the last column takes that room, in the frame's background. Rune draws no scrollbar there.
+    let gutter = if i + 1 == s.columns.len() { gutter(frame) } else { 0.0 };
     col()
         .grow(1.0)
         .h_full()
         .min_w(18.0 * 16.0)
-        .fill(paint::ink(root, "--iro-bg"))
+        .pr(gutter)
+        .fill(paint::ink(frame, "--iro-bg"))
         .border_sides([0.0, 0.0, 0.0, left], paint::ink(root, "--iro-line"))
         .child(head(s, i, c, frame, room, layer))
         .child(stage)
