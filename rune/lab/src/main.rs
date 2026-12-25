@@ -474,6 +474,14 @@ fn main() {
             ("compare", |s| {
                 s.columns.push(frame::look(1, Style::ALL[Style::ALL.len() - 1]))
             }),
+            // Two looks off the defaults: clean's oled in pink, cobalt's ember in yellow.
+            ("themes", |s| {
+                let mut a = frame::look(0, Style::ALL[0]);
+                (a.theme, a.accent) = ("oled".into(), "pink".into());
+                let mut b = frame::look(1, Style::ALL[Style::ALL.len() - 1]);
+                (b.theme, b.accent) = ("ember".into(), "yellow".into());
+                s.columns = vec![a, b];
+            }),
             // The fields in the last style, to focus one with a script.
             ("text-field-last", |s| {
                 s.page = Page::TextField;
