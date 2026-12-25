@@ -1,13 +1,11 @@
 //! Lightbox's page: opened from a gallery at the picture pressed, from a button, with a video, and as a viewer: three
 //! tall pictures (wheel on one to zoom, drag it, wheel beside it to step), and the 4:5 samples with an action
 //! (`web/src/components/lightbox/Lightbox.lab.tsx`).
-//! shortcut: the pictures are drawn here as plain stand-ins (a sky's gradient over a band of land, the samples'
-//! washes), not Image's pictures; switch to Image once the media group's port is in.
 
 use std::f32::consts::PI;
 
 use iro_ui::paint::{color, ink};
-use iro_ui::rune::{El, col, el, row};
+use iro_ui::rune::{El, SurfaceFit, col, el, row};
 use iro_ui::style::color::color as parse;
 use iro_ui::style::{Look, Rgba};
 use iro_ui::{
@@ -51,20 +49,13 @@ fn hsl(s: &str) -> iro_ui::rune::Color {
     color(parse(s, Rgba::default()).unwrap_or_default())
 }
 
-/// A scene's stand-in: its sky's gradient over a band of land.
+/// A scene, as Image's page draws it (the web Lab's `scene()`), filling the box it's given.
 fn scene(sky: f32, land: f32) -> El {
     col()
         .w_full()
         .h_full()
         .justify_end()
-        .linear_gradient(
-            PI,
-            [
-                (0.0, hsl(&format!("hsl({sky} 70% 78%)"))),
-                (1.0, hsl(&format!("hsl({} 75% 90%)", sky + 30.0))),
-            ],
-        )
-        .child(el().w_full().h_frac(0.3).fill(hsl(&format!("hsl({land} 35% 52%)"))))
+        .pixels_fit(&super::image::scene(sky, land, 640.0, 400.0), SurfaceFit::Fill)
 }
 
 fn scenes() -> Vec<LightboxImage> {
