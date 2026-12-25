@@ -9,7 +9,7 @@ use iro_ui::{Field, Size, TextField, icons};
 use crate::Lab;
 
 /// Every field the Lab has, by index: this page's, then the Field page's from `FIELD`.
-pub const TEXTS: [&str; 15] = [
+pub const TEXTS: [&str; 17] = [
     "",
     "",
     "",
@@ -25,6 +25,8 @@ pub const TEXTS: [&str; 15] = [
     "Documents/Exports",
     "",
     "Can't change this",
+    "My project",
+    "Portrait (copy)",
 ];
 
 /// Where the Field page's fields start in `TEXTS`.

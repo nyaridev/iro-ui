@@ -19,6 +19,7 @@ pub mod paint;
 use std::rc::Rc;
 
 pub use components::*;
+pub use iro_style::value::set_viewport;
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
 pub use rune;
 pub use rune_headless as headless;

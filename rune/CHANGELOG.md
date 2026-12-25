@@ -4,7 +4,7 @@
 
 - **Crates:** Added `iro-style` and `iro-ui` for Rust apps on Rune, with the clean and cobalt styles as features
 - **Components:** Added Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField,
-  TextArea, Field, Select and the tooltip look, drawn from the web CSS
+  TextArea, Field, Select, Menu, Popover, Dialog, AlertDialog and the tooltip look, drawn from the web CSS
 - **Select:** Added typing to search, with the options under their groups
 - **TextField:** Added the clear button
 - **Button:** Added the loading state

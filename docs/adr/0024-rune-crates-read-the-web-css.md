@@ -56,5 +56,6 @@ component files (ADR-0021). Their selectors are regular: 84 % are a class, attri
   a bump of its pin can break the build, so it's tested in the Lab first.
 - **Gaps today:** a popup takes the field's width from `Select::width` (Rune can't size an overlay to its anchor);
   hover and press are the only states Rune paints by itself, so a child's look under its parent's hover maps to
-  `group_*` and a few CSS motions (a held switch's stretch) wait for Rune.
+  `group_*` and a few CSS motions (a held switch's stretch) wait for Rune. A menu's headings and separators are
+  disabled rows of Rune's menu, which its keys skip.
 - **Rules:** `.agents/rules/architecture/rune.md`; `AGENTS.md` → Commands and Releasing.

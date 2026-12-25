@@ -62,8 +62,9 @@ looks like its web twin. Name the styles the app offers:
 iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.0", features = ["clean", "cobalt"] }
 ```
 
-Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select and
-tooltips are there so far. Starting an app, fonts and updating: [docs/adopting-rune.md](docs/adopting-rune.md).
+Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select, Menu,
+Popover, Dialog, AlertDialog and tooltips are there so far. Starting an app, fonts and updating:
+[docs/adopting-rune.md](docs/adopting-rune.md).
 
 ## Components
 

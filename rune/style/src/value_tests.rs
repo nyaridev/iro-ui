@@ -9,6 +9,18 @@ fn calc_keeps_units_apart_until_the_box_is_known() {
     assert_eq!(length("1.15em", 20.0, 0.0), Some(23.0));
     assert_eq!(length("max(4px, 10px)", 16.0, 0.0), Some(10.0));
     assert_eq!(length("auto", 16.0, 0.0), None);
+    set_viewport(400.0, 300.0);
+    assert_eq!(length("min(calc(100vw - 2 * 16px), 520px)", 16.0, 0.0), Some(368.0));
+    assert_eq!(length("88vh", 16.0, 0.0), Some(264.0));
+}
+
+#[test]
+fn a_side_of_a_shorthand_held_in_one_var() {
+    assert_eq!(side("-iro-side(3, 8px 10px 8px 20px)"), "20px");
+    assert_eq!(side("-iro-side(1, 8px 10px)"), "10px");
+    assert_eq!(side("-iro-side(3, 1px 2px 3px)"), "2px");
+    assert_eq!(side("-iro-side(2, 4px)"), "4px");
+    assert_eq!(side("12px"), "12px");
 }
 
 #[test]

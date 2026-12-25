@@ -413,7 +413,7 @@ impl Computed {
             _ => {}
         }
         match self.substitute(raw, depth) {
-            Some(v) => Some(Rc::from(v.trim())),
+            Some(v) => Some(Rc::from(crate::value::side(v.trim()))),
             // Invalid at computed-value time: as if unset.
             None => from_parent(),
         }

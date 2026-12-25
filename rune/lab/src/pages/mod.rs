@@ -3,8 +3,11 @@
 
 pub mod button;
 pub mod checkbox;
+pub mod dialog;
 pub mod field;
 pub mod icon_button;
+pub mod menu;
+pub mod popover;
 pub mod radio_group;
 pub mod segmented;
 pub mod select;
@@ -33,6 +36,10 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::TextArea => text_area::page(s, column, look),
         Page::Field => field::page(s, column, look),
         Page::Select => select::page(s, column, look, layer),
+        Page::Menu => menu::page(s, column, look, layer),
+        Page::Popover => popover::page(s, column, look, layer),
+        Page::Dialog => dialog::dialog_page(s, column, look, layer),
+        Page::AlertDialog => dialog::alert_page(s, column, look, layer),
     }
 }
 

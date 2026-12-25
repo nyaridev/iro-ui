@@ -54,13 +54,15 @@ use iro_ui::rune::{self, AppSpec, Cx, El, col};
 3. A theme or an accent goes in `Settings`: `Settings { theme: Some("dark".into()), ..Settings::default() }`.
    `Style::Clean.names("data-iro-theme")` lists a style's themes, and `"data-iro-accent"` its accents.
 
-Popups (a Select's list) open in the `layer` the root takes, so pass the same `Vec` to every component that opens one.
+Popups (a Select's list, a Menu, a Popover, a Dialog) open in the `layer` the root takes, so pass the same `Vec` to
+every component that opens one. A Dialog has no place in the page: its `build` only adds it to the layer while it's
+open. The app keeps whether each one is open, and its handlers set it.
 
 ## Components
 
-Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select and
-tooltips so far; the rest come over in the milestones of [adr/README.md](adr/README.md#milestones). What each one
-takes is in its rustdoc (`cargo doc -p iro-ui --open`).
+Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select, Menu,
+Popover, Dialog, AlertDialog and tooltips so far; the rest come over in the milestones of
+[adr/README.md](adr/README.md#milestones). What each one takes is in its rustdoc (`cargo doc -p iro-ui --open`).
 
 Tooltips are Rune's own (`El::help`) in the style's look: set it once per view with
 `cx.help_look(iro_ui::help_look(&*look))`, then `iro_ui::tooltip(el, "Save the file")`. A window has one tooltip look.

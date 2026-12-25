@@ -56,8 +56,10 @@ export function words(value: string): string[] {
   return out;
 }
 
-/** One to four values onto four sides, as CSS spreads them. */
+/** One to four values onto four sides, as CSS spreads them. A single `var()` may hold all four, so each side picks
+ *  its own once it's resolved (`-iro-side(1, var(--x))`, read in rune/style's cascade). */
 function four(parts: string[]): string[] | null {
+  if (parts.length === 1 && isVar(parts[0])) return [0, 1, 2, 3].map((i) => `-iro-side(${i}, ${parts[0]})`);
   if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]];
   if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]];
   if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]];

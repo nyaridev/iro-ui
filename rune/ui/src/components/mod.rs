@@ -2,8 +2,11 @@
 
 pub mod button;
 pub mod checkbox;
+pub mod dialog;
 pub mod field;
 pub mod icon_button;
+pub mod menu;
+pub mod popover;
 pub mod radio_group;
 pub mod segmented;
 pub mod select;
@@ -16,8 +19,11 @@ pub mod tooltip;
 
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
+pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use field::{Field, FieldLayout};
 pub use icon_button::{IconButton, IconSize, IconVariant};
+pub use menu::{Menu, MenuAction, MenuEntry};
+pub use popover::Popover;
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
 pub use segmented::{Segmented, SegmentedOption, SegmentedSize};
 pub use select::{Select, SelectOption};
@@ -28,10 +34,18 @@ pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use tooltip::{help_look, tooltip};
 
+use std::rc::Rc;
+
 use rune::{El, Icon, icon};
 
 use crate::paint::{Looks, ink};
-use iro_style::Node;
+use iro_style::{Computed, Node};
+
+/// What the app puts inside an overlay's part, drawn in that part's look.
+pub(crate) type Part<'a> = Box<dyn FnOnce(&Rc<Computed>) -> El + 'a>;
+
+/// How the app's handlers reach a component's pieces once they're made: the pieces in, the wired pieces out.
+pub(crate) type Wire<'a, A, B> = Box<dyn FnOnce(A, B) -> (A, B) + 'a>;
 
 /// An icon a component draws, as the web's `<Icon>`: a 24-unit drawing in its part's color, stroked at the
 /// style's weight (`--iro-icon-stroke`). Sized by its CSS width, else `fallback`; the shared glyphs (`iro-glyph`)

@@ -27,10 +27,14 @@ pub enum Page {
     TextArea,
     Field,
     Select,
+    Menu,
+    Popover,
+    Dialog,
+    AlertDialog,
 }
 
 impl Page {
-    pub const ALL: [Page; 11] = [
+    pub const ALL: [Page; 15] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -42,6 +46,10 @@ impl Page {
         Page::TextArea,
         Page::Field,
         Page::Select,
+        Page::Menu,
+        Page::Popover,
+        Page::Dialog,
+        Page::AlertDialog,
     ];
 
     pub fn name(self) -> &'static str {
@@ -57,6 +65,10 @@ impl Page {
             Page::TextArea => "TextArea",
             Page::Field => "Field",
             Page::Select => "Select",
+            Page::Menu => "Menu",
+            Page::Popover => "Popover",
+            Page::Dialog => "Dialog",
+            Page::AlertDialog => "AlertDialog",
         }
     }
 }
@@ -111,6 +123,12 @@ pub struct Lab {
     pub font: Option<String>,
     pub place: Option<String>,
     pub wrong: Option<String>,
+    // Menu, Popover, Dialog: what each column has open
+    pub overlays: Vec<Option<String>>,
+    pub start: String,
+    pub last: String,
+    pub alias: bool,
+    pub result: String,
 }
 
 impl Default for Lab {
@@ -156,6 +174,11 @@ impl Default for Lab {
             font: Some("sans".into()),
             place: Some("computer".into()),
             wrong: None,
+            overlays: vec![None; Style::ALL.len()],
+            start: "Inpaint".into(),
+            last: "nothing yet".into(),
+            alias: false,
+            result: "Nothing yet.".into(),
         }
     }
 }
@@ -167,6 +190,8 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     let frame = iro_ui::look(frame::STYLE, &Settings::default());
     // One tooltip look per window: the frame's.
     cx.help_look(iro_ui::help_look(&*frame));
+    let (w, h) = cx.window_size();
+    iro_ui::set_viewport(w, h);
     let columns = s
         .columns
         .iter()
@@ -194,6 +219,26 @@ fn main() {
             ("field", |s| s.page = Page::Field),
             ("text-field", |s| s.page = Page::TextField),
             ("select", |s| s.page = Page::Select),
+            ("menu-open", |s| {
+                s.page = Page::Menu;
+                s.overlays = vec![Some("actions".into()); s.columns.len()];
+            }),
+            ("popover-open", |s| {
+                s.page = Page::Popover;
+                s.overlays = vec![Some("rename".into()); s.columns.len()];
+            }),
+            ("dialog-open", |s| {
+                s.page = Page::Dialog;
+                s.overlays[0] = Some("copy".into());
+            }),
+            ("dialog-open-2", |s| {
+                s.page = Page::Dialog;
+                s.overlays[1] = Some("copy".into());
+            }),
+            ("alert-open", |s| {
+                s.page = Page::AlertDialog;
+                s.overlays[1] = Some("delete".into());
+            }),
             ("select-open", |s| {
                 s.page = Page::Select;
                 for i in 0..s.columns.len() {

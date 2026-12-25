@@ -33,6 +33,27 @@ pub fn split(s: &str, sep: Option<char>) -> Vec<&str> {
     out
 }
 
+/// A side of a shorthand whose four values came in one `var()`: `-iro-side(1, 8px 10px)` is `10px`, spread as CSS
+/// spreads one to four values (the sync writes these). Anything else stays as it is.
+pub fn side(v: &str) -> std::borrow::Cow<'_, str> {
+    let Some(("-iro-side", args)) = call(v) else {
+        return v.into();
+    };
+    let parts = split(args, Some(','));
+    let (Some(i), Some(rest)) = (parts.first().and_then(|i| i.parse::<usize>().ok()), parts.get(1)) else {
+        return v.into();
+    };
+    let w = split(rest, None);
+    let pick = match (w.len(), i) {
+        (1, _) => 0,
+        (2, i) => i % 2,
+        (3, 3) => 1,
+        (3, i) => i,
+        (_, i) => i.min(w.len().saturating_sub(1)),
+    };
+    w.get(pick).map_or_else(|| v.into(), |s| s.to_string().into())
+}
+
 /// `name(args)` as `(name, args)`, when the whole value is one function call.
 pub fn call(s: &str) -> Option<(&str, &str)> {
     let s = s.trim();
@@ -235,11 +256,31 @@ impl Reader<'_> {
     }
 }
 
+thread_local! {
+    /// The window's size in points, for `vw` and `vh`: lengths resolve when they're read, so a resize needs no new
+    /// look.
+    static VIEWPORT: std::cell::Cell<(f32, f32)> = const { std::cell::Cell::new((1280.0, 800.0)) };
+}
+
+/// Sets the window's size, for `vw` and `vh` (`100vw - 32px`); call it as the view starts.
+pub fn set_viewport(width: f32, height: f32) {
+    VIEWPORT.set((width, height));
+}
+
 fn unit_dim(n: f32, unit: &str) -> Option<Dim> {
     let d = Dim::default();
+    let (vw, vh) = VIEWPORT.get();
     Some(match unit {
         "" => Dim { num: n, ..d },
         "px" => Dim { px: n, ..d },
+        "vw" | "dvw" | "svw" | "lvw" => Dim {
+            px: n * vw / 100.0,
+            ..d
+        },
+        "vh" | "dvh" | "svh" | "lvh" => Dim {
+            px: n * vh / 100.0,
+            ..d
+        },
         "%" => Dim { pct: n, ..d },
         "rem" => Dim { px: n * 16.0, ..d },
         "em" => Dim { em: n, ..d },
