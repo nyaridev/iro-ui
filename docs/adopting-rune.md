@@ -58,9 +58,12 @@ Popups (a Select's list) open in the `layer` the root takes, so pass the same `V
 
 ## Components
 
-Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, TextField, Field and Select so far; the rest come over in the
-milestones of [adr/README.md](adr/README.md#milestones). What each one takes is in its rustdoc
-(`cargo doc -p iro-ui --open`).
+Button, IconButton, Spinner, Switch, Checkbox, RadioGroup, Segmented, Slider, TextField, TextArea, Field, Select and
+tooltips so far; the rest come over in the milestones of [adr/README.md](adr/README.md#milestones). What each one
+takes is in its rustdoc (`cargo doc -p iro-ui --open`).
+
+Tooltips are Rune's own (`El::help`) in the style's look: set it once per view with
+`cx.help_look(iro_ui::help_look(&*look))`, then `iro_ui::tooltip(el, "Save the file")`. A window has one tooltip look.
 
 A Field builds its control inside its body and hands it the label, so the control is named for screen readers:
 

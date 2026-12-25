@@ -5,7 +5,10 @@ use std::sync::LazyLock;
 
 use iro_ui::headless::ComboboxState;
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
-use iro_ui::{Button, Checkbox, RadioGroup, RadioOption, Select, SelectOption, Settings, Style, Switch, TextField};
+use iro_ui::{
+    Button, Checkbox, RadioGroup, RadioOption, Segmented, SegmentedOption, Select, SelectOption, Settings, Slider,
+    Style, Switch, TextField,
+};
 
 struct App {
     pressed: bool,
@@ -16,6 +19,8 @@ struct App {
     query: TextEdit,
     open: ComboboxState,
     pick: Option<String>,
+    view: String,
+    volume: f32,
 }
 
 impl Default for App {
@@ -29,6 +34,8 @@ impl Default for App {
             query: TextEdit::new("landscape"),
             open: ComboboxState::default(),
             pick: None,
+            view: "grid".into(),
+            volume: 50.0,
         }
     }
 }
@@ -38,6 +45,13 @@ static OPTIONS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
         SelectOption::new("a", "Alpha"),
         SelectOption::new("b", "Beta"),
         SelectOption::new("c", "Gamma"),
+    ]
+});
+
+static VIEWS: LazyLock<Vec<SegmentedOption>> = LazyLock::new(|| {
+    vec![
+        SegmentedOption::new("grid", "Grid"),
+        SegmentedOption::new("list", "List"),
     ]
 });
 
@@ -106,8 +120,47 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                     |s: &mut App, v: &str, _| s.pick = Some(v.into()),
                 )
                 .build(&*look, &mut layer),
+        )
+        .child(
+            Segmented::new("view", &VIEWS, &s.view)
+                .label("View")
+                .on_pick(|s: &mut App, v: &str| s.view = v.to_string())
+                .build(&*look),
+        )
+        .child(
+            Slider::new("volume", s.volume)
+                .label("Volume")
+                .on_change(|s: &mut App, v| s.volume = v)
+                .build(&*look),
         );
     iro_ui::root(&look, body, layer)
+}
+
+#[test]
+fn segments_pick_and_sliders_step() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click_by_role("radio", "List");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.view, "list", "{style:?}: a click picks the segment");
+        rt.click("volume");
+        rt.key(KeyEvent {
+            key: Key::Right,
+            mods: Mods::default(),
+        });
+        rt.frame(1.0 / 60.0);
+        let v = rt.state.volume;
+        rt.key(KeyEvent {
+            key: Key::Right,
+            mods: Mods::default(),
+        });
+        rt.frame(1.0 / 60.0);
+        assert!(
+            (rt.state.volume - v - 1.0).abs() < 1e-3,
+            "{style:?}: → steps the slider by its step, {v} → {}",
+            rt.state.volume
+        );
+    }
 }
 
 fn runtime(style: usize) -> Runtime<App> {

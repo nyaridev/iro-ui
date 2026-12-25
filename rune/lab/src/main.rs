@@ -21,19 +21,25 @@ pub enum Page {
     Switch,
     Checkbox,
     RadioGroup,
+    Segmented,
+    Slider,
     TextField,
+    TextArea,
     Field,
     Select,
 }
 
 impl Page {
-    pub const ALL: [Page; 8] = [
+    pub const ALL: [Page; 11] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
         Page::Checkbox,
         Page::RadioGroup,
+        Page::Segmented,
+        Page::Slider,
         Page::TextField,
+        Page::TextArea,
         Page::Field,
         Page::Select,
     ];
@@ -45,7 +51,10 @@ impl Page {
             Page::Switch => "Switch",
             Page::Checkbox => "Checkbox",
             Page::RadioGroup => "RadioGroup",
+            Page::Segmented => "Segmented",
+            Page::Slider => "Slider",
             Page::TextField => "TextField",
+            Page::TextArea => "TextArea",
             Page::Field => "Field",
             Page::Select => "Select",
         }
@@ -81,8 +90,21 @@ pub struct Lab {
     // RadioGroup
     pub plan: String,
     pub notify: String,
+    // Segmented
+    pub view: String,
+    pub tool: String,
+    pub layout: String,
+    pub captions: String,
+    // Slider
+    pub volume: f32,
+    pub opacity: f32,
+    pub plain: f32,
+    pub steps: f32,
+    pub amount: f32,
     // TextField and Field
     pub fields: Vec<TextEdit>,
+    // TextArea
+    pub areas: Vec<TextEdit>,
     // Select
     pub opens: Vec<ComboboxState>,
     pub format: Option<String>,
@@ -116,7 +138,17 @@ impl Default for Lab {
             backup: true,
             plan: "team".into(),
             notify: "mentions".into(),
+            view: "grid".into(),
+            tool: "brush".into(),
+            layout: "rows".into(),
+            captions: "tags".into(),
+            volume: 70.0,
+            opacity: 0.35,
+            plain: 40.0,
+            steps: 28.0,
+            amount: 0.38,
             fields: pages::text_field::TEXTS.iter().copied().map(TextEdit::new).collect(),
+            areas: pages::text_area::TEXTS.iter().copied().map(TextEdit::new).collect(),
             opens: (0..pages::select::COUNT * Style::ALL.len())
                 .map(|_| ComboboxState::default())
                 .collect(),
@@ -130,9 +162,11 @@ impl Default for Lab {
 
 // ── View ──────────────────────────────────
 
-fn view(s: &Lab, _: &mut Cx<Lab>) -> El {
+fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     let mut layer = Vec::new();
     let frame = iro_ui::look(frame::STYLE, &Settings::default());
+    // One tooltip look per window: the frame's.
+    cx.help_look(iro_ui::help_look(&*frame));
     let columns = s
         .columns
         .iter()
@@ -154,6 +188,9 @@ fn main() {
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),
             ("radio-group", |s| s.page = Page::RadioGroup),
+            ("segmented", |s| s.page = Page::Segmented),
+            ("slider", |s| s.page = Page::Slider),
+            ("text-area", |s| s.page = Page::TextArea),
             ("field", |s| s.page = Page::Field),
             ("text-field", |s| s.page = Page::TextField),
             ("select", |s| s.page = Page::Select),

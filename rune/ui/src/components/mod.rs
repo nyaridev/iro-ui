@@ -5,20 +5,28 @@ pub mod checkbox;
 pub mod field;
 pub mod icon_button;
 pub mod radio_group;
+pub mod segmented;
 pub mod select;
+pub mod slider;
 pub mod spinner;
 pub mod switch;
+pub mod text_area;
 pub mod text_field;
+pub mod tooltip;
 
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
 pub use field::{Field, FieldLayout};
 pub use icon_button::{IconButton, IconSize, IconVariant};
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
+pub use segmented::{Segmented, SegmentedOption, SegmentedSize};
 pub use select::{Select, SelectOption};
+pub use slider::{Slider, SliderSize};
 pub use spinner::Spinner;
 pub use switch::{Switch, SwitchSize};
+pub use text_area::TextArea;
 pub use text_field::TextField;
+pub use tooltip::{help_look, tooltip};
 
 use rune::{El, Icon, icon};
 

@@ -6,8 +6,11 @@ pub mod checkbox;
 pub mod field;
 pub mod icon_button;
 pub mod radio_group;
+pub mod segmented;
 pub mod select;
+pub mod slider;
 pub mod switch;
+pub mod text_area;
 pub mod text_field;
 
 use iro_ui::paint;
@@ -24,7 +27,10 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Switch => switch::page(s, column, look),
         Page::Checkbox => checkbox::page(s, column, look),
         Page::RadioGroup => radio_group::page(s, column, look),
+        Page::Segmented => segmented::page(s, column, look),
+        Page::Slider => slider::page(s, column, look),
         Page::TextField => text_field::page(s, column, look),
+        Page::TextArea => text_area::page(s, column, look),
         Page::Field => field::page(s, column, look),
         Page::Select => select::page(s, column, look, layer),
     }

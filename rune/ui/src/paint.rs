@@ -241,6 +241,12 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     if let Some(s) = scale(&l.active).filter(|s| (*s - 1.0).abs() > 1e-3) {
         el = el.press_scale(s);
     }
+    // Growing under the pointer (a slider's thumb).
+    if !l.group
+        && let Some(s) = scale(&l.hover).filter(|s| (*s - 1.0).abs() > 1e-3)
+    {
+        el = el.hover_scale(s);
+    }
     if let Some(o) = c.number("opacity").filter(|o| *o < 1.0) {
         el = el.opacity(o);
     }
