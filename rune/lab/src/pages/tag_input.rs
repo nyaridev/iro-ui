@@ -17,36 +17,36 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
     let parts = [
         h3(look, "In a Field (Enter or a comma adds)"),
         Field::new("Tags").build(look, &names, |b, name| {
-            TagInput::new(format!("c{c}-tags0"), &st.tags, &st.tag_edits[0])
+            TagInput::new(format!("c{c}-tags0"), &st.tags, &st.tag_edits[c][0])
                 .placeholder("Add a tag")
                 .label(name)
                 .on_change(
-                    |s: &mut Lab| &mut s.choosers.tag_edits[0],
+                    move |s: &mut Lab| &mut s.choosers.tag_edits[c][0],
                     |s: &mut Lab, v, _| s.choosers.tags = v,
                 )
                 .build(b)
         }),
         h3(look, "Empty, with a placeholder"),
-        TagInput::new(format!("c{c}-tags1"), &st.emails, &st.tag_edits[1])
+        TagInput::new(format!("c{c}-tags1"), &st.emails, &st.tag_edits[c][1])
             .label("Invite by email")
             .placeholder("name@example.com, another@example.com")
             .on_change(
-                |s: &mut Lab| &mut s.choosers.tag_edits[1],
+                move |s: &mut Lab| &mut s.choosers.tag_edits[c][1],
                 |s: &mut Lab, v, _| s.choosers.emails = v,
             )
             .build(look),
         h3(look, "Three at most, small"),
-        TagInput::new(format!("c{c}-tags2"), &st.topics, &st.tag_edits[2])
+        TagInput::new(format!("c{c}-tags2"), &st.topics, &st.tag_edits[c][2])
             .label("Topics")
             .size(Size::Sm)
             .max(3)
             .on_change(
-                |s: &mut Lab| &mut s.choosers.tag_edits[2],
+                move |s: &mut Lab| &mut s.choosers.tag_edits[c][2],
                 |s: &mut Lab, v, _| s.choosers.topics = v,
             )
             .build(look),
         h3(look, "Turned off"),
-        TagInput::new(format!("c{c}-tags3"), &st.archived, &st.tag_edits[3])
+        TagInput::new(format!("c{c}-tags3"), &st.archived, &st.tag_edits[c][3])
             .label("Locked tags")
             .disabled(true)
             .build(look),

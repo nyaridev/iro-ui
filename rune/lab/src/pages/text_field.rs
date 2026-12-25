@@ -34,7 +34,7 @@ pub const FIELD: usize = 11;
 
 /// The field at `i`, bound to the Lab's state.
 pub fn field(s: &Lab, c: usize, i: usize) -> TextField<'_> {
-    TextField::new(format!("c{c}-field{i}"), &s.fields[i]).on_edit(move |s: &mut Lab| &mut s.fields[i])
+    TextField::new(format!("c{c}-field{i}"), &s.fields[c][i]).on_edit(move |s: &mut Lab| &mut s.fields[c][i])
 }
 
 pub fn page(s: &Lab, c: usize, look: &Look) -> El {
@@ -81,7 +81,7 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
             f(10)
                 .start(&icons::SEARCH)
                 .placeholder("Search")
-                .on_clear(|s: &mut Lab| s.fields[10].clear())
+                .on_clear(move |s: &mut Lab| s.fields[c][10].clear())
                 .label(name)
                 .build(b)
         })),

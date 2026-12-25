@@ -11,7 +11,7 @@ use crate::Lab;
 pub fn page(s: &Lab, c: usize, look: &Look) -> El {
     let names = ["span", "iro-text-field"];
     let f = |i: usize| field(s, c, FIELD + i);
-    let empty = s.fields[FIELD].text.trim().is_empty();
+    let empty = s.fields[c][FIELD].text.trim().is_empty();
     let mut name = Field::new("Project name").hint("Shown on the project card.");
     if empty {
         name = name.error("A name is needed.");

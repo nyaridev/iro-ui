@@ -16,8 +16,8 @@ pub fn page(s: &Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
         .on_change(move |s: &mut Lab| &mut s.floating.share[c])
         .body(|b| {
             Field::new("Email").build(b, &["span", "iro-text-field"], |field, name| {
-                TextField::new(format!("c{c}-email"), &f.email)
-                    .on_edit(|s: &mut Lab| &mut s.floating.email)
+                TextField::new(format!("c{c}-email"), &f.email[c])
+                    .on_edit(move |s: &mut Lab| &mut s.floating.email[c])
                     .placeholder("name@example.com")
                     .label(name)
                     .build(field)

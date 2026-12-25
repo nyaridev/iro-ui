@@ -26,7 +26,7 @@ pub struct State {
     pub country: String,
     pub zone: String,
     // TagInput: the text being typed in each field, and the tags.
-    pub tag_edits: Vec<TextEdit>,
+    pub tag_edits: Vec<Vec<TextEdit>>,
     pub tags: Vec<String>,
     pub emails: Vec<String>,
     pub topics: Vec<String>,
@@ -85,7 +85,9 @@ impl Default for State {
             natives: each(native_select::COUNT),
             country: "pt".into(),
             zone: "cet".into(),
-            tag_edits: (0..tag_input::COUNT).map(|_| TextEdit::default()).collect(),
+            tag_edits: (0..crate::MAX_COLUMNS)
+                .map(|_| vec![TextEdit::default(); tag_input::COUNT])
+                .collect(),
             tags: strings(&["design", "research", "q4"]),
             emails: Vec::new(),
             topics: strings(&["ui", "docs"]),

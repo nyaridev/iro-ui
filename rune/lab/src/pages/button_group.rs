@@ -53,7 +53,7 @@ pub fn page(s: &Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
             .build(slot)
     });
     let invite = ButtonGroup::new().build(look, 2, |i, slot| match i {
-        0 => TextField::new(key("invite"), &s.inputs.invite)
+        0 => TextField::new(key("invite"), &s.inputs.invite[c])
             .label("Invite link")
             .build(slot),
         _ => Button::new("Copy").build(slot),

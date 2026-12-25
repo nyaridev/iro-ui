@@ -31,8 +31,8 @@ pub fn page(s: &Lab, c: usize, look: &Look) -> El {
     )
     .on_toggle(|s: &mut Lab| s.inputs.own[1] = !s.inputs.own[1])
     .build(look, &["input", "iro-input"], |b, _| {
-        TextField::new(format!("c{c}-inherit-sampler-field"), &i.sampler)
-            .on_edit(|s: &mut Lab| &mut s.inputs.sampler)
+        TextField::new(format!("c{c}-inherit-sampler-field"), &i.sampler[c])
+            .on_edit(move |s: &mut Lab| &mut s.inputs.sampler[c])
             .build(b)
     });
     // `lab-stack`, stretched and at most 360 wide, as on the web.

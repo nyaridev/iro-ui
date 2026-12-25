@@ -21,7 +21,7 @@ pub struct State {
     pub libraries: [bool; 3],
     // Drawer: the share drawer, with its email, and the long list.
     pub share: PerColumn<DrawerState>,
-    pub email: TextEdit,
+    pub email: PerColumn<TextEdit>,
     pub recent: PerColumn<DrawerState>,
     // Toaster: the toasts every column shows.
     pub toasts: Toasts,
@@ -63,7 +63,7 @@ impl Default for State {
             sheet_width: None,
             libraries: [true, false, false],
             share: Default::default(),
-            email: TextEdit::default(),
+            email: Default::default(),
             recent: Default::default(),
             toasts: Toasts::default(),
             palette: Default::default(),

@@ -50,19 +50,19 @@ pub struct State {
     pub scrubbing: Vec<ScrubState>,
     /// The ButtonGroup page's view toggle, and its invite link.
     pub view: &'static str,
-    pub invite: TextEdit,
+    pub invite: Vec<TextEdit>,
     /// The CopyButton page's buttons, which show their check in every column.
     pub copies: [CopyState; 4],
     /// The MultiSegmented page's picks.
     pub kinds: Vec<String>,
     /// The InlineInput page's texts (`INLINE`).
-    pub inline: Vec<TextEdit>,
+    pub inline: Vec<Vec<TextEdit>>,
     /// The InheritField page: whether Steps and Sampler have their own values, the steps with each column's typing
     /// in them, and the sampler.
     pub own: [bool; 2],
     pub steps: Option<f64>,
     pub steps_typing: Vec<NumberFieldState>,
-    pub sampler: TextEdit,
+    pub sampler: Vec<TextEdit>,
     /// The OtpField page's codes in each column, and the one last filled in there.
     pub otp: [[OtpState; 3]; 4],
     pub otp_done: [Option<String>; 4],
@@ -90,14 +90,18 @@ impl Default for State {
             scrubs: [100.0, 0.35, 1024.0, 5.5],
             scrubbing: vec![ScrubState::default(); columns * SCRUBS],
             view: "list",
-            invite: TextEdit::new("https://example.com/invite/7f3k"),
+            invite: (0..crate::MAX_COLUMNS)
+                .map(|_| TextEdit::new("https://example.com/invite/7f3k"))
+                .collect(),
             copies: [CopyState::default(); 4],
             kinds: vec!["images".to_string()],
-            inline: INLINE.map(TextEdit::new).to_vec(),
+            inline: (0..crate::MAX_COLUMNS)
+                .map(|_| INLINE.map(TextEdit::new).to_vec())
+                .collect(),
             own: [false, true],
             steps: Some(14.0),
             steps_typing: (0..columns).map(|_| NumberFieldState::empty()).collect(),
-            sampler: TextEdit::new("Euler a"),
+            sampler: (0..crate::MAX_COLUMNS).map(|_| TextEdit::new("Euler a")).collect(),
             otp: std::array::from_fn(|_| [OtpState::default(), OtpState::new("1234"), OtpState::default()]),
             otp_done: Default::default(),
             drops: Default::default(),

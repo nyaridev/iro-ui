@@ -18,7 +18,9 @@ pub const TEXTS: [&str; 6] = [
 ];
 
 pub fn page(s: &Lab, c: usize, look: &Look) -> El {
-    let a = |i: usize| TextArea::new(format!("c{c}-area{i}"), &s.areas[i]).on_edit(move |s: &mut Lab| &mut s.areas[i]);
+    let a = |i: usize| {
+        TextArea::new(format!("c{c}-area{i}"), &s.areas[c][i]).on_edit(move |s: &mut Lab| &mut s.areas[c][i])
+    };
     let names = ["textarea", "iro-text-area"];
     col().gap(12.0).w_full().max_w(420.0).children([
         Field::new("Text area (auto-grow)").build(look, &names, |b, name| {

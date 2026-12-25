@@ -357,9 +357,10 @@ pub struct Lab {
     pub steps: f32,
     pub amount: f32,
     // TextField and Field
-    pub fields: Vec<TextEdit>,
+    /// One set per column slot: Rune routes focus by an edit's identity, so columns can't share one.
+    pub fields: Vec<Vec<TextEdit>>,
     // TextArea
-    pub areas: Vec<TextEdit>,
+    pub areas: Vec<Vec<TextEdit>>,
     // Select
     pub opens: Vec<ComboboxState>,
     pub format: Option<String>,
@@ -416,8 +417,12 @@ impl Default for Lab {
             plain: 40.0,
             steps: 28.0,
             amount: 0.38,
-            fields: pages::text_field::TEXTS.iter().copied().map(TextEdit::new).collect(),
-            areas: pages::text_area::TEXTS.iter().copied().map(TextEdit::new).collect(),
+            fields: (0..MAX_COLUMNS)
+                .map(|_| pages::text_field::TEXTS.map(TextEdit::new).to_vec())
+                .collect(),
+            areas: (0..MAX_COLUMNS)
+                .map(|_| pages::text_area::TEXTS.map(TextEdit::new).to_vec())
+                .collect(),
             opens: (0..pages::select::COUNT * crate::MAX_COLUMNS)
                 .map(|_| ComboboxState::default())
                 .collect(),
