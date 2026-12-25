@@ -69,3 +69,25 @@ fn clean_shapes_its_button_in_its_own_layer() {
     assert_eq!(names.first(), Some(&"light"));
     assert!(names.contains(&"dark"));
 }
+
+#[cfg(feature = "clean")]
+#[test]
+fn a_slot_places_its_child_among_siblings() {
+    let l = look(Style::Clean, None, None);
+    let group = l
+        .root()
+        .child(Node::new(&["div", "iro-button-group"]).attr("data-orientation", Some("horizontal")));
+    let primary = || {
+        Node::new(&["button", "iro-button"])
+            .attr("data-variant", Some("primary"))
+            .attr("data-size", Some("md"))
+    };
+    let first = group.slot(0, 2, None).child(primary());
+    assert_eq!(first.length("margin-left", 0.0), None);
+    assert_eq!(first.length("border-top-right-radius", 0.0), Some(0.0));
+    let slot = group.slot(1, 2, Some(primary().nth(0, 2)));
+    let second = slot.child(primary().state(Ps::Hover, true));
+    // `[primary] + [primary]`: held apart by a sliver of the page, not overlapped.
+    assert_eq!(second.length("margin-left", 0.0), Some(2.0));
+    assert_eq!(slot.built(), vec![primary().nth(1, 2)]);
+}

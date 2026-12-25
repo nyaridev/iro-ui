@@ -35,6 +35,8 @@ pub struct Node {
     pub pseudo: Option<&'static str>,
     /// Place among its siblings and how many there are, for `:first-child` and `:nth-child()`.
     pub nth: Option<(u16, u16)>,
+    /// The sibling just before it, for `a + b`.
+    pub prev: Option<Box<Node>>,
     /// The children `:has()` looks at: the component knows them before it builds them.
     pub has: Vec<Node>,
     /// Its inline style (`style={{ "--button-fill": … }}`), as property and value.
@@ -201,8 +203,15 @@ fn ancestors(comb: C, rest: &[crate::sheet::St], at: &Chain<'_>) -> bool {
     let Some((step, more)) = rest.split_first() else {
         return true;
     };
-    // Siblings aren't known here (`untranslated.md`).
-    if matches!(comb, C::Next | C::Later) {
+    // The sibling just before is known when the parent placed its child (`Computed::slot`); others aren't.
+    if comb == C::Next {
+        return at
+            .node
+            .prev
+            .as_deref()
+            .is_some_and(|p| compound(&step.c, p, false) && ancestors(step.comb, more, &Chain { node: p, up: at.up }));
+    }
+    if comb == C::Later {
         return false;
     }
     let mut cur = at.parent();
@@ -295,6 +304,8 @@ pub struct Computed {
     declared: HashMap<&'static str, (&'static str, bool)>,
     resolved: RefCell<HashMap<String, Option<Rc<str>>>>,
     children: RefCell<HashMap<Node, Rc<Computed>>>,
+    /// Where the child to come sits among its siblings, and the one before it (`Computed::slot`).
+    place: Option<((u16, u16), Option<Node>)>,
 }
 
 impl Computed {
@@ -345,11 +356,51 @@ impl Computed {
             declared,
             resolved: RefCell::default(),
             children: RefCell::default(),
+            place: None,
         }
+    }
+
+    /// This element again, as the parent of its child at `index` of `count`, after `prev`: what a component builds
+    /// in it gets `:first-child`, `:nth-child()` and `a + b`, though the component doesn't know where it sits.
+    pub fn slot(self: &Rc<Self>, index: usize, count: usize, prev: Option<Node>) -> Rc<Computed> {
+        Rc::new(Computed {
+            node: self.node.clone(),
+            parent: self.parent.clone(),
+            index: self.index,
+            env: self.env,
+            declared: self.declared.clone(),
+            resolved: RefCell::default(),
+            children: RefCell::default(),
+            place: Some(((index as u16, count as u16), prev)),
+        })
+    }
+
+    /// The nodes built in this element so far, without their states: what a slot's component put in it.
+    pub fn built(&self) -> Vec<Node> {
+        let mut out: Vec<Node> = Vec::new();
+        for n in self.children.borrow().keys() {
+            let bare = Node {
+                states: States::default(),
+                prev: None,
+                ..n.clone()
+            };
+            if !out.contains(&bare) {
+                out.push(bare);
+            }
+        }
+        out
     }
 
     /// A child element's values.
     pub fn child(self: &Rc<Self>, node: Node) -> Rc<Computed> {
+        let node = match &self.place {
+            Some((nth, prev)) if node.nth.is_none() && node.pseudo.is_none() => Node {
+                nth: Some(*nth),
+                prev: prev.clone().map(Box::new),
+                ..node
+            },
+            _ => node,
+        };
         if let Some(c) = self.children.borrow().get(&node) {
             return c.clone();
         }

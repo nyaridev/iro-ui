@@ -3,7 +3,9 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
-use iro_ui::{NumberField, ScrubField, ScrubState, Settings, Style};
+use iro_ui::{
+    ButtonGroup, CopyButton, CopyState, IconButton, NumberField, ScrubField, ScrubState, Settings, Style, icons,
+};
 
 struct App {
     count: Option<f64>,
@@ -18,6 +20,8 @@ struct App {
     zoom_scrub: ScrubState,
     locked: f64,
     locked_scrub: ScrubState,
+    view: &'static str,
+    copy: CopyState,
 }
 
 impl Default for App {
@@ -35,6 +39,8 @@ impl Default for App {
             zoom_scrub: ScrubState::default(),
             locked: 20.0,
             locked_scrub: ScrubState::default(),
+            view: "list",
+            copy: CopyState::default(),
         }
     }
 }
@@ -96,6 +102,20 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                 .disabled(true)
                 .on_change(|s: &mut App| &mut s.locked_scrub, |s: &mut App, v| s.locked = v)
                 .build(&*look),
+        )
+        .child(ButtonGroup::new().label("View").build(&*look, 2, |i, slot| {
+            let (name, icon) = [("list", &icons::LIST), ("grid", &icons::GRID)][i];
+            IconButton::new(icon, name)
+                .key(name)
+                .active(s.view == name)
+                .on_press(move |s: &mut App| s.view = name)
+                .build(slot)
+        }))
+        .child(
+            CopyButton::new("copy", "8c7f2a91d4e3", &s.copy)
+                .label("Copy the hash")
+                .on_copy(|s: &mut App| &mut s.copy)
+                .build(&*look),
         );
     iro_ui::root(&look, body, Vec::new())
 }
@@ -106,7 +126,7 @@ fn runtime(style: usize) -> Runtime<App> {
         system_dark: false,
         scale: 1.0,
     };
-    let mut rt = Runtime::new(App::default(), view, (480.0, 520.0), env);
+    let mut rt = Runtime::new(App::default(), view, (480.0, 640.0), env);
     rt.frame(0.0);
     rt
 }
@@ -192,6 +212,60 @@ fn number_fields_take_typing_and_keys() {
             "{style:?}: a rate takes e-notation, {:?}",
             rt.state.rate
         );
+    }
+}
+
+#[test]
+fn button_groups_join_their_parts_and_keep_them_pressable() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let rect = |rt: &Runtime<App>, key: &str| {
+            rt.elements()
+                .into_iter()
+                .find(|e| e.key.as_deref() == Some(key))
+                .map(|e| e.rect)
+                .unwrap_or_else(|| panic!("{key}"))
+        };
+        let (list, grid) = (rect(&rt, "list"), rect(&rt, "grid"));
+        // The parts share a border: the second starts on the first's last pixel.
+        assert_eq!(
+            grid[0],
+            list[0] + list[2] - 1.0,
+            "{style:?}: the parts overlap by their border"
+        );
+        rt.click("grid");
+        tick(&mut rt);
+        assert_eq!(rt.state.view, "grid", "{style:?}: a part presses as on its own");
+        assert!(
+            rt.elements()
+                .iter()
+                .any(|e| e.role == "group" && e.label.as_deref() == Some("View")),
+            "{style:?}: the group is named"
+        );
+    }
+}
+
+#[test]
+fn copy_buttons_copy_and_show_a_check_for_a_moment() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let board = iro_ui::rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        rt.click("copy");
+        tick(&mut rt);
+        assert!(rt.state.copy.copied(), "{style:?}: a press copies and shows the check");
+        assert_eq!(
+            board.text().map(|t| t.to_string()).as_deref(),
+            Some("8c7f2a91d4e3"),
+            "{style:?}: the text is on the clipboard"
+        );
+        assert!(
+            rt.elements().iter().any(|e| e.label.as_deref() == Some("Copied")),
+            "{style:?}: and says so"
+        );
+        assert!(!rt.state.copy.poll(0.5), "{style:?}: for a moment");
+        assert!(rt.state.copy.poll(10.0), "{style:?}: then goes back");
+        assert!(!rt.state.copy.copied());
     }
 }
 

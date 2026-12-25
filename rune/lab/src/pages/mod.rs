@@ -2,8 +2,10 @@
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
 pub mod button;
+pub mod button_group;
 pub mod checkbox;
 pub mod choosers;
+pub mod copy_button;
 pub mod dialog;
 pub mod display;
 pub mod field;
@@ -49,6 +51,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         // Inputs
         Page::NumberField => number_field::page(s, column, look),
         Page::ScrubField => scrub_field::page(s, column, look),
+        Page::ButtonGroup => button_group::page(s, column, look, layer),
+        Page::CopyButton => copy_button::page(s, column, look),
     }
 }
 
@@ -72,6 +76,19 @@ pub fn hint(look: &Look, words: &str) -> El {
     text(words.to_string())
         .font(style)
         .color(paint::ink(look.root(), "--iro-fg-3"))
+}
+
+/// A section's `h3` (`kit.css`): small muted capitals, 24 above and 8 below.
+pub fn section(look: &Look, words: &str) -> El {
+    let mut style = paint::font(look.root());
+    style.size = token(look, "--iro-text-xs", 12.0);
+    style.weight = 700.0;
+    style.tracking = style.size * 0.08;
+    text(words.to_uppercase())
+        .font(style)
+        .color(paint::ink(look.root(), "--iro-fg-3"))
+        .mt(24.0)
+        .mb(8.0)
 }
 
 /// A page's `h2`, in the display font.

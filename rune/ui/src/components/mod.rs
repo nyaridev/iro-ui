@@ -1,7 +1,9 @@
 //! The components, one file each, named as on the web.
 
 pub mod button;
+pub mod button_group;
 pub mod checkbox;
+pub mod copy_button;
 pub mod dialog;
 pub mod field;
 pub mod icon_button;
@@ -20,7 +22,9 @@ pub mod text_field;
 pub mod tooltip;
 
 pub use button::{Button, Size, Tone, Variant};
+pub use button_group::ButtonGroup;
 pub use checkbox::Checkbox;
+pub use copy_button::{CopyButton, CopyState};
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use field::{Field, FieldLayout};
 pub use icon_button::{IconButton, IconSize, IconVariant};

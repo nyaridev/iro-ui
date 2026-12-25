@@ -34,10 +34,12 @@ pub enum Page {
     // Inputs
     NumberField,
     ScrubField,
+    ButtonGroup,
+    CopyButton,
 }
 
 impl Page {
-    pub const ALL: [Page; 17] = [
+    pub const ALL: [Page; 19] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -56,6 +58,8 @@ impl Page {
         // Inputs
         Page::NumberField,
         Page::ScrubField,
+        Page::ButtonGroup,
+        Page::CopyButton,
     ];
 
     pub fn name(self) -> &'static str {
@@ -78,6 +82,8 @@ impl Page {
             // Inputs
             Page::NumberField => "NumberField",
             Page::ScrubField => "ScrubField",
+            Page::ButtonGroup => "ButtonGroup",
+            Page::CopyButton => "CopyButton",
         }
     }
 }
@@ -260,6 +266,14 @@ fn main() {
             // Inputs
             ("number-field", |s| s.page = Page::NumberField),
             ("scrub-field", |s| s.page = Page::ScrubField),
+            ("button-group", |s| s.page = Page::ButtonGroup),
+            ("copy-button", |s| s.page = Page::CopyButton),
+            ("button-group-open", |s| {
+                s.page = Page::ButtonGroup;
+                for c in 0..s.columns.len() {
+                    s.overlays[c] = Some("publish".into());
+                }
+            }),
             ("scrub-field-open", |s| {
                 s.page = Page::ScrubField;
                 for c in 0..s.columns.len() {
@@ -280,6 +294,7 @@ fn main() {
         ],
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
+        poll: Some(|s: &mut Lab, clock, _| pages::inputs::poll(&mut s.inputs, clock)),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     });
 }

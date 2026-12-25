@@ -3,7 +3,8 @@
 //! types into is its own.
 
 use iro_ui::headless::NumberFieldState;
-use iro_ui::{ScrubState, Style};
+use iro_ui::rune::TextEdit;
+use iro_ui::{CopyState, ScrubState, Style};
 
 /// The NumberField page's numbers, in the order it shows them.
 pub const NUMBERS: [Option<f64>; 8] = [
@@ -28,6 +29,11 @@ pub struct State {
     pub scrubs: [f64; 4],
     /// Each column's typing in each scrub field: column × field.
     pub scrubbing: Vec<ScrubState>,
+    /// The ButtonGroup page's view toggle, and its invite link.
+    pub view: &'static str,
+    pub invite: TextEdit,
+    /// The CopyButton page's buttons, which show their check in every column.
+    pub copies: [CopyState; 4],
 }
 
 impl Default for State {
@@ -40,6 +46,18 @@ impl Default for State {
                 .collect(),
             scrubs: [100.0, 0.35, 1024.0, 5.5],
             scrubbing: vec![ScrubState::default(); columns * SCRUBS],
+            view: "list",
+            invite: TextEdit::new("https://example.com/invite/7f3k"),
+            copies: [CopyState::default(); 4],
         }
     }
+}
+
+/// For the Lab's `poll`: ends what's timed on these pages; true when something changed.
+pub fn poll(s: &mut State, clock: f64) -> bool {
+    let mut changed = false;
+    for c in &mut s.copies {
+        changed |= c.poll(clock);
+    }
+    changed
 }

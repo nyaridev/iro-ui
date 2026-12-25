@@ -58,6 +58,9 @@ impl IconSize {
     }
 }
 
+/// A class, attributes and icon classes a component built on an IconButton adds.
+type Markup = (&'static str, Vec<(&'static str, String)>, &'static [&'static str]);
+
 /// A button with an icon and no text.
 pub struct IconButton {
     icon: &'static Icon,
@@ -70,6 +73,8 @@ pub struct IconButton {
     disabled: bool,
     tooltip: bool,
     press: Option<Box<dyn FnOnce(headless::Button) -> headless::Button>>,
+    /// A class and attributes a component built on it adds (`iro-copy-button`, `data-copied`), and its icon's classes.
+    markup: Option<Markup>,
 }
 
 impl IconButton {
@@ -86,7 +91,19 @@ impl IconButton {
             disabled: false,
             tooltip: true,
             press: None,
+            markup: None,
         }
+    }
+
+    /// What a component built on it adds to its markup: a class, attributes, and its icon's classes.
+    pub(crate) fn markup(
+        mut self,
+        class: &'static str,
+        attrs: Vec<(&'static str, String)>,
+        icon: &'static [&'static str],
+    ) -> IconButton {
+        self.markup = Some((class, attrs, icon));
+        self
     }
 
     pub fn key(mut self, key: impl Into<String>) -> IconButton {
@@ -134,17 +151,21 @@ impl IconButton {
 
     pub fn build(self, within: &impl Within) -> El {
         let off = self.disabled || self.loading;
-        let node = Node::new(&["button", "iro-icon-button"])
+        let (class, attrs, icon_names) = self.markup.unwrap_or(("", Vec::new(), &["svg", "iro-icon"]));
+        let mut node = Node::new(&["button", "iro-icon-button", class][..if class.is_empty() { 2 } else { 3 }])
             .attr("data-variant", Some(self.variant.name()))
             .attr("data-size", Some(self.size.name()))
             .attr("aria-pressed", self.active.map(|a| a.to_string()))
             .attr("aria-busy", self.loading.then_some("true"))
             .state(Ps::Disabled, off);
+        for (name, value) in attrs {
+            node = node.attr(name, Some(value));
+        }
         let l = Looks::of(within.computed(), node);
         let inner = if self.loading {
             spinner(&l.rest, None)
         } else {
-            glyph(&l, &["svg", "iro-icon"], self.icon, 16.0)
+            glyph(&l, icon_names, self.icon, 16.0)
         };
         let mut content = decorate(row(), &l).child(inner).label(self.label.clone());
         if self.tooltip {
