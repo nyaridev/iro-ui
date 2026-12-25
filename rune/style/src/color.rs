@@ -34,6 +34,16 @@ impl Rgba {
             base
         }
     }
+
+    /// This color painted over `under`, as a browser composites them (in sRGB, source over).
+    pub fn over(self, under: Rgba) -> Rgba {
+        let a = self.a + under.a * (1.0 - self.a);
+        if a <= 0.0 {
+            return Rgba::TRANSPARENT;
+        }
+        let ch = |top: f32, low: f32| (top * self.a + low * under.a * (1.0 - self.a)) / a;
+        Rgba::new(ch(self.r, under.r), ch(self.g, under.g), ch(self.b, under.b), a)
+    }
 }
 
 // ── Spaces ────────────────────────────────

@@ -247,7 +247,13 @@ impl<'a> Select<'a> {
                     format!("{}px", self.width)
                 },
             );
-        let l = Looks::of(within.computed(), field);
+        let l = Looks::of(within.computed(), field.clone());
+        // `:focus-within`: the focused edge (on the field, which takes focus) and the ring around it, from a pointer
+        // or a key, as the web's text input inside the field is always focus-visible.
+        // shortcut: the fill stays the rest's or the hover's while focused, where the web's can differ (a Lab
+        // picker's turns from none to the field's); Rune changes only a ring on focus. Add it if Rune gets a focus
+        // fill.
+        let focused = within.computed().child(field.state(Ps::FocusWithin, true));
         let shown = l.part(input);
         let placeholder_ink = ink(&shown.rest.child(shown.rest.node().pseudo("placeholder")), "color");
         // shortcut: a fitted field's list and search field take a width from its longest option at an average
@@ -413,7 +419,7 @@ impl<'a> Select<'a> {
             name,
             disabled: self.disabled,
             invalid: self.invalid,
-            trigger,
+            trigger: super::field_ring::focused_edge(&l.rest, &focused, trigger),
             search,
             surface: col().w(width),
             list,
@@ -421,7 +427,7 @@ impl<'a> Select<'a> {
             gap: -height,
             render,
         };
-        wire(parts, layer)
+        super::field_ring::ring_around(&l.rest, &focused, wire(parts, layer))
     }
 }
 

@@ -15,6 +15,20 @@ fn plain_colors() {
     );
 }
 
+/// Cobalt light's focused edge (`#2448c8` at 70 %) over a field's white fill, as a browser paints the border.
+#[test]
+fn over_composites_as_the_browser() {
+    let edge = color("color-mix(in oklab, #2448c8 70%, transparent)", BLACK).unwrap();
+    let white = Rgba::new(1.0, 1.0, 1.0, 1.0);
+    let got = edge.over(white);
+    for (c, want) in [(got.r, 101.7), (got.g, 126.9), (got.b, 216.5)] {
+        assert!((c * 255.0 - want).abs() < 0.5, "{c} against {want}");
+    }
+    assert_eq!(got.a, 1.0);
+    assert_eq!(Rgba::TRANSPARENT.over(white), white);
+    assert_eq!(Rgba::TRANSPARENT.over(Rgba::TRANSPARENT), Rgba::TRANSPARENT);
+}
+
 /// Chromium's results for the same mixes.
 #[test]
 fn color_mix_matches_the_browser() {

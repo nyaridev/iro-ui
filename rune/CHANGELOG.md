@@ -58,3 +58,5 @@
 - **Styles:** Fixed corners set with a `calc()` that divides, so PromptInput, FloatingBar, MultiSegmented and the
   slider's marks get their style's corners
 - **MediaCard:** Fixed cobalt's picked card, whose glow tinted the whole picture instead of lighting its edge
+- **Select:** Fixed the focused field, which showed no edge or ring
+- **Fields:** Fixed the focused edge of cobalt's fields, which came out darker than on the web
