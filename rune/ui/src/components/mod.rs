@@ -162,6 +162,8 @@ pub mod transcription;
 // content: exports
 
 // media: exports
+pub use image::{Image, ImageFit};
+pub use placeholder_art::PlaceholderArt;
 
 // editing: exports
 
