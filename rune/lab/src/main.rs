@@ -326,6 +326,8 @@ pub struct Lab {
     /// Whether the list last moved for a section opening or closing, which the web times slower than filtering.
     pub nav_toggled: bool,
     pub columns: Vec<Column>,
+    /// How far each column's page can scroll, by column id, so a scroll in one moves the others as far through.
+    pub stage_max: std::collections::HashMap<usize, f32>,
     /// Each column slot's six pickers (style, theme, accent, motion, contrast, font).
     pub pickers: Vec<[ComboboxState; 6]>,
     // Button
@@ -398,6 +400,7 @@ impl Default for Lab {
             nav_toggled: false,
             pickers: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             columns,
+            stage_max: Default::default(),
             pressed: true,
             second: false,
             looping: true,

@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use iro_ui::rune::{El, GridTrack, Icon, ScrollSpec, col, row, spacer, text};
+use iro_ui::rune::{El, GridTrack, Icon, ScrollPos, ScrollSource, ScrollSpec, col, row, spacer, text};
 use iro_ui::style::Sheet;
 use iro_ui::{Computed, IconButton, IconSize, Node, Select, SelectOption, Settings, Size, Style, icons, paint};
 
@@ -380,6 +380,20 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         .child(title)
         .child(page)
         .scroll(ScrollSpec::default())
+        .on_scroll_offset_state(move |s: &mut Lab, at: ScrollPos, tx| {
+            tx.live_only();
+            s.stage_max.insert(id, at.max[1]);
+            // The web Lab's columns share one page scroll. Here each has its own, so one the user moves takes the
+            // others as far through; their own moves are the app's and go no further.
+            if matches!(at.source, ScrollSource::None | ScrollSource::Programmatic) {
+                return;
+            }
+            let through = if at.max[1] > 0.0 { at.offset[1] / at.max[1] } else { 0.0 };
+            for c in s.columns.iter().filter(|c| c.id != id) {
+                let max = s.stage_max.get(&c.id).copied().unwrap_or(0.0);
+                tx.scroll_to_instant(format!("c{}-stage", c.id), 0.0, through * max);
+            }
+        })
         .grow(1.0);
     let left = if i > 0 { 1.0 } else { 0.0 };
     col()
