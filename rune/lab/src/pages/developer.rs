@@ -9,6 +9,11 @@ pub struct State {
     pub terminal_copies: [CopyState; 2],
     pub tests: usize,
     pub tests_next: Option<f64>,
+    /// The StackTrace page's copy buttons, whether its first trace shows its internal frames, and the place opened
+    /// last.
+    pub trace_copies: [CopyState; 2],
+    pub trace_internal: bool,
+    pub trace_opened: String,
 }
 
 impl Default for State {
@@ -17,13 +22,16 @@ impl Default for State {
             terminal_copies: Default::default(),
             tests: 1,
             tests_next: None,
+            trace_copies: Default::default(),
+            trace_internal: false,
+            trace_opened: String::new(),
         }
     }
 }
 
 impl State {
     fn copies(&mut self) -> impl Iterator<Item = &mut CopyState> {
-        self.terminal_copies.iter_mut()
+        self.terminal_copies.iter_mut().chain(&mut self.trace_copies)
     }
 }
 

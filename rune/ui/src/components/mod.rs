@@ -158,6 +158,7 @@ pub mod transcription;
 // agent: exports
 
 // developer: exports
+pub use stack_trace::{StackFrame, StackTrace, parse_stack};
 pub use terminal::{LineKind, Terminal, TerminalLine};
 
 // content: exports
