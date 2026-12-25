@@ -157,7 +157,9 @@ pub use chart::{AxisTicks, ChartAxis, ChartPart, ChartSeries, Format, compact, f
 pub use curve_chart::{CurveChart, format_significant};
 pub use donut_chart::DonutChart;
 pub use line_chart::LineChart;
+pub use share_bar::{ShareBar, ShareBarSize};
 pub use sparkline::Sparkline;
+pub use usage_meter::UsageMeter;
 
 // chat: exports
 
