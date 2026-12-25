@@ -165,6 +165,7 @@ pub use schema_view::{SchemaField, SchemaView};
 pub use stack_trace::{StackFrame, StackTrace, parse_stack};
 pub use terminal::{LineKind, Terminal, TerminalLine};
 pub use test_results::{TestCase, TestResults, TestStatus, TestSuite};
+pub use web_preview::{WebPreview, WebPreviewState};
 
 // content: exports
 

@@ -295,8 +295,9 @@ fn case(ul: &Looks, test: &TestCase, k: usize, n: usize) -> El {
     e
 }
 
-/// Clean's status dot before a count or a failing suite's tally; elsewhere nothing.
-fn dot(parent: &Looks) -> Option<El> {
+/// Clean's dot before what `parent` holds (a count, a failing suite's tally, a WebPreview's bar), drawn from its
+/// `::before`; elsewhere nothing.
+pub(super) fn dot(parent: &Looks) -> Option<El> {
     let d = parent.rest.child(parent.rest.node().pseudo("before"));
     d.get("content")?;
     let l = Looks {

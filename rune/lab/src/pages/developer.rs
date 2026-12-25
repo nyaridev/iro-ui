@@ -1,7 +1,7 @@
 //! The state of the developer pages: Commit, EnvironmentVariables, FileTree, SchemaView, StackTrace, Terminal, TestResults, WebPreview. What's done in one column shows in all of them.
 
 use iro_ui::rune::Tx;
-use iro_ui::{CopyState, EnvVariable, EnvVarsState};
+use iro_ui::{CopyState, EnvVariable, EnvVarsState, WebPreviewState};
 
 pub struct State {
     /// The Terminal page's copy buttons, and how many of the test run's lines have printed, with when the next one
@@ -27,6 +27,9 @@ pub struct State {
     /// The EnvironmentVariables page's three lists' reveals and add row, and the variables it edits.
     pub env: [EnvVarsState; 3],
     pub env_edited: Vec<EnvVariable>,
+    /// The WebPreview page's two frames, and whether each page's button was clicked.
+    pub previews: [WebPreviewState; 2],
+    pub preview_clicked: [bool; 2],
 }
 
 impl Default for State {
@@ -49,6 +52,11 @@ impl Default for State {
                 EnvVariable::new("API_URL", "https://api.example.com"),
                 EnvVariable::new("API_KEY", "example-key-not-real").secret(),
             ],
+            previews: [
+                WebPreviewState::new("about:srcdoc"),
+                WebPreviewState::new("https://example.com/welcome"),
+            ],
+            preview_clicked: [false; 2],
         }
     }
 }
