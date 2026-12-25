@@ -130,7 +130,8 @@ export function expand(prop: string, value: string): Longhand[] | null {
           ];
     }
     case "border-radius": {
-      if (value.includes("/")) throw new Error(`${prop}: ${value}`);
+      // Only a `/` between the values splits the corners' two radii; one inside `calc()` is a division.
+      if (ws.includes("/")) throw new Error(`${prop}: ${value}`);
       const v = four(ws);
       if (!v) throw new Error(`${prop}: ${value}`);
       return CORNERS.map((c, i) => [`border-${c}-radius`, v[i]]);

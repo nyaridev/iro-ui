@@ -156,20 +156,7 @@ impl<'a> PromptInput<'a> {
     }
 
     pub fn build(self, within: &impl Within) -> El {
-        let mut node = Node::new(&["form", "iro-prompt-input"]).flag("data-disabled", self.disabled);
-        // Clean's corner is one sum with a `/` in it (the control's half plus the padding), which the shorthand
-        // reads as its slash between widths and heights; each corner gets the sum itself.
-        let corner = within.computed().child(node.clone()).get("border-radius");
-        if let Some(v) = corner.filter(|v| v.starts_with("calc(") && v.contains(" / ")) {
-            for k in [
-                "border-top-left-radius",
-                "border-top-right-radius",
-                "border-bottom-right-radius",
-                "border-bottom-left-radius",
-            ] {
-                node = node.style(k, v.to_string());
-            }
-        }
+        let node = Node::new(&["form", "iro-prompt-input"]).flag("data-disabled", self.disabled);
         let l = Looks::of(within.computed(), node.clone());
         let mut form = decorate(col(), &l);
         if !self.attachments.is_empty() {

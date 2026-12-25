@@ -49,10 +49,6 @@ impl FloatingBar {
             Node::new(&["div", "iro-floating-bar"]).flag("data-inline", self.inline),
         );
         let mut bar = decorate(row(), &l).flex_wrap().children(content(&l.rest));
-        // Clean's `border-radius: calc(…)` stays one value in the cascade, not four corners.
-        if let Some(r) = l.rest.length("border-radius", 0.0) {
-            bar = bar.radius(r);
-        }
         if let Some(label) = self.label {
             bar = bar.role("toolbar").label(label);
         }
