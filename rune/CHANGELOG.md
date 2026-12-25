@@ -23,6 +23,8 @@
 - **Button:** Added the loading state
 - **Icons:** Added every icon of the set, in both drawings; clean shows them filled, as on the web
 - **Settings:** Added `font` for the UI text's font and `sheet` for an app's own rules over the style's
+- **Animations:** Added `Animate` for the shared pop, reward, fade-up, vanish, flash and pulse, staggered by index, and
+  `shine` for the hover light
 - **Design Lab:** Added the Rune Lab, under the web Lab's header and page list, with one column to start and up to four
   to compare, each set by the web's six pickers
 - **Design Lab:** Added its own minimize, maximize and close buttons

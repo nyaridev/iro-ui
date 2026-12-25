@@ -1,6 +1,8 @@
 //! What the foundation pages remember between frames, and the figure they all draw: a sample over its name and what
 //! it's for (`kit.css`'s `lab-token`).
 
+use std::collections::HashMap;
+
 use iro_ui::Node;
 use iro_ui::rune::{El, TextEdit, col};
 use iro_ui::style::Look;
@@ -13,6 +15,8 @@ pub struct State {
     pub hovered: Option<String>,
     /// The Base page's plain input, one per column.
     pub plain: Vec<TextEdit>,
+    /// How many times each Motion page demo has been replayed, by key: a new count plays it again.
+    pub rounds: HashMap<String, u32>,
 }
 
 impl Default for State {
@@ -20,6 +24,7 @@ impl Default for State {
         State {
             hovered: None,
             plain: (0..crate::MAX_COLUMNS).map(|_| TextEdit::new("")).collect(),
+            rounds: HashMap::new(),
         }
     }
 }

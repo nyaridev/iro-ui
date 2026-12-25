@@ -65,6 +65,18 @@ fn shadows_and_transitions() {
 }
 
 #[test]
+fn animations_read_past_fill_and_take_a_delay_and_repeat() {
+    let a = animations("iro-fade-in 200ms ease both, iro-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 300ms infinite");
+    assert_eq!(a.len(), 2);
+    assert_eq!(a[0].name, "iro-fade-in");
+    assert!((a[0].duration - 0.2).abs() < 1e-6 && !a[0].infinite);
+    assert_eq!(a[1].name, "iro-pulse");
+    assert!((a[1].delay - 0.3).abs() < 1e-6 && a[1].infinite);
+    assert_eq!(a[1].ease, Ease::Cubic(0.4, 0.0, 0.6, 1.0));
+    assert!(animations("none").is_empty());
+}
+
+#[test]
 fn transition_longhands_repeat_their_lists() {
     let t = transition_longhands(
         "grid-template-rows, height, opacity",

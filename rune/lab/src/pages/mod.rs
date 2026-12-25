@@ -44,6 +44,7 @@ pub mod kbd;
 pub mod menu;
 pub mod menubar;
 pub mod meter;
+pub mod motion;
 pub mod multi_segmented;
 pub mod multi_select;
 pub mod native_select;
@@ -180,7 +181,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         // Foundations
         Page::Tokens => tokens::page(s, column, look),
         Page::Base => base::page(s, column, look),
-        Page::Motion | Page::Effects | Page::Icons => col(),
+        Page::Motion => motion::page(s, column, look),
+        Page::Effects | Page::Icons => col(),
     }
 }
 

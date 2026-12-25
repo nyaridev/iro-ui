@@ -565,6 +565,63 @@ pub fn transition_longhands(
         .collect()
 }
 
+// ── Animations ────────────────────────────
+
+/// One `animation` entry: which keyframes, how long, on what curve, after how long, and whether it repeats.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Animation {
+    pub name: String,
+    pub duration: f32,
+    pub ease: Ease,
+    pub delay: f32,
+    pub infinite: bool,
+}
+
+/// An `animation` list. Its fill, direction and play-state words are read past; a name is the word left over.
+pub fn animations(s: &str) -> Vec<Animation> {
+    const SKIP: [&str; 9] = [
+        "both",
+        "forwards",
+        "backwards",
+        "normal",
+        "reverse",
+        "alternate",
+        "alternate-reverse",
+        "running",
+        "paused",
+    ];
+    split(s, Some(','))
+        .into_iter()
+        .filter_map(|entry| {
+            let mut a = Animation {
+                name: String::new(),
+                duration: 0.0,
+                ease: Ease::Cubic(0.25, 0.1, 0.25, 1.0),
+                delay: 0.0,
+                infinite: false,
+            };
+            let mut times = 0;
+            for w in split(entry, None) {
+                if let Some(sec) = time(w).filter(|_| w != "0" || times > 0) {
+                    if times == 0 {
+                        a.duration = sec
+                    } else {
+                        a.delay = sec
+                    }
+                    times += 1;
+                } else if let Some(e) = easing(w) {
+                    a.ease = e;
+                } else if w == "infinite" {
+                    a.infinite = true;
+                } else if !SKIP.contains(&w) && number(w).is_none() {
+                    a.name = w.to_string();
+                }
+            }
+            (!a.name.is_empty() && a.name != "none").then_some(a)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 #[path = "value_tests.rs"]
 mod tests;

@@ -10,6 +10,7 @@
 //! iro_ui::root(&look, col().child(save), layer)
 //! ```
 
+pub mod animate;
 pub mod components;
 pub mod fonts;
 #[rustfmt::skip]
@@ -18,6 +19,7 @@ pub mod paint;
 
 use std::rc::Rc;
 
+pub use animate::{Animate, shine};
 pub use components::*;
 pub use iro_style::value::set_viewport;
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
