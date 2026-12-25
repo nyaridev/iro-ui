@@ -288,6 +288,21 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     motion(el, l)
 }
 
+/// Gives `el` only the inset shadows of `c`'s `box-shadow`. For a part with no fill whose outer shadows its parent
+/// clips away: Rune draws an outer shadow under the whole element, where it would show through.
+pub(crate) fn inset_shadows(mut el: El, c: &Computed) -> El {
+    for s in inset_only(c.get("box-shadow").as_deref(), c.current()) {
+        el = el.box_shadow(shadow(s));
+    }
+    el
+}
+
+/// The inset shadows of a `box-shadow` value, last first (Rune paints its last shadow on top).
+fn inset_only(value: Option<&str>, current: Rgba) -> Vec<iro_style::value::Shadow> {
+    let all = value.and_then(|v| shadows(v, current)).unwrap_or_default();
+    all.into_iter().rev().filter(|s| s.inset).collect()
+}
+
 fn shadow(s: iro_style::value::Shadow) -> Shadow {
     Shadow {
         x: s.x,
@@ -481,4 +496,18 @@ fn family(list: &str) -> Family {
             Family::intern(&names.join(", "))
         })
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inset_only_drops_outer_shadows_and_reverses() {
+        let glow = "0 0 7px #ff0000, inset 0 0 0 1px #0000ff, inset 0 0 18px #00ff00";
+        let kept = inset_only(Some(glow), Rgba::TRANSPARENT);
+        assert_eq!(kept.iter().map(|s| s.blur).collect::<Vec<_>>(), [18.0, 0.0]);
+        assert!(inset_only(Some("none"), Rgba::TRANSPARENT).is_empty());
+        assert!(inset_only(None, Rgba::TRANSPARENT).is_empty());
+    }
 }

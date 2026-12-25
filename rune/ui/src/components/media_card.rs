@@ -13,7 +13,7 @@ use rune::{Color, El, Icon, IntoPressHandler, LoopSpec, Pixels, SurfaceFit, el, 
 use super::image_compare::{blur, scale};
 use super::section_title::words;
 use super::{AvatarColor, FallbackFace, IconButton, IconSize, IconVariant, Part, glyph};
-use crate::paint::{Looks, anim, decorate, font, transition};
+use crate::paint::{Looks, anim, decorate, font, inset_shadows, transition};
 use crate::{Within, headless, icons};
 
 /// What a mark says: done, needs a look, or under way (pulsing).
@@ -231,9 +231,13 @@ impl<'a> MediaCard<'a> {
             e = e.child(cover(decorate(el(), &after)));
         }
         if self.selected || self.mark.is_some() {
-            let ring = card.part(Node::new(&["span", "iro-media-card-ring"]));
+            let node = Node::new(&["span", "iro-media-card-ring"]);
+            let ring = card.part(node.clone());
             if !ring.rest.is("display", "none") {
-                let mut r = cover(decorate(el(), &ring));
+                // Rune draws an outer shadow under the whole ring, where it would tint the picture (cobalt's glow):
+                // the ring keeps its inset shadows, and the card's own copy of the glow draws the part outside.
+                let bare = card.part(node.style("box-shadow", "none"));
+                let mut r = cover(inset_shadows(decorate(el(), &bare), &ring.rest));
                 if ring.rest.get("animation").is_some_and(|a| a.contains("iro-pulse")) {
                     r = r.looping(LoopSpec::opacity(2.0, 0.0, 1.0, 0.5));
                 }
