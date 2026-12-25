@@ -334,9 +334,19 @@ fn token(look: &Look, name: &str, fallback: f32) -> f32 {
     look.root().length(name, 0.0).unwrap_or(fallback)
 }
 
+/// The page's font at `size`. The web's line height is a ratio, so smaller text has shorter lines.
+fn sized(look: &Look, size: f32) -> TextStyle {
+    let mut style = paint::font(look.root());
+    if style.size > 0.0 {
+        style.line_height *= size / style.size;
+    }
+    style.size = size;
+    style
+}
+
 /// `lab-hint`: small muted text.
 pub fn hint(look: &Look, words: &str) -> El {
-    let style = TextStyle::new(token(look, "--iro-text-2xs", 11.0), 400.0);
+    let style = sized(look, token(look, "--iro-text-2xs", 11.0));
     text(words.to_string())
         .font(style)
         .color(paint::ink(look.root(), "--iro-fg-3"))
@@ -344,8 +354,7 @@ pub fn hint(look: &Look, words: &str) -> El {
 
 /// A section's `h3` (`kit.css`): small muted capitals, 24 above and 8 below.
 pub fn section(look: &Look, words: &str) -> El {
-    let mut style = paint::font(look.root());
-    style.size = token(look, "--iro-text-xs", 12.0);
+    let mut style = sized(look, token(look, "--iro-text-xs", 12.0));
     style.weight = 700.0;
     style.tracking = style.size * 0.08;
     text(words.to_uppercase())
