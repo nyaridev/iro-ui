@@ -364,13 +364,18 @@ pub fn section(look: &Look, words: &str) -> El {
         .mb(8.0)
 }
 
-/// A page's `h2`, in the display font.
+/// A page's `h2`, in the size and line height `.lab-page h2` gives it (`kit.css`). Read from its tokens: the
+/// cascade can't read the rule's `:not([class*="iro-"], .iro-prose *)`, so it doesn't take the rule.
 pub fn heading(look: &Look, words: &str) -> El {
     let mut style = paint::font(look.root());
     style.size = token(look, "--iro-text-2xl", 26.0);
+    let leading = look
+        .root()
+        .get("--iro-leading-tight")
+        .and_then(|v| v.trim().parse::<f32>().ok());
+    style.line_height = style.size * leading.unwrap_or(1.2);
     // The browser draws an `h2` bold.
     style.weight = 700.0;
-    style.line_height = 0.0;
     text(words.to_string())
         .font(style)
         .color(paint::ink(look.root(), "--iro-fg"))
