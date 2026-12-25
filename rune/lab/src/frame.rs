@@ -293,6 +293,7 @@ fn head(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &
             },
         )
         .build(&value, layer);
+        let field = sized(&value, &p.value, field);
         let label = text(p.label).font(paint::font(&name)).color(paint::ink(&name, "color"));
         if narrow {
             // Names above values, each picker reaching back so its value's fill starts a little before the edge.
@@ -311,8 +312,7 @@ fn head(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &
                 _ => space("--iro-space-3"),
             };
             cells.push(row().items_center().ml(gap).child(label));
-            // A point to spare after the value, as the web keeps (`columns.css`).
-            cells.push(row().items_center().ml(space("--iro-space-1")).pr(1.0).child(field));
+            cells.push(row().items_center().ml(space("--iro-space-1")).child(field));
         }
     }
     let tracks = vec![GridTrack::auto(); if narrow { 3 } else { per_line * 2 }];
@@ -363,6 +363,29 @@ fn head(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &
         .child(lines.min_w(0.0))
         .child(spacer())
         .child(actions)
+}
+
+/// A picker's field as wide as the web's: laid over its value written unseen, with the room `columns.css` gives
+/// that before it (and the swatch) and after it (the arrow and a point to spare).
+fn sized(value: &Rc<Computed>, words: &str, field: El) -> El {
+    let before = value.child(value.node().pseudo("before"));
+    let pad = |side: &str| before.length(side, 0.0).unwrap_or(0.0);
+    let height = value
+        .child(Node::new(&["div", "iro-select"]))
+        .length("height", 0.0)
+        .unwrap_or(24.0);
+    row()
+        .h(height)
+        .items_center()
+        .child(
+            text(words.to_string())
+                .font(paint::font(&before))
+                .color(iro_ui::rune::Color::TRANSPARENT)
+                .a11y_hidden()
+                .pl(pad("padding-left"))
+                .pr(pad("padding-right")),
+        )
+        .child(field.pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)))
 }
 
 /// The room the web's page keeps for its scrollbar, at the right of the last column.

@@ -280,18 +280,23 @@ impl<'a> Select<'a> {
             ))
         };
         let lead = picked.and_then(|o| o.icon).map(|i| {
-            let slot = decorate(row(), &lead_part).w(14.0).h(14.0);
+            // 14 wide, or as wide as its look says (a Lab picker's 12-point swatch), the icon centered in it.
+            let w = lead_part.rest.length("width", 14.0).unwrap_or(14.0);
+            let hang = (w - 14.0) / 2.0;
+            let slot = decorate(row(), &lead_part).w(w).h(14.0);
             if !lead_part.rest.is("visibility", "hidden") {
-                slot.child(glyph(&lead_part, &["svg", "iro-icon"], i, 14.0))
+                slot.child(glyph(&lead_part, &["svg", "iro-icon"], i, 14.0).ml(hang).mr(hang))
             } else if glass_shown {
-                slot.child(glass())
+                slot.child(glass().ml(hang).mr(hang))
             } else {
                 slot
             }
         });
 
         // The field: the pick, or while open the search field over it.
-        let mut trigger = decorate(row(), &l).no_focus_ring();
+        // Growing to what it's given, as a field with `min-width: 100%` does (a Lab picker's), and as wide as its
+        // value where nothing gives it more.
+        let mut trigger = decorate(row(), &l).no_focus_ring().grow(1.0);
         if let Some(under) = focused_fill(&l.rest, &focused) {
             trigger = trigger.child(under);
         }

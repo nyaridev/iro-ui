@@ -61,3 +61,6 @@
 - **Select:** Fixed the focused field, which showed no edge, ring or fill of its own
 - **Fields:** Fixed the focused edge of cobalt's fields, which came out darker than on the web
 - **Design Lab:** Fixed the columns, now as wide as on the web, with room for the page's scrollbar at the right
+- **Select:** Fixed a fitted field, which didn't fill the room it was given and kept its icon 14 wide whatever its
+  look said
+- **Design Lab:** Fixed the pickers above each column, now as wide as on the web

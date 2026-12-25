@@ -94,7 +94,9 @@
   margin-right: -1px;
 }
 
+/* As wide as the swatch it holds, which the Rune Lab draws in a wider icon and reads the width from here. */
 .lab-picker .iro-select-lead {
+  width: 12px;
   margin-right: var(--iro-space-2);
 }
 
