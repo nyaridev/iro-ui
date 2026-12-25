@@ -17,6 +17,9 @@ pub struct State {
     /// The FileTree page's open folders and selected file.
     pub files_open: Vec<String>,
     pub file: String,
+    /// The Commit page's copy buttons, and whether its first commit's files are open.
+    pub commit_copies: [CopyState; 2],
+    pub commit_open: bool,
 }
 
 impl Default for State {
@@ -30,13 +33,18 @@ impl Default for State {
             trace_opened: String::new(),
             files_open: vec!["src".into(), "src/components".into()],
             file: "src/App.tsx".into(),
+            commit_copies: Default::default(),
+            commit_open: true,
         }
     }
 }
 
 impl State {
     fn copies(&mut self) -> impl Iterator<Item = &mut CopyState> {
-        self.terminal_copies.iter_mut().chain(&mut self.trace_copies)
+        self.terminal_copies
+            .iter_mut()
+            .chain(&mut self.trace_copies)
+            .chain(&mut self.commit_copies)
     }
 }
 
