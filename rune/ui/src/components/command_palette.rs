@@ -278,6 +278,10 @@ impl<'a> CommandPalette<'a> {
         // `flex: 1` would give the list no height of its own (Rune grows from nothing), so it shrinks instead.
         let list_l = l.part(Node::new(&["div", "iro-palette-list"]).style("flex-grow", "0"));
         let group = list_l.part(Node::new(&["div", "iro-palette-group"]));
+        let later = list_l.part(Node {
+            prev: Some(Box::new(Node::new(&["div", "iro-palette-group"]))),
+            ..Node::new(&["div", "iro-palette-group"])
+        });
         let rows: Vec<(El, PaletteItem)> = shown
             .iter()
             .enumerate()
@@ -324,11 +328,9 @@ impl<'a> CommandPalette<'a> {
                 let size = shown[at..].iter().take_while(|i| i.group == *name).count();
                 let words = if caps { name.to_uppercase() } else { name.clone() };
                 let title = text(words).font(font(&head.rest)).color(ink(&head.rest, "color"));
-                let mut g = decorate(col(), &group).child(decorate(row(), &head).child(title));
-                // `.iro-palette-group + .iro-palette-group`: the cascade knows no siblings, so it's set here.
-                if at > 0 {
-                    g = g.mt(space("1"));
-                }
+                // A group after another takes `.iro-palette-group + .iro-palette-group`.
+                let g =
+                    decorate(col(), if at > 0 { &later } else { &group }).child(decorate(row(), &head).child(title));
                 list = list.child(g.children(rows.by_ref().take(size)));
                 at += size;
             }

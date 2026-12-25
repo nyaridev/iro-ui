@@ -8,7 +8,7 @@ use iro_style::{Computed, Node, Ps};
 use rune::{El, Icon, Tx, col, el, row, text};
 use rune_headless::{FloatingPlacement, ListboxItemState, MenuItem, Placement};
 
-use super::{Wire, glyph};
+use super::{Kbd, Wire, glyph};
 use crate::paint::{Looks, decorate, font, ink};
 use crate::{Within, headless, icons};
 
@@ -192,11 +192,9 @@ pub(crate) fn list_popup(
         .render_item(move |st| row_of(&rows, &entries, &st, with_icons))
 }
 
-/// A key cap (`<kbd class="iro-kbd">`) in its parent's look.
-/// shortcut: drawn inline until Kbd is here; switch to it after the merge.
+/// A key cap (`Kbd`) in its parent's look.
 pub(crate) fn kbd(parent: &Looks, keys: &str) -> El {
-    let k = parent.part(Node::new(&["kbd", "iro-kbd"]));
-    decorate(row(), &k).child(text(keys.to_string()).font(font(&k.rest)).color(ink(&k.rest, "color")))
+    Kbd::new(keys).build(&parent.rest)
 }
 
 /// A shortcut at a row's end: the style shows it as plain text or as a key cap (`--iro-shortcut-text`,

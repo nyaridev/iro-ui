@@ -243,7 +243,8 @@ impl<'a> TagInput<'a> {
     }
 
     /// One tag, drawn as the web's small Chip with a ×; the × comes back to be wired.
-    // shortcut: drawn inline until Chip is here; switch to it after the merge.
+    // shortcut: Chip's look drawn here, as the TagInput wires each × into its own keys; use Chip once it can hand
+    // back an unwired ×.
     fn chip(&self, field: &Looks, i: usize, tag: &str) -> ((El, bool), Option<headless::Button>) {
         let removable = !self.disabled;
         let parts = if removable { 2 } else { 1 };

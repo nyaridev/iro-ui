@@ -53,7 +53,7 @@ fn account(c: &Rc<Computed>, folded: bool) -> El {
         .items_center()
         .pl(4.0)
         .pr(4.0)
-        .child(avatar(c, "Maya Chen", "blue", 28.0));
+        .child(avatar(c, "Maya Chen", 28.0));
     if folded {
         e
     } else {

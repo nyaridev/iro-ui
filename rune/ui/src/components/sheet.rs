@@ -188,20 +188,21 @@ impl<'a> Sheet<'a> {
             panel = panel.child(h.child(x.build(&head.rest)));
         }
         let first = self.title.is_none();
-        let b = l.part(
-            Node::new(&["div", "iro-sheet-body"])
-                .flag("data-bare", self.bare)
-                .nth(usize::from(!first), usize::from(!first) + 1),
-        );
+        let body = Node::new(&["div", "iro-sheet-body"])
+            .flag("data-bare", self.bare)
+            .nth(usize::from(!first), usize::from(!first) + 1);
+        // Under a header it takes `.iro-sheet-header + .iro-sheet-body`.
+        let b = l.part(Node {
+            prev: (!first).then(|| Box::new(Node::new(&["header", "iro-sheet-header"]))),
+            ..body
+        });
         let content = self.body.map(|body| body(&b.rest)).unwrap_or_else(el);
         let mut body = decorate(col(), &b);
         body = if self.bare {
             body.child(content.grow(1.0))
         } else {
             // `scrollbar-gutter: stable`: the room the scrollbar takes stays kept, so the content is as wide as on the
-            // web, scrolling or not. shortcut: clean's `.iro-sheet-header + .iro-sheet-body` (a 4px top under the
-            // header) can't match, as the cascade knows no siblings, so clean's body starts 12px lower than the
-            // web's; drop this once the cascade knows siblings.
+            // web, scrolling or not.
             let gutter = b.rest.length("--iro-scrollbar-size", 0.0).unwrap_or(0.0);
             body.scroll(ScrollSpec::default()).child(content.mr(gutter))
         };
@@ -218,8 +219,8 @@ impl<'a> Sheet<'a> {
             } else {
                 (None, Some(0.0))
             };
-            // shortcut: drawn inline until ResizeGrip is here, in its rest look (clean's mark shows only on hover on
-            // the web); switch to it after the merge.
+            // shortcut: ResizeGrip's look drawn here, in its rest look (clean's mark shows only on hover on the web),
+            // as the Sheet wires the drag into its own width; use ResizeGrip once it can hand back an unwired grip.
             let grip = decorate(el(), &g)
                 .key(format!("{}-grip", self.key))
                 .pin(Some(0.0), edge.1, None, edge.0)

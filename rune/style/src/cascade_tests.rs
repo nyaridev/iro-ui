@@ -72,6 +72,22 @@ fn clean_shapes_its_button_in_its_own_layer() {
 
 #[cfg(feature = "clean")]
 #[test]
+fn a_node_after_a_sibling_takes_its_plus_rule() {
+    let l = look(Style::Clean, None, None);
+    let sheet = l.root().child(Node::new(&["div", "iro-sheet"]));
+    let body = || Node::new(&["div", "iro-sheet-body"]);
+    let alone = sheet.child(body().nth(0, 1));
+    let under = sheet.child(Node {
+        prev: Some(Box::new(Node::new(&["header", "iro-sheet-header"]))),
+        ..body().nth(1, 2)
+    });
+    // `.iro-sheet-header + .iro-sheet-body`: 4px under a header, the usual 16px without one.
+    assert_eq!(alone.length("padding-top", 0.0), Some(16.0));
+    assert_eq!(under.length("padding-top", 0.0), Some(4.0));
+}
+
+#[cfg(feature = "clean")]
+#[test]
 fn a_slot_places_its_child_among_siblings() {
     let l = look(Style::Clean, None, None);
     let group = l

@@ -4,10 +4,10 @@
 use std::rc::Rc;
 
 use iro_ui::headless::Placement;
-use iro_ui::paint::{Looks, decorate, font, ink};
+use iro_ui::paint::{font, ink};
 use iro_ui::rune::{DecorationLine, El, TextDecoration, TextStyle, col, row, text};
 use iro_ui::style::Look;
-use iro_ui::{Computed, HoverCard, Node, paint};
+use iro_ui::{Avatar, AvatarColor, Badge, BadgeTone, Computed, HoverCard, Node, paint};
 
 use crate::Lab;
 
@@ -34,34 +34,9 @@ fn line(c: &Rc<Computed>, words: &str) -> El {
     text(words.to_string()).font(font(c)).color(ink(c, "color")).wrap()
 }
 
-/// shortcut: drawn inline until Avatar is here; switch to it after the merge.
-pub fn avatar(within: &Rc<Computed>, name: &str, color: &str, size: f32) -> El {
-    let l = Looks::of(
-        within,
-        Node::new(&["span", "iro-avatar"])
-            .attr("data-shape", Some("circle"))
-            .style("--avatar-size", format!("{size}px"))
-            .style("--avatar-color", format!("var(--iro-{color})"))
-            .style("--avatar-ink", format!("var(--iro-{color}-ink)")),
-    );
-    let initials: String = name
-        .split_whitespace()
-        .take(2)
-        .filter_map(|w| w.chars().next())
-        .collect();
-    let i = l.part(Node::new(&["span", "iro-avatar-initials"]));
-    // The avatar's `overflow: hidden` rounds its fill: here the fill takes the circle itself.
-    decorate(row(), &l).child(
-        decorate(row(), &i)
-            .radius(size / 2.0)
-            .child(line(&i.rest, &initials.to_uppercase())),
-    )
-}
-
-/// shortcut: drawn inline until Badge is here; switch to it after the merge.
-fn badge(within: &Rc<Computed>, tone: &str, words: &str) -> El {
-    let l = Looks::of(within, Node::new(&["span", "iro-badge"]).attr("data-tone", Some(tone)));
-    decorate(row(), &l).child(line(&l.rest, words))
+/// The page's person: a blue avatar of `size` points.
+pub fn avatar(within: &Rc<Computed>, name: &str, size: f32) -> El {
+    Avatar::new(name).color(AvatarColor::Blue).size(size).build(within)
 }
 
 fn hint(c: &Rc<Computed>, words: &str) -> El {
@@ -92,7 +67,7 @@ pub fn page(s: &Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
     )
     .on_change(move |s: &mut Lab| &mut s.floating.person[c])
     .content(|p| {
-        row().gap(12.0).child(avatar(p, "Maya Chen", "blue", 40.0)).child(
+        row().gap(12.0).child(avatar(p, "Maya Chen", 40.0)).child(
             col()
                 .gap(4.0)
                 .shrink()
@@ -117,7 +92,7 @@ pub fn page(s: &Lab, c: usize, look: &Look, layer: &mut Vec<El>) -> El {
                     .gap(8.0)
                     .items_center()
                     .child(strong(p, "Release 2.4"))
-                    .child(badge(p, "success", "Shipped")),
+                    .child(Badge::new("Shipped").tone(BadgeTone::Success).build(p)),
             )
             .child(line(p, "Shared folders, faster search and a new export."))
             .child(hint(p, "12 changes · 4 contributors"))
