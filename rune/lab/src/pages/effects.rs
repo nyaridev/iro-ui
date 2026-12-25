@@ -1,12 +1,11 @@
 //! Effects page (`web/lab/pages/EffectsPage.tsx`, `effects.css`): small app windows, each with a backdrop behind
-//! its content; a tuner for one layer's settings; and a window with the feedback that plays on it, at a speed the
-//! slider sets, with the call that played it.
-//!
-//! shortcut: the web's window effects (the closes and opens) aren't here yet; they come with ADR-0024's R4.
+//! its content; a tuner for one layer's settings; and a window that closes and opens with the window effects and
+//! plays the feedback, at a speed the slider sets, with the call that played it.
 
 use iro_ui::backdrop::{LIQUID, Layer, Pointer, Setting};
 use iro_ui::headless::ComboboxState;
 use iro_ui::paint::{self, Looks, decorate};
+use iro_ui::window_effect::{self, WindowEffect};
 use std::time::Duration;
 
 use iro_ui::rune::{El, Live, Span, Tx, col, row, text};
@@ -40,6 +39,25 @@ pub struct State {
     pub speed: f32,
     pub started: Option<(f64, f64)>,
     pub progress: Live<f32>,
+    pub shown: Shown,
+    pub shown_round: u32,
+    pub shown_started: Option<(f64, f64)>,
+    pub shown_progress: Live<f32>,
+    /// The call that played last, for the state line.
+    pub code: Option<String>,
+    /// Where the window and the dock are, as layout last put them, and where the pointer last was over the window.
+    pub rect: [f32; 4],
+    pub dock: [f32; 4],
+    pub at: (Live<f32>, Live<f32>),
+}
+
+/// Whether the window effects' window is open, closed or on its way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Shown {
+    Open,
+    Closed,
+    Closing(WindowEffect, Option<[f32; 2]>),
+    Opening(WindowEffect),
 }
 
 impl Default for State {
@@ -56,8 +74,36 @@ impl Default for State {
             speed: 1.0,
             started: None,
             progress: Live::new(0.0),
+            shown: Shown::Open,
+            shown_round: 0,
+            shown_started: None,
+            shown_progress: Live::new(0.0),
+            code: None,
+            rect: [0.0, 0.0, WINDOW.0, WINDOW.1],
+            dock: [0.0; 4],
+            at: (Live::new(0.0), Live::new(0.0)),
         }
     }
+}
+
+/// Starts `effect` closing or opening the window, unless it's already closed or open that way.
+fn play_shown(e: &mut State, effect: WindowEffect, opening: bool, from: Option<[f32; 2]>, seconds: f64, tx: &mut Tx) {
+    let busy = match e.shown {
+        Shown::Closed | Shown::Closing(..) => !opening,
+        Shown::Open | Shown::Opening(_) => opening,
+    };
+    if busy {
+        return;
+    }
+    e.shown = if opening {
+        Shown::Opening(effect)
+    } else {
+        Shown::Closing(effect, from)
+    };
+    e.shown_round += 1;
+    e.shown_started = Some((tx.clock(), seconds));
+    e.shown_progress.set(0.0);
+    tx.wake_after(Duration::ZERO);
 }
 
 /// The tuner's layer by its web name: `liquid` is none.
@@ -278,16 +324,27 @@ fn tuner(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
 /// For the Lab's `poll`: steps each playing feedback's progress; true when one has ended.
 pub fn poll(states: &mut [State], clock: f64, tx: &mut Tx) -> bool {
     let mut ended = false;
-    for s in states {
-        let Some((from, seconds)) = s.started else { continue };
+    let mut step = |started: &mut Option<(f64, f64)>, progress: &Live<f32>| {
+        let Some((from, seconds)) = *started else { return false };
         let t = if seconds > 0.0 { (clock - from) / seconds } else { 1.0 };
         if t >= 1.0 {
-            s.progress.set(1.0);
-            s.started = None;
+            progress.set(1.0);
+            *started = None;
+            return true;
+        }
+        progress.set(t.max(0.0) as f32);
+        tx.wake_after(Duration::ZERO);
+        false
+    };
+    for s in states {
+        ended |= step(&mut s.started, &s.progress);
+        if step(&mut s.shown_started, &s.shown_progress) {
+            s.shown = match s.shown {
+                Shown::Closing(..) => Shown::Closed,
+                Shown::Opening(_) => Shown::Open,
+                other => other,
+            };
             ended = true;
-        } else {
-            s.progress.set(t.max(0.0) as f32);
-            tx.wake_after(Duration::ZERO);
         }
     }
     ended
@@ -399,6 +456,11 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         .clip_rounded(radius);
     let mut content = vec![Backdrop::new().build(look)];
     content.extend(workspace(&window));
+    content.push(hint(
+        look,
+        "Click it to ripple it away from where you click.".to_string(),
+        &[],
+    ));
     let fx = me
         .played
         .unwrap_or(Feedback::Shake)
@@ -407,7 +469,70 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         .size(WINDOW.0, WINDOW.1)
         .radius(radius)
         .progress(&me.progress);
-    let shown = fx.build(look, frame, content);
+    // Clicked, it ripples away from where the pointer is.
+    let (x, y) = me.at.clone();
+    let ripple = WindowEffect::Ripple.seconds(look, false, me.speed);
+    // The call names the speed only when it isn't the usual one.
+    let speed_given = if me.speed != 1.0 {
+        format!(".speed({:.2})", me.speed)
+    } else {
+        String::new()
+    };
+    let frame = frame
+        .on_layout(move |s: &mut Lab, r| s.effects[column].rect = r)
+        .on_pointer_move_any(move |p, tx| {
+            x.set(p.x);
+            y.set(p.y);
+            tx.live_only();
+        })
+        .on_press({
+            let (x, y) = me.at.clone();
+            let given = speed_given.clone();
+            move |s: &mut Lab, tx: &mut Tx| {
+                let e = &mut s.effects[column];
+                let from = [x.get(), y.get()];
+                if e.shown != Shown::Open {
+                    return;
+                }
+                e.code = Some(format!(
+                    "WindowEffect::Ripple.close(round).from({:.0}, {:.0}){given}",
+                    from[0], from[1]
+                ));
+                play_shown(e, WindowEffect::Ripple, false, Some(from), ripple, tx);
+            }
+        });
+    let felt = fx.build(look, frame, content);
+    let [_, _, w, h] = me.rect;
+    let dock = [me.dock[0] - me.rect[0], me.dock[1] - me.rect[1], me.dock[2], me.dock[3]];
+    let playing = |p: iro_ui::window_effect::Played| {
+        p.speed(me.speed)
+            .size(w, h)
+            .radius(radius)
+            .progress(&me.shown_progress)
+            .target(dock[0], dock[1], dock[2], dock[3])
+    };
+    let shown = match me.shown {
+        Shown::Open => window_effect::shown(felt),
+        Shown::Closed => window_effect::hidden(felt),
+        Shown::Closing(effect, from) => {
+            let p = playing(effect.close(me.shown_round));
+            match from {
+                Some([x, y]) => p.from(x, y),
+                None => p,
+            }
+            .build(look, felt)
+        }
+        Shown::Opening(effect) => playing(effect.open(me.shown_round)).build(look, felt),
+    };
+    let dock_button = Button::new("Dock")
+        .size(Size::Sm)
+        .build(look)
+        .key(format!("c{column}-effects-dock"))
+        .on_layout(move |s: &mut Lab, r| s.effects[column].dock = r);
+    let shown = col()
+        .gap(space("--iro-space-3"))
+        .child(shown)
+        .child(row().w_full().justify_center().child(dock_button));
 
     let strong = root.child(
         Node::new(&["span", "lab-effect-label"])
@@ -415,6 +540,30 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
             .style("font-weight", "600")
             .style("color", "var(--iro-fg-2)"),
     );
+    let ways = [false, true].map(|opening| {
+        let buttons = WindowEffect::ALL.map(|effect| {
+            let seconds = effect.seconds(look, opening, me.speed);
+            let mut given = speed_given.clone();
+            if effect == WindowEffect::Genie {
+                given.push_str(".target(dock)");
+            }
+            let way = if opening { "open" } else { "close" };
+            Button::new(effect.label())
+                .size(Size::Sm)
+                .on_press(move |s: &mut Lab, tx: &mut Tx| {
+                    let e = &mut s.effects[column];
+                    e.code = Some(format!("WindowEffect::{effect:?}.{way}(round){given}"));
+                    play_shown(e, effect, opening, None, seconds, tx);
+                })
+                .build(look)
+                .key(format!("c{column}-{way}-{effect:?}"))
+        });
+        col()
+            .gap(8.0)
+            .items_start()
+            .child(words(&strong, if opening { "Open with" } else { "Close with" }))
+            .child(row().flex_wrap().gap(8.0).children(buttons))
+    });
     let buttons = Feedback::ALL.map(|f| {
         let seconds = f.seconds(look, me.speed);
         Button::new(label(f))
@@ -425,22 +574,31 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                 e.round += 1;
                 e.started = Some((tx.clock(), seconds));
                 e.progress.set(0.0);
+                e.code = Some(format!("Feedback::{f:?}.play(round)"));
                 tx.wake_after(Duration::ZERO);
             })
             .build(look)
             .key(format!("c{column}-feedback-{}", f.name()))
     });
-    let state = match me.played {
-        Some(f) => format!("Window: open · Feedback::{f:?}.play(round)"),
-        None => "Window: open".to_string(),
+    let state = match me.shown {
+        Shown::Open => "open",
+        Shown::Closed => "closed",
+        Shown::Closing(..) => "closing",
+        Shown::Opening(_) => "opening",
     };
-    let code = me.played.map(|f| format!("Feedback::{f:?}.play(round)"));
+    let line = match &me.code {
+        Some(code) => format!("Window: {state} · {code}"),
+        None => format!("Window: {state}"),
+    };
+    let [ways_close, ways_open] = ways;
     let controls = col()
         .gap(12.0)
         .items_start()
         .grow(1.0)
         .min_w(320.0)
         .max_w(560.0)
+        .child(ways_close)
+        .child(ways_open)
         .child(
             Slider::new(format!("c{column}-effects-speed"), me.speed)
                 .label("speed")
@@ -452,8 +610,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                 .w_full(),
         )
         .child(words(&strong, "Feedback, by what happened"))
-        .child(row().flex_wrap().gap(12.0).children(buttons))
-        .child(hint(look, state, &code.as_deref().into_iter().collect::<Vec<_>>()));
+        .child(row().flex_wrap().gap(8.0).children(buttons))
+        .child(hint(look, line, &me.code.as_deref().into_iter().collect::<Vec<_>>()));
 
     col()
         .w_full()
@@ -481,7 +639,16 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
             .mb(space("--iro-space-3")),
         )
         .child(tuner(s, column, look, layer))
-        .child(h3(look, "feedback"))
+        .child(h3(look, "window effects"))
+        .child(
+            hint(
+                look,
+                "Each closes a window, which stays hidden, or opens a hidden one: close with one and open with another."
+                    .to_string(),
+                &[],
+            )
+            .mb(space("--iro-space-3")),
+        )
         .child(
             row()
                 .flex_wrap()

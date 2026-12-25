@@ -537,6 +537,11 @@ fn main() {
                 s.page = Page::Icons;
                 (s.icons[0].variant, s.icons[0].size) = ("all".into(), "20".into());
             }),
+            // The icons in both styles, each drawing the variant its tokens pick.
+            ("icons-compare", |s| {
+                s.page = Page::Icons;
+                s.columns.push(frame::look(1, Style::ALL[Style::ALL.len() - 1]));
+            }),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),

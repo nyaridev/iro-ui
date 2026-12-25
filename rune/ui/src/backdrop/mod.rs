@@ -127,6 +127,7 @@ impl Layer {
         macro_rules! layer {
             ($file:literal) => {
                 concat!(
+                    include_str!("../noise.wgsl"),
                     include_str!("head.wgsl"),
                     include_str!(concat!("layers/", $file)),
                     include_str!("layer_main.wgsl")
@@ -248,7 +249,11 @@ impl Backdrop {
         let mut parts = vec![canvas.draw(
             shader(
                 "iro-backdrop-base",
-                concat!(include_str!("head.wgsl"), include_str!("base.wgsl")),
+                concat!(
+                    include_str!("../noise.wgsl"),
+                    include_str!("head.wgsl"),
+                    include_str!("base.wgsl")
+                ),
             ),
             glows,
             0.0,
@@ -266,7 +271,11 @@ impl Backdrop {
             let liquid = canvas.draw(
                 shader(
                     "iro-backdrop-liquid",
-                    concat!(include_str!("head.wgsl"), include_str!("liquid.wgsl")),
+                    concat!(
+                        include_str!("../noise.wgsl"),
+                        include_str!("head.wgsl"),
+                        include_str!("liquid.wgsl")
+                    ),
                 ),
                 [mixed(0), mixed(1), mixed(2)],
                 values[0] * pace,
@@ -294,7 +303,11 @@ impl Backdrop {
         parts.push(canvas.draw(
             shader(
                 "iro-backdrop-finish",
-                concat!(include_str!("head.wgsl"), include_str!("finish.wgsl")),
+                concat!(
+                    include_str!("../noise.wgsl"),
+                    include_str!("head.wgsl"),
+                    include_str!("finish.wgsl")
+                ),
             ),
             [ink(c, "--iro-sunken"), Color::TRANSPARENT, Color::TRANSPARENT],
             0.0,

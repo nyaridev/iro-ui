@@ -18,6 +18,7 @@ pub mod fonts;
 #[rustfmt::skip]
 pub mod icons;
 pub mod paint;
+pub mod window_effect;
 
 use std::rc::Rc;
 
@@ -29,6 +30,7 @@ pub use iro_style::value::set_viewport;
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
 pub use rune;
 pub use rune_headless as headless;
+pub use window_effect::WindowEffect;
 
 use rune::El;
 
