@@ -129,6 +129,11 @@ pub struct Lab {
     pub last: String,
     pub alias: bool,
     pub result: String,
+    // Each later group of pages keeps its state in its own file, beside its pages.
+    pub inputs: pages::inputs::State,
+    pub choosers: pages::choosers::State,
+    pub floating: pages::floating::State,
+    pub display: pages::display::State,
 }
 
 impl Default for Lab {
@@ -179,6 +184,10 @@ impl Default for Lab {
             last: "nothing yet".into(),
             alias: false,
             result: "Nothing yet.".into(),
+            inputs: Default::default(),
+            choosers: Default::default(),
+            floating: Default::default(),
+            display: Default::default(),
         }
     }
 }

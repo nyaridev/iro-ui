@@ -3,9 +3,13 @@
 
 pub mod button;
 pub mod checkbox;
+pub mod choosers;
 pub mod dialog;
+pub mod display;
 pub mod field;
+pub mod floating;
 pub mod icon_button;
+pub mod inputs;
 pub mod menu;
 pub mod popover;
 pub mod radio_group;

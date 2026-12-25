@@ -30,7 +30,7 @@
     },
     {
       "name": "R2",
-      "description": "The other everyday controls, menus, dialogs and the searching Select",
+      "description": "Every everyday component: controls, menus, dialogs, display, layout, navigation and dates",
       "done": false
     },
     {
