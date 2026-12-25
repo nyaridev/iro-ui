@@ -156,6 +156,7 @@ pub mod transcription;
 // chat: exports
 pub use attachment::{Attachment, AttachmentStatus, format_bytes};
 pub use citation::Citation;
+pub use message::{Message, MessageContent, MessageFrom};
 pub use prose::{Block, Item, Prose, ProseSize, Words};
 pub use sources::{ChatSource, Sources, sources_label};
 

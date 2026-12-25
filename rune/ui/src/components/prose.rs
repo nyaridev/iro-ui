@@ -240,16 +240,18 @@ impl<'a> Prose<'a> {
         self
     }
 
-    /// `layer` takes the citations' cards.
-    pub fn build(mut self, within: &impl Within, layer: &mut Vec<El>) -> El {
+    /// Its element, for what's styled inside it (a streaming Message's caret).
+    pub(crate) fn node(&self) -> Node {
         let size = match self.size {
             ProseSize::Sm => "sm",
             ProseSize::Md => "md",
         };
-        let l = Looks::of(
-            within.computed(),
-            Node::new(&["div", "iro-prose"]).attr("data-size", Some(size)),
-        );
+        Node::new(&["div", "iro-prose"]).attr("data-size", Some(size))
+    }
+
+    /// `layer` takes the citations' cards.
+    pub fn build(mut self, within: &impl Within, layer: &mut Vec<El>) -> El {
+        let l = Looks::of(within.computed(), self.node());
         let root = Flow {
             at: l.rest.clone(),
             classed: l.rest.clone(),
@@ -264,16 +266,17 @@ impl<'a> Prose<'a> {
         }
         let n = self.blocks.len();
         let mut out = decorate(col(), &l).items_stretch();
-        let mut below: f32 = 0.0;
+        let (mut below, mut foot): (f32, f32) = (0.0, 0.0);
         for (i, b) in self.blocks.into_iter().enumerate() {
             let laid = block(b, &root, i, n, self.size, layer);
             // Margins between blocks collapse, as on the web: the larger of the two. The first and the last block
             // keep none at the prose's edges (`.iro-prose > :first-child`).
             let gap = if i == 0 { 0.0 } else { below.max(laid.top) };
-            below = laid.bottom;
+            (below, foot) = (laid.bottom, laid.foot);
             out = out.child(laid.el.mt(gap).mb(0.0));
         }
-        out
+        // A last list's last item keeps its margin below, inside whatever holds the prose (a message's words).
+        out.pb(foot)
     }
 }
 
@@ -495,6 +498,9 @@ struct Laid {
     el: El,
     top: f32,
     bottom: f32,
+    /// The margin under its last line of its own, which comes out through its foot when nothing below takes it:
+    /// a list's last item's.
+    foot: f32,
 }
 
 fn block(b: Block, root: &Flow, i: usize, n: usize, size: ProseSize, layer: &mut Vec<El>) -> Laid {
@@ -503,6 +509,7 @@ fn block(b: Block, root: &Flow, i: usize, n: usize, size: ProseSize, layer: &mut
         el,
         top: f.px("margin-top"),
         bottom: f.px("margin-bottom"),
+        foot: 0.0,
     };
     match b {
         Block::Heading(level, words) => {
@@ -542,6 +549,7 @@ fn block(b: Block, root: &Flow, i: usize, n: usize, size: ProseSize, layer: &mut
             el: e,
             top: 0.0,
             bottom: root.at.length("--prose-gap", 0.0).unwrap_or(0.0),
+            foot: 0.0,
         },
     }
 }
@@ -552,6 +560,7 @@ fn list(f: Flow, ordered: bool, items: Vec<Item>, depth: usize, layer: &mut Vec<
     let n = items.len();
     let mut out = col().items_stretch();
     let (mut top, mut bottom) = (f.px("margin-top"), f.px("margin-bottom"));
+    let mut foot = 0.0;
     for (i, item) in items.into_iter().enumerate() {
         let li = f.child(Node::new(&["li"]).nth(i, n), ITEM);
         let (above, below) = (li.px("margin-top"), li.px("margin-bottom"));
@@ -601,6 +610,7 @@ fn list(f: Flow, ordered: bool, items: Vec<Item>, depth: usize, layer: &mut Vec<
         let gap = if i == 0 { 0.0 } else { bottom.max(above) };
         out = out.child(row().items_start().mt(gap).child(marker).child(body).role("listitem"));
         bottom = last;
+        foot = last;
         if i + 1 == n {
             bottom = bottom.max(f.px("margin-bottom"));
         }
@@ -609,6 +619,7 @@ fn list(f: Flow, ordered: bool, items: Vec<Item>, depth: usize, layer: &mut Vec<
         el: out.role("list"),
         top,
         bottom,
+        foot,
     }
 }
 
@@ -665,6 +676,7 @@ fn laid_table(f: Flow, head: Vec<String>, rows: Vec<Vec<String>>) -> Laid {
         el: out,
         top: f.px("margin-top"),
         bottom: f.px("margin-bottom"),
+        foot: 0.0,
     }
 }
 
