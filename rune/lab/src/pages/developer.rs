@@ -20,6 +20,8 @@ pub struct State {
     /// The Commit page's copy buttons, and whether its first commit's files are open.
     pub commit_copies: [CopyState; 2],
     pub commit_open: bool,
+    /// The SchemaView page's open object fields.
+    pub schema_open: Vec<String>,
 }
 
 impl Default for State {
@@ -35,6 +37,7 @@ impl Default for State {
             file: "src/App.tsx".into(),
             commit_copies: Default::default(),
             commit_open: true,
+            schema_open: vec!["settings".into()],
         }
     }
 }

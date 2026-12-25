@@ -220,13 +220,7 @@ impl<'a> Commit<'a> {
         let f = l.part(Node::new(&["div", "iro-commit-files"]));
         let trigger = Node::new(&["button", "iro-commit-files-trigger"]).flag("data-panel-open", self.open);
         let t = Looks::of(&f.rest, trigger);
-        let g = t.part(Node::new(&["svg", "iro-icon", "iro-glyph"]));
-        let turn = g.rest.get("transform").and_then(|v| degrees(&v)).unwrap_or(0.0);
-        let chevron = row()
-            .child(glyph(&t, &["svg", "iro-icon", "iro-glyph"], &icons::CHEVRON_DOWN, 12.0))
-            .rotate(turn.to_radians())
-            .rotate_motion(anim(transition(&g.rest, "transform")))
-            .a11y_hidden();
+        let chevron = chevron(&t);
         let n = self.files.len();
         let count = format!("{n} {} changed", if n == 1 { "file" } else { "files" });
         let label = t.part(Node::new(&["span"]));
@@ -303,6 +297,22 @@ fn stat(st: &Looks, n: usize, additions: u32, deletions: u32) -> El {
         .child(words(&del.rest, &format!("\u{2212}{deletions}")))
 }
 
+/// A trigger's chevron, turned as its style says (a quarter turn shut, upright open) and turning as it changes, with
+/// the margins its style gives it. SchemaView's object rows share it.
+pub(super) fn chevron(t: &Looks) -> El {
+    let g = t.part(Node::new(&["svg", "iro-icon", "iro-glyph"]));
+    let turn = g.rest.get("transform").and_then(|v| degrees(&v)).unwrap_or(0.0);
+    let mut e = row()
+        .child(glyph(t, &["svg", "iro-icon", "iro-glyph"], &icons::CHEVRON_DOWN, 12.0))
+        .rotate(turn.to_radians())
+        .rotate_motion(anim(transition(&g.rest, "transform")))
+        .a11y_hidden();
+    if let Some(m) = g.rest.length("margin-left", 0.0) {
+        e = e.ml(m);
+    }
+    e
+}
+
 /// `rotate(-90deg)`.
 fn degrees(t: &str) -> Option<f32> {
     let inner = t.trim().strip_prefix("rotate(")?.strip_suffix(')')?.trim();
@@ -310,7 +320,7 @@ fn degrees(t: &str) -> Option<f32> {
 }
 
 /// Text in its part's color, following the trigger's hover.
-fn hovered(l: &Looks, s: &str) -> El {
+pub(super) fn hovered(l: &Looks, s: &str) -> El {
     let t = words(&l.rest, s);
     let hover = ink(&l.hover, "color");
     if hover != ink(&l.rest, "color") {
@@ -320,7 +330,7 @@ fn hovered(l: &Looks, s: &str) -> El {
     }
 }
 
-fn words(c: &Computed, s: &str) -> El {
+pub(super) fn words(c: &Computed, s: &str) -> El {
     text(s.to_string()).font(font(c)).color(ink(c, "color"))
 }
 
