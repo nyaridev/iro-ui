@@ -132,20 +132,22 @@ const GROUPS: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// The Lab's pages by section, each sorted by name, without the empty sections (`groups.ts`'s `sectionsOf`).
+/// The Lab's own pages, before the components', in the order the web lists them (`App.tsx`'s `LAB_PAGES`).
+const FOUNDATIONS: &[Page] = &[Page::Tokens, Page::Base, Page::Motion, Page::Effects, Page::Icons];
+
+/// The Lab's pages by section: the foundations, then the components' sections each sorted by name, without the empty
+/// sections (`groups.ts`'s `sectionsOf`).
 fn sections() -> Vec<(&'static str, Vec<Page>)> {
-    let mut pages = Page::ALL.to_vec();
+    let mut pages: Vec<Page> = Page::ALL.into_iter().filter(|p| !FOUNDATIONS.contains(p)).collect();
     pages.sort_by_key(|p| p.name());
     let listed = |p: &Page| GROUPS.iter().any(|(_, ids)| ids.contains(&p.name()));
-    let mut out: Vec<(&'static str, Vec<Page>)> = GROUPS
-        .iter()
-        .map(|(name, ids)| {
-            (
-                *name,
-                pages.iter().copied().filter(|p| ids.contains(&p.name())).collect(),
-            )
-        })
-        .collect();
+    let mut out: Vec<(&'static str, Vec<Page>)> = vec![("Foundations", FOUNDATIONS.to_vec())];
+    out.extend(GROUPS.iter().map(|(name, ids)| {
+        (
+            *name,
+            pages.iter().copied().filter(|p| ids.contains(&p.name())).collect(),
+        )
+    }));
     out.push(("Other", pages.iter().copied().filter(|p| !listed(p)).collect()));
     out.retain(|(_, items)| !items.is_empty());
     out

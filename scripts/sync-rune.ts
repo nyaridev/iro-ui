@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, watch, writeFileSync 
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { TOKENS } from "../web/src/styles/contract.ts";
 import { type CssFile, type Import, importOrder, readCss } from "./sync/css.ts";
 import {
   type IconData,
@@ -95,7 +96,7 @@ async function build(): Promise<{ outputs: Map<string, string | Buffer>; summary
     .map((m) => m[1])
     .filter((path) => !/fullscreen|templates/.test(path))
     .map((path) => readCss(WEB, path, "lab"));
-  outputs.set(join(RUNE, "lab", "src", "generated.rs"), labModule(labFiles));
+  outputs.set(join(RUNE, "lab", "src", "generated.rs"), labModule(labFiles, TOKENS));
 
   const all = [...files.values(), ...labFiles];
   outputs.set(join(RUNE, "style", "untranslated.md"), report(all));

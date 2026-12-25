@@ -12,7 +12,7 @@ use iro_ui::{Avatar, AvatarColor, Badge, BadgeTone, Computed, HoverCard, Node, p
 use crate::Lab;
 
 /// The browser's own link: blue and underlined, lighter on a dark theme (the Lab sets no link color).
-fn link(look: &Look, key: String, words: &str, style: TextStyle) -> El {
+pub fn link(look: &Look, key: String, words: &str, style: TextStyle) -> El {
     let dark = look.root().get("color-scheme").is_some_and(|s| s.contains("dark"));
     let [r, g, b] = if dark { [158.0, 158.0, 255.0] } else { [0.0, 0.0, 238.0] };
     let blue = paint::color(iro_ui::style::Rgba {

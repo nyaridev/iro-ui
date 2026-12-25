@@ -120,11 +120,18 @@ export function styleModule(style: string, own: CssFile[], order: Import[], shar
 }
 
 /** The web Lab's own CSS for the Rune Lab: outside every layer, over the styles, as on the web (`Settings::sheet`). */
-export function labModule(files: CssFile[]): string {
+export function labModule(files: CssFile[], tokens: Record<string, Record<string, string>>): string {
   const list = files.map((f) => `    (Layer::Unlayered, ${constName(f.path.split("/").pop()?.replace(".css", "") ?? "")}),`);
   const header = HEADER.replace("from web/src", "from web/lab");
   const use = "#[allow(unused_imports)]\nuse iro_ui::style::sheet::{A, C, Co, D, K, Layer, Ps, Rule, S, St};\n";
-  return `${header}//! The web Lab's own CSS: its frame and its foundation pages.\n\n${use}\n/// Every file, in the order lab.css imports them.\npub static FILES: &[(Layer, &[Rule])] = &[\n${list.join("\n")}\n];\n\n${files.map(rules).join("\n")}`;
+  const groups = Object.entries(tokens).map(
+    ([group, names]) =>
+      `    (${rs(group)}, &[${Object.entries(names)
+        .map(([name, about]) => `(${rs(name)}, ${rs(about)})`)
+        .join(", ")}]),`,
+  );
+  const contract = `/// The token contract (\`web/src/styles/contract.ts\`): each group's tokens, without \`--iro-\`, and what each is for.\npub static CONTRACT: &[(&str, &[(&str, &str)])] = &[\n${groups.join("\n")}\n];\n`;
+  return `${header}//! The web Lab's own CSS, its frame and its foundation pages, and the token contract they show.\n\n${use}\n${contract}\n/// Every file, in the order lab.css imports them.\npub static FILES: &[(Layer, &[Rule])] = &[\n${list.join("\n")}\n];\n\n${files.map(rules).join("\n")}`;
 }
 
 /** The generated module list. */

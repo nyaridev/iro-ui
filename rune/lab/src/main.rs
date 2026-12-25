@@ -103,10 +103,16 @@ pub enum Page {
     PropertyList,
     Veil,
     Carousel,
+    // The Lab's own pages, the foundations.
+    Tokens,
+    Base,
+    Motion,
+    Effects,
+    Icons,
 }
 
 impl Page {
-    pub const ALL: [Page; 80] = [
+    pub const ALL: [Page; 85] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -190,6 +196,11 @@ impl Page {
         Page::PropertyList,
         Page::Veil,
         Page::Carousel,
+        Page::Tokens,
+        Page::Base,
+        Page::Motion,
+        Page::Effects,
+        Page::Icons,
     ];
 
     pub fn name(self) -> &'static str {
@@ -277,6 +288,11 @@ impl Page {
             Page::PropertyList => "PropertyList",
             Page::Veil => "Veil",
             Page::Carousel => "Carousel",
+            Page::Tokens => "Tokens",
+            Page::Base => "Base",
+            Page::Motion => "Motion",
+            Page::Effects => "Effects",
+            Page::Icons => "Icons",
         }
     }
 }
@@ -361,6 +377,7 @@ pub struct Lab {
     pub choosers: pages::choosers::State,
     pub floating: pages::floating::State,
     pub display: pages::display::State,
+    pub foundations: pages::foundations::State,
 }
 
 impl Default for Lab {
@@ -415,6 +432,7 @@ impl Default for Lab {
             choosers: Default::default(),
             floating: Default::default(),
             display: Default::default(),
+            foundations: Default::default(),
         }
     }
 }
@@ -487,6 +505,11 @@ fn main() {
                 s.page = Page::TextField;
                 s.columns = vec![frame::look(0, Style::ALL[Style::ALL.len() - 1])];
             }),
+            ("tokens", |s| s.page = Page::Tokens),
+            ("base", |s| s.page = Page::Base),
+            ("motion", |s| s.page = Page::Motion),
+            ("effects", |s| s.page = Page::Effects),
+            ("icons", |s| s.page = Page::Icons),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),

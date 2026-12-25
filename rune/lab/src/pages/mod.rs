@@ -8,6 +8,7 @@ pub mod avatar;
 pub mod avatar_group;
 pub mod badge;
 pub mod banner;
+pub mod base;
 pub mod breadcrumbs;
 pub mod button;
 pub mod button_group;
@@ -32,6 +33,7 @@ pub mod drop_zone;
 pub mod empty_state;
 pub mod field;
 pub mod floating;
+pub mod foundations;
 pub mod hover_card;
 pub mod icon_button;
 pub mod icon_well;
@@ -77,6 +79,7 @@ pub mod text_area;
 pub mod text_field;
 pub mod time_field;
 pub mod toaster;
+pub mod tokens;
 pub mod toolbar;
 pub mod tour;
 pub mod tree_row;
@@ -174,6 +177,10 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::PropertyList => property_list::page(column, look),
         Page::Veil => veil::page(s, look),
         Page::Carousel => carousel::page(s, column, look),
+        // Foundations
+        Page::Tokens => tokens::page(s, column, look),
+        Page::Base => base::page(s, column, look),
+        Page::Motion | Page::Effects | Page::Icons => col(),
     }
 }
 
