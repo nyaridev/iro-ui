@@ -12,7 +12,7 @@ use iro_ui::rune::{El, Live, Span, Tx, col, row, text};
 use iro_ui::style::Look;
 use iro_ui::{
     Avatar, AvatarColor, Backdrop, Badge, BadgeTone, Button, Feedback, Field, Node, ProgressBar, SelectOption, Size,
-    Slider, Switch,
+    Slider, Sparkline, Switch,
 };
 
 use super::display::{h3, words};
@@ -399,7 +399,7 @@ fn workspace(window: &Looks) -> Vec<El> {
         .rest
         .child(Node::new(&["span"]).style("font-size", "var(--iro-text-sm)"));
     let muted = small.child(Node::new(&["span"]).style("color", "var(--iro-fg-2)"));
-    // shortcut: plain rows stand in for ListItem, and the web's Sparkline isn't here; use both once they're in Rune.
+    // shortcut: plain rows stand in for ListItem; use it once it's in Rune.
     let line = paint::ink(&window.rest, "--iro-line");
     let person = |name: &str, color: AvatarColor, project: &str, doing: &str, meta: El| {
         row()
@@ -415,8 +415,13 @@ fn workspace(window: &Looks) -> Vec<El> {
             )
             .child(meta)
     };
+    const REQUESTS: [f64; 14] = [4., 7., 5., 9., 8., 12., 10., 15., 13., 18., 16., 21., 19., 26.];
     vec![
         head,
+        Sparkline::new("Requests, last 14 days", REQUESTS)
+            .area(true)
+            .height(72.0)
+            .build(&window.rest),
         col()
             .child(person(
                 "Maya Chen",
