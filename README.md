@@ -120,7 +120,8 @@ from what an app imports, so you can see how an app would look in any style befo
 (`?style=clean,cobalt&theme=light,light&view=templates&page=dashboard`).
 
 The Rune Lab shows the Rust components in clean and cobalt side by side, each column with its own Theme and Accent.
-Double-click `start-rune.bat`: it brings the web looks over first, and with
+Double-click `start-rune.bat`: it brings the web looks over first and opens the optimized build (the first start takes
+a few minutes), and with
 [watchexec](https://github.com/watchexec/watchexec) installed it reopens after every change to the web CSS or the
 Rust code.
 

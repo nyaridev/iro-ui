@@ -35,4 +35,6 @@ Rust cascade reads (ADR-0024). Paths below are inside the repo.
 ## Commands
 
 From `rune/`: `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cargo fmt`. Snapshots render
-without a window, so they never show on screen; `cargo run -p iro-lab` alone opens one.
+without a window, so they never show on screen; `cargo run -p iro-lab` alone opens one. Judge motion and speed in the
+optimized build (`--release`, what `start-rune.bat` opens): a debug frame takes about 14 ms of the 16.7 a 60 Hz screen
+allows, so it drops frames. `--trace <file>.jsonl --frames 120` records frame times without a window.

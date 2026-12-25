@@ -8,3 +8,5 @@ publish = false
 
 [dependencies]
 iro-ui = { workspace = true, features = ["clean", "cobalt"] }
+# `tooling` keeps `--snap`, `--tree`, `--scene` and `--trace` in the optimized build too, which `start-rune.bat` runs.
+rune = { workspace = true, features = ["tooling"] }

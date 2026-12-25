@@ -49,6 +49,7 @@ name = "iro-lab"
 version = "1.0.0"
 dependencies = [
  "iro-ui",
+ "rune",
 ]
 
 [[package]]
