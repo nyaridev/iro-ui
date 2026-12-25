@@ -31,10 +31,12 @@ pub enum Page {
     Popover,
     Dialog,
     AlertDialog,
+    ContextMenu,
+    HoverCard,
 }
 
 impl Page {
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 17] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -50,6 +52,8 @@ impl Page {
         Page::Popover,
         Page::Dialog,
         Page::AlertDialog,
+        Page::ContextMenu,
+        Page::HoverCard,
     ];
 
     pub fn name(self) -> &'static str {
@@ -69,6 +73,8 @@ impl Page {
             Page::Popover => "Popover",
             Page::Dialog => "Dialog",
             Page::AlertDialog => "AlertDialog",
+            Page::ContextMenu => "ContextMenu",
+            Page::HoverCard => "HoverCard",
         }
     }
 }
@@ -247,6 +253,20 @@ fn main() {
             ("alert-open", |s| {
                 s.page = Page::AlertDialog;
                 s.overlays[1] = Some("delete".into());
+            }),
+            ("context-menu", |s| s.page = Page::ContextMenu),
+            ("context-menu-open", |s| {
+                s.page = Page::ContextMenu;
+                // At the same place in each column's card.
+                s.floating.context = std::array::from_fn(|i| Some(("card", (300.0 + 620.0 * i as f32, 280.0))));
+            }),
+            ("hover-card", |s| s.page = Page::HoverCard),
+            ("hover-card-open", |s| {
+                s.page = Page::HoverCard;
+                s.floating.person = [iro_ui::HoverCardState {
+                    link: true,
+                    ..Default::default()
+                }; Style::ALL.len()];
             }),
             ("select-open", |s| {
                 s.page = Page::Select;

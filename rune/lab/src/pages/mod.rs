@@ -4,10 +4,12 @@
 pub mod button;
 pub mod checkbox;
 pub mod choosers;
+pub mod context_menu;
 pub mod dialog;
 pub mod display;
 pub mod field;
 pub mod floating;
+pub mod hover_card;
 pub mod icon_button;
 pub mod inputs;
 pub mod menu;
@@ -44,6 +46,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Popover => popover::page(s, column, look, layer),
         Page::Dialog => dialog::dialog_page(s, column, look, layer),
         Page::AlertDialog => dialog::alert_page(s, column, look, layer),
+        Page::ContextMenu => context_menu::page(s, column, look, layer),
+        Page::HoverCard => hover_card::page(s, column, look, layer),
     }
 }
 

@@ -2,8 +2,10 @@
 
 pub mod button;
 pub mod checkbox;
+pub mod context_menu;
 pub mod dialog;
 pub mod field;
+pub mod hover_card;
 pub mod icon_button;
 pub mod menu;
 pub mod popover;
@@ -19,8 +21,10 @@ pub mod tooltip;
 
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
+pub use context_menu::ContextMenu;
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use field::{Field, FieldLayout};
+pub use hover_card::{HoverCard, HoverCardState};
 pub use icon_button::{IconButton, IconSize, IconVariant};
 pub use menu::{Menu, MenuAction, MenuEntry};
 pub use popover::Popover;

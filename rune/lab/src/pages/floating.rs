@@ -1,5 +1,57 @@
 //! The state of the floating and navigation pages: ContextMenu, HoverCard, Sheet, Drawer, Toaster, CommandPalette,
-//! Tour, AppSidebar, Breadcrumbs, Menubar, NavigationMenu, Stepper and Toolbar.
+//! Tour, AppSidebar, Breadcrumbs, Menubar, NavigationMenu, Stepper and Toolbar; and the Lab helpers only they use.
 
-#[derive(Default)]
-pub struct State {}
+use iro_ui::rune::{El, row, text};
+use iro_ui::style::Look;
+use iro_ui::{HoverCardState, Style, paint};
+
+/// One value per column.
+pub type PerColumn<T> = [T; Style::ALL.len()];
+
+pub struct State {
+    // ContextMenu: which area's menu each column has open, and where.
+    pub context: PerColumn<Option<(&'static str, (f32, f32))>>,
+    pub picked: String,
+    // HoverCard: the person's and the release's cards.
+    pub person: PerColumn<HoverCardState>,
+    pub release: PerColumn<HoverCardState>,
+}
+
+impl Default for State {
+    fn default() -> State {
+        State {
+            context: Default::default(),
+            picked: "nothing yet".into(),
+            person: Default::default(),
+            release: Default::default(),
+        }
+    }
+}
+
+/// A root token in points.
+pub fn token(look: &Look, name: &str, fallback: f32) -> f32 {
+    look.root().length(name, 0.0).unwrap_or(fallback)
+}
+
+/// Text in the page's font at a token's size and a color token.
+pub fn words(look: &Look, s: &str, size: &str, ink: &str) -> El {
+    let mut style = paint::font(look.root());
+    style.size = token(look, size, style.size);
+    text(s.to_string()).font(style).color(paint::ink(look.root(), ink))
+}
+
+/// `lab-card`: a dashed box on the raised surface, holding a line of text.
+pub fn lab_card(look: &Look, s: &str) -> El {
+    let c = look.root();
+    row()
+        .pt(24.0)
+        .pb(24.0)
+        .pl(32.0)
+        .pr(32.0)
+        .fill(paint::ink(c, "--iro-surface-2"))
+        .border(1.0, paint::ink(c, "--iro-line-strong"))
+        .border_dash(3.0, 3.0)
+        .border_layout()
+        .radius(token(look, "--iro-radius-lg", 8.0))
+        .child(words(look, s, "--iro-text-sm", "--iro-fg-2"))
+}
