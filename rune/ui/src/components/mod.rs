@@ -178,6 +178,14 @@ pub use snippet::Snippet;
 pub use tool_call::{ToolCall, ToolStatus};
 
 // developer: exports
+pub use commit::{Commit, CommitFile, FileStatus};
+pub use environment_variables::{EnvVariable, EnvVarsState, EnvironmentVariables};
+pub use file_tree::{FileNode, FileTree};
+pub use schema_view::{SchemaField, SchemaView};
+pub use stack_trace::{StackFrame, StackTrace, parse_stack};
+pub use terminal::{LineKind, Terminal, TerminalLine};
+pub use test_results::{TestCase, TestResults, TestStatus, TestSuite};
+pub use web_preview::{WebPreview, WebPreviewState};
 
 // content: exports
 pub use data_table::{
