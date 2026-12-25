@@ -152,6 +152,9 @@ pub mod lightbox;
 pub mod transcription;
 
 // charts: exports
+pub use chart::{AxisTicks, ChartAxis, ChartPart, ChartSeries, Format, compact, format_plain, percent};
+pub use line_chart::LineChart;
+pub use sparkline::Sparkline;
 
 // chat: exports
 
