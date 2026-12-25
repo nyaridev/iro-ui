@@ -2,7 +2,7 @@
 
 use iro_ui::rune::{TextEdit, Tx};
 
-use super::syntax_editor;
+use super::{list_item, syntax_editor};
 
 pub struct State {
     // SyntaxEditor: each column's prompt (Rune routes focus by an edit's identity), the box's height, the submits
@@ -11,6 +11,12 @@ pub struct State {
     pub submitted: usize,
     // PickerField: how many times one was pressed
     pub opened: usize,
+    // ListItem: the two switches, the picked file, the open project and the picked tag
+    pub notify: bool,
+    pub quiet: bool,
+    pub file: String,
+    pub open: Option<String>,
+    pub tag: Option<String>,
 }
 
 impl Default for State {
@@ -22,6 +28,11 @@ impl Default for State {
             prompt_height: Some(syntax_editor::HEIGHT),
             submitted: 0,
             opened: 0,
+            notify: true,
+            quiet: false,
+            file: list_item::FILES[0].into(),
+            open: Some("Harbor".into()),
+            tag: None,
         }
     }
 }
