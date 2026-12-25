@@ -5,6 +5,7 @@ pub mod button;
 pub mod button_group;
 pub mod checkbox;
 pub mod choosers;
+pub mod color_picker;
 pub mod copy_button;
 pub mod dialog;
 pub mod display;
@@ -63,6 +64,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::OtpField => otp_field::page(s, column, look),
         Page::DropZone => drop_zone::page(s, column, look),
         Page::WindowDrop => window_drop::page(s, column, look, layer),
+        Page::ColorPicker => color_picker::page(s, column, look, layer),
     }
 }
 

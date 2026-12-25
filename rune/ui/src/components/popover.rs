@@ -23,6 +23,7 @@ pub struct Popover<'a> {
     title: Option<String>,
     placement: Placement,
     content: Option<Part<'a>>,
+    class: Option<&'static str>,
     wire: Option<Wire<'a, headless::Popover, El>>,
 }
 
@@ -35,6 +36,7 @@ impl<'a> Popover<'a> {
             title: None,
             placement: Placement::Bottom,
             content: None,
+            class: None,
             wire: None,
         }
     }
@@ -47,6 +49,12 @@ impl<'a> Popover<'a> {
     /// Where it opens (default: below, centered).
     pub fn placement(mut self, p: Placement) -> Popover<'a> {
         self.placement = p;
+        self
+    }
+
+    /// A class a component built on it adds to the panel (`iro-color-picker-popup`).
+    pub(crate) fn class(mut self, c: &'static str) -> Popover<'a> {
+        self.class = Some(c);
         self
     }
 
@@ -73,7 +81,11 @@ impl<'a> Popover<'a> {
         let positioner = within
             .computed()
             .child(Node::new(&["div", "iro-positioner", "iro-positioner-gap"]));
-        let l = Looks::of(&positioner, Node::new(&["div", "iro-popup", "iro-popover"]));
+        let names = ["div", "iro-popup", "iro-popover", self.class.unwrap_or("")];
+        let l = Looks::of(
+            &positioner,
+            Node::new(&names[..if self.class.is_some() { 4 } else { 3 }]),
+        );
         let mut panel = decorate(col(), &l);
         if let Some(title) = &self.title {
             let t = l.part(Node::new(&["h2", "iro-popover-title"]));

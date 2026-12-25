@@ -4,7 +4,7 @@
 
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::TextEdit;
-use iro_ui::{CopyState, DropState, OtpState, ScrubState, Style, WindowDropState};
+use iro_ui::{ColorState, CopyState, DropState, OtpState, ScrubState, Style, WindowDropState};
 
 use super::drop_zone;
 
@@ -67,6 +67,10 @@ pub struct State {
     pub windows: [WindowDropState; 4],
     pub window_open: [bool; 4],
     pub window_dropped: Vec<String>,
+    /// The ColorPicker page: each column's three pickers, and the two colors picked.
+    pub colors: [[ColorState; 3]; 4],
+    pub label_color: String,
+    pub accent_color: String,
 }
 
 impl Default for State {
@@ -91,6 +95,9 @@ impl Default for State {
             windows: Default::default(),
             window_open: [false; 4],
             window_dropped: Vec::new(),
+            colors: Default::default(),
+            label_color: "#2a78d6".into(),
+            accent_color: "#6250d6".into(),
         }
     }
 }

@@ -41,10 +41,11 @@ pub enum Page {
     OtpField,
     DropZone,
     WindowDrop,
+    ColorPicker,
 }
 
 impl Page {
-    pub const ALL: [Page; 24] = [
+    pub const ALL: [Page; 25] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -70,6 +71,7 @@ impl Page {
         Page::OtpField,
         Page::DropZone,
         Page::WindowDrop,
+        Page::ColorPicker,
     ];
 
     pub fn name(self) -> &'static str {
@@ -99,6 +101,7 @@ impl Page {
             Page::OtpField => "OtpField",
             Page::DropZone => "DropZone",
             Page::WindowDrop => "WindowDrop",
+            Page::ColorPicker => "ColorPicker",
         }
     }
 }
@@ -292,6 +295,13 @@ fn main() {
             }),
             ("drop-zone", |s| s.page = Page::DropZone),
             ("window-drop", |s| s.page = Page::WindowDrop),
+            ("color-picker", |s| s.page = Page::ColorPicker),
+            ("color-picker-open", |s| {
+                s.page = Page::ColorPicker;
+                for c in &mut s.inputs.colors[..2] {
+                    c[0].open_at("#2a78d6");
+                }
+            }),
             ("window-drop-open", |s| {
                 s.page = Page::WindowDrop;
                 s.inputs.window_open[0] = true;

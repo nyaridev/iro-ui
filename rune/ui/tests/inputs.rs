@@ -4,8 +4,9 @@
 use iro_ui::headless::NumberFieldState;
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
 use iro_ui::{
-    ButtonGroup, CopyButton, CopyState, DropState, DropZone, IconButton, InlineInput, MultiSegmented, NumberField,
-    OtpField, OtpState, ScrubField, ScrubState, SegmentedOption, Settings, Style, WindowDrop, WindowDropState, icons,
+    ButtonGroup, ColorPicker, ColorState, CopyButton, CopyState, DropState, DropZone, IconButton, InlineInput,
+    MultiSegmented, NumberField, OtpField, OtpState, ScrubField, ScrubState, SegmentedOption, Settings, Style,
+    WindowDrop, WindowDropState, icons,
 };
 
 struct App {
@@ -32,6 +33,8 @@ struct App {
     files: Vec<std::path::PathBuf>,
     window: WindowDropState,
     window_files: Vec<std::path::PathBuf>,
+    color: String,
+    picker: ColorState,
 }
 
 impl Default for App {
@@ -60,6 +63,8 @@ impl Default for App {
             files: Vec::new(),
             window: WindowDropState::default(),
             window_files: Vec::new(),
+            color: "#ff0000".into(),
+            picker: ColorState::default(),
         }
     }
 }
@@ -77,8 +82,15 @@ thread_local! {
 
 fn view(s: &App, _: &mut Cx<App>) -> El {
     let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let mut layer = Vec::new();
+    let color = ColorPicker::new("color", &s.color, &s.picker)
+        .label("Tint")
+        .swatches(&["#eb6834", "#1baf7a"])
+        .on_change(|s: &mut App| &mut s.picker, |s: &mut App, v| s.color = v)
+        .build(&*look, &mut layer);
     let body = col()
         .gap(8.0)
+        .child(color)
         .child(
             DropZone::new("drop", "Add files", &s.drop)
                 .compact(true)
@@ -172,7 +184,6 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
                 .on_change(|s: &mut App| &mut s.otp, |s: &mut App, v| s.otp_done = Some(v))
                 .build(&*look),
         );
-    let mut layer = Vec::new();
     let body = WindowDrop::new(&s.window)
         .on_files(|s: &mut App| &mut s.window, |s: &mut App, f| s.window_files = f)
         .build(&*look, body, &mut layer);
@@ -468,6 +479,64 @@ fn window_drops_cover_the_window_while_files_are_over_it() {
         rt.drag_files_leave();
         tick(&mut rt);
         assert!(!rt.state.window.dragging, "{style:?}: leaving hides it");
+    }
+}
+
+#[test]
+fn color_pickers_pick_by_square_strip_preset_and_hex() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("color");
+        tick(&mut rt);
+        assert!(rt.state.picker.is_open(), "{style:?}: a press opens the picker");
+        // The square's middle: half saturation, half brightness, on red's hue.
+        let (x, y, _) = spot(&rt, "color-square");
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        tick(&mut rt);
+        rt.pointer_up(x, y);
+        tick(&mut rt);
+        assert_eq!(rt.state.color, "#804040", "{style:?}: a press on the square");
+        press(&mut rt, Key::Up);
+        assert_eq!(rt.state.color, "#824141", "{style:?}: Up is a little brighter");
+        rt.update(|_, tx| tx.focus("color-strip".to_string(), true));
+        tick(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Right,
+            mods: Mods {
+                shift: true,
+                ..Mods::default()
+            },
+        });
+        tick(&mut rt);
+        assert_eq!(
+            rt.state.color, "#826841",
+            "{style:?}: Shift+Right turns the hue a tenth"
+        );
+        rt.click("color-preset-1");
+        tick(&mut rt);
+        assert_eq!(rt.state.color, "#1baf7a", "{style:?}: a preset");
+        rt.click("color-hex");
+        tick(&mut rt);
+        select_all(&mut rt);
+        rt.paste("ABC");
+        tick(&mut rt);
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.color, "#aabbcc", "{style:?}: hex is taken on Enter");
+        select_all(&mut rt);
+        rt.paste("blue");
+        tick(&mut rt);
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.color, "#aabbcc", "{style:?}: what isn't hex is refused");
+        let hex = rt
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("color-hex"));
+        assert_eq!(
+            hex.and_then(|e| e.text).as_deref(),
+            Some("#aabbcc"),
+            "{style:?}: and the field goes back"
+        );
     }
 }
 

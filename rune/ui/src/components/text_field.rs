@@ -57,7 +57,32 @@ impl<'a> TextField<'a> {
 
     /// Binds it to the `TextEdit` in the app's state, so typing changes it.
     pub fn on_edit<S: 'static>(mut self, f: impl for<'b> Fn(&'b mut S) -> &'b mut TextEdit + 'static) -> TextField<'a> {
-        self.bind = Some(Box::new(move |e| e.on_edit(f)));
+        let before = self.bind.take();
+        self.bind = Some(Box::new(move |e| {
+            match before {
+                Some(b) => b(e),
+                None => e,
+            }
+            .on_edit(f)
+        }));
+        self
+    }
+
+    /// `f` hears Enter and the focus leaving the field: where a field takes what's typed only once it's done.
+    pub fn on_commit<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx) + Clone + 'static) -> TextField<'a> {
+        let before = self.bind.take();
+        self.bind = Some(Box::new(move |e| {
+            let blur = f.clone();
+            let e = match before {
+                Some(b) => b(e),
+                None => e,
+            };
+            e.on_submit(f).on_focus_change(move |s: &mut S, on, tx: &mut Tx| {
+                if !on {
+                    blur(s, tx);
+                }
+            })
+        }));
         self
     }
 

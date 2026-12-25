@@ -3,6 +3,7 @@
 pub mod button;
 pub mod button_group;
 pub mod checkbox;
+pub mod color_picker;
 pub mod copy_button;
 pub mod dialog;
 pub mod drop_zone;
@@ -29,6 +30,7 @@ pub mod window_drop;
 pub use button::{Button, Size, Tone, Variant};
 pub use button_group::ButtonGroup;
 pub use checkbox::Checkbox;
+pub use color_picker::{ColorPicker, ColorState};
 pub use copy_button::{CopyButton, CopyState};
 pub use dialog::{AlertDialog, Dialog, DialogSize};
 pub use drop_zone::{DropState, DropZone};
