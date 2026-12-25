@@ -1,10 +1,11 @@
 //! The display and layout components' behavior, driven headless: tabs pick by press and by arrow keys, a tab's
-//! checkbox toggles without picking it, chips toggle and remove, in each style this build has.
+//! checkbox toggles without picking it, chips toggle and remove, a counter takes each new value, in each style this
+//! build has.
 
 use std::sync::LazyLock;
 
 use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
-use iro_ui::{Chip, Settings, Style, Tab, Tabs, TabsVariant};
+use iro_ui::{Button, Chip, CountBubble, Counter, Settings, Style, Tab, Tabs, TabsVariant};
 
 struct App {
     tab: String,
@@ -148,5 +149,46 @@ fn chips_toggle_and_remove() {
         rt.click("tag-remove");
         rt.frame(1.0 / 60.0);
         assert!(rt.state.removed, "{style:?}: the × removes the chip");
+    }
+}
+
+fn counted(n: &f64, _: &mut Cx<f64>) -> El {
+    let look = iro_ui::look(Style::ALL[STYLE.get()], &Settings::default());
+    let body = col()
+        .child(Counter::new("n", *n).build(&*look))
+        .child(
+            Button::new("Add")
+                .key("add")
+                .on_press(|n: &mut f64| *n += 137.0)
+                .build(&*look),
+        )
+        .children(
+            CountBubble::new(*n as i64 - 1240)
+                .build(&*look)
+                .map(|b| b.key("bubble")),
+        );
+    iro_ui::root(&look, body, Vec::new())
+}
+
+#[test]
+fn a_counter_takes_each_new_value_and_a_bubble_shows_only_a_positive_count() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        STYLE.set(i);
+        let env = Env {
+            system_dark: false,
+            scale: 1.0,
+        };
+        let mut rt = Runtime::new(1240.0, counted, (320.0, 200.0), env);
+        rt.frame(0.0);
+        assert!(
+            rt.find("n-1,240").is_some(),
+            "{style:?}: the first value, with its separator"
+        );
+        assert!(rt.find("bubble").is_none(), "{style:?}: no bubble at zero");
+        rt.click("add");
+        rt.frame(1.0);
+        assert!(rt.find("n-1,377").is_some(), "{style:?}: the new value takes its place");
+        assert!(rt.find("n-1,240").is_none(), "{style:?}: and the old one is gone");
+        assert!(rt.find("bubble").is_some(), "{style:?}: a positive count shows");
     }
 }

@@ -26,6 +26,9 @@ pub struct State {
     pub hires: bool,
     /// Each column's open tab menu: the tabs' key and the tab's value.
     pub menus: Vec<Option<(String, String)>>,
+    // CountBubble and Counter
+    pub count: i64,
+    pub lines: f64,
 }
 
 impl Default for State {
@@ -47,6 +50,8 @@ impl Default for State {
             controlnet: false,
             hires: true,
             menus: vec![None; Style::ALL.len()],
+            count: 3,
+            lines: 1240.0,
         }
     }
 }

@@ -6,20 +6,27 @@ pub mod button;
 pub mod checkbox;
 pub mod chip;
 pub mod choosers;
+pub mod count_bubble;
+pub mod counter;
 pub mod dialog;
 pub mod display;
 pub mod divider;
+pub mod empty_state;
 pub mod field;
 pub mod floating;
 pub mod icon_button;
 pub mod inputs;
 pub mod kbd;
 pub mod menu;
+pub mod notice;
+pub mod panel;
 pub mod popover;
 pub mod radio_group;
+pub mod section_title;
 pub mod segmented;
 pub mod select;
 pub mod slider;
+pub mod status_dot;
 pub mod switch;
 pub mod tabs;
 pub mod text_area;
@@ -54,6 +61,13 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Chip => chip::page(s, column, look),
         Page::Divider => divider::page(look),
         Page::Tabs => tabs::page(s, column, look, layer),
+        Page::Notice => notice::page(look),
+        Page::EmptyState => empty_state::page(look),
+        Page::SectionTitle => section_title::page(look),
+        Page::Panel => panel::page(look),
+        Page::StatusDot => status_dot::page(look),
+        Page::CountBubble => count_bubble::page(s, look),
+        Page::Counter => counter::page(s, look),
     }
 }
 

@@ -36,10 +36,17 @@ pub enum Page {
     Chip,
     Divider,
     Tabs,
+    Notice,
+    EmptyState,
+    SectionTitle,
+    Panel,
+    StatusDot,
+    CountBubble,
+    Counter,
 }
 
 impl Page {
-    pub const ALL: [Page; 20] = [
+    pub const ALL: [Page; 27] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -60,6 +67,13 @@ impl Page {
         Page::Chip,
         Page::Divider,
         Page::Tabs,
+        Page::Notice,
+        Page::EmptyState,
+        Page::SectionTitle,
+        Page::Panel,
+        Page::StatusDot,
+        Page::CountBubble,
+        Page::Counter,
     ];
 
     pub fn name(self) -> &'static str {
@@ -84,6 +98,13 @@ impl Page {
             Page::Chip => "Chip",
             Page::Divider => "Divider",
             Page::Tabs => "Tabs",
+            Page::Notice => "Notice",
+            Page::EmptyState => "EmptyState",
+            Page::SectionTitle => "SectionTitle",
+            Page::Panel => "Panel",
+            Page::StatusDot => "StatusDot",
+            Page::CountBubble => "CountBubble",
+            Page::Counter => "Counter",
         }
     }
 }
@@ -268,6 +289,13 @@ fn main() {
             ("chip", |s| s.page = Page::Chip),
             ("divider", |s| s.page = Page::Divider),
             ("tabs", |s| s.page = Page::Tabs),
+            ("notice", |s| s.page = Page::Notice),
+            ("empty-state", |s| s.page = Page::EmptyState),
+            ("section-title", |s| s.page = Page::SectionTitle),
+            ("panel", |s| s.page = Page::Panel),
+            ("status-dot", |s| s.page = Page::StatusDot),
+            ("count-bubble", |s| s.page = Page::CountBubble),
+            ("counter", |s| s.page = Page::Counter),
             ("tabs-open", |s| {
                 s.page = Page::Tabs;
                 for (i, m) in s.display.menus.iter_mut().enumerate() {

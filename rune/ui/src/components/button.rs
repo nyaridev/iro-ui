@@ -81,6 +81,7 @@ pub struct Button {
     loading: bool,
     fill: Option<(String, String)>,
     style: Vec<(&'static str, String)>,
+    nth: Option<(usize, usize)>,
     press: Option<Box<dyn FnOnce(headless::Button) -> headless::Button>>,
 }
 
@@ -102,6 +103,7 @@ impl Button {
             loading: false,
             fill: None,
             style: Vec::new(),
+            nth: None,
             press: None,
         }
     }
@@ -116,6 +118,13 @@ impl Button {
     /// An inline style property, as the web's `style` prop sets one (`width`, `height`, `font-size`).
     pub fn css(mut self, prop: &'static str, value: impl Into<String>) -> Button {
         self.style.push((prop, value.into()));
+        self
+    }
+
+    /// Its place among its siblings, `i` of `n`, for a container's `:first-child` and `:last-child` rules (a ghost
+    /// button lining its words up with the text beside it).
+    pub fn nth(mut self, i: usize, n: usize) -> Button {
+        self.nth = Some((i, n));
         self
     }
 
@@ -199,6 +208,9 @@ impl Button {
             node = node
                 .style("--button-fill", fill.clone())
                 .style("--button-ink", ink.clone());
+        }
+        if let Some((i, n)) = self.nth {
+            node = node.nth(i, n);
         }
         for (prop, value) in &self.style {
             node = node.style(prop, value.clone());
