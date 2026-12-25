@@ -1,10 +1,14 @@
 //! The components, one file each, named as on the web.
 
+pub mod badge;
 pub mod button;
 pub mod checkbox;
+pub mod chip;
 pub mod dialog;
+pub mod divider;
 pub mod field;
 pub mod icon_button;
+pub mod kbd;
 pub mod menu;
 pub mod popover;
 pub mod radio_group;
@@ -13,15 +17,20 @@ pub mod select;
 pub mod slider;
 pub mod spinner;
 pub mod switch;
+pub mod tabs;
 pub mod text_area;
 pub mod text_field;
 pub mod tooltip;
 
+pub use badge::{Badge, BadgeTone};
 pub use button::{Button, Size, Tone, Variant};
 pub use checkbox::Checkbox;
+pub use chip::{Chip, ChipSize};
 pub use dialog::{AlertDialog, Dialog, DialogSize};
+pub use divider::Divider;
 pub use field::{Field, FieldLayout};
 pub use icon_button::{IconButton, IconSize, IconVariant};
+pub use kbd::Kbd;
 pub use menu::{Menu, MenuAction, MenuEntry};
 pub use popover::Popover;
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
@@ -30,6 +39,7 @@ pub use select::{Select, SelectOption};
 pub use slider::{Slider, SliderSize};
 pub use spinner::Spinner;
 pub use switch::{Switch, SwitchSize};
+pub use tabs::{Tab, Tabs, TabsVariant};
 pub use text_area::TextArea;
 pub use text_field::TextField;
 pub use tooltip::{help_look, tooltip};
@@ -57,7 +67,9 @@ pub(crate) fn glyph(parent: &Looks, names: &[&'static str], i: &'static Icon, fa
     } else {
         fallback
     };
-    let size = svg.rest.length("width", 0.0).unwrap_or(em);
+    // On an eighth of a point: an `em` share such as 12.1 left a wrapping row a hair too narrow for what it holds,
+    // so its last item wrapped.
+    let size = (svg.rest.length("width", 0.0).unwrap_or(em) * 8.0).round() / 8.0;
     let line = svg.rest.child(Node::new(&["g", "iro-icon-line"]));
     let stroke = line.number("stroke-width").unwrap_or(iro_style::icon::STROKE);
     let mut e = icon(i, size)

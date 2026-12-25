@@ -31,10 +31,15 @@ pub enum Page {
     Popover,
     Dialog,
     AlertDialog,
+    Kbd,
+    Badge,
+    Chip,
+    Divider,
+    Tabs,
 }
 
 impl Page {
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 20] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -50,6 +55,11 @@ impl Page {
         Page::Popover,
         Page::Dialog,
         Page::AlertDialog,
+        Page::Kbd,
+        Page::Badge,
+        Page::Chip,
+        Page::Divider,
+        Page::Tabs,
     ];
 
     pub fn name(self) -> &'static str {
@@ -69,6 +79,11 @@ impl Page {
             Page::Popover => "Popover",
             Page::Dialog => "Dialog",
             Page::AlertDialog => "AlertDialog",
+            Page::Kbd => "Kbd",
+            Page::Badge => "Badge",
+            Page::Chip => "Chip",
+            Page::Divider => "Divider",
+            Page::Tabs => "Tabs",
         }
     }
 }
@@ -247,6 +262,17 @@ fn main() {
             ("alert-open", |s| {
                 s.page = Page::AlertDialog;
                 s.overlays[1] = Some("delete".into());
+            }),
+            ("kbd", |s| s.page = Page::Kbd),
+            ("badge", |s| s.page = Page::Badge),
+            ("chip", |s| s.page = Page::Chip),
+            ("divider", |s| s.page = Page::Divider),
+            ("tabs", |s| s.page = Page::Tabs),
+            ("tabs-open", |s| {
+                s.page = Page::Tabs;
+                for (i, m) in s.display.menus.iter_mut().enumerate() {
+                    *m = Some((format!("c{i}-passes"), "first".into()));
+                }
             }),
             ("select-open", |s| {
                 s.page = Page::Select;

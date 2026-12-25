@@ -1,15 +1,19 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod badge;
 pub mod button;
 pub mod checkbox;
+pub mod chip;
 pub mod choosers;
 pub mod dialog;
 pub mod display;
+pub mod divider;
 pub mod field;
 pub mod floating;
 pub mod icon_button;
 pub mod inputs;
+pub mod kbd;
 pub mod menu;
 pub mod popover;
 pub mod radio_group;
@@ -17,6 +21,7 @@ pub mod segmented;
 pub mod select;
 pub mod slider;
 pub mod switch;
+pub mod tabs;
 pub mod text_area;
 pub mod text_field;
 
@@ -44,6 +49,11 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Popover => popover::page(s, column, look, layer),
         Page::Dialog => dialog::dialog_page(s, column, look, layer),
         Page::AlertDialog => dialog::alert_page(s, column, look, layer),
+        Page::Kbd => kbd::page(look),
+        Page::Badge => badge::page(look),
+        Page::Chip => chip::page(s, column, look),
+        Page::Divider => divider::page(look),
+        Page::Tabs => tabs::page(s, column, look, layer),
     }
 }
 

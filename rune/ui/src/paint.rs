@@ -405,6 +405,12 @@ pub fn font(c: &Computed) -> TextStyle {
         },
     };
     style.tracking = c.length("letter-spacing", 0.0).unwrap_or(0.0);
+    // Even digits, for counts that change in place.
+    if c.get("font-variant-numeric")
+        .is_some_and(|v| v.contains("tabular-nums"))
+    {
+        style.features = "'tnum' 1";
+    }
     style
 }
 
