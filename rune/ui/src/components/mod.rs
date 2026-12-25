@@ -81,6 +81,92 @@ pub(crate) mod time_list;
 pub mod tooltip;
 pub mod window_drop;
 
+// The components below were brought over in groups.
+// charts
+pub mod bar_chart;
+pub mod chart;
+pub mod curve_chart;
+pub mod donut_chart;
+pub mod line_chart;
+pub mod run_bar;
+pub mod share_bar;
+pub mod sparkline;
+pub mod stat_strip;
+pub mod usage_meter;
+// chat
+pub mod attachment;
+pub mod branch_picker;
+pub mod citation;
+pub mod conversation;
+pub mod marker;
+pub mod message;
+pub mod prompt_input;
+pub mod prose;
+pub mod sources;
+pub mod suggestions;
+// agent
+pub mod code_block;
+pub mod confirmation;
+pub mod package_info;
+pub mod plan;
+pub mod questionnaire;
+pub mod queue;
+pub mod reasoning;
+pub mod shimmer;
+pub mod snippet;
+pub mod tool_call;
+// developer
+pub mod commit;
+pub mod environment_variables;
+pub mod file_tree;
+pub mod schema_view;
+pub mod stack_trace;
+pub mod terminal;
+pub mod test_results;
+pub mod web_preview;
+// content
+pub mod data_table;
+pub mod floating_bar;
+pub mod list_item;
+pub mod pagination;
+pub mod picker_field;
+pub mod syntax_editor;
+pub mod syntax_text;
+pub mod timeline;
+// media
+pub mod fallback_face;
+pub mod image;
+pub mod image_carousel;
+pub mod image_compare;
+pub mod image_strip;
+pub mod media_card;
+pub mod placeholder_art;
+// editing
+pub mod crop_box;
+pub mod image_framer;
+pub mod mask_painter;
+pub mod speech_input;
+// playback
+pub mod audio_player;
+pub mod lightbox;
+pub mod transcription;
+
+// charts: exports
+
+// chat: exports
+
+// agent: exports
+
+// developer: exports
+
+// content: exports
+
+// media: exports
+
+// editing: exports
+
+// playback: exports
+
 pub use autocomplete::{Autocomplete, AutocompleteState};
 pub mod toaster;
 pub mod toolbar;

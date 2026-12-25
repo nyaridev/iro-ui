@@ -90,6 +90,76 @@ pub mod trend;
 pub mod veil;
 pub mod window_drop;
 
+// The pages below were brought over in groups, each with its state module first.
+pub mod agent;
+pub mod attachment;
+pub mod audio_player;
+pub mod bar_chart;
+pub mod branch_picker;
+pub mod charts;
+pub mod chat;
+pub mod citation;
+pub mod code_block;
+pub mod commit;
+pub mod confirmation;
+pub mod content;
+pub mod conversation;
+pub mod crop_box;
+pub mod curve_chart;
+pub mod data_table;
+pub mod developer;
+pub mod donut_chart;
+pub mod editing;
+pub mod environment_variables;
+pub mod fallback_face;
+pub mod file_tree;
+pub mod floating_bar;
+pub mod image;
+pub mod image_carousel;
+pub mod image_compare;
+pub mod image_framer;
+pub mod image_strip;
+pub mod lightbox;
+pub mod line_chart;
+pub mod list_item;
+pub mod marker;
+pub mod mask_painter;
+pub mod media;
+pub mod media_card;
+pub mod message;
+pub mod package_info;
+pub mod pagination;
+pub mod picker_field;
+pub mod placeholder_art;
+pub mod plan;
+pub mod playback;
+pub mod prompt_input;
+pub mod prose;
+pub mod questionnaire;
+pub mod queue;
+pub mod reasoning;
+pub mod run_bar;
+pub mod schema_view;
+pub mod share_bar;
+pub mod shimmer;
+pub mod snippet;
+pub mod sources;
+pub mod sparkline;
+pub mod speech_input;
+pub mod spinner;
+pub mod stack_trace;
+pub mod stat_strip;
+pub mod suggestions;
+pub mod syntax_editor;
+pub mod syntax_text;
+pub mod terminal;
+pub mod test_results;
+pub mod timeline;
+pub mod tool_call;
+pub mod tooltip;
+pub mod transcription;
+pub mod usage_meter;
+pub mod web_preview;
 use iro_ui::paint;
 use iro_ui::rune::{El, TextStyle, col, row, text};
 use iro_ui::style::Look;
@@ -180,7 +250,68 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::PropertyList => property_list::page(column, look),
         Page::Veil => veil::page(s, look),
         Page::Carousel => carousel::page(s, column, look),
-        // Foundations
+
+        Page::BarChart => bar_chart::page(s, column, look, layer),
+        Page::CurveChart => curve_chart::page(s, column, look, layer),
+        Page::DonutChart => donut_chart::page(s, column, look, layer),
+        Page::LineChart => line_chart::page(s, column, look, layer),
+        Page::ShareBar => share_bar::page(s, column, look, layer),
+        Page::Sparkline => sparkline::page(s, column, look, layer),
+        Page::UsageMeter => usage_meter::page(s, column, look, layer),
+        Page::StatStrip => stat_strip::page(s, column, look, layer),
+        Page::RunBar => run_bar::page(s, column, look, layer),
+        Page::Prose => prose::page(s, column, look, layer),
+        Page::Citation => citation::page(s, column, look, layer),
+        Page::Sources => sources::page(s, column, look, layer),
+        Page::Message => message::page(s, column, look, layer),
+        Page::Attachment => attachment::page(s, column, look, layer),
+        Page::BranchPicker => branch_picker::page(s, column, look, layer),
+        Page::Conversation => conversation::page(s, column, look, layer),
+        Page::PromptInput => prompt_input::page(s, column, look, layer),
+        Page::Suggestions => suggestions::page(s, column, look, layer),
+        Page::Marker => marker::page(s, column, look, layer),
+        Page::CodeBlock => code_block::page(s, column, look, layer),
+        Page::Confirmation => confirmation::page(s, column, look, layer),
+        Page::ToolCall => tool_call::page(s, column, look, layer),
+        Page::Shimmer => shimmer::page(s, column, look, layer),
+        Page::Reasoning => reasoning::page(s, column, look, layer),
+        Page::Plan => plan::page(s, column, look, layer),
+        Page::Queue => queue::page(s, column, look, layer),
+        Page::Questionnaire => questionnaire::page(s, column, look, layer),
+        Page::Snippet => snippet::page(s, column, look, layer),
+        Page::PackageInfo => package_info::page(s, column, look, layer),
+        Page::Commit => commit::page(s, column, look, layer),
+        Page::EnvironmentVariables => environment_variables::page(s, column, look, layer),
+        Page::FileTree => file_tree::page(s, column, look, layer),
+        Page::SchemaView => schema_view::page(s, column, look, layer),
+        Page::StackTrace => stack_trace::page(s, column, look, layer),
+        Page::Terminal => terminal::page(s, column, look, layer),
+        Page::TestResults => test_results::page(s, column, look, layer),
+        Page::WebPreview => web_preview::page(s, column, look, layer),
+        Page::DataTable => data_table::page(s, column, look, layer),
+        Page::Pagination => pagination::page(s, column, look, layer),
+        Page::ListItem => list_item::page(s, column, look, layer),
+        Page::Timeline => timeline::page(s, column, look, layer),
+        Page::PickerField => picker_field::page(s, column, look, layer),
+        Page::SyntaxText => syntax_text::page(s, column, look, layer),
+        Page::SyntaxEditor => syntax_editor::page(s, column, look, layer),
+        Page::FloatingBar => floating_bar::page(s, column, look, layer),
+        Page::Spinner => spinner::page(s, column, look, layer),
+        Page::Tooltip => tooltip::page(s, column, look, layer),
+        Page::Image => image::page(s, column, look, layer),
+        Page::ImageStrip => image_strip::page(s, column, look, layer),
+        Page::PlaceholderArt => placeholder_art::page(s, column, look, layer),
+        Page::ImageCarousel => image_carousel::page(s, column, look, layer),
+        Page::ImageCompare => image_compare::page(s, column, look, layer),
+        Page::FallbackFace => fallback_face::page(s, column, look, layer),
+        Page::MediaCard => media_card::page(s, column, look, layer),
+        Page::CropBox => crop_box::page(s, column, look, layer),
+        Page::ImageFramer => image_framer::page(s, column, look, layer),
+        Page::MaskPainter => mask_painter::page(s, column, look, layer),
+        Page::SpeechInput => speech_input::page(s, column, look, layer),
+        Page::AudioPlayer => audio_player::page(s, column, look, layer),
+        Page::Transcription => transcription::page(s, column, look, layer),
+        Page::Lightbox => lightbox::page(s, column, look, layer), // Foundations
         Page::Tokens => tokens::page(s, column, look),
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
