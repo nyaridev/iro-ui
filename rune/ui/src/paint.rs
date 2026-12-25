@@ -1,0 +1,380 @@
+//! Paints a computed CSS box onto a Rune element: size, padding, border, corners, fill, shadows and focus ring, with
+//! what changes under the pointer, while pressed and in keyboard focus, and the transitions between them.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use iro_style::value::{Ease, call, shadows, split, transitions};
+use iro_style::{Computed, Node, Ps, Rgba};
+use rune::{Anim, Color, Cursor, Curve, Easing, El, Family, Shadow, Spring, TextStyle};
+
+use crate::fonts;
+
+// ── Colors ────────────────────────────────
+
+fn linear(c: f32) -> f32 {
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+/// A CSS color as Rune's linear-light color.
+pub fn color(c: Rgba) -> Color {
+    Color {
+        r: linear(c.r),
+        g: linear(c.g),
+        b: linear(c.b),
+        a: c.a,
+    }
+}
+
+/// A property's color, transparent when unset.
+pub fn ink(c: &Computed, prop: &str) -> Color {
+    c.color(prop).map_or(Color::TRANSPARENT, color)
+}
+
+// ── States ────────────────────────────────
+
+/// An element's values at rest and in the states Rune paints by itself: under the pointer, pressed, and focused
+/// from the keyboard.
+pub struct Looks {
+    pub rest: Rc<Computed>,
+    pub hover: Rc<Computed>,
+    pub active: Rc<Computed>,
+    pub focus: Rc<Computed>,
+}
+
+impl Looks {
+    pub fn of(parent: &Rc<Computed>, node: Node) -> Looks {
+        let disabled = node.states.has(Ps::Disabled);
+        let rest = parent.child(node.clone());
+        let (hover, active) = if disabled {
+            (rest.clone(), rest.clone())
+        } else {
+            let hover = node.clone().state(Ps::Hover, true);
+            (parent.child(hover.clone()), parent.child(hover.state(Ps::Active, true)))
+        };
+        let focus = parent.child(node.state(Ps::Focus, true).state(Ps::FocusVisible, true));
+        Looks {
+            rest,
+            hover,
+            active,
+            focus,
+        }
+    }
+
+    /// A part inside it, in the same states: what its parent's hover or press changes in it.
+    pub fn part(&self, node: Node) -> Looks {
+        Looks {
+            rest: self.rest.child(node.clone()),
+            hover: self.hover.child(node.clone()),
+            active: self.active.child(node.clone()),
+            focus: self.focus.child(node),
+        }
+    }
+}
+
+// ── Box ───────────────────────────────────
+
+fn px(c: &Computed, prop: &str) -> f32 {
+    c.length(prop, 0.0).unwrap_or(0.0)
+}
+
+const SIDES: [&str; 4] = ["top", "right", "bottom", "left"];
+
+fn border_widths(c: &Computed) -> [f32; 4] {
+    SIDES.map(|s| {
+        let style = c.get(&format!("border-{s}-style"));
+        if style.as_deref().is_none_or(|v| v == "none" || v == "hidden") {
+            0.0
+        } else {
+            px(c, &format!("border-{s}-width"))
+        }
+    })
+}
+
+fn border_color(c: &Computed) -> Color {
+    ink(c, "border-top-color")
+}
+
+fn radii(c: &Computed) -> [f32; 4] {
+    ["top-left", "top-right", "bottom-right", "bottom-left"].map(|k| px(c, &format!("border-{k}-radius")))
+}
+
+/// A size property in points, `None` for `auto` and what isn't a length; a percentage in `frac`.
+fn size(c: &Computed, prop: &str) -> Option<Result<f32, f32>> {
+    let v = c.get(prop)?;
+    let d = iro_style::value::dim(&v)?;
+    if d.pct != 0.0 && d.px == 0.0 && d.num == 0.0 && d.em == 0.0 {
+        return Some(Err(d.pct / 100.0));
+    }
+    Some(Ok(d.px(c.font_size(), 0.0)))
+}
+
+/// `scale(0.97)`, or the `scale` property.
+fn scale(c: &Computed) -> Option<f32> {
+    if let Some(s) = c.number("scale") {
+        return Some(s);
+    }
+    let t = c.get("transform")?;
+    split(&t, None).iter().find_map(|f| match call(f)? {
+        ("scale", a) => iro_style::value::number(split(a, Some(',')).first()?),
+        _ => None,
+    })
+}
+
+fn brightness(c: &Computed) -> Option<f32> {
+    let f = c.get("filter")?;
+    split(&f, None).iter().find_map(|one| match call(one)? {
+        ("brightness", a) => iro_style::value::number(a),
+        _ => None,
+    })
+}
+
+/// Paints the box: everything a component's CSS says about its root that a Rune element takes.
+pub fn decorate(mut el: El, l: &Looks) -> El {
+    let c = &*l.rest;
+    let [bt, br, bb, bl] = border_widths(c);
+    let pad = SIDES.map(|s| px(c, &format!("padding-{s}")));
+    let border_box = c.is("box-sizing", "border-box");
+    // Rune's sizes are the border box; CSS's default is the content box.
+    let extra_h = if border_box { 0.0 } else { pad[0] + pad[2] + bt + bb };
+    let extra_w = if border_box { 0.0 } else { pad[1] + pad[3] + bl + br };
+    match size(c, "height") {
+        Some(Ok(h)) => el = el.h(h + extra_h),
+        Some(Err(f)) => el = el.h_frac(f),
+        None => {}
+    }
+    match size(c, "width") {
+        Some(Ok(w)) => el = el.w(w + extra_w),
+        Some(Err(f)) => el = el.w_frac(f),
+        None => {}
+    }
+    if let Some(Ok(h)) = size(c, "min-height") {
+        el = el.min_h(h + extra_h);
+    }
+    if let Some(Ok(w)) = size(c, "min-width") {
+        el = el.min_w(w + extra_w);
+    }
+    if let Some(Ok(w)) = size(c, "max-width") {
+        el = el.max_w(w + extra_w);
+    }
+    el = el.pt(pad[0]).pr(pad[1]).pb(pad[2]).pl(pad[3]);
+
+    if [bt, br, bb, bl].iter().any(|w| *w > 0.0) {
+        let col = border_color(c);
+        el = if bt == br && br == bb && bb == bl {
+            el.border(bt, col)
+        } else {
+            el.border_sides([bt, br, bb, bl], col)
+        };
+        el = el.border_layout();
+        let (hover, press) = (border_color(&l.hover), border_color(&l.active));
+        if hover != col {
+            el = el.hover_border(hover);
+        }
+        if press != hover {
+            el = el.press_border(press);
+        }
+    }
+    let r = radii(c);
+    el = if r.iter().all(|v| *v == r[0]) {
+        el.radius(r[0])
+    } else {
+        el.corners(r)
+    };
+
+    let fill = ink(c, "background-color");
+    if fill.a > 0.0 {
+        el = el.fill(fill);
+    }
+    let (hover, press) = (ink(&l.hover, "background-color"), ink(&l.active, "background-color"));
+    if hover != fill {
+        el = el.hover_fill(hover);
+    }
+    if press != hover {
+        el = el.press_fill(press);
+    }
+    if let Some(b) = brightness(&l.hover).filter(|b| (*b - 1.0).abs() > 1e-3) {
+        el = el.hover_brightness(b);
+    }
+    if let Some(b) = brightness(&l.active).filter(|b| (*b - 1.0).abs() > 1e-3) {
+        el = el.press_brightness(b);
+    }
+    if let Some(s) = scale(&l.active).filter(|s| (*s - 1.0).abs() > 1e-3) {
+        el = el.press_scale(s);
+    }
+    if let Some(o) = c.number("opacity").filter(|o| *o < 1.0) {
+        el = el.opacity(o);
+    }
+    for s in c
+        .get("box-shadow")
+        .and_then(|v| shadows(&v, c.current()))
+        .unwrap_or_default()
+    {
+        el = el.box_shadow(shadow(s));
+    }
+    el = focus_ring(el, &l.focus);
+    el = match c.get("cursor").as_deref() {
+        Some("pointer") => el.cursor(Cursor::Pointer),
+        Some("not-allowed") => el.cursor(Cursor::NotAllowed),
+        Some("text") => el.cursor(Cursor::Text),
+        _ => el,
+    };
+    el = layout(el, c);
+    motion(el, l)
+}
+
+fn shadow(s: iro_style::value::Shadow) -> Shadow {
+    Shadow {
+        x: s.x,
+        y: s.y,
+        blur: s.blur,
+        spread: s.spread,
+        color: color(s.color),
+        inset: s.inset,
+    }
+}
+
+/// The keyboard focus ring: the outline `:focus-visible` gives, or none.
+fn focus_ring(el: El, focus: &Computed) -> El {
+    let style = focus.get("outline-style");
+    let width = px(focus, "outline-width");
+    if style.as_deref().is_none_or(|s| s == "none") || width <= 0.0 {
+        return el.no_focus_ring();
+    }
+    el.focus_ring(width, px(focus, "outline-offset"), ink(focus, "outline-color"))
+}
+
+/// Flex alignment and gaps.
+fn layout(mut el: El, c: &Computed) -> El {
+    el = match c.get("align-items").as_deref() {
+        Some("center") => el.items_center(),
+        Some("flex-start" | "start") => el.items_start(),
+        Some("flex-end" | "end") => el.items_end(),
+        Some("baseline") => el.items_baseline(),
+        _ => el,
+    };
+    el = match c.get("justify-content").as_deref() {
+        Some("center") => el.justify_center(),
+        Some("space-between") => el.justify_between(),
+        Some("flex-end" | "end") => el.justify_end(),
+        _ => el,
+    };
+    let (row, column) = (px(c, "row-gap"), px(c, "column-gap"));
+    if row > 0.0 || column > 0.0 {
+        el = el.gaps(row, column);
+    }
+    if let Some(g) = c.number("flex-grow").filter(|g| *g > 0.0) {
+        el = el.grow(g);
+    }
+    el
+}
+
+// ── Motion ────────────────────────────────
+
+thread_local! {
+    /// `linear()` stops, kept for the program's life: Rune's easing takes them as `'static`, and the styles name
+    /// only a handful.
+    static STOPS: RefCell<HashMap<Vec<u32>, &'static [[f32; 2]]>> = RefCell::default();
+}
+
+fn easing(e: &Ease) -> Easing {
+    match e {
+        Ease::Linear => Easing::LINEAR,
+        Ease::Cubic(a, b, c, d) => Easing::cubic(*a, *b, *c, *d),
+        Ease::Steps(..) => Easing::LINEAR,
+        Ease::Stops(stops) => {
+            let key: Vec<u32> = stops.iter().flat_map(|s| [s[0].to_bits(), s[1].to_bits()]).collect();
+            let kept = STOPS.with(|m| {
+                *m.borrow_mut()
+                    .entry(key)
+                    .or_insert_with(|| Box::leak(stops.clone().into_boxed_slice()))
+            });
+            Easing::Piecewise(kept)
+        }
+    }
+}
+
+/// The transition a property changes on, as `(duration, easing)`.
+pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
+    let list = transitions(&c.get("transition")?, c.get("transition-duration").as_deref());
+    let t = list
+        .iter()
+        .find(|t| t.property == prop)
+        .or_else(|| list.iter().find(|t| t.property == "all"))?;
+    Some((t.duration, t.ease.clone()))
+}
+
+/// A Rune animation from a CSS transition.
+pub fn anim(t: Option<(f32, Ease)>) -> Anim {
+    match t {
+        Some((d, e)) if d > 0.0 => Anim::new(Curve::Tween {
+            duration: d,
+            easing: easing(&e),
+        }),
+        _ => Anim::new(Curve::Instant),
+    }
+}
+
+/// Hover and press fade on the box's own transitions: in on the state's, out on the rest's (CSS takes the
+/// transition of the state it's going to).
+fn motion(el: El, l: &Looks) -> El {
+    let prop = "background-color";
+    let rest = transition(&l.rest, prop);
+    let el = el.hover_motion(anim(transition(&l.hover, prop)), anim(rest.clone()));
+    let el = el.press_motion(
+        anim(transition(&l.active, "transform")),
+        anim(transition(&l.hover, "transform")),
+    );
+    // Changes that rebuild the view (checked, picked) glide on a spring as long as the CSS transition.
+    match rest {
+        Some((d, _)) if d > 0.0 => el.motion(Spring::new(d, 0.0)),
+        _ => el,
+    }
+}
+
+// ── Text ──────────────────────────────────
+
+/// The text style an element's font properties give.
+pub fn font(c: &Computed) -> TextStyle {
+    let size = c.font_size();
+    let weight = match c.get("font-weight").as_deref() {
+        Some("bold") => 700.0,
+        Some("normal") | None => 400.0,
+        Some(w) => iro_style::value::number(w).unwrap_or(400.0),
+    };
+    let mut style = TextStyle::new(size, weight);
+    if let Some(list) = c.get("font-family") {
+        style = style.family(family(&list));
+    }
+    style.line_height = match c.get("line-height").as_deref() {
+        Some("normal") | None => 0.0,
+        Some(v) => match iro_style::value::dim(v) {
+            Some(d) if d.px == 0.0 && d.em == 0.0 && d.pct == 0.0 => d.num * size,
+            Some(d) => d.px(size, size),
+            None => 0.0,
+        },
+    };
+    style.tracking = c.length("letter-spacing", 0.0).unwrap_or(0.0);
+    style
+}
+
+/// A CSS family list as one Rune knows: the bundled fonts under their own names, the rest as written.
+fn family(list: &str) -> Family {
+    thread_local! {
+        static KEPT: RefCell<HashMap<String, Family>> = RefCell::default();
+    }
+    KEPT.with(|m| {
+        *m.borrow_mut().entry(list.to_string()).or_insert_with(|| {
+            let names: Vec<String> = split(list, Some(','))
+                .iter()
+                .map(|n| fonts::alias(n.trim().trim_matches('"')))
+                .collect();
+            Family::intern(&names.join(", "))
+        })
+    })
+}

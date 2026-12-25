@@ -53,6 +53,18 @@ export function App() {
 
 Bringing an existing app over, switching looks, Tailwind and updating: [docs/adopting-web.md](docs/adopting-web.md).
 
+### Rust apps
+
+The same components draw in Rust apps on [Rune](https://github.com/anomalyco/rune), from the same CSS, so a native app
+looks like its web twin. Name the styles the app offers:
+
+```toml
+iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.0", features = ["clean", "cobalt"] }
+```
+
+Button, Switch, TextField and Select are there so far. Starting an app, fonts and updating:
+[docs/adopting-rune.md](docs/adopting-rune.md).
+
 ## Components
 
 - **Controls:** Button, IconButton, CopyButton, Field, TextField, TextArea, InlineInput, NumberField, ScrubField,
@@ -105,6 +117,11 @@ The tabs in the middle of the header switch between **Components** (the componen
 from what an app imports, so you can see how an app would look in any style before building it. Their controls work
 (navigation, search, filters, forms, dialogs), and on a phone the side navigation moves into a Sheet. The URL keeps the view, the page and the columns
 (`?style=clean,cobalt&theme=light,light&view=templates&page=dashboard`).
+
+The Rune Lab shows the Rust components in clean and cobalt side by side, each column with its own Theme and Accent.
+Double-click `start-rune.bat`: it brings the web looks over first, and with
+[watchexec](https://github.com/watchexec/watchexec) installed it reopens after every change to the web CSS or the
+Rust code.
 
 ## Develop
 

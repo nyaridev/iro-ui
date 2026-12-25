@@ -43,8 +43,9 @@
     "check:themes": "playwright test --project=ui switch",
     "check:ui:browsers": "playwright test --project=ui-firefox --project=ui-webkit",
     "check:size": "node scripts/check-size.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:size && pnpm check:css",
-    "check:css": "node scripts/check-css.ts"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:size && pnpm check:css && pnpm check:rune",
+    "check:css": "node scripts/check-css.ts",
+    "check:rune": "node ../scripts/sync-rune.ts --check"
   },
   "peerDependencies": {
     "@codemirror/commands": "^6.0.0",

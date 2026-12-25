@@ -1,0 +1,2 @@
+# The web package's line width (web/biome.json).
+max_width = 120

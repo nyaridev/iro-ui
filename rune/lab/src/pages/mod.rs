@@ -1,0 +1,57 @@
+//! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
+//! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
+
+pub mod button;
+pub mod select;
+pub mod switch;
+pub mod text_field;
+
+use iro_ui::paint;
+use iro_ui::rune::{El, TextStyle, col, row, text};
+use iro_ui::style::Look;
+
+use crate::{Lab, Page};
+
+/// The open page in a column's look.
+pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
+    match s.page {
+        Page::Button => button::page(s, column, look),
+        Page::Switch => switch::page(s, column, look),
+        Page::TextField => text_field::page(s, column, look),
+        Page::Select => select::page(s, column, look, layer),
+    }
+}
+
+/// `lab-row`: wrapping, 12 apart, centered.
+pub fn lab_row(children: impl IntoIterator<Item = El>) -> El {
+    row().flex_wrap().gap(12.0).items_center().children(children)
+}
+
+/// `lab-stack`: a column 12 apart, at the start.
+pub fn lab_stack(children: impl IntoIterator<Item = El>) -> El {
+    col().gap(12.0).items_start().children(children)
+}
+
+fn token(look: &Look, name: &str, fallback: f32) -> f32 {
+    look.root().length(name, 0.0).unwrap_or(fallback)
+}
+
+/// `lab-hint`: small muted text.
+pub fn hint(look: &Look, words: &str) -> El {
+    let style = TextStyle::new(token(look, "--iro-text-2xs", 11.0), 400.0);
+    text(words.to_string())
+        .font(style)
+        .color(paint::ink(look.root(), "--iro-fg-3"))
+}
+
+/// A page's `h2`, in the display font.
+pub fn heading(look: &Look, words: &str) -> El {
+    let mut style = paint::font(look.root());
+    style.size = token(look, "--iro-text-2xl", 26.0);
+    // The browser draws an `h2` bold.
+    style.weight = 700.0;
+    style.line_height = 0.0;
+    text(words.to_string())
+        .font(style)
+        .color(paint::ink(look.root(), "--iro-fg"))
+}

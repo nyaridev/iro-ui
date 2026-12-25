@@ -1,0 +1,4 @@
+[toolchain]
+# Rune builds on 1.99 or newer; this is the newest one tested here.
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]

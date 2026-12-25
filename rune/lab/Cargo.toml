@@ -1,0 +1,10 @@
+[package]
+name = "iro-lab"
+description = "The Rune Design Lab: every component in every style, side by side."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+iro-ui = { workspace = true, features = ["clean", "cobalt"] }

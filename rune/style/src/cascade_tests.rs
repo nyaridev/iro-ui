@@ -1,0 +1,71 @@
+//! The cascade on the real styles: the values a browser computes for the same markup.
+
+use crate::{Look, Node, Ps, Settings, Style};
+
+fn look(style: Style, theme: Option<&str>, accent: Option<&str>) -> Look {
+    Look::new(
+        style,
+        Settings {
+            theme: theme.map(Into::into),
+            accent: accent.map(Into::into),
+            ..Settings::default()
+        },
+    )
+}
+
+fn hex(c: Option<crate::Rgba>) -> String {
+    c.map(|c| c.hex()).unwrap_or_default()
+}
+
+#[cfg(feature = "cobalt")]
+#[test]
+fn cobalt_tokens_themes_and_accents() {
+    let dark = look(Style::Cobalt, None, None);
+    assert_eq!(hex(dark.root().color("--iro-bg")), "#080a0d");
+    assert_eq!(hex(dark.root().color("--iro-accent")), "#2050e0");
+    let slate = look(Style::Cobalt, Some("slate"), Some("green"));
+    assert_eq!(hex(slate.root().color("--iro-bg")), "#11151a");
+    assert_eq!(hex(slate.root().color("--iro-accent")), "#00a050");
+    // Derived colors follow the accent they're mixed from.
+    assert_eq!(hex(slate.root().color("--iro-accent-soft")), "#00a05026");
+}
+
+#[cfg(feature = "cobalt")]
+#[test]
+fn cobalt_button_states() {
+    let l = look(Style::Cobalt, None, None);
+    let node = |variant: &str| {
+        Node::new(&["button", "iro-button"])
+            .attr("data-variant", Some(variant))
+            .attr("data-size", Some("md"))
+    };
+    let primary = l.root().child(node("primary"));
+    assert_eq!(hex(primary.color("background-color")), "#2050e0");
+    assert_eq!(primary.length("height", 0.0), Some(32.0));
+    assert_eq!(primary.length("padding-left", 0.0), Some(12.0));
+    let secondary = l.root().child(node("secondary"));
+    assert_eq!(hex(secondary.color("background-color")), "#1a2029");
+    let hover = l.root().child(node("secondary").state(Ps::Hover, true));
+    assert_eq!(hex(hover.color("background-color")), "#212834");
+    // `:hover:not(:disabled)` doesn't reach a disabled one.
+    let off = l
+        .root()
+        .child(node("secondary").state(Ps::Hover, true).state(Ps::Disabled, true));
+    assert_ne!(hex(off.color("background-color")), "#212834");
+}
+
+#[cfg(feature = "clean")]
+#[test]
+fn clean_shapes_its_button_in_its_own_layer() {
+    let l = look(Style::Clean, None, None);
+    let button = l.root().child(
+        Node::new(&["button", "iro-button"])
+            .attr("data-variant", Some("primary"))
+            .attr("data-size", Some("md")),
+    );
+    let pill = button.length("border-top-left-radius", 0.0).unwrap();
+    assert!(pill >= 16.0, "clean's buttons are pills, got {pill}");
+    let names = Style::Clean.names("data-iro-theme");
+    assert_eq!(names.first(), Some(&"light"));
+    assert!(names.contains(&"dark"));
+}

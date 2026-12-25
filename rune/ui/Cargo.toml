@@ -1,0 +1,18 @@
+[package]
+name = "iro-ui"
+description = "iro-ui's components for Rune, in the clean and cobalt styles."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# Name the styles an app offers: `features = ["clean"]`, `["cobalt"]` or both.
+[features]
+clean = ["iro-style/clean"]
+cobalt = ["iro-style/cobalt"]
+
+[dependencies]
+iro-style.workspace = true
+rune.workspace = true
+rune-headless.workspace = true

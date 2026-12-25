@@ -1,7 +1,8 @@
 # Architecture
 
 iro-ui is a component library with swappable styles (clean, cobalt): **`web/`**, the React package, where styles
-are CSS files of `--iro-*` values, components read only those values, and Base UI supplies the behavior.
+are CSS files of `--iro-*` values, components read only those values, and Base UI supplies the behavior; and
+**`rune/`**, the same components for Rust apps on Rune, drawn from the web CSS (ADR-0024).
 
 ## Shape
 
@@ -11,8 +12,14 @@ web/                   the React package
 ├─ lab/                the Design Lab
 ├─ tests/, scripts/    the checks
 └─ dist/               the built package, rebuilt only for releases (ADR-0004)
-docs/                  adopting-web.md; adr/ (this overview and the decisions)
+rune/                  the Rust crates (a Cargo workspace)
+├─ style/              iro-style: the web CSS as data, and the cascade that reads it
+├─ ui/                 iro-ui: the components for Rune
+└─ lab/                the Rune Design Lab
+scripts/               sync-rune.ts: brings the web CSS, icons and fonts to rune/
+docs/                  adopting-web.md, adopting-rune.md; adr/ (this overview and the decisions)
 start-web.bat          opens the Design Lab
+start-rune.bat         syncs and opens the Rune Design Lab
 assets/brand/          the README plaque and the app icon
 ```
 
@@ -46,6 +53,7 @@ What each part of `web/` holds and may import is in
 | [0021](0021-styles-shape-their-components.md) | A style may shape each component in a file of its own | Accepted |
 | [0022](0022-window-effects-play-on-a-picture.md) | Window effects close and open in pairs, played on a picture of the window | Accepted |
 | [0023](0023-a-look-changes-in-one-frame.md) | A look changes in one frame | Accepted |
+| [0024](0024-rune-crates-read-the-web-css.md) | Rune crates read the web CSS | Accepted |
 
 ## Milestones
 
@@ -54,6 +62,15 @@ What each part of `web/` holds and may import is in
 | M0 | Project setup and scaffolding: the package, build, Design Lab, checks, decisions and rules | done |
 | M1 | clean style: the default look, its themes and accents, and every component shaped for it | done |
 | M2 | cobalt style: the reference's look, its themes and accents, and its controls in iro-ui | done |
+
+The Rune crates are a track of their own (ADR-0024):
+
+| Milestone | Goal | Status |
+|---|---|---|
+| R1 | The sync, the cascade, every icon, the Rune Lab, and Button, Switch, TextField and Select | done |
+| R2 | The other everyday controls, menus, dialogs and the searching Select | planned |
+| R3 | Tables, charts, chat and media | planned |
+| R4 | Effects: feedback, window effects and the backdrop | planned |
 
 ### Later
 
@@ -77,3 +94,4 @@ What each part of `web/` holds and may import is in
 - `web/icons.md`: the icon set's sizes, weights and how to add an icon (`web/src/icons/**`).
 - `web/lab.md`: the Design Lab's layout, imports and how to add a Lab page, template or frame feature (`web/lab/**`).
 - `web/ui-checks.md`: the promises and the checkers (`web/src/components/**`, `web/lab/**`, `web/tests/ui/**`).
+- `rune.md`: how the Rune crates follow the web, and how a component comes over (`rune/**`, `scripts/**`).

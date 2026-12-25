@@ -1,0 +1,187 @@
+//! TextField: a one-line text input, with optional content before and after the text (an icon, a unit), and valid
+//! and invalid outlines. Mirrors `web/src/components/text-field/TextField.tsx`.
+//! shortcut: no clear button yet (it's an `IconButton`, which comes with R2's controls).
+
+use iro_style::{Node, Ps};
+use rune::{El, Icon, TextEdit, col, row, text, text_input};
+
+use super::Size;
+use super::glyph;
+use crate::Within;
+use crate::paint::{Looks, decorate, font, ink};
+
+/// A text input in the style's field look. The app keeps the text in a `TextEdit` and lends it through `on_edit`.
+pub struct TextField<'a> {
+    edit: &'a TextEdit,
+    key: String,
+    size: Size,
+    placeholder: Option<String>,
+    label: Option<String>,
+    start: Option<&'static Icon>,
+    end: Option<String>,
+    end_icon: Option<&'static Icon>,
+    invalid: bool,
+    valid: bool,
+    mono: bool,
+    disabled: bool,
+    bind: Option<Box<dyn FnOnce(El) -> El + 'a>>,
+}
+
+impl<'a> TextField<'a> {
+    /// A field over `edit`, keyed `key` (its focus and caret live on the key).
+    pub fn new(key: impl Into<String>, edit: &'a TextEdit) -> TextField<'a> {
+        TextField {
+            edit,
+            key: key.into(),
+            size: Size::Md,
+            placeholder: None,
+            label: None,
+            start: None,
+            end: None,
+            end_icon: None,
+            invalid: false,
+            valid: false,
+            mono: false,
+            disabled: false,
+            bind: None,
+        }
+    }
+
+    /// Binds it to the `TextEdit` in the app's state, so typing changes it.
+    pub fn on_edit<S: 'static>(mut self, f: impl for<'b> Fn(&'b mut S) -> &'b mut TextEdit + 'static) -> TextField<'a> {
+        self.bind = Some(Box::new(move |e| e.on_edit(f)));
+        self
+    }
+
+    pub fn size(mut self, s: Size) -> TextField<'a> {
+        self.size = s;
+        self
+    }
+
+    pub fn placeholder(mut self, p: impl Into<String>) -> TextField<'a> {
+        self.placeholder = Some(p.into());
+        self
+    }
+
+    /// The accessible name when it isn't inside a Field.
+    pub fn label(mut self, l: impl Into<String>) -> TextField<'a> {
+        self.label = Some(l.into());
+        self
+    }
+
+    /// An icon before the text (a search glass).
+    pub fn start(mut self, i: &'static Icon) -> TextField<'a> {
+        self.start = Some(i);
+        self
+    }
+
+    /// Text after it (a unit).
+    pub fn end(mut self, t: impl Into<String>) -> TextField<'a> {
+        self.end = Some(t.into());
+        self
+    }
+
+    /// An icon after it.
+    pub fn end_icon(mut self, i: &'static Icon) -> TextField<'a> {
+        self.end_icon = Some(i);
+        self
+    }
+
+    /// Marks it wrong.
+    pub fn invalid(mut self, on: bool) -> TextField<'a> {
+        self.invalid = on;
+        self
+    }
+
+    /// Marks it confirmed good (a folder that exists): a green outline.
+    pub fn valid(mut self, on: bool) -> TextField<'a> {
+        self.valid = on;
+        self
+    }
+
+    /// Monospace text: paths, ids, code.
+    pub fn mono(mut self, on: bool) -> TextField<'a> {
+        self.mono = on;
+        self
+    }
+
+    pub fn disabled(mut self, on: bool) -> TextField<'a> {
+        self.disabled = on;
+        self
+    }
+
+    pub fn build(self, within: &impl Within) -> El {
+        let input = Node::new(&["input", "iro-text-field-input"])
+            .attr("aria-invalid", self.invalid.then_some("true"))
+            .state(Ps::Disabled, self.disabled);
+        let field = Node::new(&["span", "iro-text-field"])
+            .attr("data-size", Some(self.size.name()))
+            .flag("data-invalid", self.invalid)
+            .flag("data-valid", self.valid && !self.invalid)
+            .flag("data-mono", self.mono)
+            .has(input.clone());
+        let l = Looks::of(within.computed(), field.clone());
+        // `:focus-within` shows as a ring Rune draws while the input inside has focus: the CSS's focused edge laid
+        // over the border, then its focus ring around it.
+        let focused = within.computed().child(field.state(Ps::FocusWithin, true));
+        let mut root = decorate(row(), &l).no_focus_ring();
+        let edge = focused.color("border-top-color").map(crate::paint::color);
+        let width = l.rest.length("border-top-width", 0.0).unwrap_or(1.0);
+        let ring = focused
+            .get("box-shadow")
+            .and_then(|v| iro_style::value::shadows(&v, focused.current()))
+            .and_then(|s| s.into_iter().rev().find(|s| !s.inset && s.spread > 0.0));
+        if let Some(r) = ring {
+            root = root.focus_within_ring(r.spread, 0.0, crate::paint::color(r.color));
+        }
+        let slot = |root: &Looks| root.part(Node::new(&["span", "iro-text-field-slot"]));
+        if let Some(i) = self.start {
+            let s = slot(&l);
+            root = root.child(decorate(row(), &s).child(glyph(&s, &["svg", "iro-icon"], i, 16.0)));
+        }
+        let inp = l.part(input);
+        let style = font(&inp.rest);
+        let mut field_el = text_input(self.edit, style)
+            .key(self.key.clone())
+            .single_line()
+            .grow(1.0)
+            .min_w(0.0)
+            .color(ink(&inp.rest, "color"))
+            // `caret-color: auto` (or none set) is the text's color.
+            .caret_color(
+                inp.rest
+                    .color("caret-color")
+                    .map_or_else(|| ink(&inp.rest, "color"), crate::paint::color),
+            )
+            .no_focus_ring()
+            .disabled(self.disabled);
+        if let Some(p) = &self.placeholder {
+            let ph = inp.rest.child(inp.rest.node().pseudo("placeholder"));
+            field_el = field_el.placeholder(p.clone(), ink(&ph, "color"));
+        }
+        if let Some(name) = self.label.or(self.placeholder) {
+            field_el = field_el.label(name);
+        }
+        if let Some(bind) = self.bind
+            && !self.disabled
+        {
+            field_el = bind(field_el);
+        }
+        root = root.child(field_el);
+        if let Some(t) = self.end {
+            let s = slot(&l);
+            root = root.child(decorate(row(), &s).child(text(t).font(font(&s.rest)).color(ink(&s.rest, "color"))));
+        }
+        if let Some(i) = self.end_icon {
+            let s = slot(&l);
+            root = root.child(decorate(row(), &s).child(glyph(&s, &["svg", "iro-icon", "iro-glyph"], i, 16.0)));
+        }
+        // The focused edge sits over the border, inside the box, on the field's corners. A column, so the field
+        // fills the width as a block does on the web.
+        let corner = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
+        match edge {
+            Some(c) => col().radius(corner).focus_within_ring(width, -width, c).child(root),
+            None => root,
+        }
+    }
+}

@@ -1,0 +1,38 @@
+# The Rune crates
+
+The Rust crates in `rune/` follow the web: its CSS is the source, and `scripts/sync-rune.ts` writes it as data the
+Rust cascade reads (ADR-0024). Paths below are inside the repo.
+
+## Crates
+
+| Crate | Holds | May depend on |
+|---|---|---|
+| `rune/style/` (`iro-style`) | the cascade (`cascade.rs`, `value.rs`, `color.rs`), the looks (`look.rs`), the browser's defaults (`agent.rs`), and `src/generated/` | nothing: no UI framework |
+| `rune/ui/` (`iro-ui`) | `paint.rs` (a computed box onto a Rune element), `components/<name>.rs`, `fonts.rs`, the generated `icons.rs` | `iro-style`, `rune`, `rune-headless` |
+| `rune/lab/` | the Rune Design Lab: `frame.rs`, `pages/<name>.rs` | `iro-ui` |
+
+- **Never edit `generated/`, `ui/src/icons.rs`, `ui/fonts/` or `style/untranslated.md`:** change the web and run
+  `node scripts/sync-rune.ts`. `pnpm check` fails while they're behind.
+- **Apps reach Rune through `iro_ui::rune`** and `iro_ui::headless`, so a Rune bump is one line in
+  `rune/Cargo.toml`, both pins at once. Bump only after the Lab and the tests pass on the new commit.
+- **Each style is a feature,** behind `#[cfg(feature = "…")]` wherever the code names one, so an app builds with one
+  style alone. Check each alone after touching `look.rs`.
+
+## Bringing a component over
+
+1. Read its `<Name>.tsx` and CSS. The Rust file builds the same tree with the same classes, tag and attributes
+   (`Node::new(&["button", "iro-button"]).attr("data-variant", …)`), because the selectors match on them. A
+   `data-*` attribute Base UI sets on the web (`data-checked`, `data-highlighted`) is set here by hand.
+2. Paint each part with `Looks::of` or `part`, then `decorate`. Children that `:has()` looks at go in `Node::has`.
+3. Behavior comes from `rune-headless` (its `Button`, `Switch`, `Select`, `Combobox`…), as Base UI does on the web;
+   never hand-roll keys or focus.
+4. Add `lab/src/pages/<name>.rs` with what the web page shows, and render it in both styles:
+   `cargo run -p iro-lab -- --snap <file>.png --tree <file>.json --scene <page>`. Compare it with the web Lab's page
+   in the built-in browser (boxes and colors from both, not only the picture).
+5. A selector the component needs that `untranslated.md` lists: teach the cascade (`selector.ts` and `cascade.rs`),
+   or draw it in the component with a `shortcut:` comment.
+
+## Commands
+
+From `rune/`: `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cargo fmt`. Snapshots render
+without a window, so they never show on screen; `cargo run -p iro-lab` alone opens one.

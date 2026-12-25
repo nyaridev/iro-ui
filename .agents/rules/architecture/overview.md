@@ -1,21 +1,26 @@
 # Architecture overview
 
-iro-ui is a React component library with swappable styles in **`web/`**. Read `docs/adr/README.md` first; the reasons
-are in `docs/adr/`.
+iro-ui is a React component library with swappable styles in **`web/`**, and the same components for Rust apps on
+Rune in **`rune/`**, drawn from the web CSS. Read `docs/adr/README.md` first; the reasons are in `docs/adr/`.
 
 ## Where things live
 
 | Folder | Holds | Rules |
 |---|---|---|
 | `web/` | the React package: everything that builds, runs or tests it, its `CHANGELOG.md` | `architecture/web/` (paths there are inside `web/`) |
-| `docs/` | `adr/`, `adopting-web.md` | — |
+| `rune/` | the Rust crates (`iro-style`, `iro-ui`, the Rune Lab) and their `CHANGELOG.md` | `architecture/rune.md` |
+| `scripts/` | what bridges the two: `sync-rune.ts` and its parts in `sync/` | `architecture/rune.md` |
+| `docs/` | `adr/`, `adopting-web.md`, `adopting-rune.md` | — |
 | `assets/brand/` | the README plaque and the app icon | — |
 
-- The root holds one launcher, `start-web.bat`, which opens the Design Lab. Commands run from `web/`.
+- The root holds the launchers: `start-web.bat` opens the Design Lab, `start-rune.bat` the Rune Lab. Web commands
+  run from `web/`, Rust ones from `rune/`.
 
 ## Changing or adding a component
 
-1. The component, its Lab page, `pnpm check`.
+1. The component, its Lab page, `pnpm check`. It fails while the Rune crates are behind a CSS change: run
+   `node scripts/sync-rune.ts`. A change to a component's markup is carried to its `rune/ui/src/components/` file
+   too.
 2. Look at it in every style, then offer `UI_PAGE=<Name> pnpm check:ui` (Playwright: only on the user's yes, `AGENTS.md` →
    Rules).
 

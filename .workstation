@@ -1,12 +1,12 @@
 {
   "name": "IroUI",
   "kind": "framework",
-  "stack": ["React", "TypeScript", "Base UI", "Vite"],
+  "stack": ["React", "TypeScript", "Base UI", "Vite", "Rust", "Rune"],
   "owner": "nyaridev",
   "status": "released",
-  "description": "React component library with swappable styles (clean, cobalt) and a Design Lab, in web/.",
-  "tags": ["public", "ui", "design-system", "web"],
-  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 (2026-12-24) is the first release. The library lives in `web/`. Plan and milestones in `docs/adr/README.md`.",
+  "description": "Component library with swappable styles (clean, cobalt) for React in web/ and Rust on Rune in rune/, with Design Labs.",
+  "tags": ["public", "ui", "design-system", "web", "rust"],
+  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 (2026-12-24) is the first release. The React library lives in `web/`; the Rust crates in `rune/` are drawn from its CSS by `scripts/sync-rune.ts`. Plan and milestones in `docs/adr/README.md`.",
   "milestones": [
     {
       "name": "M0",
@@ -22,6 +22,26 @@
       "name": "M2",
       "description": "cobalt style: the reference's look, its themes and accents, and its controls in iro-ui",
       "done": true
+    },
+    {
+      "name": "R1",
+      "description": "The sync, the cascade, every icon, the Rune Lab, and Button, Switch, TextField and Select",
+      "done": true
+    },
+    {
+      "name": "R2",
+      "description": "The other everyday controls, menus, dialogs and the searching Select",
+      "done": false
+    },
+    {
+      "name": "R3",
+      "description": "Tables, charts, chat and media",
+      "done": false
+    },
+    {
+      "name": "R4",
+      "description": "Effects: feedback, window effects and the backdrop",
+      "done": false
     }
   ]
 }

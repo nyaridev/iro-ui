@@ -1,0 +1,13 @@
+[package]
+name = "iro-style"
+description = "iro-ui's styles as plain data, with the cascade that reads them: tokens, component looks and icons, for any Rust UI framework."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# Name the styles an app offers; each one left out isn't compiled in.
+[features]
+clean = []
+cobalt = []
