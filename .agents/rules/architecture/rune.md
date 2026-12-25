@@ -38,3 +38,7 @@ From `rune/`: `cargo test --workspace`, `cargo clippy --workspace --all-targets`
 without a window, so they never show on screen; `cargo run -p iro-lab` alone opens one. Judge motion and speed in the
 optimized build (`--release`, what `start-rune.bat` opens): a debug frame takes about 14 ms of the 16.7 a 60 Hz screen
 allows, so it drops frames. `--trace <file>.jsonl --frames 120` records frame times without a window.
+
+Record anything that moves or changes in one run, never one run per moment: `--script <file>.json --start 0.5
+--frames 60 --every 6 --strip <file>.png --cols 5 --crop x,y,w,h` tiles the frames into one contact sheet; `--out <dir>`
+dumps every frame, `--video <file>.mp4` makes a video, and `--tree-at 0.5,1` writes the tree at several times.
