@@ -1,7 +1,7 @@
 //! The state of the chat pages: Prose, Citation, Sources, Message, Attachment, BranchPicker, Conversation, PromptInput, Suggestions, Marker. What's done in one column shows in all of them.
 
 use iro_ui::HoverCardState;
-use iro_ui::rune::Tx;
+use iro_ui::rune::{TextEdit, Tx};
 
 pub struct State {
     /// Each column's citation cards: Citation's two, then Sources' two.
@@ -13,6 +13,13 @@ pub struct State {
     /// Conversation: how many messages it holds, and whether each column's reader has scrolled up from the newest.
     pub messages: usize,
     pub away: [bool; crate::MAX_COLUMNS],
+    /// PromptInput: each column's two boxes, what was sent, whether notes.md is still attached, the mode, and
+    /// whether the second box's answer streams.
+    pub prompts: Vec<[TextEdit; 2]>,
+    pub sent: Vec<String>,
+    pub notes: bool,
+    pub mode: String,
+    pub answering: bool,
     /// Attachment: which of the removable files are still there.
     pub files: [bool; 3],
 }
@@ -23,6 +30,13 @@ impl Default for State {
             cards: vec![Default::default(); crate::MAX_COLUMNS],
             sources: [false, true],
             files: [true; 3],
+            prompts: (0..crate::MAX_COLUMNS)
+                .map(|_| [TextEdit::new(""), TextEdit::new("And the costs?")])
+                .collect(),
+            sent: Vec::new(),
+            notes: true,
+            mode: "ask".into(),
+            answering: true,
             messages: 4,
             away: [false; crate::MAX_COLUMNS],
             versions: [2, 0],
