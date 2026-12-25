@@ -1,27 +1,35 @@
 //! The component pages, one file each, showing what the web Lab's page for that component shows; and the Lab's
 //! own helpers (`lab/kit.css`): rows, stacks, hints and headings.
 
+pub mod app_sidebar;
 pub mod autocomplete;
+pub mod breadcrumbs;
 pub mod button;
 pub mod button_group;
 pub mod calendar;
 pub mod checkbox;
 pub mod choosers;
 pub mod color_picker;
+pub mod command_palette;
+pub mod context_menu;
 pub mod copy_button;
 pub mod date_picker;
 pub mod dialog;
 pub mod display;
+pub mod drawer;
 pub mod drop_zone;
 pub mod field;
 pub mod floating;
+pub mod hover_card;
 pub mod icon_button;
 pub mod inline_input;
 pub mod inputs;
 pub mod menu;
+pub mod menubar;
 pub mod multi_segmented;
 pub mod multi_select;
 pub mod native_select;
+pub mod navigation_menu;
 pub mod number_field;
 pub mod otp_field;
 pub mod popover;
@@ -29,13 +37,18 @@ pub mod radio_group;
 pub mod scrub_field;
 pub mod segmented;
 pub mod select;
+pub mod sheet;
 pub mod single_select;
 pub mod slider;
+pub mod stepper;
 pub mod switch;
 pub mod tag_input;
 pub mod text_area;
 pub mod text_field;
 pub mod time_field;
+pub mod toaster;
+pub mod toolbar;
+pub mod tour;
 pub mod window_drop;
 
 use iro_ui::paint;
@@ -82,6 +95,19 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::DropZone => drop_zone::page(s, column, look),
         Page::WindowDrop => window_drop::page(s, column, look, layer),
         Page::ColorPicker => color_picker::page(s, column, look, layer),
+        Page::ContextMenu => context_menu::page(s, column, look, layer),
+        Page::HoverCard => hover_card::page(s, column, look, layer),
+        Page::Sheet => sheet::page(s, column, look, layer),
+        Page::Drawer => drawer::page(s, column, look, layer),
+        Page::Toaster => toaster::page(s, column, look, layer),
+        Page::CommandPalette => command_palette::page(s, column, look, layer),
+        Page::Tour => tour::page(s, column, look, layer),
+        Page::Breadcrumbs => breadcrumbs::page(s, column, look, layer),
+        Page::Stepper => stepper::page(s, column, look, layer),
+        Page::Toolbar => toolbar::page(s, column, look, layer),
+        Page::Menubar => menubar::page(s, column, look, layer),
+        Page::NavigationMenu => navigation_menu::page(s, column, look, layer),
+        Page::AppSidebar => app_sidebar::page(s, column, look, layer),
     }
 }
 

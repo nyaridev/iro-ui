@@ -72,6 +72,7 @@ pub struct IconButton {
     loading: bool,
     disabled: bool,
     tooltip: bool,
+    class: Option<&'static str>,
     press: Option<Box<dyn FnOnce(headless::Button) -> headless::Button>>,
     /// A class and attributes a component built on it adds (`iro-copy-button`, `data-copied`), and its icon's classes.
     markup: Option<Markup>,
@@ -90,6 +91,7 @@ impl IconButton {
             loading: false,
             disabled: false,
             tooltip: true,
+            class: None,
             press: None,
             markup: None,
         }
@@ -144,6 +146,12 @@ impl IconButton {
         self
     }
 
+    /// A class of the component it's part of, for that component's rules about it (`iro-app-sidebar-fold`).
+    pub(crate) fn class(mut self, c: &'static str) -> IconButton {
+        self.class = Some(c);
+        self
+    }
+
     pub fn on_press<M: 'static>(mut self, f: impl IntoPressHandler<M> + 'static) -> IconButton {
         self.press = Some(Box::new(move |b| b.on_press(f)));
         self
@@ -152,7 +160,12 @@ impl IconButton {
     pub fn build(self, within: &impl Within) -> El {
         let off = self.disabled || self.loading;
         let (class, attrs, icon_names) = self.markup.unwrap_or(("", Vec::new(), &["svg", "iro-icon"]));
-        let mut node = Node::new(&["button", "iro-icon-button", class][..if class.is_empty() { 2 } else { 3 }])
+        let names: Vec<&'static str> = ["button", "iro-icon-button"]
+            .into_iter()
+            .chain((!class.is_empty()).then_some(class))
+            .chain(self.class)
+            .collect();
+        let mut node = Node::new(&names)
             .attr("data-variant", Some(self.variant.name()))
             .attr("data-size", Some(self.size.name()))
             .attr("aria-pressed", self.active.map(|a| a.to_string()))

@@ -1,12 +1,11 @@
 //! Menu: a list of actions that opens from a trigger, with icons, shortcuts, headings and separators; ↑ ↓ move,
 //! Enter acts, Esc closes. Mirrors `web/src/components/menu/` (Base UI's menu) and the shared popup rows.
-//! shortcut: headings and separators are disabled rows of Rune's menu, which the keys skip; shortcuts show as text
-//! until Kbd comes over.
+//! shortcut: headings and separators are disabled rows of Rune's menu, which the keys skip.
 
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Icon, Tx, col, row, text};
+use rune::{El, Icon, Tx, col, el, row, text};
 use rune_headless::{FloatingPlacement, ListboxItemState, MenuItem, Placement};
 
 use super::{Wire, glyph};
@@ -126,44 +125,96 @@ impl<'a> Menu<'a> {
         let positioner = within
             .computed()
             .child(Node::new(&["div", "iro-positioner", "iro-positioner-gap"]));
-        let mut popup = Node::new(&["div", "iro-popup", "iro-popup-list", "iro-menu"]);
-        if let Some(w) = self.width {
-            popup = popup
-                .style("width", format!("{w}px"))
-                .style("max-width", format!("{w}px"));
-        }
-        let l = Looks::of(&positioner, popup);
-        let surface = decorate(col(), &l);
-        // Icons show only when every action has one, so labels line up.
-        let with_icons = self
-            .entries
-            .iter()
-            .all(|e| !matches!(e, MenuEntry::Action(a) if a.icon.is_none()));
-        let items = self.entries.iter().enumerate().map(|(i, e)| match e {
-            MenuEntry::Action(a) => {
-                let item = MenuItem::new(a.label.clone(), a.label.clone()).disabled(a.disabled);
-                match a.checked {
-                    Some(c) => item.radio(c),
-                    None => item,
-                }
-            }
-            MenuEntry::Heading(h) => MenuItem::new(format!("heading-{i}"), h.clone()).disabled(true),
-            MenuEntry::Separator => MenuItem::new(format!("separator-{i}"), "").disabled(true),
-        });
-        let entries: Rc<[MenuEntry]> = Rc::from(self.entries);
-        let rows = l.rest.clone();
-        let mut m = headless::Menu::new(self.key)
+        let mut m = popup(&positioner, self.key, self.entries, self.width)
             .open(self.open)
-            .floating(FloatingPlacement::new(Placement::BottomStart).gap(OFFSET))
-            .container(surface)
-            .items(items)
-            .render_item(move |st| row_of(&rows, &entries, &st, with_icons));
+            .floating(FloatingPlacement::new(Placement::BottomStart).gap(OFFSET));
         let mut trigger = self.trigger;
         if let Some(wire) = self.wire {
             (m, trigger) = wire(m, trigger);
         }
         m.trigger(trigger).build_anchored(layer)
     }
+}
+
+/// The popup's surface and its rows, as a headless menu not yet opened or placed: shared by Menu, ContextMenu and
+/// Menubar, as `MenuEntries` is on the web.
+pub(crate) fn popup(
+    positioner: &Rc<Computed>,
+    key: String,
+    entries: &[MenuEntry],
+    width: Option<f32>,
+) -> headless::Menu {
+    list_popup(
+        positioner,
+        &["div", "iro-popup", "iro-popup-list", "iro-menu"],
+        key,
+        entries,
+        width,
+    )
+}
+
+/// `popup` with its own classes: Menubar's menus aren't `.iro-menu`, so they keep the list's narrower minimum.
+pub(crate) fn list_popup(
+    positioner: &Rc<Computed>,
+    classes: &[&'static str],
+    key: String,
+    entries: &[MenuEntry],
+    width: Option<f32>,
+) -> headless::Menu {
+    let mut popup = Node::new(classes);
+    if let Some(w) = width {
+        popup = popup
+            .style("width", format!("{w}px"))
+            .style("max-width", format!("{w}px"));
+    }
+    let l = Looks::of(positioner, popup);
+    let surface = decorate(col(), &l);
+    // Icons show only when every action has one, so labels line up.
+    let with_icons = entries
+        .iter()
+        .all(|e| !matches!(e, MenuEntry::Action(a) if a.icon.is_none()));
+    let items = entries.iter().enumerate().map(|(i, e)| match e {
+        MenuEntry::Action(a) => {
+            let item = MenuItem::new(a.label.clone(), a.label.clone()).disabled(a.disabled);
+            match a.checked {
+                Some(c) => item.radio(c),
+                None => item,
+            }
+        }
+        MenuEntry::Heading(h) => MenuItem::new(format!("heading-{i}"), h.clone()).disabled(true),
+        MenuEntry::Separator => MenuItem::new(format!("separator-{i}"), "").disabled(true),
+    });
+    let entries: Rc<[MenuEntry]> = Rc::from(entries);
+    let rows = l.rest.clone();
+    headless::Menu::new(key)
+        .container(surface)
+        .items(items)
+        .render_item(move |st| row_of(&rows, &entries, &st, with_icons))
+}
+
+/// A key cap (`<kbd class="iro-kbd">`) in its parent's look.
+/// shortcut: drawn inline until Kbd is here; switch to it after the merge.
+pub(crate) fn kbd(parent: &Looks, keys: &str) -> El {
+    let k = parent.part(Node::new(&["kbd", "iro-kbd"]));
+    decorate(row(), &k).child(text(keys.to_string()).font(font(&k.rest)).color(ink(&k.rest, "color")))
+}
+
+/// A shortcut at a row's end: the style shows it as plain text or as a key cap (`--iro-shortcut-text`,
+/// `--iro-shortcut-key`).
+pub(crate) fn shortcut(end: &Looks, keys: &str) -> El {
+    let plain = end.part(Node::new(&["span", "iro-shortcut-text"]));
+    let mut e = decorate(row(), end);
+    if !plain.rest.is("display", "none") {
+        e = e.child(
+            text(keys.to_string())
+                .font(font(&plain.rest))
+                .color(ink(&plain.rest, "color")),
+        );
+    }
+    if !end.rest.child(Node::new(&["kbd", "iro-kbd"])).is("display", "none") {
+        e = e.child(kbd(end, keys));
+    }
+    e
 }
 
 /// One row: an action, a heading or a separator.
@@ -189,34 +240,45 @@ fn row_of(list: &Rc<Computed>, entries: &[MenuEntry], st: &ListboxItemState<'_>,
             if !a.disabled && fill.a > 0.0 {
                 e = e.focus_highlight(fill);
             }
+            let mut start = Vec::new();
             if with_icons && let Some(i) = a.icon {
                 let lead = l.part(Node::new(&["span", "iro-option-slot", "iro-option-lead"]));
-                e = e.child(decorate(row(), &lead).child(glyph(&lead, &["svg", "iro-icon"], i, 16.0)));
+                start.push(decorate(row(), &lead).child(glyph(&lead, &["svg", "iro-icon"], i, 16.0)));
             }
-            let label = l.part(Node::new(&["span", "iro-option-label"]));
-            e = e.child(
-                decorate(row(), &label).child(
-                    text(a.label.clone())
-                        .font(font(&label.rest))
-                        .color(ink(&label.rest, "color")),
-                ),
-            );
+            let mut end = Vec::new();
             if let Some(s) = &a.shortcut {
-                let end = l.part(Node::new(&["span", "iro-option-end"]));
-                e = e.child(
-                    decorate(row(), &end).child(text(s.clone()).font(font(&end.rest)).color(ink(&end.rest, "color"))),
-                );
+                end.push(shortcut(&l.part(Node::new(&["span", "iro-option-end"])), s));
             }
             if a.checked == Some(true) {
                 let check = l.part(Node::new(&["span", "iro-option-check"]));
-                e = e.child(decorate(row(), &check).child(glyph(
+                end.push(decorate(row(), &check).child(glyph(
                     &check,
                     &["svg", "iro-icon", "iro-glyph"],
                     &icons::CHECK,
                     14.0,
                 )));
             }
-            e
+            // With something at the end, the label keeps its text's width and a spacer takes the free room: Rune
+            // sizes a `flex: 1` box from 0 when it measures a menu as wide as its rows, which would leave the label
+            // out. The gaps become margins, so the spacer adds none.
+            let grows = if end.is_empty() { "1" } else { "0" };
+            let label = l.part(Node::new(&["span", "iro-option-label"]).style("flex-grow", grows));
+            start.push(
+                decorate(row(), &label).child(
+                    text(a.label.clone())
+                        .font(font(&label.rest))
+                        .color(ink(&label.rest, "color")),
+                ),
+            );
+            if end.is_empty() {
+                return e.children(start);
+            }
+            let gap = l.rest.length("column-gap", 0.0).unwrap_or(0.0);
+            let spaced = |(i, part): (usize, El)| if i == 0 { part } else { part.ml(gap) };
+            e.gap(0.0)
+                .children(start.into_iter().enumerate().map(spaced))
+                .child(el().grow(1.0))
+                .children(end.into_iter().map(|part| part.ml(gap)))
         }
     }
 }

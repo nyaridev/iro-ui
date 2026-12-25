@@ -51,10 +51,24 @@ pub enum Page {
     DropZone,
     WindowDrop,
     ColorPicker,
+    // Floating and navigation
+    ContextMenu,
+    HoverCard,
+    Sheet,
+    Drawer,
+    Toaster,
+    CommandPalette,
+    Tour,
+    Breadcrumbs,
+    Stepper,
+    Toolbar,
+    Menubar,
+    NavigationMenu,
+    AppSidebar,
 }
 
 impl Page {
-    pub const ALL: [Page; 34] = [
+    pub const ALL: [Page; 47] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -90,6 +104,20 @@ impl Page {
         Page::DropZone,
         Page::WindowDrop,
         Page::ColorPicker,
+        // Floating and navigation
+        Page::ContextMenu,
+        Page::HoverCard,
+        Page::Sheet,
+        Page::Drawer,
+        Page::Toaster,
+        Page::CommandPalette,
+        Page::Tour,
+        Page::Breadcrumbs,
+        Page::Stepper,
+        Page::Toolbar,
+        Page::Menubar,
+        Page::NavigationMenu,
+        Page::AppSidebar,
     ];
 
     pub fn name(self) -> &'static str {
@@ -129,6 +157,20 @@ impl Page {
             Page::DropZone => "DropZone",
             Page::WindowDrop => "WindowDrop",
             Page::ColorPicker => "ColorPicker",
+            // Floating and navigation
+            Page::ContextMenu => "ContextMenu",
+            Page::HoverCard => "HoverCard",
+            Page::Sheet => "Sheet",
+            Page::Drawer => "Drawer",
+            Page::Toaster => "Toaster",
+            Page::CommandPalette => "CommandPalette",
+            Page::Tour => "Tour",
+            Page::Breadcrumbs => "Breadcrumbs",
+            Page::Stepper => "Stepper",
+            Page::Toolbar => "Toolbar",
+            Page::Menubar => "Menubar",
+            Page::NavigationMenu => "NavigationMenu",
+            Page::AppSidebar => "AppSidebar",
         }
     }
 }
@@ -414,10 +456,126 @@ fn main() {
                     s.choosers.multis[i * pages::multi_select::COUNT].step(ComboboxEvent::Toggle { current: None });
                 }
             }),
+            ("context-menu", |s| s.page = Page::ContextMenu),
+            ("context-menu-open", |s| {
+                s.page = Page::ContextMenu;
+                // At the same place in each column's card.
+                s.floating.context = std::array::from_fn(|i| Some(("card", (300.0 + 620.0 * i as f32, 280.0))));
+            }),
+            ("hover-card", |s| s.page = Page::HoverCard),
+            ("hover-card-open", |s| {
+                s.page = Page::HoverCard;
+                s.floating.person = [iro_ui::HoverCardState {
+                    link: true,
+                    ..Default::default()
+                }; Style::ALL.len()];
+            }),
+            ("sheet", |s| s.page = Page::Sheet),
+            ("sheet-open", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[0] = Some("details");
+            }),
+            ("sheet-open-2", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[1] = Some("details");
+            }),
+            ("sheet-open-bare", |s| {
+                s.page = Page::Sheet;
+                s.floating.sheet[0] = Some("left");
+            }),
+            ("drawer", |s| s.page = Page::Drawer),
+            ("drawer-open", |s| {
+                s.page = Page::Drawer;
+                s.floating.share[0].open = true;
+            }),
+            ("drawer-open-2", |s| {
+                s.page = Page::Drawer;
+                s.floating.share[1].open = true;
+            }),
+            ("drawer-open-list", |s| {
+                s.page = Page::Drawer;
+                s.floating.recent[0].open = true;
+            }),
+            ("command-palette", |s| s.page = Page::CommandPalette),
+            ("command-palette-open", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.palette[0].open();
+            }),
+            ("command-palette-open-2", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.palette[1].open();
+            }),
+            ("command-palette-open-sample", |s| {
+                s.page = Page::CommandPalette;
+                s.floating.sample[0].open();
+            }),
+            ("tour", |s| s.page = Page::Tour),
+            ("tour-open", |s| {
+                s.page = Page::Tour;
+                s.floating.tour[0].open = true;
+            }),
+            ("tour-open-2", |s| {
+                s.page = Page::Tour;
+                s.floating.tour[1].open = true;
+            }),
+            ("tour-open-right", |s| {
+                s.page = Page::Tour;
+                s.floating.tour[0].open = true;
+                s.floating.tour[0].index = 2;
+            }),
+            ("tour-open-middle", |s| {
+                s.page = Page::Tour;
+                s.floating.tour[0].open = true;
+                s.floating.tour[0].index = 3;
+            }),
+            ("breadcrumbs", |s| s.page = Page::Breadcrumbs),
+            ("breadcrumbs-open", |s| {
+                s.page = Page::Breadcrumbs;
+                s.floating.crumbs_more[0] = true;
+            }),
+            ("breadcrumbs-open-2", |s| {
+                s.page = Page::Breadcrumbs;
+                s.floating.crumbs_more[1] = true;
+            }),
+            ("stepper", |s| s.page = Page::Stepper),
+            ("toolbar", |s| s.page = Page::Toolbar),
+            ("menubar", |s| s.page = Page::Menubar),
+            ("navigation-menu", |s| s.page = Page::NavigationMenu),
+            ("app-sidebar", |s| s.page = Page::AppSidebar),
+            ("app-sidebar-folded", |s| {
+                s.page = Page::AppSidebar;
+                s.floating.folded.fill(true);
+            }),
+            ("navigation-menu-open", |s| {
+                s.page = Page::NavigationMenu;
+                for n in &mut s.floating.nav {
+                    n.item = Some(0);
+                    n.pinned = true;
+                }
+            }),
+            ("navigation-menu-open-docs", |s| {
+                s.page = Page::NavigationMenu;
+                for n in &mut s.floating.nav {
+                    n.item = Some(1);
+                    n.pinned = true;
+                }
+            }),
+            ("menubar-open", |s| {
+                s.page = Page::Menubar;
+                s.floating.menubar.fill(Some(1));
+            }),
+            ("toaster", |s| s.page = Page::Toaster),
+            ("toaster-open", |s| {
+                s.page = Page::Toaster;
+                for name in ["success", "error", "undo"] {
+                    s.floating.toasts.show(pages::toaster::toast_of(name), 0.0);
+                }
+            }),
         ],
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
-        poll: Some(|s: &mut Lab, clock, _| pages::inputs::poll(&mut s.inputs, clock)),
+        // Copy checks and toasts end when their time is up.
+        poll: Some(|s: &mut Lab, now, tx| pages::inputs::poll(&mut s.inputs, now) | s.floating.toasts.poll(now, tx)),
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     });
 }
