@@ -20,6 +20,8 @@ pub struct State {
     pub notes: bool,
     pub mode: String,
     pub answering: bool,
+    /// Suggestions: the text last picked.
+    pub picked: String,
     /// Attachment: which of the removable files are still there.
     pub files: [bool; 3],
 }
@@ -30,6 +32,7 @@ impl Default for State {
             cards: vec![Default::default(); crate::MAX_COLUMNS],
             sources: [false, true],
             files: [true; 3],
+            picked: String::new(),
             prompts: (0..crate::MAX_COLUMNS)
                 .map(|_| [TextEdit::new(""), TextEdit::new("And the costs?")])
                 .collect(),

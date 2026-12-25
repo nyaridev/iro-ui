@@ -162,6 +162,7 @@ pub use message::{Message, MessageContent, MessageFrom};
 pub use prompt_input::{PromptInput, PromptSend};
 pub use prose::{Block, Item, Prose, ProseSize, Words};
 pub use sources::{ChatSource, Sources, sources_label};
+pub use suggestions::{SuggestionItem, Suggestions};
 
 // agent: exports
 
