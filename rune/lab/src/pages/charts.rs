@@ -6,10 +6,22 @@ use iro_ui::rune::Tx;
 
 use crate::Lab;
 
-#[derive(Default)]
 pub struct State {
     /// The point, bar or part each chart shows, by the chart's key: the pointer is in one column at a time.
     pub active: HashMap<String, usize>,
+    /// CurveChart's page: how smooth the loss is, and whether the value axis is a log one.
+    pub smoothing: f32,
+    pub log: bool,
+}
+
+impl Default for State {
+    fn default() -> State {
+        State {
+            active: HashMap::new(),
+            smoothing: 0.6,
+            log: false,
+        }
+    }
 }
 
 /// The point the chart keyed `key` shows.

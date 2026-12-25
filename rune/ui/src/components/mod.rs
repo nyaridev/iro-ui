@@ -154,6 +154,7 @@ pub mod transcription;
 // charts: exports
 pub use bar_chart::BarChart;
 pub use chart::{AxisTicks, ChartAxis, ChartPart, ChartSeries, Format, compact, format_plain, percent};
+pub use curve_chart::{CurveChart, format_significant};
 pub use donut_chart::DonutChart;
 pub use line_chart::LineChart;
 pub use sparkline::Sparkline;
