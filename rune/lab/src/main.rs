@@ -36,10 +36,12 @@ pub enum Page {
     ScrubField,
     ButtonGroup,
     CopyButton,
+    MultiSegmented,
+    InlineInput,
 }
 
 impl Page {
-    pub const ALL: [Page; 19] = [
+    pub const ALL: [Page; 21] = [
         Page::Button,
         Page::IconButton,
         Page::Switch,
@@ -60,6 +62,8 @@ impl Page {
         Page::ScrubField,
         Page::ButtonGroup,
         Page::CopyButton,
+        Page::MultiSegmented,
+        Page::InlineInput,
     ];
 
     pub fn name(self) -> &'static str {
@@ -84,6 +88,8 @@ impl Page {
             Page::ScrubField => "ScrubField",
             Page::ButtonGroup => "ButtonGroup",
             Page::CopyButton => "CopyButton",
+            Page::MultiSegmented => "MultiSegmented",
+            Page::InlineInput => "InlineInput",
         }
     }
 }
@@ -268,6 +274,8 @@ fn main() {
             ("scrub-field", |s| s.page = Page::ScrubField),
             ("button-group", |s| s.page = Page::ButtonGroup),
             ("copy-button", |s| s.page = Page::CopyButton),
+            ("multi-segmented", |s| s.page = Page::MultiSegmented),
+            ("inline-input", |s| s.page = Page::InlineInput),
             ("button-group-open", |s| {
                 s.page = Page::ButtonGroup;
                 for c in 0..s.columns.len() {

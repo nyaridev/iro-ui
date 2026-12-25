@@ -2,9 +2,10 @@
 //! commits, in each style this build has.
 
 use iro_ui::headless::NumberFieldState;
-use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, col};
+use iro_ui::rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
 use iro_ui::{
-    ButtonGroup, CopyButton, CopyState, IconButton, NumberField, ScrubField, ScrubState, Settings, Style, icons,
+    ButtonGroup, CopyButton, CopyState, IconButton, InlineInput, MultiSegmented, NumberField, ScrubField, ScrubState,
+    SegmentedOption, Settings, Style, icons,
 };
 
 struct App {
@@ -22,6 +23,8 @@ struct App {
     locked_scrub: ScrubState,
     view: &'static str,
     copy: CopyState,
+    kinds: Vec<String>,
+    line: TextEdit,
 }
 
 impl Default for App {
@@ -41,9 +44,18 @@ impl Default for App {
             locked_scrub: ScrubState::default(),
             view: "list",
             copy: CopyState::default(),
+            kinds: vec!["images".into()],
+            line: TextEdit::new("Buy groceries"),
         }
     }
 }
+
+static KINDS: std::sync::LazyLock<Vec<SegmentedOption>> = std::sync::LazyLock::new(|| {
+    vec![
+        SegmentedOption::new("images", "Images"),
+        SegmentedOption::new("audio", "Audio"),
+    ]
+});
 
 thread_local! {
     static STYLE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -115,6 +127,20 @@ fn view(s: &App, _: &mut Cx<App>) -> El {
             CopyButton::new("copy", "8c7f2a91d4e3", &s.copy)
                 .label("Copy the hash")
                 .on_copy(|s: &mut App| &mut s.copy)
+                .build(&*look),
+        )
+        .child(
+            MultiSegmented::new("kinds", &KINDS, &s.kinds)
+                .label("Kinds")
+                .all_label("Any")
+                .on_change(|s: &mut App, v| s.kinds = v)
+                .build(&*look),
+        )
+        .child(
+            InlineInput::new("line", &s.line)
+                .mono(true)
+                .label("Line 1")
+                .on_edit(|s: &mut App| &mut s.line)
                 .build(&*look),
         );
     iro_ui::root(&look, body, Vec::new())
@@ -266,6 +292,38 @@ fn copy_buttons_copy_and_show_a_check_for_a_moment() {
         assert!(!rt.state.copy.poll(0.5), "{style:?}: for a moment");
         assert!(rt.state.copy.poll(10.0), "{style:?}: then goes back");
         assert!(!rt.state.copy.copied());
+    }
+}
+
+#[test]
+fn multi_segmented_picks_several_and_any_clears_them() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("kinds-2");
+        tick(&mut rt);
+        assert_eq!(rt.state.kinds, ["images", "audio"], "{style:?}: a press adds its pick");
+        rt.click("kinds-1");
+        tick(&mut rt);
+        assert_eq!(rt.state.kinds, ["audio"], "{style:?}: a second press takes it away");
+        rt.click("kinds-0");
+        tick(&mut rt);
+        assert!(rt.state.kinds.is_empty(), "{style:?}: Any clears the picks");
+    }
+}
+
+#[test]
+fn inline_inputs_edit_in_place() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        rt.click("line");
+        tick(&mut rt);
+        select_all(&mut rt);
+        rt.paste("Call the dentist");
+        tick(&mut rt);
+        assert_eq!(
+            rt.state.line.text, "Call the dentist",
+            "{style:?}: typing changes the line"
+        );
     }
 }
 

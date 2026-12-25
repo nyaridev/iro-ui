@@ -11,8 +11,10 @@ pub mod display;
 pub mod field;
 pub mod floating;
 pub mod icon_button;
+pub mod inline_input;
 pub mod inputs;
 pub mod menu;
+pub mod multi_segmented;
 pub mod number_field;
 pub mod popover;
 pub mod radio_group;
@@ -53,6 +55,8 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::ScrubField => scrub_field::page(s, column, look),
         Page::ButtonGroup => button_group::page(s, column, look, layer),
         Page::CopyButton => copy_button::page(s, column, look),
+        Page::MultiSegmented => multi_segmented::page(s, column, look),
+        Page::InlineInput => inline_input::page(s, column, look),
     }
 }
 
