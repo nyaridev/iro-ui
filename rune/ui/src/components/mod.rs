@@ -154,6 +154,9 @@ pub mod transcription;
 // charts: exports
 
 // chat: exports
+pub use citation::Citation;
+pub use prose::{Block, Item, Prose, ProseSize, Words};
+pub use sources::{ChatSource, Sources, sources_label};
 
 // agent: exports
 
