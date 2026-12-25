@@ -115,27 +115,11 @@ impl<'a> TextArea<'a> {
             input = bind(input);
         }
         // The box grows with the text to `max_rows`, then scrolls; it opens at the top, as the web does.
-        let mut boxed = decorate(col(), &l)
+        let boxed = decorate(col(), &l)
             .w_full()
             .max_h(most)
             .scroll(ScrollSpec::default())
             .child(input);
-        if let Some(r) = focused
-            .get("box-shadow")
-            .and_then(|v| iro_style::value::shadows(&v, focused.current()))
-            .and_then(|s| s.into_iter().rev().find(|s| !s.inset && s.spread > 0.0))
-        {
-            boxed = boxed.focus_within_ring(r.spread, 0.0, crate::paint::color(r.color));
-        }
-        let width = l.rest.length("border-top-width", 0.0).unwrap_or(1.0);
-        let corner = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
-        match focused.color("border-top-color") {
-            Some(c) => col()
-                .w_full()
-                .radius(corner)
-                .focus_within_ring(width, -width, crate::paint::color(c))
-                .child(boxed),
-            None => boxed,
-        }
+        super::field_ring::focus_rings(&l.rest, &focused, boxed).w_full()
     }
 }

@@ -1,5 +1,5 @@
-//! The TextField look's focus, for fields that hold more than one input's worth (TagInput, Autocomplete): drawn
-//! as TextField draws its own.
+//! A field's focused look, as `:focus-within` (or `:focus`) draws it on the web: its edge over the border, then its
+//! focus ring around it. TextField, TextArea, NumberField, InlineInput, TagInput and Autocomplete draw it so.
 
 use std::rc::Rc;
 
@@ -8,22 +8,32 @@ use rune::{El, col};
 
 use crate::paint::{Looks, color};
 
-/// `root` (the field, painted from `l`) with `:focus-within` drawn while the input inside has focus: the CSS's
-/// focused edge laid over the border, then its focus ring around it. `field` is the field's node in `within`.
+/// `root` (the field, painted from `l`) with `:focus-within` drawn while the input inside has focus. `field` is the
+/// field's node in `within`.
 pub(crate) fn focus_within(within: &Rc<Computed>, field: Node, l: &Looks, root: El) -> El {
     let focused = within.child(field.state(Ps::FocusWithin, true));
-    let mut root = root.no_focus_ring();
+    focus_rings(&l.rest, &focused, root.no_focus_ring())
+}
+
+/// `el`, a field's box (`rest` at rest, `focused` with focus inside), with its focused look drawn while focus is
+/// inside it. The box's own ring paints over its border, so it draws the focused edge; a ring on an element around
+/// the box would paint under that border, so the focus ring goes on a column that holds it, on its corners. The
+/// column fills the width as a block does on the web.
+pub(crate) fn focus_rings(rest: &Computed, focused: &Computed, el: El) -> El {
+    let width = rest.length("border-top-width", 0.0).unwrap_or(1.0);
+    let mut el = el;
+    if let Some(c) = focused.color("border-top-color").filter(|_| width > 0.0) {
+        el = el.focus_within_ring(width, -width, color(c));
+    }
     let ring = focused
         .get("box-shadow")
         .and_then(|v| iro_style::value::shadows(&v, focused.current()))
         .and_then(|s| s.into_iter().rev().find(|s| !s.inset && s.spread > 0.0));
-    if let Some(r) = ring {
-        root = root.focus_within_ring(r.spread, 0.0, color(r.color));
+    let corner = rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
+    let holder = col().radius(corner);
+    match ring {
+        Some(r) => holder.focus_within_ring(r.spread, 0.0, color(r.color)),
+        None => holder,
     }
-    let width = l.rest.length("border-top-width", 0.0).unwrap_or(1.0);
-    let corner = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
-    match focused.color("border-top-color").map(color) {
-        Some(c) => col().radius(corner).focus_within_ring(width, -width, c).child(root),
-        None => root,
-    }
+    .child(el)
 }

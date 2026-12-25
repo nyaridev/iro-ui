@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use iro_style::{Node, Ps};
-use rune::{El, Icon, TextEdit, Tx, col, row, text, text_input};
+use rune::{El, Icon, TextEdit, Tx, row, text, text_input};
 
 use super::glyph;
 use super::{IconButton, IconSize, Size};
@@ -191,19 +191,7 @@ impl<'a> TextField<'a> {
             field = field.style("padding-right", "var(--iro-space-1)");
         }
         let l = Looks::of(within.computed(), field.clone());
-        // `:focus-within` shows as a ring Rune draws while the input inside has focus: the CSS's focused edge laid
-        // over the border, then its focus ring around it.
-        let focused = within.computed().child(field.state(Ps::FocusWithin, true));
-        let mut root = decorate(row(), &l).no_focus_ring();
-        let edge = focused.color("border-top-color").map(crate::paint::color);
-        let width = l.rest.length("border-top-width", 0.0).unwrap_or(1.0);
-        let ring = focused
-            .get("box-shadow")
-            .and_then(|v| iro_style::value::shadows(&v, focused.current()))
-            .and_then(|s| s.into_iter().rev().find(|s| !s.inset && s.spread > 0.0));
-        if let Some(r) = ring {
-            root = root.focus_within_ring(r.spread, 0.0, crate::paint::color(r.color));
-        }
+        let mut root = decorate(row(), &l);
         let slot = |root: &Looks| root.part(Node::new(&["span", "iro-text-field-slot"]));
         if let Some(i) = self.start {
             let s = slot(&l);
@@ -256,12 +244,7 @@ impl<'a> TextField<'a> {
             let s = slot(&l);
             root = root.child(decorate(row(), &s).child(glyph(&s, &["svg", "iro-icon", "iro-glyph"], i, 16.0)));
         }
-        // The focused edge sits over the border, inside the box, on the field's corners. A column, so the field
-        // fills the width as a block does on the web.
-        let corner = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
-        match edge {
-            Some(c) => col().radius(corner).focus_within_ring(width, -width, c).child(root),
-            None => root,
-        }
+        // `:focus-within`, while the input inside has focus.
+        super::field_ring::focus_within(within.computed(), field, &l, root)
     }
 }

@@ -5,7 +5,7 @@
 //! upgrade when Rune can.
 
 use iro_style::{Node, Ps};
-use rune::{El, TextEdit, col, row, text_input};
+use rune::{El, TextEdit, row, text_input};
 
 use super::Size;
 use crate::Within;
@@ -125,22 +125,9 @@ impl<'a> InlineInput<'a> {
             input = bind(input);
         }
         // The box is the input's own; it shows focus as an edge laid over its border, then the style's ring.
-        let mut boxed = decorate(row(), &l).items_center().no_focus_ring().child(input);
+        let boxed = decorate(row(), &l).items_center().no_focus_ring().child(input);
         let focused = within.computed().child(node.state(Ps::Focus, true));
-        let ring = focused
-            .get("box-shadow")
-            .and_then(|v| iro_style::value::shadows(&v, focused.current()))
-            .and_then(|s| s.into_iter().rev().find(|s| !s.inset && s.spread > 0.0));
-        if let Some(r) = ring {
-            boxed = boxed.focus_within_ring(r.spread, 0.0, color(r.color));
-        }
-        let width = l.rest.length("border-top-width", 0.0).unwrap_or(1.0);
-        let corner = l.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
-        let edge = focused.color("border-top-color").map(color);
-        let mut out = match edge {
-            Some(c) if width > 0.0 => col().radius(corner).focus_within_ring(width, -width, c).child(boxed),
-            _ => col().child(boxed),
-        };
+        let mut out = super::field_ring::focus_rings(&l.rest, &focused, boxed);
         if self.full || self.bar {
             out = out.w_full();
         }

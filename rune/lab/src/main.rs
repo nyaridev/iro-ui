@@ -474,6 +474,11 @@ fn main() {
             ("compare", |s| {
                 s.columns.push(frame::look(1, Style::ALL[Style::ALL.len() - 1]))
             }),
+            // The fields in the last style, to focus one with a script.
+            ("text-field-last", |s| {
+                s.page = Page::TextField;
+                s.columns = vec![frame::look(0, Style::ALL[Style::ALL.len() - 1])];
+            }),
             ("switch", |s| s.page = Page::Switch),
             ("icon-button", |s| s.page = Page::IconButton),
             ("checkbox", |s| s.page = Page::Checkbox),
