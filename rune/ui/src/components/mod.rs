@@ -184,6 +184,10 @@ pub use tool_call::{ToolCall, ToolStatus};
 // media: exports
 
 // editing: exports
+pub use crop_box::{CropBox, CropBoxState, CropRect, MinCrop};
+pub use image_framer::{FrameResize, ImageFrame, ImageFramer, ImageFramerState};
+pub use mask_painter::{MASK_COLORS, MaskDisplay, MaskPainter, MaskPainterState, MaskTool};
+pub use speech_input::SpeechInput;
 
 // playback: exports
 pub use audio_player::{AudioPlayer, AudioState};
