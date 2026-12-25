@@ -14,6 +14,9 @@ pub struct State {
     pub trace_copies: [CopyState; 2],
     pub trace_internal: bool,
     pub trace_opened: String,
+    /// The FileTree page's open folders and selected file.
+    pub files_open: Vec<String>,
+    pub file: String,
 }
 
 impl Default for State {
@@ -25,6 +28,8 @@ impl Default for State {
             trace_copies: Default::default(),
             trace_internal: false,
             trace_opened: String::new(),
+            files_open: vec!["src".into(), "src/components".into()],
+            file: "src/App.tsx".into(),
         }
     }
 }
