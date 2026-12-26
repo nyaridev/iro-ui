@@ -17,7 +17,8 @@ iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.0", features 
 ```
 
 `features = ["cobalt"]` offers cobalt alone, `["clean", "cobalt"]` both. One of them must be on. Rune needs Rust 1.99
-or newer.
+or newer. With an older one Cargo stops at "no matching package named `rune` found": run `rustup update`, or copy
+[rune/rust-toolchain.toml](../rune/rust-toolchain.toml) into the app.
 
 Don't add `rune` as a dependency of its own: two pins of Rune build two copies of it. Import it from iro-ui:
 

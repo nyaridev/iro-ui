@@ -71,8 +71,8 @@ The Rune crates are a track of their own (ADR-0024):
 |---|---|---|
 | R1 | The sync, the cascade, every icon, the Rune Lab, and Button, Switch, TextField and Select | done |
 | R2 | Every everyday component: controls, menus, dialogs, display, layout, navigation and dates | done |
-| R3 | Tables, charts, chat and media | planned |
-| R4 | Effects: feedback, window effects and the backdrop | planned |
+| R3 | Tables, charts, chat and media | done |
+| R4 | Effects: feedback, window effects and the backdrop | done |
 
 ### Later
 

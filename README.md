@@ -32,7 +32,7 @@ Tailwind.
 ## Quick start
 
 ```bash
-pnpm add "github:nyaridev/iro-ui#v1.0.0&path:/web"
+pnpm add "github:nyaridev/iro-ui#v1.1.0&path:/web"
 ```
 
 ```tsx
@@ -62,9 +62,8 @@ looks like its web twin. Name the styles the app offers:
 iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.0", features = ["clean", "cobalt"] }
 ```
 
-The everyday components are there: the controls, the selects and date pickers, menus, dialogs and the other floating
-parts, navigation, display and layout. Charts, data, content, chat, developer, media and effects come later. Starting
-an app, fonts and updating: [docs/adopting-rune.md](docs/adopting-rune.md).
+Every component below is there, with the icons and the effects, and more effects drawn as native shaders. Starting an
+app, fonts and updating: [docs/adopting-rune.md](docs/adopting-rune.md).
 
 ## Components
 

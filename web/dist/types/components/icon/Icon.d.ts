@@ -10,5 +10,5 @@ export interface IconProps extends Omit<ComponentProps<"svg">, "children"> {
     /** Names the icon for screen readers; left out, the icon is decoration and hidden from them. */
     label?: string;
 }
-/** An icon in the style's look: line drawings, unless `variant` picks another. */
+/** An icon in the style's look: its own drawing (clean's solid, cobalt's line), unless `variant` picks another. */
 export declare function Icon({ icon, size, variant, label, className, ...rest }: IconProps): import("react").JSX.Element;

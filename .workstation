@@ -6,7 +6,7 @@
   "status": "released",
   "description": "Components with clean and cobalt styles for React and Rune, with a Design Lab for each and native shaders for Rune.",
   "tags": ["public", "ui", "design-system", "web", "rust"],
-  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 (2026-12-24) is the first release. The React library lives in `web/`; the Rust crates in `rune/` are drawn from its CSS by `scripts/sync-rune.ts`. Plan and milestones in `docs/adr/README.md`.",
+  "notes": "GitHub `nyaridev/iro-ui`. v1.0.0 (2026-12-24) is the first release; v1.1.0 (2026-12-26) is the first with the Rust crates. The React library lives in `web/`; the Rust crates in `rune/` are drawn from its CSS by `scripts/sync-rune.ts`. Plan and milestones in `docs/adr/README.md`.",
   "milestones": [
     {
       "name": "M0",
@@ -36,12 +36,12 @@
     {
       "name": "R3",
       "description": "Tables, charts, chat and media",
-      "done": false
+      "done": true
     },
     {
       "name": "R4",
       "description": "Effects: feedback, window effects and the backdrop",
-      "done": false
+      "done": true
     }
   ]
 }
