@@ -4,6 +4,7 @@
 //!
 //! `cargo run -p iro-lab` opens it; `-- --snap button.png --scene button` renders a page without a window.
 
+mod catalog;
 mod frame;
 #[rustfmt::skip]
 mod generated;
@@ -15,487 +16,9 @@ use iro_ui::headless::{ComboboxEvent, ComboboxState};
 use iro_ui::rune::{AppSpec, Cx, El, TextEdit, col, row};
 use iro_ui::{Settings, Style};
 
+pub use catalog::Page;
+
 // ── State ─────────────────────────────────
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Page {
-    #[default]
-    Button,
-    IconButton,
-    Switch,
-    Checkbox,
-    RadioGroup,
-    Segmented,
-    Slider,
-    TextField,
-    TextArea,
-    Field,
-    Select,
-    Menu,
-    Popover,
-    Dialog,
-    AlertDialog,
-    SingleSelect,
-    MultiSelect,
-    NativeSelect,
-    TagInput,
-    Autocomplete,
-    Calendar,
-    RangeCalendar,
-    DatePicker,
-    TimeField,
-    // Inputs
-    NumberField,
-    ScrubField,
-    InheritField,
-    ButtonGroup,
-    CopyButton,
-    MultiSegmented,
-    InlineInput,
-    OtpField,
-    DropZone,
-    WindowDrop,
-    ColorPicker,
-    // Floating and navigation
-    ContextMenu,
-    HoverCard,
-    Sheet,
-    Drawer,
-    Toaster,
-    CommandPalette,
-    Tour,
-    Breadcrumbs,
-    Stepper,
-    Toolbar,
-    Menubar,
-    NavigationMenu,
-    AppSidebar,
-    // Display and layout
-    Kbd,
-    Badge,
-    Chip,
-    Divider,
-    Tabs,
-    Notice,
-    EmptyState,
-    SectionTitle,
-    Panel,
-    StatusDot,
-    CountBubble,
-    Counter,
-    ProgressBar,
-    ProgressRing,
-    Meter,
-    Skeleton,
-    Avatar,
-    AvatarGroup,
-    Accordion,
-    Collapsible,
-    ScrollArea,
-    Splitter,
-    ResizeGrip,
-    TreeRow,
-    Stat,
-    Trend,
-    Banner,
-    StarRating,
-    IconWell,
-    PropertyList,
-    Veil,
-    Carousel,
-    // charts
-    BarChart,
-    CurveChart,
-    DonutChart,
-    LineChart,
-    ShareBar,
-    Sparkline,
-    UsageMeter,
-    StatStrip,
-    RunBar,
-    // chat
-    Prose,
-    Citation,
-    Sources,
-    Message,
-    Attachment,
-    BranchPicker,
-    Conversation,
-    PromptInput,
-    Suggestions,
-    Marker,
-    // agent
-    CodeBlock,
-    Confirmation,
-    ToolCall,
-    Shimmer,
-    Reasoning,
-    Plan,
-    Queue,
-    Questionnaire,
-    Snippet,
-    PackageInfo,
-    // developer
-    Commit,
-    EnvironmentVariables,
-    FileTree,
-    SchemaView,
-    StackTrace,
-    Terminal,
-    TestResults,
-    WebPreview,
-    // content
-    DataTable,
-    Pagination,
-    ListItem,
-    Timeline,
-    PickerField,
-    SyntaxText,
-    SyntaxEditor,
-    FloatingBar,
-    Spinner,
-    Tooltip,
-    // media
-    Image,
-    ImageStrip,
-    PlaceholderArt,
-    ImageCarousel,
-    ImageCompare,
-    FallbackFace,
-    MediaCard,
-    // editing
-    CropBox,
-    ImageFramer,
-    MaskPainter,
-    SpeechInput,
-    // playback
-    AudioPlayer,
-    Transcription,
-    Lightbox,
-    // The Lab's own pages, the foundations.
-    Tokens,
-    Base,
-    Motion,
-    Effects,
-    Icons,
-}
-
-impl Page {
-    pub const ALL: [Page; 146] = [
-        Page::Button,
-        Page::IconButton,
-        Page::Switch,
-        Page::Checkbox,
-        Page::RadioGroup,
-        Page::Segmented,
-        Page::Slider,
-        Page::TextField,
-        Page::TextArea,
-        Page::Field,
-        Page::Select,
-        Page::Menu,
-        Page::Popover,
-        Page::Dialog,
-        Page::AlertDialog,
-        Page::SingleSelect,
-        Page::MultiSelect,
-        Page::NativeSelect,
-        Page::TagInput,
-        Page::Autocomplete,
-        Page::Calendar,
-        Page::RangeCalendar,
-        Page::DatePicker,
-        Page::TimeField,
-        // Inputs
-        Page::NumberField,
-        Page::ScrubField,
-        Page::InheritField,
-        Page::ButtonGroup,
-        Page::CopyButton,
-        Page::MultiSegmented,
-        Page::InlineInput,
-        Page::OtpField,
-        Page::DropZone,
-        Page::WindowDrop,
-        Page::ColorPicker,
-        // Floating and navigation
-        Page::ContextMenu,
-        Page::HoverCard,
-        Page::Sheet,
-        Page::Drawer,
-        Page::Toaster,
-        Page::CommandPalette,
-        Page::Tour,
-        Page::Breadcrumbs,
-        Page::Stepper,
-        Page::Toolbar,
-        Page::Menubar,
-        Page::NavigationMenu,
-        Page::AppSidebar,
-        // Display and layout
-        Page::Kbd,
-        Page::Badge,
-        Page::Chip,
-        Page::Divider,
-        Page::Tabs,
-        Page::Notice,
-        Page::EmptyState,
-        Page::SectionTitle,
-        Page::Panel,
-        Page::StatusDot,
-        Page::CountBubble,
-        Page::Counter,
-        Page::ProgressBar,
-        Page::ProgressRing,
-        Page::Meter,
-        Page::Skeleton,
-        Page::Avatar,
-        Page::AvatarGroup,
-        Page::Accordion,
-        Page::Collapsible,
-        Page::ScrollArea,
-        Page::Splitter,
-        Page::ResizeGrip,
-        Page::TreeRow,
-        Page::Stat,
-        Page::Trend,
-        Page::Banner,
-        Page::StarRating,
-        Page::IconWell,
-        Page::PropertyList,
-        Page::Veil,
-        Page::Carousel,
-        // charts
-        Page::BarChart,
-        Page::CurveChart,
-        Page::DonutChart,
-        Page::LineChart,
-        Page::ShareBar,
-        Page::Sparkline,
-        Page::UsageMeter,
-        Page::StatStrip,
-        Page::RunBar,
-        // chat
-        Page::Prose,
-        Page::Citation,
-        Page::Sources,
-        Page::Message,
-        Page::Attachment,
-        Page::BranchPicker,
-        Page::Conversation,
-        Page::PromptInput,
-        Page::Suggestions,
-        Page::Marker,
-        // agent
-        Page::CodeBlock,
-        Page::Confirmation,
-        Page::ToolCall,
-        Page::Shimmer,
-        Page::Reasoning,
-        Page::Plan,
-        Page::Queue,
-        Page::Questionnaire,
-        Page::Snippet,
-        Page::PackageInfo,
-        // developer
-        Page::Commit,
-        Page::EnvironmentVariables,
-        Page::FileTree,
-        Page::SchemaView,
-        Page::StackTrace,
-        Page::Terminal,
-        Page::TestResults,
-        Page::WebPreview,
-        // content
-        Page::DataTable,
-        Page::Pagination,
-        Page::ListItem,
-        Page::Timeline,
-        Page::PickerField,
-        Page::SyntaxText,
-        Page::SyntaxEditor,
-        Page::FloatingBar,
-        Page::Spinner,
-        Page::Tooltip,
-        // media
-        Page::Image,
-        Page::ImageStrip,
-        Page::PlaceholderArt,
-        Page::ImageCarousel,
-        Page::ImageCompare,
-        Page::FallbackFace,
-        Page::MediaCard,
-        // editing
-        Page::CropBox,
-        Page::ImageFramer,
-        Page::MaskPainter,
-        Page::SpeechInput,
-        // playback
-        Page::AudioPlayer,
-        Page::Transcription,
-        Page::Lightbox,
-        Page::Tokens,
-        Page::Base,
-        Page::Motion,
-        Page::Effects,
-        Page::Icons,
-    ];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Page::Button => "Button",
-            Page::IconButton => "IconButton",
-            Page::Switch => "Switch",
-            Page::Checkbox => "Checkbox",
-            Page::RadioGroup => "RadioGroup",
-            Page::Segmented => "Segmented",
-            Page::Slider => "Slider",
-            Page::TextField => "TextField",
-            Page::TextArea => "TextArea",
-            Page::Field => "Field",
-            Page::Select => "Select",
-            Page::Menu => "Menu",
-            Page::Popover => "Popover",
-            Page::Dialog => "Dialog",
-            Page::AlertDialog => "AlertDialog",
-            Page::SingleSelect => "SingleSelect",
-            Page::MultiSelect => "MultiSelect",
-            Page::NativeSelect => "NativeSelect",
-            Page::TagInput => "TagInput",
-            Page::Autocomplete => "Autocomplete",
-            Page::Calendar => "Calendar",
-            Page::RangeCalendar => "RangeCalendar",
-            Page::DatePicker => "DatePicker",
-            Page::TimeField => "TimeField",
-            // Inputs
-            Page::NumberField => "NumberField",
-            Page::ScrubField => "ScrubField",
-            Page::InheritField => "InheritField",
-            Page::ButtonGroup => "ButtonGroup",
-            Page::CopyButton => "CopyButton",
-            Page::MultiSegmented => "MultiSegmented",
-            Page::InlineInput => "InlineInput",
-            Page::OtpField => "OtpField",
-            Page::DropZone => "DropZone",
-            Page::WindowDrop => "WindowDrop",
-            Page::ColorPicker => "ColorPicker",
-            // Floating and navigation
-            Page::ContextMenu => "ContextMenu",
-            Page::HoverCard => "HoverCard",
-            Page::Sheet => "Sheet",
-            Page::Drawer => "Drawer",
-            Page::Toaster => "Toaster",
-            Page::CommandPalette => "CommandPalette",
-            Page::Tour => "Tour",
-            Page::Breadcrumbs => "Breadcrumbs",
-            Page::Stepper => "Stepper",
-            Page::Toolbar => "Toolbar",
-            Page::Menubar => "Menubar",
-            Page::NavigationMenu => "NavigationMenu",
-            Page::AppSidebar => "AppSidebar",
-            // Display and layout
-            Page::Kbd => "Kbd",
-            Page::Badge => "Badge",
-            Page::Chip => "Chip",
-            Page::Divider => "Divider",
-            Page::Tabs => "Tabs",
-            Page::Notice => "Notice",
-            Page::EmptyState => "EmptyState",
-            Page::SectionTitle => "SectionTitle",
-            Page::Panel => "Panel",
-            Page::StatusDot => "StatusDot",
-            Page::CountBubble => "CountBubble",
-            Page::Counter => "Counter",
-            Page::ProgressBar => "ProgressBar",
-            Page::ProgressRing => "ProgressRing",
-            Page::Meter => "Meter",
-            Page::Skeleton => "Skeleton",
-            Page::Avatar => "Avatar",
-            Page::AvatarGroup => "AvatarGroup",
-            Page::Accordion => "Accordion",
-            Page::Collapsible => "Collapsible",
-            Page::ScrollArea => "ScrollArea",
-            Page::Splitter => "Splitter",
-            Page::ResizeGrip => "ResizeGrip",
-            Page::TreeRow => "TreeRow",
-            Page::Stat => "Stat",
-            Page::Trend => "Trend",
-            Page::Banner => "Banner",
-            Page::StarRating => "StarRating",
-            Page::IconWell => "IconWell",
-            Page::PropertyList => "PropertyList",
-            Page::Veil => "Veil",
-            Page::Carousel => "Carousel",
-
-            Page::BarChart => "BarChart",
-            Page::CurveChart => "CurveChart",
-            Page::DonutChart => "DonutChart",
-            Page::LineChart => "LineChart",
-            Page::ShareBar => "ShareBar",
-            Page::Sparkline => "Sparkline",
-            Page::UsageMeter => "UsageMeter",
-            Page::StatStrip => "StatStrip",
-            Page::RunBar => "RunBar",
-            Page::Prose => "Prose",
-            Page::Citation => "Citation",
-            Page::Sources => "Sources",
-            Page::Message => "Message",
-            Page::Attachment => "Attachment",
-            Page::BranchPicker => "BranchPicker",
-            Page::Conversation => "Conversation",
-            Page::PromptInput => "PromptInput",
-            Page::Suggestions => "Suggestions",
-            Page::Marker => "Marker",
-            Page::CodeBlock => "CodeBlock",
-            Page::Confirmation => "Confirmation",
-            Page::ToolCall => "ToolCall",
-            Page::Shimmer => "Shimmer",
-            Page::Reasoning => "Reasoning",
-            Page::Plan => "Plan",
-            Page::Queue => "Queue",
-            Page::Questionnaire => "Questionnaire",
-            Page::Snippet => "Snippet",
-            Page::PackageInfo => "PackageInfo",
-            Page::Commit => "Commit",
-            Page::EnvironmentVariables => "EnvironmentVariables",
-            Page::FileTree => "FileTree",
-            Page::SchemaView => "SchemaView",
-            Page::StackTrace => "StackTrace",
-            Page::Terminal => "Terminal",
-            Page::TestResults => "TestResults",
-            Page::WebPreview => "WebPreview",
-            Page::DataTable => "DataTable",
-            Page::Pagination => "Pagination",
-            Page::ListItem => "ListItem",
-            Page::Timeline => "Timeline",
-            Page::PickerField => "PickerField",
-            Page::SyntaxText => "SyntaxText",
-            Page::SyntaxEditor => "SyntaxEditor",
-            Page::FloatingBar => "FloatingBar",
-            Page::Spinner => "Spinner",
-            Page::Tooltip => "Tooltip",
-            Page::Image => "Image",
-            Page::ImageStrip => "ImageStrip",
-            Page::PlaceholderArt => "PlaceholderArt",
-            Page::ImageCarousel => "ImageCarousel",
-            Page::ImageCompare => "ImageCompare",
-            Page::FallbackFace => "FallbackFace",
-            Page::MediaCard => "MediaCard",
-            Page::CropBox => "CropBox",
-            Page::ImageFramer => "ImageFramer",
-            Page::MaskPainter => "MaskPainter",
-            Page::SpeechInput => "SpeechInput",
-            Page::AudioPlayer => "AudioPlayer",
-            Page::Transcription => "Transcription",
-            Page::Lightbox => "Lightbox",
-            Page::Tokens => "Tokens",
-            Page::Base => "Base",
-            Page::Motion => "Motion",
-            Page::Effects => "Effects",
-            Page::Icons => "Icons",
-        }
-    }
-}
 
 /// The most columns the Lab shows side by side, as on the web (`looks.ts`).
 pub const MAX_COLUMNS: usize = 4;
@@ -517,6 +40,9 @@ pub struct Column {
 
 pub struct Lab {
     pub page: Page,
+    /// The other header tab keeps its last page.
+    other_page: Page,
+    shaders: pages::shaders::State,
     /// The frame's scheme, once the header's sun/moon picked one; none follows the system's.
     pub dark: Option<bool>,
     /// The sidebar: shown or hidden, its filter, and the sections closed in it.
@@ -594,7 +120,6 @@ pub struct Lab {
     pub playback: pages::playback::State,
     pub foundations: pages::foundations::State,
     /// The Effects page's window, one per column.
-    pub effects: Vec<pages::effects::State>,
     /// The Icons page's tools, one set per column.
     pub icons: Vec<pages::icons::State>,
 }
@@ -605,6 +130,8 @@ impl Default for Lab {
         let columns = vec![frame::look(0, frame::STYLE)];
         Lab {
             page: Page::default(),
+            other_page: Page::Screentone,
+            shaders: Default::default(),
             dark: None,
             nav_open: true,
             nav_filter: TextEdit::new(""),
@@ -668,7 +195,6 @@ impl Default for Lab {
             editing: Default::default(),
             playback: Default::default(),
             foundations: Default::default(),
-            effects: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             icons: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
         }
     }
@@ -679,12 +205,17 @@ impl Default for Lab {
 fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     let mut layer = Vec::new();
     let system = cx.system_dark();
+    let env = iro_ui::style::Env {
+        reduced_motion: cx.is_reduced_motion(),
+        ..Default::default()
+    };
     let dark = s.dark.unwrap_or(system);
     let frame = iro_ui::look(
         frame::STYLE,
         &Settings {
             theme: Some(if dark { "dark" } else { "light" }.into()),
             sheet: frame::SHEET,
+            env,
             ..Settings::default()
         },
     );
@@ -699,7 +230,7 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         .columns
         .iter()
         .enumerate()
-        .map(|(i, c)| frame::column(s, i, c, frame.root(), room, &mut layer))
+        .map(|(i, c)| frame::column(s, i, c, &frame, room, &mut layer))
         .collect();
     let body = row()
         .w_full()
@@ -707,7 +238,7 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         .min_h(0.0)
         .child(sidebar::sidebar(s, &frame))
         .child(row().grow(1.0).h_full().children(columns));
-    let top = header::header(s, &frame, dark, system, cx.is_maximized());
+    let top = header::header(s, &frame, dark, system, cx.is_maximized(), w);
     iro_ui::root(&frame, col().w_full().h_full().child(top).child(body), layer)
 }
 
@@ -745,15 +276,17 @@ fn main() {
             ("tokens", |s| s.page = Page::Tokens),
             ("base", |s| s.page = Page::Base),
             ("motion", |s| s.page = Page::Motion),
-            ("effects", |s| s.page = Page::Effects),
-            // The feedback in reduced motion: rings in place of moves.
-            ("effects-reduced", |s| {
-                s.page = Page::Effects;
+            ("shaders", |s| header::switch(s, "shaders")),
+            // A feedback in reduced motion: a ring in place of a move.
+            ("feedback-reduced", |s| {
+                header::switch(s, "shaders");
+                s.page = Page::Feedback(iro_ui::Feedback::Shake);
                 s.columns[0].motion = "reduced";
             }),
-            // The backdrops in a dark theme, where most layers glow instead of shade.
-            ("effects-dark", |s| {
-                s.page = Page::Effects;
+            // A backdrop in a dark theme, where most layers glow instead of shade.
+            ("backdrop-dark", |s| {
+                header::switch(s, "shaders");
+                s.page = Page::Backdrop(pages::shaders::Backdrop::Layer(iro_ui::Layer::Aurora));
                 s.dark = Some(true);
                 s.columns[0].theme = "dark".into();
             }),
@@ -1149,8 +682,9 @@ fn main() {
         // Copy checks and toasts end when their time is up.
         poll: Some(|s: &mut Lab, now, tx| {
             pages::inputs::poll(&mut s.inputs, now)
+                | s.shaders.copy.poll(now)
                 | s.floating.toasts.poll(now, tx)
-                | pages::effects::poll(&mut s.effects, now, tx)
+                | pages::shaders::playback::poll(s, now, tx)
                 | pages::charts::poll(&mut s.charts, now, tx)
                 | pages::chat::poll(&mut s.chat, now, tx)
                 | pages::agent::poll(&mut s.agent, now, tx)
@@ -1163,5 +697,7 @@ fn main() {
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     })
     .titlebar(bar)
+    // The effects compile in the background once the first frame is up, so none stalls the window on its first play.
+    .prewarm_shaders(iro_ui::shader_specs())
     .run();
 }

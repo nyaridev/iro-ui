@@ -30,7 +30,6 @@ pub mod display;
 pub mod divider;
 pub mod drawer;
 pub mod drop_zone;
-pub mod effects;
 pub mod empty_state;
 pub mod field;
 pub mod floating;
@@ -66,6 +65,7 @@ pub mod scrub_field;
 pub mod section_title;
 pub mod segmented;
 pub mod select;
+pub mod shaders;
 pub mod sheet;
 pub mod single_select;
 pub mod skeleton;
@@ -167,7 +167,7 @@ use iro_ui::style::Look;
 use crate::{Lab, Page};
 
 /// The open page in a column's look.
-pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
+pub fn page(s: &Lab, column: usize, look: &Look, width: f32, layer: &mut Vec<El>) -> El {
     match s.page {
         Page::Button => button::page(s, column, look),
         Page::IconButton => icon_button::page(s, column, look),
@@ -316,7 +316,12 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
         Page::Icons => icons::page(s, column, look, layer),
-        Page::Effects => effects::page(s, column, look, layer),
+        Page::Backdrop(b) => shaders::backdrop(s, column, look, b),
+        Page::Screentone => shaders::screen(s, column, look),
+        Page::Frost => shaders::frost(s, column, look),
+        Page::FlutedGlass => shaders::fluted(s, column, look),
+        Page::Window(effect) => shaders::window(s, column, look, width, effect),
+        Page::Feedback(f) => shaders::feedback(s, column, look, width, f),
     }
 }
 

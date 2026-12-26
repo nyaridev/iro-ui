@@ -431,11 +431,18 @@ pub fn chrome_bar(thumb: Color, grab: Color, size: f32, inset: f32) -> ScrollBar
 }
 
 /// Column `i`: the line of pickers in the Lab's look, then the page in the column's own. `room` is its width.
-pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &mut Vec<El>) -> El {
-    let look = iro_ui::look(c.style, &settings(c));
+pub fn column(s: &Lab, i: usize, c: &Column, frame: &iro_ui::Look, room: f32, layer: &mut Vec<El>) -> El {
+    let mut settings = settings(c);
+    if settings.motion.is_none() {
+        settings.env = frame.settings().env;
+    }
+    let frame = frame.root();
+    let look = iro_ui::look(c.style, &settings);
     let root = look.root();
     let id = c.id;
-    let page = pages::page(s, id, &look, layer);
+    let padding = frame.length("--iro-space-6", 0.0).unwrap_or(32.0);
+    let left = if i > 0 { 1.0 } else { 0.0 };
+    let page = pages::page(s, id, &look, room - 2.0 * padding - left, layer);
     let title = pages::heading(&look, s.page.name());
     let last = i + 1 == s.columns.len();
     // The pickers scroll with the page and hold to its top (`position: sticky`), so the page's scrollbar runs beside
@@ -458,7 +465,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
                 .key(format!("c{id}-page-{}", s.page.name()))
                 .w_full()
                 .gap(8.0)
-                .padding(frame.length("--iro-space-6", 0.0).unwrap_or(32.0))
+                .padding(padding)
                 .child(title)
                 .child(page),
         )
@@ -479,7 +486,6 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
             }
         })
         .grow(1.0);
-    let left = if i > 0 { 1.0 } else { 0.0 };
     // The web's page keeps room for its one scrollbar at the right (`scrollbar-gutter: stable`), so its columns share
     // what's left; here the last column takes that room and draws its bar there, which moves with all of them. The bar's
     // wrapper reaches over the room and keeps it as its own padding, so the pointer over the bar is over the wrapper,

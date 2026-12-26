@@ -1,14 +1,14 @@
 //! The Lab's header, as `web/lab/shell/Header.tsx` and `shell.css` draw it: the sidebar toggle and the brand at the
 //! left, the sun/moon that switches the frame between light and dark at the right. It's the window's title bar too:
 //! the system's is gone, the header moves the window, and the minimize, maximize and close buttons follow the
-//! sun/moon. The web's view tabs (Components, Templates) aren't here: the Rune Lab has no templates.
+//! sun/moon. Shaders takes the place of Templates in the web Lab's view tabs.
 
 use std::rc::Rc;
 
 use iro_ui::paint::{font, ink};
-use iro_ui::rune::{El, Icon, TextStyle, Tx, icon, row, spacer, text};
+use iro_ui::rune::{El, Icon, TextEdit, TextStyle, Tx, icon, row, text};
 use iro_ui::style::Look;
-use iro_ui::{Computed, IconButton, Node, icons};
+use iro_ui::{Computed, IconButton, Node, Tab, Tabs, TabsVariant, icons};
 
 use crate::Lab;
 
@@ -73,9 +73,18 @@ pub fn words(c: &Rc<Computed>, s: impl Into<String>, size: &'static str, weight:
     text(s.into()).font(f).color(ink(c, color))
 }
 
+/// Keep the last page in each view. A filter from one list would hide matches in the other.
+pub fn switch(s: &mut Lab, view: &str) {
+    if s.page.shader() != (view == "shaders") {
+        std::mem::swap(&mut s.page, &mut s.other_page);
+        s.nav_filter = TextEdit::new("");
+        s.nav_toggled = false;
+    }
+}
+
 /// The bar across the top. `dark` is the frame's scheme now and `system` the system's, so a click back to it follows
 /// the system again (`scheme.ts`).
-pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool) -> El {
+pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, width: f32) -> El {
     let c = frame.root();
     let nav = IconButton::new(
         &icons::SIDEBAR,
@@ -121,17 +130,24 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool) 
             ("font-size", "var(--iro-text-xs)"),
         ],
     );
-    let brand = row()
-        .gap(px(c, "--iro-space-3"))
-        .items_center()
-        .child(nav)
-        .child(mark)
-        .child(title)
-        .child(
+    let mut brand = row().gap(px(c, "--iro-space-3")).items_center().child(nav);
+    if width >= 800.0 {
+        brand = brand.child(mark).child(title).child(
             text(env!("CARGO_PKG_VERSION"))
                 .font(version)
                 .color(ink(c, "--iro-fg-3")),
         );
+    }
+    let views = [
+        Tab::new("components", "Components").icon(&icons::GRID),
+        Tab::new("shaders", "Shaders").icon(&icons::SPARKLES),
+    ];
+    let selected = if s.page.shader() { "shaders" } else { "components" };
+    let tabs = Tabs::new("lab-view", &views, selected)
+        .label("Lab view")
+        .variant(TabsVariant::Nav)
+        .on_pick(switch)
+        .build(frame, &mut Vec::new());
 
     let next = !dark;
     let scheme = IconButton::new(
@@ -174,7 +190,7 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool) 
         .fill(ink(c, "--iro-surface"))
         .border_sides([0.0, 0.0, 1.0, 0.0], ink(c, "--iro-line"))
         .window_drag()
-        .child(brand)
-        .child(spacer())
-        .child(end)
+        .child(brand.flex_basis(0.0).grow(1.0).min_w(px(c, "--iro-control-md")))
+        .child(tabs)
+        .child(end.flex_basis(0.0).grow(1.0).min_w(160.0).justify_end())
 }
