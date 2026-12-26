@@ -212,6 +212,7 @@ impl<'a> TagInput<'a> {
             .pl(inp.rest.length("padding-left", 0.0).unwrap_or(0.0))
             .pr(inp.rest.length("padding-right", 0.0).unwrap_or(0.0))
             .color(ink(&inp.rest, "color"))
+            .selection_color(ink(&inp.rest, "--iro-selection"))
             .caret_color(
                 inp.rest
                     .color("caret-color")

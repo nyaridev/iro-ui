@@ -371,6 +371,7 @@ impl<'a> Select<'a> {
             .mb((height - line) / 2.0)
             .ml(left)
             .color(ink(&shown.rest, "color"))
+            .selection_color(ink(&shown.rest, "--iro-selection"))
             .caret_color(ink(&shown.rest, "color"))
             .placeholder(hint, placeholder_ink)
             .no_focus_ring();

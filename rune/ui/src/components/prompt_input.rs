@@ -185,6 +185,7 @@ impl<'a> PromptInput<'a> {
             .key(self.key.clone())
             .w_full()
             .color(ink(&t, "color"))
+            .selection_color(ink(&t, "--iro-selection"))
             .caret_color(ink(&t, "caret-color"))
             .placeholder(self.placeholder, ink(&ph, "color"))
             .label(self.label)

@@ -218,6 +218,7 @@ impl<'a> WebPreview<'a> {
             .grow(1.0)
             .min_w(0.0)
             .color(ink(&a.rest, "color"))
+            .selection_color(ink(&a.rest, "--iro-selection"))
             .no_focus_ring()
             .read_only(!editing)
             .label("Address");

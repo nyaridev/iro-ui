@@ -213,6 +213,7 @@ impl<'a> ScrubField<'a> {
                 .single_line()
                 .align(Align::End)
                 .color(ink(&inp.rest, "color"))
+                .selection_color(ink(&inp.rest, "--iro-selection"))
                 .caret_color(
                     inp.rest
                         .color("caret-color")

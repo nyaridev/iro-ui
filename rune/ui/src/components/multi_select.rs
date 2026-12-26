@@ -264,6 +264,7 @@ impl<'a> MultiSelect<'a> {
             .mb((height - line) / 2.0)
             .ml(left)
             .color(ink(&typed.rest, "color"))
+            .selection_color(ink(&typed.rest, "--iro-selection"))
             .caret_color(
                 typed
                     .rest

@@ -269,6 +269,7 @@ impl<'a> CommandPalette<'a> {
             .key(format!("{}-search", self.key))
             .w_full()
             .color(ink(&input.rest, "color"))
+            .selection_color(ink(&input.rest, "--iro-selection"))
             .caret_color(ink(&input.rest, "caret-color"))
             .placeholder(self.placeholder.clone(), ink(&ph, "color"))
             .label(self.label.clone())

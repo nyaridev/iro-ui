@@ -223,6 +223,7 @@ impl<'a> TextField<'a> {
             .min_w(0.0)
             .color(ink(&inp.rest, "color"))
             // `caret-color: auto` (or none set) is the text's color.
+            .selection_color(ink(&inp.rest, "--iro-selection"))
             .caret_color(
                 inp.rest
                     .color("caret-color")

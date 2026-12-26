@@ -56,6 +56,9 @@
   Developer and Media
 - **Design Lab:** Scrolling one column now scrolls the others to the same place, as on the web
 - **Design Lab:** Added the page's scrollbar at the right, drawn as the web's, with the pickers staying on top as the page scrolls
+- **Text inputs:** Fixed selected text, now behind the style's selection color as on the web instead of the system's
+  gray, in TextField, TextArea, NumberField, ScrubField, InlineInput, TagInput, Autocomplete, Select, MultiSelect,
+  PromptInput, CommandPalette and WebPreview
 - **Styles:** Fixed corners set with a `calc()` that divides, so PromptInput, FloatingBar, MultiSegmented and the
   slider's marks get their style's corners
 - **MediaCard:** Fixed cobalt's picked card, whose glow tinted the whole picture instead of lighting its edge

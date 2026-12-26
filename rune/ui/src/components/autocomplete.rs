@@ -278,6 +278,7 @@ impl<'a> Autocomplete<'a> {
             .grow(1.0)
             .min_w(0.0)
             .color(ink(&inp.rest, "color"))
+            .selection_color(ink(&inp.rest, "--iro-selection"))
             .caret_color(
                 inp.rest
                     .color("caret-color")

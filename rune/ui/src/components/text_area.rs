@@ -115,6 +115,7 @@ impl<'a> TextArea<'a> {
             .key(self.key.clone())
             .w_full()
             .color(ink(&l.rest, "color"))
+            .selection_color(ink(&l.rest, "--iro-selection"))
             .caret_color(ink(&l.rest, "color"))
             .no_focus_ring()
             .disabled(self.disabled);

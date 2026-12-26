@@ -86,6 +86,7 @@ fn plain_input(s: &Lab, look: &Look, column: usize, dark: bool) -> El {
         .color(hex(ink))
         .placeholder("A plain input", placeholder)
         .label("A plain input")
+        .selection_color(paint::ink(look.root(), "--iro-selection"))
         .no_focus_ring()
         .on_edit(move |s: &mut Lab| &mut s.foundations.plain[column]);
     // The ring goes round the box the text field sits in.

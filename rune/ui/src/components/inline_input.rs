@@ -109,6 +109,7 @@ impl<'a> InlineInput<'a> {
             .single_line()
             .min_w(0.0)
             .color(ink(&l.rest, "color"))
+            .selection_color(ink(&l.rest, "--iro-selection"))
             .caret_color(l.rest.color("caret-color").map_or_else(|| ink(&l.rest, "color"), color))
             .no_focus_ring()
             .disabled(self.disabled);
