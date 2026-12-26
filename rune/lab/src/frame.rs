@@ -452,7 +452,10 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         .key(format!("c{id}-stage"))
         .child(pickers)
         .child(
+            // Each page is its own, so a new one takes the old one's place at once, as the web's does, instead of
+            // its parts gliding into the old page's parts' places.
             col()
+                .key(format!("c{id}-page-{}", s.page.name()))
                 .w_full()
                 .gap(8.0)
                 .padding(frame.length("--iro-space-6", 0.0).unwrap_or(32.0))
