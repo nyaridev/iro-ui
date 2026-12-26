@@ -146,6 +146,35 @@ static OWN: &[crate::sheet::Rule] = &[crate::sheet::Rule {
 }];
 static OWN_FILES: &[(crate::sheet::Layer, &[crate::sheet::Rule])] = &[(crate::sheet::Layer::Unlayered, OWN)];
 
+#[cfg(all(feature = "clean", feature = "cobalt"))]
+#[test]
+fn motion_modes_set_the_moves_as_the_browser_does() {
+    // Measured on the web Lab's column: reduced and off stop the moves, and every mode keeps the durations.
+    for style in [Style::Clean, Style::Cobalt] {
+        for (motion, moves) in [
+            (None, 1.0),
+            (Some("full"), 1.0),
+            (Some("smooth"), 1.0),
+            (Some("reduced"), 0.0),
+            (Some("off"), 0.0),
+        ] {
+            let look = Look::new(
+                style,
+                Settings {
+                    motion: motion.map(Into::into),
+                    ..Settings::default()
+                },
+            );
+            assert_eq!(look.root().number("--iro-move"), Some(moves), "{style:?} {motion:?}");
+            assert_eq!(
+                look.root().get("--iro-dur").as_deref(),
+                Some("240ms"),
+                "{style:?} {motion:?}"
+            );
+        }
+    }
+}
+
 #[cfg(feature = "clean")]
 #[test]
 fn an_apps_own_sheet_and_font_lay_over_the_style() {
