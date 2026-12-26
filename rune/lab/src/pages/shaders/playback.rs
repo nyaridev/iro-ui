@@ -88,9 +88,6 @@ pub fn play_shown(
     e.shown_round += 1;
     e.shown_started = Some((tx.clock() - seconds * f64::from(offset), seconds));
     e.shown_progress.set(offset);
-    // A press animates layout by default, which would grow the effect's room around the window over its first frames
-    // and cut off what plays there.
-    tx.instant();
     tx.wake_after(Duration::ZERO);
 }
 

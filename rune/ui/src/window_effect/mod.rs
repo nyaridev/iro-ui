@@ -20,7 +20,7 @@
 //! };
 //! ```
 
-use rune::{Color, El, ElementShader, Live, ShaderPending, el};
+use rune::{Anim, Color, El, ElementShader, Live, ShaderPending, el};
 
 use crate::paint::{ink, shader};
 use iro_style::Look;
@@ -49,7 +49,7 @@ pub enum WindowEffect {
 }
 
 /// How far past the window an effect draws: left, top, right and bottom.
-type Room = [f32; 4];
+pub(crate) type Room = [f32; 4];
 
 /// Every shader a window effect draws with, for [`crate::shader_specs`].
 pub(crate) fn specs() -> impl Iterator<Item = rune::ShaderSpec> {
@@ -431,9 +431,6 @@ impl Played {
                 self.effect.room(full, (w, h), target),
             ),
         };
-        let c = look.root();
-        let back = ink(c, "--iro-bg");
-        let dark = back.luminance() < 0.214;
         let seed = (self.round.wrapping_mul(7919) % 1000) as f32;
         let from = self.from.unwrap_or([w / 2.0, h / 2.0]);
         let own: Vec<f32> = match self.effect {
@@ -444,49 +441,98 @@ impl Played {
             WindowEffect::Genie => target.to_vec(),
             _ => Vec::new(),
         };
-        let mut s = ElementShader::new(spec)
-            .uniform_color(back)
-            .uniform_color(ink(c, "--iro-fg"))
-            .uniform_color(ink(c, "--iro-accent"))
-            .uniform_color(ink(c, "--iro-spark"))
-            .uniform_color(ink(c, "--iro-glow-2"))
-            .uniform_color(own_color(self.effect, look, dark))
-            .live_f32(&progress)
-            .uniform_vec4(room)
-            .uniform_vec4([
-                self.radius,
-                if dark { 1.0 } else { 0.0 },
-                if full { 1.0 } else { 0.0 },
+        let mut s = uniforms(
+            look,
+            spec,
+            own_color(self.effect, look, is_dark(look)),
+            &progress,
+            Place {
+                room,
+                radius: self.radius,
+                full,
                 seed,
-            ])
-            .uniform_vec2([
-                if self.opening { 1.0 } else { 0.0 },
-                self.effect.base(full, self.opening),
-            ])
-            .uniform_f32(0.0);
-        for v in own {
-            s = s.uniform_f32(v);
-        }
+                opening: self.opening,
+                seconds: self.effect.base(full, self.opening),
+            },
+            &own,
+        );
         if self.opening {
             s = s.pending(ShaderPending::Hidden);
         }
-        let [left, top, right, bottom] = room;
-        el().child(
-            el().ml(-left)
-                .mt(-top)
-                .mr(-right)
-                .mb(-bottom)
-                .pl(left)
-                .pt(top)
-                .pr(right)
-                .pb(bottom)
-                .fill(Color::TRANSPARENT)
-                .shader(s)
-                .raise()
-                .inert()
-                .child(window),
-        )
+        el().child(roomy(s, room, window).inert())
     }
+}
+
+/// Where and how an effect plays, for `head.wgsl`.
+pub(crate) struct Place {
+    /// How far past the element it draws: left, top, right and bottom.
+    pub room: Room,
+    pub radius: f32,
+    pub full: bool,
+    /// A new number every time it plays.
+    pub seed: f32,
+    pub opening: bool,
+    /// How long it plays at speed 1.
+    pub seconds: f32,
+}
+
+/// `spec` with the uniforms `head.wgsl` reads, in its order: the look's colors, `tint` as the effect's own, its place
+/// and its `own` params, 28 at most.
+pub(crate) fn uniforms(
+    look: &Look,
+    spec: rune::ShaderSpec,
+    tint: Color,
+    progress: &Live<f32>,
+    place: Place,
+    own: &[f32],
+) -> ElementShader {
+    let c = look.root();
+    let s = ElementShader::new(spec)
+        .uniform_color(ink(c, "--iro-bg"))
+        .uniform_color(ink(c, "--iro-fg"))
+        .uniform_color(ink(c, "--iro-accent"))
+        .uniform_color(ink(c, "--iro-spark"))
+        .uniform_color(ink(c, "--iro-glow-2"))
+        .uniform_color(tint)
+        .live_f32(progress)
+        .uniform_vec4(place.room)
+        .uniform_vec4([
+            place.radius,
+            if is_dark(look) { 1.0 } else { 0.0 },
+            if place.full { 1.0 } else { 0.0 },
+            place.seed,
+        ])
+        .uniform_vec2([if place.opening { 1.0 } else { 0.0 }, place.seconds])
+        .uniform_f32(0.0);
+    own.iter().fold(s, |s, v| s.uniform_f32(*v))
+}
+
+/// `held` drawn by `shader`, on a holder `room` larger than it on each side, without moving it.
+pub(crate) fn roomy(shader: ElementShader, [left, top, right, bottom]: Room, held: El) -> El {
+    seated(held)
+        .ml(-left)
+        .mt(-top)
+        .mr(-right)
+        .mb(-bottom)
+        .pl(left)
+        .pt(top)
+        .pr(right)
+        .pb(bottom)
+        .fill(Color::TRANSPARENT)
+        .shader(shader)
+        .raise()
+}
+
+/// `held` in the two holders it has while an effect plays and while none does, so it keeps its place in the tree.
+/// They land at once: a press animates layout, and the room would grow over the effect's first frames, with the
+/// shader taking it for a smaller element, or the element would slide in from its old place in it.
+pub(crate) fn seated(held: El) -> El {
+    el().frame_motion(Anim::INSTANT)
+        .child(el().frame_motion(Anim::INSTANT).child(held))
+}
+
+fn is_dark(look: &Look) -> bool {
+    ink(look.root(), "--iro-bg").luminance() < 0.214
 }
 
 /// The color an effect takes of its own: the ink of the bleed, the beam of the tube.
@@ -512,12 +558,12 @@ fn own_color(effect: WindowEffect, look: &Look, dark: bool) -> Color {
 
 /// The window shown, in the holder every effect plays in, so it keeps its place in the tree.
 fn holder(window: El) -> El {
-    el().child(el().child(window))
+    el().child(seated(window))
 }
 
 /// The window once it has closed: in its place, unseen and out of reach.
 pub fn hidden(window: El) -> El {
-    el().child(el().opacity(0.0).inert().a11y_hidden().child(window))
+    el().child(seated(window).opacity(0.0).inert().a11y_hidden())
 }
 
 /// The window open, in the same holder as while an effect plays.

@@ -14,6 +14,7 @@
 - **Shaders:** Added `shader_specs()`, every shader iro-ui draws with, for `App::prewarm_shaders` to compile in the
   background
 - **Feedback:** Fixed misplaced feedback, hidden flashes and movement when the system asks for reduced motion
+- **Window effects:** Fixed the first moments after a press, cut off unless the app called `tx.instant()`
 - **Window effects:** Shatter and Fold wait less the first time they play
 
 - **Crates:** Added `iro-style` and `iro-ui` for Rust apps on Rune, with the clean and cobalt styles as features
