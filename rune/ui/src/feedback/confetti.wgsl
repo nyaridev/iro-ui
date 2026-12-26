@@ -46,7 +46,9 @@ fn fs_main(in: RuneShaderIn) -> @location(0) vec4<f32> {
     // The nearest piece over this point is the one seen: the near ones fly in front of the far ones.
     var best = -1.0;
     var color = vec4<f32>(0.0);
-    for (var n = 0; n < COUNT; n++) {
+    // t is over 0 here, but DX12's compiler can't see that: a bound it can't work out keeps it from trying to copy the
+    // loop out 110 times, which stalled the first throw.
+    for (var n = 0; n < COUNT + i32(min(t, 0.0)); n++) {
         let i = f32(n);
         let nearness = near(i);
         if (nearness <= best) {

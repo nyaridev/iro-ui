@@ -6,8 +6,6 @@
 // The web works the sheet's side view out in JavaScript each frame, as 90 lines; here each pixel works out the same
 // lines for itself.
 
-const LINES: i32 = 90;
-const STEPS: i32 = 87;
 const FOLD_PAST: f32 = 40.0;
 
 struct Sheet {
@@ -34,6 +32,8 @@ fn way_at(sh: Sheet, s: f32) -> f32 {
 
 fn effect(px: vec2<f32>) -> vec4<f32> {
     let size = window_size();
+    let steps = clamp(i32(own(0u)), 1, 87);
+    let lines = steps + 3;
     let width = size.x;
     let height = size.y;
     let f = full() > 0.5;
@@ -65,9 +65,9 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     var z = 0.0;
     var deep = 1e9;
     var near = -1e9;
-    let step_ = height / f32(STEPS);
-    for (var i = 0; i <= STEPS; i++) {
-        let s = height * f32(i) / f32(STEPS);
+    let step_ = height / f32(steps);
+    for (var i = 0; i <= steps; i++) {
+        let s = height * f32(i) / f32(steps);
         let angle = way_at(sh, s);
         ys[i + 1] = vec4<f32>(y, z, s, angle);
         deep = min(deep, z);
@@ -78,9 +78,9 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     }
     // The window's own shadow runs on past both ends.
     let first = ys[1];
-    let last = ys[STEPS + 1];
+    let last = ys[steps + 1];
     ys[0] = vec4<f32>(first.x - FOLD_PAST * cos(first.w), first.y - FOLD_PAST * sin(first.w), -FOLD_PAST, first.w);
-    ys[LINES - 1] = vec4<f32>(last.x + FOLD_PAST * cos(last.w), last.y + FOLD_PAST * sin(last.w), height + FOLD_PAST, last.w);
+    ys[lines - 1] = vec4<f32>(last.x + FOLD_PAST * cos(last.w), last.y + FOLD_PAST * sin(last.w), height + FOLD_PAST, last.w);
 
     // It gathers toward the window's middle, and its panels lean evenly to and fro.
     let shift = height / 2.0 - last.x / 2.0;
@@ -89,30 +89,29 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     let eye = max(width, height) * 2.2;
     let gone = away;
 
-    // What's seen of each line: where on screen, how much farther than the window (as a scale), which line of the
-    // window, and how it's lit.
-    for (var i = 0; i < LINES; i++) {
+    // Project each line once and test the strip between it and the preceding line as we go.
+    let middle = width * 0.5;
+    var color = vec4<f32>(0.0);
+    var nearest = 1e9;
+    var previous = vec4<f32>(0.0);
+    var ends = vec2<f32>(0.0);
+    for (var i = 0; i < lines; i++) {
         let line = ys[i];
-        let far = 1.0 - (line.y - (near + deep) / 2.0) / eye + 0.1 * away;
-        let screen = height / 2.0 + (line.x + shift - height / 2.0) / far - lift;
+        let depth = 1.0 - (line.y - (near + deep) / 2.0) / eye + 0.1 * away;
+        let screen = height / 2.0 + (line.x + shift - height / 2.0) / depth - lift;
+        if (i == 1) { ends.x = screen; }
+        if (i == lines - 2) { ends.y = screen; }
         // The light is up and in front: what faces up catches it, what faces down turns from it.
         let lit_ = cos(line.w) + 0.62 * sin(line.w);
         var valley = 0.0;
         if (near > deep) {
             valley = 1.0 - (line.y - deep) / (near - deep);
         }
-        let light = min(1.08, max(0.42, lit_ * 0.62 + 0.38)) * (1.0 - 0.3 * folded * valley * valley);
-        ys[i] = vec4<f32>(screen, far, line.z, light);
-    }
-    let ends = vec2<f32>(ys[1].x, ys[LINES - 2].x);
-
-    let middle = width * 0.5;
-    var color = vec4<f32>(0.0);
-    var nearest = 1e9;
-    for (var i = 0; i < LINES - 1; i++) {
-        let a = ys[i];
-        let b = ys[i + 1];
-        if ((px.y - a.x) * (px.y - b.x) > 0.0 || a.x == b.x) {
+        let brightness = min(1.08, max(0.42, lit_ * 0.62 + 0.38)) * (1.0 - 0.3 * folded * valley * valley);
+        let a = previous;
+        let b = vec4<f32>(screen, depth, line.z, brightness);
+        previous = b;
+        if (i == 0 || (px.y - a.x) * (px.y - b.x) > 0.0 || a.x == b.x) {
             continue;
         }
         let k = (px.y - a.x) / (b.x - a.x);

@@ -1,7 +1,7 @@
 //! The backdrop behind a window's content (`web/src/effects/backdrop/`, ADR-0014): the background with soft glows, the
 //! optional liquid, the layers asked for in a fixed order (the surfaces mesh, ink wash and paper; contour lines drawn on
-//! them; then aurora, dust, rain, dot grid and spotlight floating above), then a vignette and film grain. Each layer is
-//! a shader of its own, drawn from the web's GLSL (`layers/`), and each takes the web's settings.
+//! them, then aurora, dust, rain, dot grid and spotlight above), then a vignette and film grain. Rune also draws
+//! caustics just above the surfaces, so the water can catch the colors below it.
 //!
 //! The layers flow in full motion, slower in smooth, and hold one still frame in reduced and off. The spotlight and the
 //! dot grid follow the pointer through a [`Pointer`] the window tracks.
@@ -24,12 +24,56 @@ pub const LIQUID: [Setting; 2] = [("speed", 1.0, 0.0, 4.0), ("intensity", 1.0, 0
 /// The background, then each glow mixed into it, for the liquid's colors (the web's `MIXES`).
 const MIXES: [f32; 3] = [0.76, 0.87, 0.91];
 
+/// Every shader a backdrop draws with, for [`crate::shader_specs`].
+pub(crate) fn specs() -> impl Iterator<Item = rune::ShaderSpec> {
+    [base(), liquid(), finish()]
+        .into_iter()
+        .chain(Layer::ALL.map(|layer| shader(layer.name(), layer.wgsl())))
+}
+
+/// The background and its glows, under everything.
+fn base() -> rune::ShaderSpec {
+    shader(
+        "iro-backdrop-base",
+        concat!(
+            include_str!("../noise.wgsl"),
+            include_str!("head.wgsl"),
+            include_str!("base.wgsl")
+        ),
+    )
+}
+
+fn liquid() -> rune::ShaderSpec {
+    shader(
+        "iro-backdrop-liquid",
+        concat!(
+            include_str!("../noise.wgsl"),
+            include_str!("head.wgsl"),
+            include_str!("liquid.wgsl")
+        ),
+    )
+}
+
+/// The vignette and film grain, over everything.
+fn finish() -> rune::ShaderSpec {
+    shader(
+        "iro-backdrop-finish",
+        concat!(
+            include_str!("../noise.wgsl"),
+            include_str!("head.wgsl"),
+            include_str!("finish.wgsl")
+        ),
+    )
+}
+
 /// A backdrop layer, in the order they're drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Layer {
     Mesh,
     Ink,
     Paper,
+    /// Moving pools of light refracted through ripples.
+    Caustics,
     Contours,
     Aurora,
     Dust,
@@ -40,10 +84,11 @@ pub enum Layer {
 
 impl Layer {
     /// Every layer, in drawing order.
-    pub const ALL: [Layer; 9] = [
+    pub const ALL: [Layer; 10] = [
         Layer::Mesh,
         Layer::Ink,
         Layer::Paper,
+        Layer::Caustics,
         Layer::Contours,
         Layer::Aurora,
         Layer::Dust,
@@ -52,12 +97,13 @@ impl Layer {
         Layer::Spotlight,
     ];
 
-    /// The web's name for it.
+    /// Its name in the Lab tuner.
     pub fn name(self) -> &'static str {
         match self {
             Layer::Mesh => "mesh",
             Layer::Ink => "ink",
             Layer::Paper => "paper",
+            Layer::Caustics => "caustics",
             Layer::Contours => "contours",
             Layer::Aurora => "aurora",
             Layer::Dust => "dust",
@@ -71,6 +117,7 @@ impl Layer {
     fn own(self) -> &'static [Setting] {
         match self {
             Layer::Mesh => &[("scale", 1.0, 0.4, 3.0)],
+            Layer::Caustics => &[("scale", 1.0, 0.35, 3.0), ("focus", 1.0, 0.2, 2.0)],
             Layer::Ink => &[("scale", 1.0, 0.3, 3.0), ("coverage", 0.5, 0.0, 1.0)],
             Layer::Paper => &[
                 ("animated", 0.0, 0.0, 1.0),
@@ -138,6 +185,7 @@ impl Layer {
             Layer::Mesh => layer!("mesh.wgsl"),
             Layer::Ink => layer!("ink.wgsl"),
             Layer::Paper => layer!("paper.wgsl"),
+            Layer::Caustics => layer!("caustics.wgsl"),
             Layer::Contours => layer!("contours.wgsl"),
             Layer::Aurora => layer!("aurora.wgsl"),
             Layer::Dust => layer!("dust.wgsl"),
@@ -243,23 +291,10 @@ impl Backdrop {
             dark: back.luminance() < 0.214,
             grain: c.number("--iro-grain").unwrap_or(0.0),
             glows: c.length("--iro-glow-strength", 1.0).unwrap_or(0.0),
-            pointer: self.pointer.clone(),
+            pointer: self.pointer.filter(|_| pace > 0.0),
         };
         let glows = [1, 2, 3].map(|i| ink(c, &format!("--iro-glow-{i}")));
-        let mut parts = vec![canvas.draw(
-            shader(
-                "iro-backdrop-base",
-                concat!(
-                    include_str!("../noise.wgsl"),
-                    include_str!("head.wgsl"),
-                    include_str!("base.wgsl")
-                ),
-            ),
-            glows,
-            0.0,
-            1.0,
-            &[],
-        )];
+        let mut parts = vec![canvas.draw(base(), glows, 0.0, 1.0, &[])];
         if let Some(given) = &self.liquid {
             let values = settle(&LIQUID, given);
             // `color-mix(in oklab, bg 76%, glow)` and the others.
@@ -269,14 +304,7 @@ impl Backdrop {
                 Color::from_oklab(std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t))
             };
             let liquid = canvas.draw(
-                shader(
-                    "iro-backdrop-liquid",
-                    concat!(
-                        include_str!("../noise.wgsl"),
-                        include_str!("head.wgsl"),
-                        include_str!("liquid.wgsl")
-                    ),
-                ),
+                liquid(),
                 [mixed(0), mixed(1), mixed(2)],
                 values[0] * pace,
                 values[1],
@@ -289,6 +317,9 @@ impl Backdrop {
                 continue;
             };
             let values = settle(&layer.settings(), given);
+            if values[1] == 0.0 {
+                continue;
+            }
             // Paper is still unless it's animated.
             let still = layer == Layer::Paper && values[2] == 0.0;
             let rate = if still { 0.0 } else { values[0] * pace };
@@ -301,14 +332,7 @@ impl Backdrop {
             ));
         }
         parts.push(canvas.draw(
-            shader(
-                "iro-backdrop-finish",
-                concat!(
-                    include_str!("../noise.wgsl"),
-                    include_str!("head.wgsl"),
-                    include_str!("finish.wgsl")
-                ),
-            ),
+            finish(),
             [ink(c, "--iro-sunken"), Color::TRANSPARENT, Color::TRANSPARENT],
             0.0,
             1.0,

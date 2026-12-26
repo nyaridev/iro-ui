@@ -25,7 +25,8 @@ use rune::{Color, El, ElementShader, Live, ShaderPending, el};
 use crate::paint::{ink, shader};
 use iro_style::Look;
 
-/// A window effect, in the web Lab's order.
+/// A window effect: the web's, then Rune's own (sliding Shoji panels, a camera iris, blinds, flipping tiles, a glitch
+/// and a melt).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowEffect {
     Reveal,
@@ -39,14 +40,38 @@ pub enum WindowEffect {
     Fold,
     Disperse,
     Peel,
+    Shoji,
+    Aperture,
+    Blinds,
+    Tiles,
+    Glitch,
+    Melt,
 }
 
 /// How far past the window an effect draws: left, top, right and bottom.
 type Room = [f32; 4];
 
+/// Every shader a window effect draws with, for [`crate::shader_specs`].
+pub(crate) fn specs() -> impl Iterator<Item = rune::ShaderSpec> {
+    std::iter::once(fade()).chain(WindowEffect::ALL.map(|e| shader(e.key(), e.wgsl())))
+}
+
+/// The fade every effect becomes in reduced motion.
+fn fade() -> rune::ShaderSpec {
+    shader(
+        "iro-window-fade",
+        concat!(
+            include_str!("../noise.wgsl"),
+            include_str!("head.wgsl"),
+            include_str!("fade.wgsl"),
+            include_str!("main.wgsl")
+        ),
+    )
+}
+
 impl WindowEffect {
-    /// Every effect, in the web Lab's order.
-    pub const ALL: [WindowEffect; 11] = [
+    /// The web Lab's effects in order, followed by Rune's own.
+    pub const ALL: [WindowEffect; 17] = [
         WindowEffect::Reveal,
         WindowEffect::BlackHole,
         WindowEffect::Crt,
@@ -58,9 +83,29 @@ impl WindowEffect {
         WindowEffect::Fold,
         WindowEffect::Disperse,
         WindowEffect::Peel,
+        WindowEffect::Shoji,
+        WindowEffect::Aperture,
+        WindowEffect::Blinds,
+        WindowEffect::Tiles,
+        WindowEffect::Glitch,
+        WindowEffect::Melt,
     ];
 
-    /// What a button calls it, as the web Lab does.
+    /// Whether it opens by playing its close backwards. Then an opening started while it closes (or the other way)
+    /// can pick up at `1 - progress` and retrace the same frames.
+    pub fn retraces(self) -> bool {
+        matches!(
+            self,
+            WindowEffect::Shoji
+                | WindowEffect::Aperture
+                | WindowEffect::Blinds
+                | WindowEffect::Tiles
+                | WindowEffect::Glitch
+                | WindowEffect::Melt
+        )
+    }
+
+    /// What a button calls it.
     pub fn label(self) -> &'static str {
         match self {
             WindowEffect::Reveal => "Reveal",
@@ -74,6 +119,12 @@ impl WindowEffect {
             WindowEffect::Fold => "Fold",
             WindowEffect::Disperse => "Disperse",
             WindowEffect::Peel => "Peel",
+            WindowEffect::Shoji => "Shoji",
+            WindowEffect::Aperture => "Aperture",
+            WindowEffect::Blinds => "Blinds",
+            WindowEffect::Tiles => "Tiles",
+            WindowEffect::Glitch => "Glitch",
+            WindowEffect::Melt => "Melt",
         }
     }
 
@@ -170,6 +221,16 @@ impl WindowEffect {
             }
             (WindowEffect::Peel, true) => 1200,
             (WindowEffect::Peel, false) => 750,
+            (WindowEffect::Shoji | WindowEffect::Aperture, true) => 460,
+            (WindowEffect::Shoji | WindowEffect::Aperture, false) => 300,
+            (WindowEffect::Blinds, true) => 640,
+            (WindowEffect::Blinds, false) => 400,
+            (WindowEffect::Tiles, true) => 900,
+            (WindowEffect::Tiles, false) => 560,
+            (WindowEffect::Glitch, true) => 520,
+            (WindowEffect::Glitch, false) => 340,
+            (WindowEffect::Melt, true) => 1100,
+            (WindowEffect::Melt, false) => 680,
         };
         ms as f32 / 1000.0
     }
@@ -207,6 +268,10 @@ impl WindowEffect {
             WindowEffect::Fold => [80.0, 80.0, 80.0, 60.0],
             WindowEffect::Disperse => [60.0, 220.0, 380.0, 80.0],
             WindowEffect::Peel => [90.0, 70.0, 90.0, 90.0],
+            WindowEffect::Shoji | WindowEffect::Aperture | WindowEffect::Blinds => [0.0; 4],
+            WindowEffect::Tiles => [12.0; 4],
+            WindowEffect::Glitch => [48.0, 0.0, 48.0, 0.0],
+            WindowEffect::Melt => [0.0, 0.0, 0.0, 180.0],
         }
     }
 
@@ -233,6 +298,12 @@ impl WindowEffect {
             WindowEffect::Fold => effect!("fold.wgsl"),
             WindowEffect::Disperse => effect!("disperse.wgsl"),
             WindowEffect::Peel => effect!("peel.wgsl"),
+            WindowEffect::Shoji => effect!("shoji.wgsl"),
+            WindowEffect::Aperture => effect!("aperture.wgsl"),
+            WindowEffect::Blinds => effect!("blinds.wgsl"),
+            WindowEffect::Tiles => effect!("tiles.wgsl"),
+            WindowEffect::Glitch => effect!("glitch.wgsl"),
+            WindowEffect::Melt => effect!("melt.wgsl"),
         }
     }
 
@@ -249,6 +320,12 @@ impl WindowEffect {
             WindowEffect::Fold => "iro-window-fold",
             WindowEffect::Disperse => "iro-window-disperse",
             WindowEffect::Peel => "iro-window-peel",
+            WindowEffect::Shoji => "iro-window-shoji",
+            WindowEffect::Aperture => "iro-window-aperture",
+            WindowEffect::Blinds => "iro-window-blinds",
+            WindowEffect::Tiles => "iro-window-tiles",
+            WindowEffect::Glitch => "iro-window-glitch",
+            WindowEffect::Melt => "iro-window-melt",
         }
     }
 }
@@ -348,18 +425,7 @@ impl Played {
         let full = m == Mode::Full;
         let target = self.target.unwrap_or([w / 2.0 - 24.0, h + 40.0, 48.0, 8.0]);
         let (spec, room) = match m {
-            Mode::Reduced => (
-                shader(
-                    "iro-window-fade",
-                    concat!(
-                        include_str!("../noise.wgsl"),
-                        include_str!("head.wgsl"),
-                        include_str!("fade.wgsl"),
-                        include_str!("main.wgsl")
-                    ),
-                ),
-                [0.0; 4],
-            ),
+            Mode::Reduced => (fade(), [0.0; 4]),
             _ => (
                 shader(self.effect.key(), self.effect.wgsl()),
                 self.effect.room(full, (w, h), target),
@@ -371,7 +437,10 @@ impl Played {
         let seed = (self.round.wrapping_mul(7919) % 1000) as f32;
         let from = self.from.unwrap_or([w / 2.0, h / 2.0]);
         let own: Vec<f32> = match self.effect {
-            WindowEffect::Ripple | WindowEffect::Shatter => from.to_vec(),
+            WindowEffect::Ripple => from.to_vec(),
+            // Dynamic bounds keep DX12 from inlining a whole crack chart per sample or a crease per fold line.
+            WindowEffect::Shatter => vec![from[0], from[1], 5.0],
+            WindowEffect::Fold => vec![87.0],
             WindowEffect::Genie => target.to_vec(),
             _ => Vec::new(),
         };
@@ -459,6 +528,24 @@ pub fn shown(window: El) -> El {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_effects_that_retrace_take_as_long_both_ways() {
+        for e in WindowEffect::ALL.into_iter().filter(|e| e.retraces()) {
+            for full in [true, false] {
+                assert_eq!(e.base(full, true), e.base(full, false), "{e:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn panels_and_iris_stay_inside_the_window() {
+        for e in [WindowEffect::Shoji, WindowEffect::Aperture] {
+            for full in [true, false] {
+                assert_eq!(e.room(full, (320.0, 240.0), [0.0; 4]), [0.0; 4]);
+            }
+        }
+    }
 
     #[test]
     fn the_genie_draws_down_to_a_target_below_the_window() {

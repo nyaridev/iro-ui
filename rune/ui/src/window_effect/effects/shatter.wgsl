@@ -6,55 +6,89 @@
 //
 // The web breaks the glass in JavaScript, charts it on a texture and draws each shard as a turned quad. Rune has no
 // instancing or second texture, so each pixel works out the same break from the seed and finds, of every shard, the one
-// nearest it whose turned plane it sees there. Own params: 0-1 where it was struck.
+// nearest it whose turned plane it sees there. Own params: 0-1 where it was struck, 2 the five samples of a bevel.
 // shortcut: a shard's hinge is the middle of its part of the break, kept inside the window, where the web takes the
 // middle of its box; and the glass's thickness (its side, seen as it turns) isn't drawn. Draw shards as instances
 // with their boxes and sides once Rune can.
 
-const SPOKES: i32 = 14;
 const BANDS: i32 = 5;
 /// Toward the light: up, to the left, and in front.
 const SHARD_LIGHT: vec3<f32> = vec3<f32>(-0.45, -0.62, 0.64);
 /// How many splinters fly, against the web's 170.
 const SPLINTERS: i32 = 90;
 
-/// How the glass breaks: each spoke's angle, how it bends and where the wedge after it is split farther out (9 for
-/// none); each wedge's three cross cracks (0 for none) and the way they lean.
+/// How the glass breaks: how many spokes, where the first would be unshifted, the angle between them and how far the
+/// window reaches from the blow. Each spoke's own numbers come from `chance` when asked for, not from a table: DX12's
+/// compiler turns a table into registers and every look-up into a pass over all of them, which made the first play
+/// stall for seconds.
 struct Glass {
-    spokes: array<vec4<f32>, 14>,
-    crosses: array<vec4<f32>, 14>,
     count: i32,
+    start: f32,
+    step_: f32,
+    reach: f32,
 }
 
-fn glass_of(reach: f32) -> Glass {
-    var g: Glass;
-    g.count = 10 + i32(floor(chance(0, 0) * 4.0));
-    let start = chance(0, 1) * 2.0 * PI;
-    let step_ = 2.0 * PI / f32(g.count);
-    var angles: array<f32, 14>;
-    for (var i = 0; i < g.count; i++) {
-        angles[i] = start + (f32(i) + mix(-0.32, 0.32, chance(i + 1, 2))) * step_;
-    }
-    for (var i = 0; i < g.count; i++) {
-        let next = select(angles[0] + 2.0 * PI, angles[min(i + 1, 13)], i + 1 < g.count);
-        let wide = next - angles[i];
-        var split = 9.0;
-        if (wide > step_ * 0.85 && chance(i + 1, 3) < 0.75) {
-            split = angles[i] + wide * mix(0.38, 0.62, chance(i + 1, 4));
-        }
-        g.spokes[i] = vec4<f32>(angles[i], mix(-0.16, 0.16, chance(i + 1, 5)) / reach, split, 0.0);
-        g.crosses[i] = vec4<f32>(
-            select(0.0, reach * mix(0.1, 0.19, chance(i + 1, 7)), chance(i + 1, 6) < 0.85),
-            select(0.0, reach * mix(0.28, 0.42, chance(i + 1, 9)), chance(i + 1, 8) < 0.6),
-            reach * mix(0.52, 0.72, chance(i + 1, 10)),
-            mix(-0.24, 0.24, chance(i + 1, 11)),
-        );
-    }
-    return g;
+var<private> glass: Glass;
+
+fn break_glass(reach: f32) {
+    glass.count = 10 + i32(floor(chance(0, 0) * 4.0));
+    glass.start = chance(0, 1) * 2.0 * PI;
+    glass.step_ = 2.0 * PI / f32(glass.count);
+    glass.reach = reach;
 }
 
-fn angle_of(g: ptr<function, Glass>, i: i32, r: f32) -> f32 {
-    return (*g).spokes[i].x + (*g).spokes[i].y * r;
+/// Spoke i's angle at the blow. Each wedge runs from its spoke to the next one.
+fn spoke_at(i: i32) -> f32 {
+    return glass.start + (f32(i) + mix(-0.32, 0.32, chance(i + 1, 2))) * glass.step_;
+}
+
+/// Spoke i's angle `r` out from the blow, as it bends.
+fn angle_of(i: i32, r: f32) -> f32 {
+    return spoke_at(i) + mix(-0.16, 0.16, chance(i + 1, 5)) / glass.reach * r;
+}
+
+/// A wedge of the break: the angles of its spoke and the next one at the blow, its three cross cracks out from the
+/// blow (0 for none) and the way they lean, and where it is split farther out (9 for not at all).
+struct Wedge {
+    from_: f32,
+    to: f32,
+    crossing: vec4<f32>,
+    split: f32,
+}
+
+fn wedge(i: i32) -> Wedge {
+    let from_ = spoke_at(i);
+    let to = spoke_at((i + 1) % glass.count);
+    // The last wedge runs on round to the first spoke.
+    let wide = select(to + 2.0 * PI, to, i + 1 < glass.count) - from_;
+    var split = 9.0;
+    if (wide > glass.step_ * 0.85 && chance(i + 1, 3) < 0.75) {
+        split = from_ + wide * mix(0.38, 0.62, chance(i + 1, 4));
+    }
+    let reach = glass.reach;
+    let crossing = vec4<f32>(
+        select(0.0, reach * mix(0.1, 0.19, chance(i + 1, 7)), chance(i + 1, 6) < 0.85),
+        select(0.0, reach * mix(0.28, 0.42, chance(i + 1, 9)), chance(i + 1, 8) < 0.6),
+        reach * mix(0.52, 0.72, chance(i + 1, 10)),
+        mix(-0.24, 0.24, chance(i + 1, 11)),
+    );
+    return Wedge(from_, to, crossing, split);
+}
+
+/// 0, in a way DX12's compiler can't see through (the look is never under 0), so that it keeps a loop bounded by it
+/// as one loop instead of copying its body for each turn.
+fn unseen_zero() -> i32 {
+    return i32(min(dark(), 0.0));
+}
+
+/// Four noises through one copy of `noise`: DX12's compiler inlines every call.
+fn noise4(a: vec2<f32>, b: vec2<f32>, c: vec2<f32>, d: vec2<f32>) -> vec4<f32> {
+    var out_ = vec4<f32>(0.0);
+    for (var k = 0; k < 4 + unseen_zero(); k++) {
+        let p = select(select(a, b, k == 1), select(c, d, k == 3), k >= 2);
+        out_ += vec4<f32>(f32(k == 0), f32(k == 1), f32(k == 2), f32(k == 3)) * noise(p);
+    }
+    return out_;
 }
 
 /// From b to a, the short way round.
@@ -63,30 +97,29 @@ fn turn_to(a: f32, b: f32) -> f32 {
 }
 
 /// Which shard px is on, and how far it is from that shard's edge (the web's chart).
-fn chart(at: vec2<f32>, blow: vec2<f32>, g: ptr<function, Glass>) -> vec2<f32> {
+fn chart(at: vec2<f32>, blow: vec2<f32>) -> vec2<f32> {
     let s = seed();
     // Cracks run nearly straight, with a slow wander and small kinks.
-    let px = at + 3.4 * vec2<f32>(noise(at / 70.0 + s), noise(at / 70.0 - s))
-        + 1.1 * vec2<f32>(noise(at / 13.0), noise(at / 13.0 + 40.0));
+    let n = noise4(at / 70.0 + s, at / 70.0 - s, at / 13.0, at / 13.0 + 40.0);
+    let px = at + 3.4 * n.xy + 1.1 * n.zw;
     let p = px - blow;
     let r = max(length(p), 0.01);
     let angle = atan2(p.y, p.x);
-    let n = (*g).count;
     var mine = 0;
     var least = 99.0;
-    for (var i = 0; i < n; i++) {
-        let past = gmod(angle - angle_of(g, i, r), 2.0 * PI);
+    for (var i = 0; i < glass.count; i++) {
+        let past = gmod(angle - angle_of(i, r), 2.0 * PI);
         if (past < least) {
             least = past;
             mine = i;
         }
     }
-    let next = (mine + 1) % n;
+    let next = (mine + 1) % glass.count;
     // To the crack on either side: straight across to it, or to the blow when it runs the other way.
-    var edge = r * min(sin(min(least, 1.57)), sin(min(gmod(angle_of(g, next, r) - angle, 2.0 * PI), 1.57)));
-    let crossing = (*g).crosses[mine];
-    let middle = angle_of(g, mine, 0.0) + 0.5 * gmod(angle_of(g, next, 0.0) - angle_of(g, mine, 0.0), 2.0 * PI)
-        + crossing.w;
+    var edge = r * min(sin(min(least, 1.57)), sin(min(gmod(angle_of(next, r) - angle, 2.0 * PI), 1.57)));
+    let w = wedge(mine);
+    let crossing = w.crossing;
+    let middle = w.from_ + 0.5 * gmod(w.to - w.from_, 2.0 * PI) + crossing.w;
     let out_ = dot(p, vec2<f32>(cos(middle), sin(middle)));
     var band = 0;
     for (var i = 0; i < 3; i++) {
@@ -98,7 +131,7 @@ fn chart(at: vec2<f32>, blow: vec2<f32>, g: ptr<function, Glass>) -> vec2<f32> {
             band = i + 1;
         }
     }
-    let split = (*g).spokes[mine].z;
+    let split = w.split;
     if (split < 8.0 && out_ > crossing.z) {
         let past = turn_to(angle, split);
         edge = min(edge, r * abs(sin(clamp(past, -1.57, 1.57))));
@@ -139,15 +172,14 @@ struct Placed {
     shown_: f32,
 }
 
-fn placed(id: i32, g: ptr<function, Glass>, blow: vec2<f32>, reach: f32, tm: Timing) -> Placed {
+/// Shard `id`, in wedge `w`.
+fn placed(id: i32, w: Wedge, blow: vec2<f32>, reach: f32, tm: Timing) -> Placed {
     let f = full() > 0.5;
     let size = window_size();
-    let spoke = id / BANDS;
     let band = id % BANDS;
-    let next = (spoke + 1) % (*g).count;
-    let crossing = (*g).crosses[spoke];
-    var wide = gmod(angle_of(g, next, 0.0) - angle_of(g, spoke, 0.0), 2.0 * PI);
-    var middle = angle_of(g, spoke, 0.0) + 0.5 * wide;
+    let crossing = w.crossing;
+    var wide = gmod(w.to - w.from_, 2.0 * PI);
+    var middle = w.from_ + 0.5 * wide;
     // Out from the blow to the middle of its band.
     var inner = 0.0;
     var outer = reach;
@@ -162,10 +194,10 @@ fn placed(id: i32, g: ptr<function, Glass>, blow: vec2<f32>, reach: f32, tm: Tim
         }
     }
     if (band >= 3) {
-        let split = (*g).spokes[spoke].z;
+        let split = w.split;
         if (split < 8.0) {
-            let before = gmod(split - angle_of(g, spoke, 0.0), 2.0 * PI);
-            middle = select(angle_of(g, spoke, 0.0) + 0.5 * before, split + 0.5 * (wide - before), band == 4);
+            let before = gmod(split - w.from_, 2.0 * PI);
+            middle = select(w.from_ + 0.5 * before, split + 0.5 * (wide - before), band == 4);
         }
     }
     let hang = clamp(blow + vec2<f32>(cos(middle), sin(middle)) * (inner + outer) * 0.5, vec2<f32>(6.0), size - 6.0);
@@ -219,16 +251,19 @@ fn seen_on(px: vec2<f32>, p: Placed, eye: f32) -> vec3<f32> {
     return vec3<f32>(spun(back, point - middle).xy + p.hang, depth);
 }
 
-/// A shard's face at `at` on the window, lit (the web's PIECE_FRAGMENT).
-fn face(at: vec2<f32>, p: Placed, g: ptr<function, Glass>, blow: vec2<f32>, reach: f32, tm: Timing) -> vec4<f32> {
+/// Where a face's `i`th sample of the chart is from where it is: there, then its four neighbours.
+fn offset_of(i: i32) -> vec2<f32> {
+    return vec2<f32>(f32(i == 1) - f32(i == 2), f32(i == 3) - f32(i == 4));
+}
+
+/// A shard's face at `at` on the window, lit (the web's PIECE_FRAGMENT), from how far `at` is from the shard's edge
+/// and the slope of that distance.
+fn face(at: vec2<f32>, p: Placed, blow: vec2<f32>, reach: f32, tm: Timing, far: f32, slope: vec2<f32>) -> vec4<f32> {
     let grown = reach * 1.25 * (1.0 - pow(1.0 - sat(tm.seconds / select(0.06, 0.09, full() > 0.5)), 3.0));
     let broken = eased(tm.hold - 0.02, tm.hold + 0.05, tm.seconds);
     let crushed = min(reach * 0.1, 22.0);
-    let far = min(chart(at, blow, g).y, 1.0 * 16.0);
-    let slope = vec2<f32>(
-        chart(at + vec2<f32>(1.0, 0.0), blow, g).y - chart(at - vec2<f32>(1.0, 0.0), blow, g).y,
-        chart(at + vec2<f32>(0.0, 1.0), blow, g).y - chart(at - vec2<f32>(0.0, 1.0), blow, g).y,
-    );
+    // The grain of its glint, its crumbs and its frost.
+    let grains = noise4(at / 23.0, at / 5.5 + seed(), at / 4.0, at / 1.6);
     // Away from the shard's edge, into it.
     let inward = slope / max(length(slope), 0.02);
     let r = length(at - blow);
@@ -265,17 +300,17 @@ fn face(at: vec2<f32>, p: Placed, g: ptr<function, Glass>, blow: vec2<f32>, reac
     let toward = dot(-inward, normalize(SHARD_LIGHT.xy));
     let width = mix(0.3, 0.85, exp(-r / 110.0));
     let line = smoothstep(width + 0.7, width - 0.2, far) * cracked;
-    let glint = (0.62 + 0.38 * toward) * (0.8 + 0.3 * noise(at / 23.0)) * mix(0.85, 1.0, broken);
+    let glint = (0.62 + 0.38 * toward) * (0.8 + 0.3 * grains.x) * mix(0.85, 1.0, broken);
     rgb = mix(rgb, vec3<f32>(solid), sat(line * glint));
     // On a light window it's the dark side of a crack that shows.
     rgb *= 1.0 - mix(0.5, 0.3, dark()) * smoothstep(width + 1.5, width + 0.4, far) * cracked * sat(0.35 - toward);
 
     // Crushed to a frosted white where it was struck.
-    let crumbs = smoothstep(0.13, 0.03, abs(noise(at / 5.5 + seed()))) * smoothstep(crushed * 1.5, crushed * 0.5, r)
+    let crumbs = smoothstep(0.13, 0.03, abs(grains.y)) * smoothstep(crushed * 1.5, crushed * 0.5, r)
         * cracked;
     rgb = mix(rgb * (1.0 - 0.45 * crumbs * (1.0 - dark())), vec3<f32>(solid), crumbs * mix(0.15, 0.55, dark()));
-    let frost = smoothstep(crushed, crushed * 0.15, r + 3.0 * noise(at / 4.0)) * cracked;
-    rgb = mix(rgb, vec3<f32>(solid), frost * (0.42 + 0.4 * noise(at / 1.6)));
+    let frost = smoothstep(crushed, crushed * 0.15, r + 3.0 * grains.z) * cracked;
+    rgb = mix(rgb, vec3<f32>(solid), frost * (0.42 + 0.4 * grains.w));
 
     // Clear enough, once it tips, to see a little of what it falls past.
     color = vec4<f32>(rgb, color.a) * (1.0 - 0.16 * broken * smoothstep(0.02, 0.3, 1.0 - abs(normal.z)));
@@ -292,7 +327,7 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
         max(length(blow), length(vec2<f32>(size.x - blow.x, blow.y))),
         max(length(vec2<f32>(blow.x, size.y - blow.y)), length(size - blow)),
     );
-    var g = glass_of(reach);
+    break_glass(reach);
     let tm = timing();
     let eye = max(size.x, size.y) * 2.2;
 
@@ -307,52 +342,84 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     var nearest = -1e9;
     var at = vec2<f32>(0.0);
     var shard: Placed;
-    if (tm.seconds <= tm.hold) {
-        // Still in the pane: only the shard here, a hair out of place.
-        let id = i32(chart(px, blow, &g).x + 0.5);
-        let p = placed(id, &g, blow, reach, tm);
-        let seen = seen_on(px, p, eye);
-        if (i32(chart(seen.xy, blow, &g).x + 0.5) == id) {
-            best = id;
-            at = seen.xy;
-            shard = p;
-        }
-    } else {
-        for (var id = 0; id < g.count * BANDS; id++) {
-            let band = id % BANDS;
-            let crossing = g.crosses[id / BANDS];
-            if ((band == 1 && crossing.x <= 0.0) || (band == 2 && crossing.y <= 0.0)
-                || (band == 4 && g.spokes[id / BANDS].z > 8.0)) {
-                continue;
+    // Still in the pane, only the shard here can cover this pixel: id -1 looks up which. Once loose, try every shard.
+    let loose = tm.seconds > tm.hold;
+    var id = select(0, -1, !loose);
+    var end = glass.count * BANDS;
+    // Then the face's samples around where px is on the shard found.
+    var sample = 0;
+    var far = 0.0;
+    var slope = vec2<f32>(0.0);
+    // Every look-up of the chart is in this one loop: DX12's compiler inlines each call, and each copy of the chart
+    // costs it about half a second on first play.
+    loop {
+        let finding = id < end;
+        var q = px;
+        var p: Placed;
+        var seen = vec3<f32>(0.0);
+        if (finding && id >= 0) {
+            let w = wedge(id / BANDS);
+            if (loose) {
+                let band = id % BANDS;
+                if ((band == 1 && w.crossing.x <= 0.0) || (band == 2 && w.crossing.y <= 0.0)
+                    || (band == 4 && w.split > 8.0)) {
+                    id++;
+                    continue;
+                }
             }
-            let p = placed(id, &g, blow, reach, tm);
+            p = placed(id, w, blow, reach, tm);
             if (p.shown_ <= 0.0) {
+                id++;
                 continue;
             }
-            let seen = seen_on(px, p, eye);
-            if (seen.z <= nearest || seen.x < 0.0 || seen.y < 0.0 || seen.x > size.x || seen.y > size.y) {
+            seen = seen_on(px, p, eye);
+            if (loose) {
+                // Far from the shard's part of the break, it isn't on it.
+                if (seen.z <= nearest || seen.x < 0.0 || seen.y < 0.0 || seen.x > size.x || seen.y > size.y
+                    || length(seen.xy - p.hang) > reach * 0.9) {
+                    id++;
+                    continue;
+                }
+            }
+            q = seen.xy;
+        } else if (!finding) {
+            if (best < 0 || sample >= i32(own(2u))) {
+                break;
+            }
+            q = at + offset_of(sample);
+        }
+        let chart_ = chart(q, blow);
+        if (finding) {
+            let mine = i32(chart_.x + 0.5);
+            if (id < 0) {
+                id = mine;
+                end = mine + 1;
                 continue;
             }
-            // Far from the shard's part of the break, it isn't on it.
-            if (length(seen.xy - p.hang) > reach * 0.9) {
-                continue;
+            if (mine == id) {
+                best = id;
+                nearest = seen.z;
+                at = seen.xy;
+                shard = p;
             }
-            if (i32(chart(seen.xy, blow, &g).x + 0.5) != id) {
-                continue;
+            id++;
+        } else {
+            if (sample == 0) {
+                far = min(chart_.y, 16.0);
+            } else {
+                slope += offset_of(sample) * chart_.y;
             }
-            best = id;
-            nearest = seen.z;
-            at = seen.xy;
-            shard = p;
+            sample++;
         }
     }
     if (best >= 0) {
-        color = over(face(at, shard, &g, blow, reach, tm), color);
+        color = over(face(at, shard, blow, reach, tm, far, slope), color);
     }
 
     // Splinters: some as the pane is struck, more as it gives way, from around the blow and along the cracks.
     if (full() > 0.5) {
-        for (var i = 0; i < SPLINTERS; i++) {
+        // Bounded by a constant, the compiler would try copying the loop out for every splinter.
+        for (var i = 0; i < SPLINTERS + unseen_zero(); i++) {
             let first = i < SPLINTERS * 6 / 17;
             let angle = chance(i, 20) * 2.0 * PI;
             let r = select(reach * pow(chance(i, 21), 1.6) * 0.8, chance(i, 21) * 10.0, first);

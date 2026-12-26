@@ -11,7 +11,41 @@ fn blackbody(t: f32) -> vec3<f32> {
 /// Points the fire still has to go to reach px; under zero where it has burned.
 fn ahead(px: vec2<f32>, sway: f32, level: f32) -> f32 {
     let s = seed();
-    return window_size().y - px.y + sway * (noise(px / 150.0 + s) + 0.4 * noise(px / 58.0 - s)) - level;
+    let n = noise4(px / 150.0 + s, px / 58.0 - s, vec2<f32>(0.0), vec2<f32>(0.0), 2);
+    return window_size().y - px.y + sway * (n.x + 0.4 * n.y) - level;
+}
+
+/// 0, in a way DX12's compiler can't see through (the look is never under 0), so that it keeps a loop bounded by it
+/// as one loop instead of copying its body for each turn.
+fn unseen_zero() -> i32 {
+    return i32(min(dark(), 0.0));
+}
+
+/// `count` (up to four) noises through one copy of `noise`: DX12's compiler inlines every call, and a copy for each
+/// of the fire's noises stalled the first play.
+fn noise4(a: vec2<f32>, b: vec2<f32>, c: vec2<f32>, d: vec2<f32>, count: i32) -> vec4<f32> {
+    var out_ = vec4<f32>(0.0);
+    for (var k = 0; k < count + unseen_zero(); k++) {
+        let p = select(select(a, b, k == 1), select(c, d, k == 3), k >= 2);
+        out_ += vec4<f32>(f32(k == 0), f32(k == 1), f32(k == 2), f32(k == 3)) * noise(p);
+    }
+    return out_;
+}
+
+/// How `fbm` turns each octave.
+const OCTAVE: mat2x2<f32> = mat2x2<f32>(1.6, 1.2, -1.2, 1.6);
+
+/// `fbm`, kept a loop for the same reason.
+fn fbm_looped(start: vec2<f32>, octaves: i32) -> f32 {
+    var p = start;
+    var sum = 0.0;
+    var share = 0.5;
+    for (var i = 0; i < octaves + unseen_zero(); i++) {
+        sum += share * noise(p);
+        p = OCTAVE * p + 17.3;
+        share *= 0.5;
+    }
+    return sum;
 }
 
 fn burning(px: vec2<f32>) -> vec4<f32> {
@@ -36,50 +70,55 @@ fn burning(px: vec2<f32>) -> vec4<f32> {
     if (rough < -40.0) {
         return vec4<f32>(0.0);
     }
+    // The noises it's all made of, four at a time.
+    let n1 = noise4(px / 3.6, vec2<f32>(px.x / 19.0, (px.y + clock * 190.0) / 27.0),
+        vec2<f32>(px.x / 23.0 + 9.0, (px.y + clock * 170.0) / 21.0), px / 9.0 + 31.0, 4);
+    let n2 = noise4(px / 3.1, px / 6.5 + 70.0, vec2<f32>(px.x / 30.0, px.y / 30.0 - clock * 2.6),
+        vec2<f32>(px.x / 26.0 + clock * 1.7, px.y / 26.0 + clock * 2.3), 4);
+    let n3 = noise4(vec2<f32>(px.x / 50.0, px.y / 60.0 + clock * 2.0), vec2<f32>(px.x / 74.0 + sd, clock * 1.5),
+        vec2<f32>(px.x / 44.0, (px.y + clock * 150.0) / 62.0), vec2<f32>(0.0), 3);
+
     // The edge itself is ragged, as torn paper is.
-    let s = rough + 11.0 * fbm(px / 17.0 + sd, 3) + 2.5 * noise(px / 3.6);
+    let s = rough + 11.0 * fbm_looped(px / 17.0 + sd, 3) + 2.5 * n1.x;
 
     // The air shimmers over the heat, and bends what's behind it.
     let hot = exp(-max(s, 0.0) / 42.0) * heat;
-    let shimmer = vec2<f32>(
-        noise(vec2<f32>(px.x / 19.0, (px.y + clock * 190.0) / 27.0)),
-        noise(vec2<f32>(px.x / 23.0 + 9.0, (px.y + clock * 170.0) / 21.0)),
-    );
+    let shimmer = n1.yz;
     var color = picture(px + shimmer * 3.2 * hot * full());
 
     // Browning, then black, with cracks still glowing in it.
-    let grain = 7.0 * noise(px / 9.0 + 31.0) + 3.0 * noise(px / 3.1);
+    let grain = 7.0 * n1.w + 3.0 * n2.x;
     let brown = 1.0 - smoothstep(8.0, 64.0, s + grain * 1.6);
     let black = 1.0 - smoothstep(1.0, 19.0, s + grain);
     var rgb = color.rgb * mix(vec3<f32>(1.0), vec3<f32>(0.62, 0.4, 0.22), vec3<f32>(brown));
     rgb *= 1.0 - 0.93 * black;
-    let crack = pow(1.0 - min(abs(noise(px / 6.5 + 70.0)) * 2.4, 1.0), 5.0);
-    let pulse = 0.55 + 0.45 * noise(vec2<f32>(px.x / 30.0, px.y / 30.0 - clock * 2.6));
+    let crack = pow(1.0 - min(abs(n2.y) * 2.4, 1.0), 5.0);
+    let pulse = 0.55 + 0.45 * n2.z;
     rgb += blackbody(0.52 * pulse) * crack * black * smoothstep(17.0, 3.0, s) * color.a * heat;
     let there = smoothstep(-0.8, 0.8, s);
     color = vec4<f32>(rgb, color.a) * there;
 
     // The burning edge, brightest in the gusts.
-    let gust = 0.72 + 0.4 * noise(vec2<f32>(px.x / 26.0 + clock * 1.7, px.y / 26.0 + clock * 2.3));
+    let gust = 0.72 + 0.4 * n2.w;
     var rim = exp(-abs(s - 0.6) / 1.9) + 0.35 * exp(-abs(s) / 6.0);
 
     // What's burning is straight below: flames only climb off the window, not off the empty air beside it.
     let below = px.y + s;
     var fuel = smoothstep(-4.0, 14.0, below) * smoothstep(size.y + 14.0, size.y - 2.0, below);
-    let lean = 7.0 * noise(vec2<f32>(px.x / 50.0, px.y / 60.0 + clock * 2.0)) * sat(s / 30.0);
+    let lean = 7.0 * n3.x * sat(s / 30.0);
     let beside = abs(px.x + lean - size.x * 0.5) - size.x * 0.5;
     let around = fuel * smoothstep(46.0, -40.0, beside);
     fuel *= smoothstep(6.0, -10.0, beside) * smoothstep(size.y + 1.0, size.y - 4.0, px.y);
     rim *= smoothstep(1.0, -1.0, beside) * smoothstep(-1.0, 1.0, below) * step(px.y, size.y) * heat;
 
     // Tongues: noise that streams upward and is pulled thin the higher it gets.
-    let tall = flames * (0.72 + 0.55 * noise(vec2<f32>(px.x / 74.0 + sd, clock * 1.5))) * fuel * heat;
+    let tall = flames * (0.72 + 0.55 * n3.y) * fuel * heat;
     let rise = s / max(tall, 1.0);
     var fire = 0.0;
     if (rise < 1.6 && tall > 1.0) {
         var q = vec2<f32>(px.x / 25.0, (px.y + clock * 235.0) / 58.0);
-        q.x += 0.75 * noise(vec2<f32>(px.x / 44.0, (px.y + clock * 150.0) / 62.0)) * sat(rise + 0.2);
-        let turmoil = fbm(q + sd, 4);
+        q.x += 0.75 * n3.z * sat(rise + 0.2);
+        let turmoil = fbm_looped(q + sd, 4);
         fire = sat(1.12 - rise + turmoil * (0.9 + 0.9 * sat(rise))) * exp(min(s, 0.0) / 5.0);
         // Thin at its root, where the paper shows through, and stronger in the gusts.
         fire *= fire * smoothstep(1.6, 0.9, rise) * mix(0.5, 1.0, smoothstep(0.0, 16.0, s)) * (0.62 + 0.5 * gust);

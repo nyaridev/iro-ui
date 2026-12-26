@@ -50,6 +50,26 @@ fn drop_at(t: f32, most: f32) -> Drop {
     );
 }
 
+/// 0, in a way DX12's compiler can't see through (the look is never under 0), so that it keeps a loop bounded by it
+/// as one loop instead of copying its body for each turn.
+fn unseen_zero() -> i32 {
+    return i32(min(dark(), 0.0));
+}
+
+/// `count` (up to four) noises through one copy of `noise`: DX12's compiler inlines every call, and a copy for each
+/// stalled the first play.
+fn noise4(a: vec2<f32>, b: vec2<f32>, c: vec2<f32>, d: vec2<f32>, count: i32) -> vec4<f32> {
+    var out_ = vec4<f32>(0.0);
+    for (var k = 0; k < count + unseen_zero(); k++) {
+        let p = select(select(a, b, k == 1), select(c, d, k == 3), k >= 2);
+        out_ += vec4<f32>(f32(k == 0), f32(k == 1), f32(k == 2), f32(k == 3)) * noise(p);
+    }
+    return out_;
+}
+
+/// How `fbm` turns each octave.
+const OCTAVE: mat2x2<f32> = mat2x2<f32>(1.6, 1.2, -1.2, 1.6);
+
 fn effect(px: vec2<f32>) -> vec4<f32> {
     let size = window_size();
     let t = progress();
@@ -60,8 +80,15 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     let c = (px - size * 0.5) / d.scale;
     let r = length(c);
     let way = c / max(r, 0.001);
+    // The noises it's made of: its edge's, then two octaves of each way it sways.
+    let p = c / 92.0 + s;
+    let across = p + vec2<f32>(clock * 0.9, 0.0);
+    let down = p + vec2<f32>(7.3, clock * 0.8);
+    let n1 = noise4(way * 0.9 + vec2<f32>(clock * 1.4, s), way * 2.1 - vec2<f32>(clock * 2.2, s), across,
+        OCTAVE * across + 17.3, 4);
+    let n2 = noise4(down, OCTAVE * down + 17.3, vec2<f32>(0.0), vec2<f32>(0.0), 2);
     // Its edge pulls to and fro, as a drop's does.
-    let uneven = 0.1 * noise(way * 0.9 + vec2<f32>(clock * 1.4, s)) + 0.028 * noise(way * 2.1 - vec2<f32>(clock * 2.2, s));
+    let uneven = 0.1 * n1.x + 0.028 * n1.y;
     let edge = d.radius + min(d.radius, 260.0) * d.wobble * uneven;
     let deep = edge - r;
     let inside = sat(deep * d.scale + 0.5);
@@ -75,8 +102,8 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     let up = 1.0 - sat(deep / wide);
     let bend = d.glow * loose
         * (46.0 * (1.0 - sqrt(max(1.0 - up * up, 0.0))) + 5.0 * sin(deep / 7.5) * exp(-max(deep, 0.0) / 42.0));
-    let p = c / 92.0 + s;
-    let moved = d.sway * loose * vec2<f32>(fbm(p + vec2<f32>(clock * 0.9, 0.0), 2), fbm(p + vec2<f32>(7.3, clock * 0.8), 2));
+    // As `fbm` sums its octaves.
+    let moved = d.sway * loose * vec2<f32>(0.5 * n1.z + 0.25 * n1.w, 0.5 * n2.x + 0.25 * n2.y);
     let at = size * 0.5 + c + moved;
     var color = picture(at - way * bend);
     if (d.glow > 0.0) {

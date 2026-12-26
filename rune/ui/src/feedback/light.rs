@@ -1,6 +1,6 @@
 //! The light feedback throws (`web/src/effects/feedback/light.ts` and each feedback's own): shadows around the edge
 //! that follow its corners, bands that cross it behind its content, the pool under a bounce, the tap's ink, the flash's
-//! stroke, the heartbeat's warmth and success's comets.
+//! stroke, the heartbeat's warmth, success's comets and a trace around a control.
 
 use rune::{
     Beat, Color, Easing, El, ElementShader, Live, LoopSpec, Sequence, Shadow, ShadowBeat, ShadowSequence, Transition,
@@ -13,8 +13,8 @@ use crate::paint::shader;
 /// When success's comets meet, 0 to 1.
 pub(super) const MET: f32 = 0.4;
 
-/// How far past the edge the comets' layer reaches, for their glow.
-const COMET_ROOM: f32 = 10.0;
+/// Room around the edge for the glow of the comets and the trace.
+const GLOW_ROOM: f32 = 10.0;
 
 impl Played {
     /// A layer throwing `shadow`, its offset and strength played by `beats`; the blur and spread stay the shadow's own.
@@ -128,7 +128,7 @@ impl Played {
             stops.push(0.9);
             stops.push(if i + 1 == times { 0.0 } else { 0.15 });
         }
-        let step = f64::from(seconds / self.speed) / (stops.len() - 1) as f64;
+        let step = f64::from(seconds) / (stops.len() - 1) as f64;
         let beats = stops
             .iter()
             .enumerate()
@@ -137,7 +137,7 @@ impl Played {
         layer(4.0)
             .radius(self.radius + 4.0)
             .border(2.0, color)
-            .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))))
+            .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))).essential(true))
     }
 
     /// A band of light crossing the element behind its content, from `span.0` to `span.1` of `seconds`.
@@ -304,13 +304,25 @@ impl Played {
     /// a faint line staying behind them, drawn from `progress`.
     pub(super) fn comets(&self, color: Color, progress: &Live<f32>) -> El {
         let (w, h) = self.size;
-        let spec = shader("iro-comets", include_str!("comets.wgsl"));
+        let spec = comets();
         let shader = ElementShader::new(spec)
-            .clock(true)
             .uniform_color(color)
             .live_f32(progress)
-            .uniform_vec4([w, h, self.radius, COMET_ROOM]);
-        layer(COMET_ROOM).fill(Color::TRANSPARENT).shader(shader)
+            .uniform_vec4([w, h, self.radius, GLOW_ROOM]);
+        layer(GLOW_ROOM).fill(Color::TRANSPARENT).shader(shader)
+    }
+
+    /// One circuit, measured on the layer itself so it follows the actual control through a resize.
+    pub(super) fn trace(&self, colors: [Color; 3], progress: &Live<f32>, full: bool) -> El {
+        let [cyan, purple, pink] = colors;
+        let trace = ElementShader::new(trace())
+            .uniform_color(cyan)
+            .uniform_color(purple)
+            .uniform_color(pink)
+            .live_f32(progress)
+            .uniform_vec2([self.radius, GLOW_ROOM])
+            .uniform_f32(if full { 1.0 } else { 0.0 });
+        layer(GLOW_ROOM).fill(Color::TRANSPARENT).shader(trace)
     }
 }
 
@@ -345,4 +357,12 @@ fn kept_shadows(beats: Vec<ShadowBeat>) -> &'static [ShadowBeat] {
             .entry(id)
             .or_insert_with(|| Box::leak(beats.into_boxed_slice()))
     })
+}
+
+pub(super) fn comets() -> rune::ShaderSpec {
+    shader("iro-comets", include_str!("comets.wgsl"))
+}
+
+pub(super) fn trace() -> rune::ShaderSpec {
+    shader("iro-trace", include_str!("trace.wgsl"))
 }

@@ -137,7 +137,9 @@ fn bits_at(px: vec2<f32>) -> vec4<f32> {
     }
     let middle = size * 0.5;
     let mine = length(px - middle);
-    for (var i = 0; i < BITS; i++) {
+    // A bound DX12's compiler can't see (the look is never under 0) keeps it from trying to copy the loop out 140
+    // times, which stalled the first play.
+    for (var i = 0; i < BITS + i32(min(dark(), 0.0)); i++) {
         let start = vec2<f32>(chance(i, 0), chance(i, 1)) * size;
         let out_ = length(start - middle);
         let angle = atan2(start.y - middle.y, start.x - middle.x);

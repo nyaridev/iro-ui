@@ -1,0 +1,182 @@
+//! Print and glass effects for pictures. Put labels and controls above the shaded image.
+
+mod fluted;
+
+pub use fluted::FlutedGlass;
+use rune::{El, ElementShader};
+
+use crate::paint::shader;
+use iro_style::Look;
+
+/// A progressively frosted surface for labels or controls at the foot of a picture.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Frost {
+    height: f32,
+    blur: f32,
+    tint: f32,
+}
+
+impl Default for Frost {
+    fn default() -> Self {
+        Self {
+            height: 0.55,
+            blur: 28.0,
+            tint: 0.78,
+        }
+    }
+}
+
+impl Frost {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Fraction of the image covered, measured up from the bottom.
+    pub fn height(mut self, fraction: f32) -> Self {
+        self.height = fraction.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Maximum blur radius, in points.
+    pub fn blur(mut self, points: f32) -> Self {
+        self.blur = points.clamp(0.0, 48.0);
+        self
+    }
+
+    /// How much of the look's surface color shows through, from 0 to 1.
+    pub fn tint(mut self, amount: f32) -> Self {
+        self.tint = amount.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Apply to the picture below the content. The original alpha mask stays in place.
+    pub fn build(self, look: &Look, image: El) -> El {
+        if self.height == 0.0 || (self.blur == 0.0 && self.tint == 0.0) {
+            return image;
+        }
+        let spec = frost();
+        image.shader(
+            ElementShader::new(spec)
+                .uniform_color(crate::paint::ink(look.root(), "--iro-surface"))
+                .uniform_vec2([self.height, self.blur])
+                .uniform_f32(self.tint),
+        )
+    }
+}
+
+/// Which pigments can take ink. Near-neutral colors pass through the warm and cool screens.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ScreenColors {
+    /// Include every hue below the brightness threshold.
+    All,
+    /// More blue than red, as in the sky.
+    #[default]
+    Cool,
+    /// More red than blue, as in sunlit foliage.
+    Warm,
+}
+
+/// A halftone screen with a transparent lower edge for a page background.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Screentone {
+    pitch: f32,
+    strength: f32,
+    fade: f32,
+    colors: ScreenColors,
+    threshold: f32,
+}
+
+impl Default for Screentone {
+    fn default() -> Self {
+        Self {
+            pitch: 6.0,
+            strength: 0.82,
+            fade: 0.0,
+            colors: ScreenColors::default(),
+            threshold: 0.78,
+        }
+    }
+}
+
+impl Screentone {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Distance between dots on a row in points, from 3 to 24.
+    pub fn pitch(mut self, points: f32) -> Self {
+        self.pitch = points.clamp(3.0, 24.0);
+        self
+    }
+
+    /// Strength of the ink, from 0 to 1.
+    pub fn strength(mut self, amount: f32) -> Self {
+        self.strength = amount.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Fraction of the image that fades to transparent at the bottom, from 0 to 1.
+    pub fn fade(mut self, fraction: f32) -> Self {
+        self.fade = fraction.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Restrict ink to a color range, below this brightness from 0 to 1.
+    pub fn mask(mut self, colors: ScreenColors, threshold: f32) -> Self {
+        self.colors = colors;
+        self.threshold = threshold.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Shade a Rune image or a container with a picture inside it.
+    pub fn build(self, image: El) -> El {
+        if (self.strength == 0.0 || self.threshold == 0.0) && self.fade == 0.0 {
+            return image;
+        }
+        let spec = screentone();
+        image.shader(
+            ElementShader::new(spec)
+                .uniform_vec2([self.pitch, self.strength])
+                .uniform_f32(self.fade)
+                .uniform_f32(self.threshold)
+                .uniform_f32(match self.colors {
+                    ScreenColors::Cool => 1.0,
+                    ScreenColors::Warm => -1.0,
+                    ScreenColors::All => 0.0,
+                }),
+        )
+    }
+}
+
+/// Every shader the picture effects draw with, for [`crate::shader_specs`].
+pub(crate) fn specs() -> [rune::ShaderSpec; 3] {
+    [frost(), screentone(), fluted::spec()]
+}
+
+fn frost() -> rune::ShaderSpec {
+    shader("iro-frost", include_str!("frost.wgsl"))
+}
+
+fn screentone() -> rune::ShaderSpec {
+    shader("iro-screentone", include_str!("screentone.wgsl"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frost_stays_inside_the_image() {
+        let frost = Frost::new().height(2.0).blur(-1.0).tint(1.1);
+        assert_eq!((frost.height, frost.blur, frost.tint), (1.0, 0.0, 1.0));
+    }
+
+    #[test]
+    fn screen_spacing_and_opacity_stay_in_range() {
+        let print = Screentone::new().pitch(0.0).strength(1.5).fade(-0.2);
+        assert_eq!((print.colors, print.threshold), (ScreenColors::Cool, 0.78));
+        assert_eq!((print.pitch, print.strength, print.fade), (3.0, 1.0, 0.0));
+        assert_eq!(print.pitch(52.0).pitch, 24.0);
+        assert_eq!(print.mask(ScreenColors::Warm, -0.5).threshold, 0.0);
+    }
+}

@@ -18,6 +18,7 @@ pub mod fonts;
 #[rustfmt::skip]
 pub mod icons;
 pub mod paint;
+mod shaders;
 pub mod window_effect;
 
 use std::rc::Rc;
@@ -30,9 +31,21 @@ pub use iro_style::value::set_viewport;
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
 pub use rune;
 pub use rune_headless as headless;
+pub use shaders::{FlutedGlass, Frost, ScreenColors, Screentone};
 pub use window_effect::WindowEffect;
 
 use rune::El;
+
+/// Every shader iro-ui draws with: the backdrops, window effects, feedback and picture effects. Pass them to
+/// `App::prewarm_shaders` so each compiles in the background after the first frame, instead of stalling the window
+/// the first time it plays.
+pub fn shader_specs() -> Vec<rune::ShaderSpec> {
+    backdrop::specs()
+        .chain(window_effect::specs())
+        .chain(feedback::specs())
+        .chain(shaders::specs())
+        .collect()
+}
 
 /// Where a component's values descend from: a look's root, or a part of another component.
 pub trait Within {

@@ -1,11 +1,12 @@
 //! Feedback on an element for what just happened to it (`web/src/effects/feedback/`): a shake for no, a pulse for
 //! "look here", a flash for a change, a run of light for done, a bounce for something new, a wiggle for a hint, a
-//! heartbeat for a like, a tap for a press, and a burst or confetti for a reward. Each plays in the look's motion mode
-//! as on the web: full, smooth (smaller and shorter), reduced (light in place of the move) or off (nothing); a burst
-//! and confetti are decoration, so they fly in full motion only.
+//! heartbeat for a like, a tap for a press, and a burst or confetti for a reward. Rune adds cherry petals for a save
+//! and a trace of light around a control for confirmation.
+//! Each follows the look's motion mode. Smooth is smaller and shorter, reduced replaces movement with light and
+//! off shows nothing. A burst and confetti are decoration, so they fly in full motion only.
 //!
 //! The moves are the web's own, worked out at the same moments; the light they throw is drawn as layers that play
-//! beside the move (`light.rs`), and what flies off it as pieces (`flying.rs`). Success's comets and the confetti are
+//! beside the move (`light.rs`), and what flies off it as pieces (`flying.rs`). Comets, confetti, petals and traces are
 //! shaders that draw from `progress`, which the app steps from 0 to 1 over [`Feedback::seconds`] (see
 //! [`Played::progress`]); every other one plays by itself.
 //!
@@ -25,7 +26,12 @@ use iro_style::Look;
 /// Beats sampled per move, as the web samples its keyframes.
 const SAMPLES: usize = 40;
 
-/// What happened, as the web names it.
+/// Every shader a feedback draws with, for [`crate::shader_specs`].
+pub(crate) fn specs() -> [rune::ShaderSpec; 4] {
+    [flying::confetti(), flying::sakura(), light::comets(), light::trace()]
+}
+
+/// What happened to the element.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Feedback {
     /// An error: it shakes side to side, damped, and lights up in the danger color on the side it hits.
@@ -48,11 +54,15 @@ pub enum Feedback {
     Burst,
     /// A big moment: paper is thrown up out of it and flutters down.
     Confetti,
+    /// Cherry petals rise from the top edge, turn and drift away.
+    Sakura,
+    /// A glint traces the edge once, leaving a short-lived rim of light.
+    Trace,
 }
 
 impl Feedback {
-    /// Every one, in the order the web's Lab lists them.
-    pub const ALL: [Feedback; 10] = [
+    /// Every effect, with Rune's additions after those shared with the web.
+    pub const ALL: [Feedback; 12] = [
         Feedback::Shake,
         Feedback::Pulse,
         Feedback::Flash,
@@ -63,9 +73,11 @@ impl Feedback {
         Feedback::Tap,
         Feedback::Burst,
         Feedback::Confetti,
+        Feedback::Sakura,
+        Feedback::Trace,
     ];
 
-    /// The web's function name.
+    /// The effect's short name, matching the web where shared.
     pub fn name(self) -> &'static str {
         match self {
             Feedback::Shake => "shake",
@@ -78,6 +90,8 @@ impl Feedback {
             Feedback::Tap => "tap",
             Feedback::Burst => "burst",
             Feedback::Confetti => "confetti",
+            Feedback::Sakura => "sakura",
+            Feedback::Trace => "trace",
         }
     }
 
@@ -106,15 +120,19 @@ impl Feedback {
             (Feedback::Flash, Mode::Reduced) => 1200.0,
             (Feedback::Heartbeat, Mode::Reduced) => 900.0,
             (Feedback::Shake, Mode::Reduced) => 640.0,
-            (Feedback::Wiggle | Feedback::Bounce, Mode::Reduced) => 520.0,
+            (Feedback::Wiggle | Feedback::Bounce | Feedback::Sakura | Feedback::Trace, Mode::Reduced) => 520.0,
             (Feedback::Shake, _) => pick(full, 560.0, 380.0),
             (Feedback::Pulse, _) => pick(full, 1150.0, 800.0),
             (Feedback::Flash, _) => pick(full, 1250.0, 1000.0),
             (Feedback::Success, _) => pick(full, 1050.0, 800.0),
             (Feedback::Bounce, _) => pick(full, 900.0, 480.0),
             (Feedback::Wiggle, _) => pick(full, 760.0, 480.0),
+            // In full motion the last heart outlives the two beats.
+            (Feedback::Heartbeat, Mode::Full) => 1500.0,
             (Feedback::Heartbeat, _) => 1000.0,
             (Feedback::Tap, _) => pick(full, 720.0, 460.0),
+            (Feedback::Sakura, _) => pick(full, 1050.0, 720.0),
+            (Feedback::Trace, _) => pick(full, 900.0, 720.0),
         };
         f64::from(ms / speed.clamp(0.25, 4.0) / 1000.0)
     }
@@ -162,7 +180,7 @@ impl Played {
         self
     }
 
-    /// How far it has played, 0 to 1, for the parts drawn by a shader (success's comets, the confetti): the app sets
+    /// How far it has played, 0 to 1, for the parts drawn by a shader (comets, confetti, petals, traces). The app sets
     /// it from 0 when it plays and steps it to 1 over [`Feedback::seconds`], from its `poll`. Without it those parts
     /// don't show.
     pub fn progress(mut self, progress: &Live<f32>) -> Played {
@@ -184,13 +202,29 @@ impl Played {
         let mut p = Parts::default();
         let r = self.radius;
         match self.kind {
-            Feedback::Shake if reduced => p.around.push(self.outline(ink(c, "--iro-danger"), 2, 0.64)),
-            Feedback::Wiggle | Feedback::Bounce if reduced => {
-                p.around.push(self.outline(ink(c, "--iro-accent"), 1, 0.52))
+            // Rune holds ordinary sequences at their first frame under system Reduce Motion. Use a single
+            // stationary outline so the action is still visible without moving the control or emitting particles.
+            kind if reduced && look.settings().env.reduced_motion => {
+                let color = match kind {
+                    Feedback::Shake => "--iro-danger",
+                    Feedback::Success => "--iro-success",
+                    Feedback::Heartbeat | Feedback::Sakura => "--iro-pink",
+                    Feedback::Flash => "--iro-yellow",
+                    Feedback::Pulse => "--iro-spark",
+                    Feedback::Trace => "--iro-cyan",
+                    _ => "--iro-accent",
+                };
+                p.around.push(self.outline(ink(c, color), 1, time));
             }
-            Feedback::Pulse | Feedback::Success if reduced => {
+            Feedback::Shake if reduced => p.around.push(self.outline(ink(c, "--iro-danger"), 2, time)),
+            Feedback::Trace if reduced => p.around.push(self.outline(ink(c, "--iro-cyan"), 1, time)),
+            Feedback::Wiggle | Feedback::Bounce if reduced => {
+                p.around.push(self.outline(ink(c, "--iro-accent"), 1, time))
+            }
+            Feedback::Pulse | Feedback::Success | Feedback::Sakura if reduced => {
                 let (color, blur) = match self.kind {
                     Feedback::Pulse => ("--iro-spark", 18.0),
+                    Feedback::Sakura => ("--iro-pink", 12.0),
                     _ => ("--iro-success", 16.0),
                 };
                 self.glow(&mut p, ink(c, color), blur, 2.0, time);
@@ -297,6 +331,7 @@ impl Played {
                 p.behind.push(self.pool(ink(c, "--iro-accent"), height, full, time));
             }
             Feedback::Heartbeat => {
+                let time = 1.0 / self.speed;
                 let color = ink(c, "--iro-pink");
                 p.under.push(self.flush(color, time));
                 if full {
@@ -329,6 +364,17 @@ impl Played {
                 }
             }
             Feedback::Burst => p.around.extend(self.burst(look)),
+            Feedback::Trace => {
+                if let Some(progress) = &self.progress {
+                    let colors = ["--iro-cyan", "--iro-purple", "--iro-pink"].map(|token| ink(c, token));
+                    p.around.push(self.trace(colors, progress, full));
+                }
+            }
+            Feedback::Sakura => {
+                if let Some(progress) = &self.progress {
+                    p.around.push(self.sakura(ink(c, "--iro-pink"), progress, full));
+                }
+            }
             Feedback::Confetti => {
                 if let Some(progress) = &self.progress {
                     p.around.push(self.confetti(look, progress));
@@ -495,6 +541,27 @@ fn kept(beats: Vec<Beat>) -> &'static [Beat] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rune_feedback_respects_motion_and_playback_speed() {
+        use iro_style::{Settings, Style};
+
+        for feedback in [Feedback::Sakura, Feedback::Trace] {
+            let duration = |motion: &str, speed| {
+                let settings = Settings {
+                    motion: Some(motion.into()),
+                    ..Settings::default()
+                };
+                feedback.seconds(&Look::new(Style::ALL[0], settings), speed)
+            };
+            let full = duration("full", 1.0);
+            let smooth = duration("smooth", 1.0);
+            let reduced = duration("reduced", 1.0);
+            assert!(full > smooth && smooth > reduced && reduced > 0.0);
+            assert_eq!(duration("full", 2.0), full / 2.0);
+            assert_eq!(duration("off", 1.0), 0.0);
+        }
+    }
 
     #[test]
     fn a_bounce_hops_three_times_each_lower_and_lands() {

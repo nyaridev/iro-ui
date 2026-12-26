@@ -1,6 +1,5 @@
 //! What flies off an element (`web/src/effects/feedback/burst.ts`, `confetti.ts` and the hearts of `heartbeat.ts`): a
-//! burst's bloom, streaks, specks and stars, the heartbeat's hearts, and confetti, drawn by a shader as the web draws
-//! it on a canvas.
+//! burst's bloom, streaks, specks and stars, the heartbeat's hearts, and confetti. Rune also draws cherry petals.
 
 use rune::{Beat, Color, El, ElementShader, Icon, Live, LoopSpec, Sequence, Transition, el, icon};
 
@@ -167,12 +166,23 @@ impl Played {
             .collect()
     }
 
+    /// Petals rise from the top edge, keeping the control's label clear.
+    pub(super) fn sakura(&self, color: Color, progress: &Live<f32>, full: bool) -> El {
+        let petals = ElementShader::new(sakura())
+            .uniform_color(color)
+            .live_f32(progress)
+            .uniform_f32(if full { 11.0 } else { 7.0 });
+        self.piece((self.size.0 / 2.0, 0.0), 220.0, 180.0, (0.5, 0.6))
+            .fill(Color::TRANSPARENT)
+            .shader(petals)
+    }
+
     /// Confetti thrown up out of the element's middle: it slows in the air and flutters down, the near pieces bigger,
     /// quicker and brighter, each catching the light as it turns over. Drawn from `progress` by `confetti.wgsl`.
     pub(super) fn confetti(&self, look: &Look, progress: &Live<f32>) -> El {
         let c = look.root();
         let (w, h) = self.size;
-        let mut shader = ElementShader::new(shader("iro-confetti", include_str!("confetti.wgsl")));
+        let mut shader = ElementShader::new(confetti());
         for name in [
             "--iro-accent",
             "--iro-spark",
@@ -203,4 +213,12 @@ fn flight(angle: f32, far: f32, turn: f32, phase: f32, seconds: f32) -> Vec<Beat
             .scale((0.2 + 0.8 * smooth(0.0, 0.2, t) - 0.65 * smooth(0.5, 1.0, t)).max(0.001))
             .opacity(smooth(0.02, 0.1, t) * (1.0 - smooth(0.55, 1.0, t)) * twinkle)
     })
+}
+
+pub(super) fn sakura() -> rune::ShaderSpec {
+    shader("iro-sakura", include_str!("sakura.wgsl"))
+}
+
+pub(super) fn confetti() -> rune::ShaderSpec {
+    shader("iro-confetti", include_str!("confetti.wgsl"))
 }
