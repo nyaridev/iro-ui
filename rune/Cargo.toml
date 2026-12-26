@@ -15,5 +15,7 @@ rust-version = "1.99"
 # `woff2`: the bundled fonts are the web package's WOFF2 files.
 rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", features = ["woff2"] }
 rune-headless = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+# The Lab's page scrollbar: its scroll-linked thumb runs on live values, which Rune's core leaves to the kit.
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false }
 iro-style = { path = "style", default-features = false }
 iro-ui = { path = "ui", default-features = false }

@@ -7,9 +7,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use iro_ui::rune::{El, GridTrack, Icon, ScrollPos, ScrollSource, ScrollSpec, col, row, spacer, text};
+use iro_ui::rune::{Color, El, GridTrack, Icon, ScrollPos, ScrollSource, ScrollSpec, col, row, spacer, text};
 use iro_ui::style::Sheet;
 use iro_ui::{Computed, IconButton, IconSize, Node, Select, SelectOption, Settings, Size, Style, icons, paint};
+use rune_kit_core::{ScrollBar, ScrollBarStyle};
 
 use crate::{Column, Lab, MAX_COLUMNS, pages};
 
@@ -396,6 +397,31 @@ pub fn gutter(frame: &Rc<Computed>) -> f32 {
         .unwrap_or(0.0)
 }
 
+/// The page's scrollbar, as the web's `.lab-stage` draws it (`base.css`): Chrome's parts at the stage's sizes, its
+/// thumb in the page's own ink and more of it under the pointer, and
+/// always there while the page overflows. Its ink is in the last column's scheme, as the web page takes it.
+fn page_bar(look: &iro_ui::style::Look) -> ScrollBarStyle {
+    let root = look.root();
+    let stage = root.child(Node::new(&["div", "lab-stage"]));
+    let size = stage.length("--iro-scrollbar-size", 0.0).unwrap_or(10.0);
+    let inset = stage.length("--iro-scrollbar-inset", 0.0).unwrap_or(3.0);
+    // The cascade has no system colors: `CanvasText` is the scheme's text, black or white.
+    let dark = root.get("color-scheme").is_some_and(|s| s.contains("dark"));
+    let text = if dark { "white" } else { "black" };
+    let ink = |token: &str| {
+        let value = stage.get(token).unwrap_or_default().replace("CanvasText", text);
+        iro_ui::style::color::color(&value, iro_ui::style::Rgba::TRANSPARENT).map_or(Color::TRANSPARENT, paint::color)
+    };
+    // shortcut: under the pointer the thumb darkens but keeps its width, where Chrome thins its clear border by a point
+    // and widens it to 6; the kit keeps one border, and a thinner one would move the thumb at rest. Upgrade if the
+    // kit takes a border per state.
+    ScrollBarStyle::native(ink("--iro-scrollbar-thumb"), ink("--iro-scrollbar-grab"))
+        .webkit_parts(size, inset, 0.0)
+        .min_thumb(size * 3.0)
+        .gutter()
+        .always_visible()
+}
+
 /// Column `i`: the line of pickers in the Lab's look, then the page in the column's own. `room` is its width.
 pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &mut Vec<El>) -> El {
     let look = iro_ui::look(c.style, &settings(c));
@@ -403,12 +429,28 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
     let id = c.id;
     let page = pages::page(s, id, &look, layer);
     let title = pages::heading(&look, s.page.name());
+    let last = i + 1 == s.columns.len();
+    // The pickers scroll with the page and hold to its top (`position: sticky`), so the page's scrollbar runs beside
+    // them too. The last column's tell the scrollbar's room how far down their dark reaches.
+    let mut pickers = head(s, i, c, frame, room, layer).sticky_top(0.0);
+    if last {
+        pickers = pickers.on_layout(|s: &mut Lab, r| {
+            if s.head_h != r[3] {
+                s.head_h = r[3];
+            }
+        });
+    }
     let stage = col()
         .key(format!("c{id}-stage"))
-        .gap(8.0)
-        .padding(frame.length("--iro-space-6", 0.0).unwrap_or(32.0))
-        .child(title)
-        .child(page)
+        .child(pickers)
+        .child(
+            col()
+                .w_full()
+                .gap(8.0)
+                .padding(frame.length("--iro-space-6", 0.0).unwrap_or(32.0))
+                .child(title)
+                .child(page),
+        )
         .scroll(ScrollSpec::default())
         .fill(paint::ink(root, "--iro-bg"))
         .on_scroll_offset_state(move |s: &mut Lab, at: ScrollPos, tx| {
@@ -427,16 +469,30 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         })
         .grow(1.0);
     let left = if i > 0 { 1.0 } else { 0.0 };
-    // The web's page keeps room for its scrollbar at the right (`scrollbar-gutter: stable`), so its columns share
-    // what's left; here the last column takes that room, in the frame's background. Rune draws no scrollbar there.
-    let gutter = if i + 1 == s.columns.len() { gutter(frame) } else { 0.0 };
-    col()
+    // The web's page keeps room for its one scrollbar at the right (`scrollbar-gutter: stable`), so its columns share
+    // what's left; here the last column takes that room and draws its bar there, which moves with all of them.
+    let stage = if last {
+        stage.scroll_bar_styled(page_bar(&look))
+    } else {
+        stage
+    };
+    let gutter = if last { gutter(frame) } else { 0.0 };
+    // The room shows the pickers' fill beside them and the page's below, as the web page's background does.
+    let pickers_fill = paint::ink(&frame.child(Node::new(&["div", "lab-column-head"])), "--iro-surface");
+    let mut column = col()
         .grow(1.0)
         .h_full()
         .min_w(18.0 * 16.0)
         .pr(gutter)
-        .fill(paint::ink(frame, "--iro-bg"))
-        .border_sides([0.0, 0.0, 0.0, left], paint::ink(root, "--iro-line"))
-        .child(head(s, i, c, frame, room, layer))
-        .child(stage)
+        .fill(pickers_fill)
+        .border_sides([0.0, 0.0, 0.0, left], paint::ink(root, "--iro-line"));
+    if last {
+        column = column.child(
+            iro_ui::rune::el()
+                .pin(None, Some(s.head_h), Some(0.0), Some(0.0))
+                .w(gutter)
+                .fill(paint::ink(root, "--iro-bg")),
+        );
+    }
+    column.child(stage)
 }

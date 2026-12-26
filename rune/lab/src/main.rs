@@ -528,6 +528,8 @@ pub struct Lab {
     pub columns: Vec<Column>,
     /// How far each column's page can scroll, by column id, so a scroll in one moves the others as far through.
     pub stage_max: std::collections::HashMap<usize, f32>,
+    /// How tall the last column's line of pickers is, for the dark top of the scrollbar's room beside it.
+    pub head_h: f32,
     /// Each column slot's six pickers (style, theme, accent, motion, contrast, font).
     pub pickers: Vec<[ComboboxState; 6]>,
     // Button
@@ -611,6 +613,7 @@ impl Default for Lab {
             pickers: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             columns,
             stage_max: Default::default(),
+            head_h: 0.0,
             pressed: true,
             second: false,
             looping: true,

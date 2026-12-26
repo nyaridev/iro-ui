@@ -55,6 +55,7 @@
 - **Design Lab:** Added a page for every web component, under the web's sections: Charts, Data, Content, Chat,
   Developer and Media
 - **Design Lab:** Scrolling one column now scrolls the others to the same place, as on the web
+- **Design Lab:** Added the page's scrollbar at the right, drawn as the web's, with the pickers staying on top as the page scrolls
 - **Styles:** Fixed corners set with a `calc()` that divides, so PromptInput, FloatingBar, MultiSegmented and the
   slider's marks get their style's corners
 - **MediaCard:** Fixed cobalt's picked card, whose glow tinted the whole picture instead of lighting its edge
