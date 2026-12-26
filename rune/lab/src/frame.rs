@@ -10,7 +10,7 @@ use std::rc::Rc;
 use iro_ui::rune::{Color, El, GridTrack, Icon, ScrollPos, ScrollSource, ScrollSpec, col, row, spacer, text};
 use iro_ui::style::Sheet;
 use iro_ui::{Computed, IconButton, IconSize, Node, Select, SelectOption, Settings, Size, Style, icons, paint};
-use rune_kit_core::{ScrollBar, ScrollBarStyle};
+use rune_kit_core::ScrollBarStyle;
 
 use crate::{Column, Lab, MAX_COLUMNS, pages};
 
@@ -412,14 +412,22 @@ fn page_bar(look: &iro_ui::style::Look) -> ScrollBarStyle {
         let value = stage.get(token).unwrap_or_default().replace("CanvasText", text);
         iro_ui::style::color::color(&value, iro_ui::style::Rgba::TRANSPARENT).map_or(Color::TRANSPARENT, paint::color)
     };
-    // shortcut: under the pointer the thumb darkens but keeps its width, where Chrome thins its clear border by a point
-    // and widens it to 6; the kit keeps one border, and a thinner one would move the thumb at rest. Upgrade if the
-    // kit takes a border per state.
-    ScrollBarStyle::native(ink("--iro-scrollbar-thumb"), ink("--iro-scrollbar-grab"))
-        .webkit_parts(size, inset, 0.0)
+    chrome_bar(ink("--iro-scrollbar-thumb"), ink("--iro-scrollbar-grab"), size, inset).always_visible()
+}
+
+/// A bar in the room beside its viewport, sized as `base.css` sizes Chrome's parts: `size` wide, the thumb inside a
+/// clear `inset` border, and under the pointer or held a point thinner border round a wider thumb in `grab`.
+pub fn chrome_bar(thumb: Color, grab: Color, size: f32, inset: f32) -> ScrollBarStyle {
+    // shortcut: the kit keeps one clear border and pins the thumb to the strip's outer side, so the thinner border
+    // stands in for both states: at rest the thumb sits a point further out and runs a point longer at each end than
+    // Chrome's, and widening grows it toward the page only. Upgrade if the kit centers a thumb or takes a border per
+    // state.
+    ScrollBarStyle::native(thumb, grab)
+        .webkit_parts(size, inset - 1.0, 0.0)
+        .width(size - 2.0 * inset)
+        .hover_width(size - 2.0 * (inset - 1.0))
         .min_thumb(size * 3.0)
         .gutter()
-        .always_visible()
 }
 
 /// Column `i`: the line of pickers in the Lab's look, then the page in the column's own. `room` is its width.
@@ -470,13 +478,20 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, la
         .grow(1.0);
     let left = if i > 0 { 1.0 } else { 0.0 };
     // The web's page keeps room for its one scrollbar at the right (`scrollbar-gutter: stable`), so its columns share
-    // what's left; here the last column takes that room and draws its bar there, which moves with all of them.
+    // what's left; here the last column takes that room and draws its bar there, which moves with all of them. The bar's
+    // wrapper reaches over the room and keeps it as its own padding, so the pointer over the bar is over the wrapper,
+    // which tells the thumb it's under the pointer.
+    let gutter = if last { gutter(frame) } else { 0.0 };
     let stage = if last {
-        stage.scroll_bar_styled(page_bar(&look))
+        page_bar(&look)
+            .fill_viewport(stage)
+            .grow(1.0)
+            .min_h(0.0)
+            .mr(-gutter)
+            .pr(gutter)
     } else {
         stage
     };
-    let gutter = if last { gutter(frame) } else { 0.0 };
     // The room shows the pickers' fill beside them and the page's below, as the web page's background does.
     let pickers_fill = paint::ink(&frame.child(Node::new(&["div", "lab-column-head"])), "--iro-surface");
     let mut column = col()

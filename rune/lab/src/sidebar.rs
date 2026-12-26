@@ -12,7 +12,7 @@ use iro_ui::style::{Look, value};
 use iro_ui::{Computed, Node};
 use iro_ui::{Size, TextField, icons};
 
-use rune_kit_core::{ScrollBar, ScrollBarStyle};
+use rune_kit_core::ScrollBarStyle;
 
 use crate::header::{face, px};
 use crate::{Lab, Page};
@@ -428,34 +428,34 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         .pr(1.0)
         .child(row().w_full().padding(side).child(search.grow(1.0)))
         .child(
-            col()
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .pr(px(c, "--iro-scrollbar-size"))
-                .child(
+            // The bar's room is the wrapper's own padding, so the pointer over the bar is over the wrapper, which
+            // tells the thumb it's under the pointer.
+            list_bar(c)
+                .fill_viewport(
                     col()
                         .key("lab-nav-list")
                         .w_full()
                         .grow(1.0)
                         .min_h(0.0)
                         .child(list.motion(moves).px(side).pb(px(c, "--iro-space-5")))
-                        .scroll(ScrollSpec::default())
-                        .scroll_bar_styled(list_bar(c)),
-                ),
+                        .scroll(ScrollSpec::default()),
+                )
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .pr(px(c, "--iro-scrollbar-size")),
         )
 }
 
 /// The list's scrollbar, as `base.css` draws every plain one: Chrome's parts in the room kept at the list's right, the
 /// thumb hidden until the pointer is over the list and darker under it or held.
 fn list_bar(c: &Computed) -> ScrollBarStyle {
-    let size = px(c, "--iro-scrollbar-size");
-    // shortcut: under the pointer the thumb keeps its width, where Chrome thins its clear border by a point; the kit
-    // keeps one border. Upgrade if the kit takes a border per state.
-    ScrollBarStyle::native(ink(c, "--iro-scrollbar-thumb"), ink(c, "--iro-scrollbar-grab"))
-        .webkit_parts(size, px(c, "--iro-scrollbar-inset"), 0.0)
-        .min_thumb(size * 3.0)
-        .gutter()
+    crate::frame::chrome_bar(
+        ink(c, "--iro-scrollbar-thumb"),
+        ink(c, "--iro-scrollbar-grab"),
+        px(c, "--iro-scrollbar-size"),
+        px(c, "--iro-scrollbar-inset"),
+    )
 }
 
 /// One page's row: 28 points tall in a 32-point slot, `li`; the page shown is tinted, its name in full ink.
