@@ -18,7 +18,7 @@ export interface IconProps extends Omit<ComponentProps<"svg">, "children"> {
 }
 
 // ── Public API ────────────────────────────
-/** An icon in the style's look: line drawings, unless `variant` picks another. */
+/** An icon in the style's look: its own drawing (clean's solid, cobalt's line), unless `variant` picks another. */
 export function Icon({ icon, size = 16, variant, label, className, ...rest }: IconProps) {
   // Mask ids must be unique on the page; React's ids hold colons, which url(#…) doesn't accept.
   const { line, solid } = iconMarkup(icon, `iro-icon-${useId().replace(/:/g, "")}`);

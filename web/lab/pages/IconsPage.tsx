@@ -70,7 +70,7 @@ export function IconsPage() {
       <h2>Icons</h2>
       <p className="lab-hint">
         {TOTAL} icons in {iconCategories.length} categories from <code>iro-ui/icons</code>, drawn with{" "}
-        <code>&lt;Icon icon={"{FolderIcon}"} /&gt;</code>. Styles show the line drawing; <code>variant</code> picks
+        <code>&lt;Icon icon={"{FolderIcon}"} /&gt;</code>. Each style shows its own drawing; <code>variant</code> picks
         another. Click an icon to copy its name
         {copied ? (
           <>
