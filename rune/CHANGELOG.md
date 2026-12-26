@@ -6,7 +6,7 @@
   each with live settings and a Rust example to copy; the Effects page moved there
 - **Pictures:** Added `Screentone` for halftone dots in chosen colors, `Frost` for glass tinted by the theme, and
   `FlutedGlass` for ribbed glass
-- **Backdrop:** Added the Caustics layer, for rippling light on water
+- **Backdrop:** Added the Caustics layer, for sunlight on a pool floor
 - **Window effects:** Added Shoji, Aperture, Blinds, Tiles, Glitch and Melt, and `retraces()` for the effects that
   play the same motion both ways
 - **Feedback:** Added Sakura to scatter cherry petals on a save and Trace to run light around a button's edge
