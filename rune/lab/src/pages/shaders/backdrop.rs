@@ -23,7 +23,10 @@ const WHOLE: [&str; 3] = ["curtains", "gap", "reach"];
 /// What the page says the backdrop does.
 fn hint(shown: Shown) -> &'static str {
     match shown {
-        Shown::Glows => "The look's glow colors, softly lit, with film grain. Every backdrop starts on this.",
+        Shown::Glows => {
+            "The look's glow colors, softly lit, with film grain, under every other backdrop. Clean has both off, so raise them \
+             to see them."
+        }
         Shown::Liquid => "Color flows slowly under the content, mixed from the background and the glows.",
         Shown::Layer(layer) => match layer {
             Layer::Mesh => "A mesh gradient of the glow colors, shifting slowly.",
@@ -66,7 +69,11 @@ pub fn page(s: &Lab, id: usize, look: &Look, shown: Shown) -> El {
     let c = look.root();
     let state = &s.shaders;
     let settings: Vec<Setting> = match shown {
-        Shown::Glows => Vec::new(),
+        // They start at the look's own amounts.
+        Shown::Glows => vec![
+            ("glows", c.length("--iro-glow-strength", 1.0).unwrap_or(0.0), 0.0, 1.0),
+            ("grain", c.number("--iro-grain").unwrap_or(0.0), 0.0, 1.0),
+        ],
         Shown::Liquid => LIQUID.to_vec(),
         Shown::Layer(layer) => layer.settings(),
     };
@@ -83,7 +90,7 @@ pub fn page(s: &Lab, id: usize, look: &Look, shown: Shown) -> El {
         .collect();
     let pointer = &state.pointers[id];
     let backdrop = match shown {
-        Shown::Glows => Backdrop::new(),
+        Shown::Glows => Backdrop::new().glows(given[0].1).grain(given[1].1),
         Shown::Liquid => Backdrop::new().liquid(&given),
         Shown::Layer(layer) => Backdrop::new().layer(layer, &given).pointer(pointer),
     };
@@ -140,7 +147,15 @@ pub fn page(s: &Lab, id: usize, look: &Look, shown: Shown) -> El {
         .collect::<Vec<_>>()
         .join(", ");
     let code = match shown {
-        Shown::Glows => "Backdrop::new().build(look)".to_string(),
+        Shown::Glows => {
+            let moved: String = given
+                .iter()
+                .zip(&settings)
+                .filter(|((_, v), (_, fallback, ..))| v != fallback)
+                .map(|((key, v), _)| format!(".{key}({v:.2})"))
+                .collect();
+            format!("Backdrop::new(){moved}.build(look)")
+        }
         Shown::Liquid => format!("Backdrop::new().liquid(&[{args}]).build(look)"),
         Shown::Layer(layer) => format!("Backdrop::new().layer(Layer::{layer:?}, &[{args}]).build(look)"),
     };

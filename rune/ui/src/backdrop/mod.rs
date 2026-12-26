@@ -244,12 +244,26 @@ pub struct Backdrop {
     liquid: Option<Vec<(&'static str, f32)>>,
     layers: Vec<(Layer, Vec<(&'static str, f32)>)>,
     pointer: Option<Pointer>,
+    glows: Option<f32>,
+    grain: Option<f32>,
 }
 
 impl Backdrop {
     /// The background with its glows, a vignette and grain, and nothing else.
     pub fn new() -> Backdrop {
         Backdrop::default()
+    }
+
+    /// With the glows this strong, 0 to 1, in place of the look's `--iro-glow-strength` (clean's is 0).
+    pub fn glows(mut self, strength: f32) -> Backdrop {
+        self.glows = Some(strength.clamp(0.0, 1.0));
+        self
+    }
+
+    /// With film grain this strong, 0 to 1, in place of the look's `--iro-grain` (clean's is 0).
+    pub fn grain(mut self, amount: f32) -> Backdrop {
+        self.grain = Some(amount.clamp(0.0, 1.0));
+        self
     }
 
     /// With the flowing liquid, at these settings (`speed`, `intensity`).
@@ -289,8 +303,8 @@ impl Backdrop {
             text: ink(c, "--iro-fg"),
             muted: ink(c, "--iro-fg-4"),
             dark: back.luminance() < 0.214,
-            grain: c.number("--iro-grain").unwrap_or(0.0),
-            glows: c.length("--iro-glow-strength", 1.0).unwrap_or(0.0),
+            grain: self.grain.unwrap_or_else(|| c.number("--iro-grain").unwrap_or(0.0)),
+            glows: self.glows.unwrap_or_else(|| c.length("--iro-glow-strength", 1.0).unwrap_or(0.0)),
             pointer: self.pointer.filter(|_| pace > 0.0),
         };
         let glows = [1, 2, 3].map(|i| ink(c, &format!("--iro-glow-{i}")));
