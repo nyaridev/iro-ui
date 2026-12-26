@@ -233,7 +233,10 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         el = el.fill(fill);
     }
     let (hover, press) = (ink(&l.hover, "background-color"), ink(&l.active, "background-color"));
-    if hover != fill {
+    // A filled element keeps its hover fill even where it matches: a row picked under the pointer (its fill now the
+    // hover's) then eases from the hover it showed, as the browser's color does, instead of losing the hover at once
+    // and fading up from its old fill.
+    if hover != fill || fill.a > 0.0 {
         el = if l.group {
             el.group_fill(hover)
         } else {

@@ -487,8 +487,10 @@ fn item(s: &Lab, frame: &Look, page: Page, li: &Computed) -> El {
         .label(page.name())
         .child(name)
         .on_press(move |s: &mut Lab| pick(s, page));
+    // The tint never fades in: under the pointer that picked it, it takes over from the hover fill at once.
     b = if current {
-        b.fill(ink_at("--iro-accent-soft"))
+        let tint = ink_at("--iro-accent-soft");
+        b.fill(tint).hover_fill(tint)
     } else {
         b.hover_fill(ink_at("--iro-field-hover"))
     };

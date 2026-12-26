@@ -59,6 +59,9 @@
 - **Design Lab:** Added the page list's scrollbar, shown while the pointer is over the list, as on the web
 - **Design Lab:** Fixed both scrollbars' thumbs, which now widen and darken under the pointer, as on the web
 - **Design Lab:** Fixed switching pages, where parts of the old page glided into the new page's parts
+- **Design Lab:** Fixed the page list's picked row, whose tint flickered as it took over from the hover
+- **Styles:** Fixed rows picked under the pointer, such as a TreeRow, whose fill flickered back toward their old one
+  before showing the picked one
 - **Text inputs:** Fixed selected text, now behind the style's selection color as on the web instead of the system's
   gray, in TextField, TextArea, NumberField, ScrubField, InlineInput, TagInput, Autocomplete, Select, MultiSelect,
   PromptInput, CommandPalette and WebPreview
