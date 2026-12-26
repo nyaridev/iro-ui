@@ -29,7 +29,9 @@ fn hint(shown: Shown) -> &'static str {
             Layer::Mesh => "A mesh gradient of the glow colors, shifting slowly.",
             Layer::Ink => "Washes of ink spread and settle, as on wet paper.",
             Layer::Paper => "A warm sheet of paper with its fibers. It holds still unless animated.",
-            Layer::Caustics => "Ripples focus sunlight into moving ribbons. Set speed to zero to hold a still pattern.",
+            Layer::Caustics => {
+                "Sunlight through rippling water, in a net of light across a pool's floor. Set speed to zero to hold it still."
+            }
             Layer::Contours => "Contour lines in the accent color, like a map's.",
             Layer::Aurora => "Curtains of colored light drift and fold.",
             Layer::Dust => "Specks of dust float in the light.",
