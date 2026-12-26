@@ -60,10 +60,8 @@ open. The app keeps whether each one is open, and its handlers set it.
 
 ## Components
 
-The everyday components are there: the controls, the selects and date pickers, menus, dialogs and the other floating
-parts, navigation, display and layout (the list is in `rune/CHANGELOG.md`). Charts, data, content, chat, developer,
-media and effects come over in the milestones of [adr/README.md](adr/README.md#milestones). What each one takes is in
-its rustdoc (`cargo doc -p iro-ui --open`).
+The [Rune changelog](../rune/CHANGELOG.md) lists the controls, layouts, charts, chat, media and effects.
+Run `cargo doc -p iro-ui --open` to see what each takes.
 
 Components that remember something between frames take a state the app keeps: a Select's `ComboboxState`, a
 DatePicker's `DatePickerState`, a Carousel's `CarouselState`, the Toaster's `Toasts`, and so on. Each one's rustdoc
@@ -83,6 +81,40 @@ Field::new("Project name").hint("Shown on the project card.").build(&*look, &["s
 
 A Select keeps its open state and what's typed in a `ComboboxState` (`iro_ui::headless::ComboboxState`) in the app's
 state.
+
+## Shaders
+
+Open **Shaders** in the Rune Lab. Use **Show original** in one column to compare a picture with the result in
+another. The copy button below the preview copies the Rust call with your settings.
+
+```rust
+use iro_ui::{ScreenColors, Screentone};
+
+let background = Screentone::new()
+    .mask(ScreenColors::Cool, 0.78)
+    .pitch(6.0)
+    .fade(0.58)
+    .build(image);
+```
+
+This prints dots on cool colors below 78% brightness. The lower 58% of the picture fades to transparent.
+For glass, use `Frost::new().height(0.55).blur(28.0).tint(0.78).build(look, image)`. Keep controls above the
+filtered picture so they stay sharp.
+
+For `WindowEffect::Shoji` and `Feedback::Sakura`, give each play a new positive round number. Advance a
+`rune::Live<f32>` from 0 to 1 over the effect's `seconds` and pass it to `.progress(&progress)`. When the
+duration is zero, apply the final state immediately. Start a window effect from a press with `tx.instant()`: a
+press animates layout by default, and the room the effect plays in would grow over its first frames and cut it off.
+The [Lab previews](../rune/lab/src/pages/shaders/motion.rs)
+show both calls. The [playback code](../rune/lab/src/pages/shaders/playback.rs) handles timing and reversing a window
+midway.
+
+Each shader compiles the first time it draws, which can hold up that frame. To compile them all in the background
+once your first frame is up, pass them to the app:
+
+```rust
+App::new(state).prewarm_shaders(iro_ui::shader_specs())
+```
 
 ## Updating
 

@@ -32,6 +32,14 @@ Rust cascade reads (ADR-0024). Paths below are inside the repo.
 5. A selector the component needs that `untranslated.md` lists: teach the cascade (`selector.ts` and `cascade.rs`),
    or draw it in the component with a `shortcut:` comment.
 
+## Native shaders
+
+Keep picture filters in `ui/src/shaders/`, window transitions in `ui/src/window_effect/` and feedback in
+`ui/src/feedback/` (ADR-0025). Every backdrop, window effect, feedback and picture filter gets its own page in the
+Shaders view: register it in `lab/src/catalog.rs` and keep its page and art under `lab/src/pages/shaders/`. A new
+shader also goes in its module's `specs()`, so `iro_ui::shader_specs()` prewarms it. Check both styles, a
+reduced-motion run, the first play and a repeat play.
+
 ## Commands
 
 From `rune/`: `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cargo fmt`. Snapshots render

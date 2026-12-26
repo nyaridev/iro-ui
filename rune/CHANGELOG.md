@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Design Lab:** Added a Shaders view with a page for each backdrop, picture effect, window effect and feedback,
+  each with live settings and a Rust example to copy; the Effects page moved there
+- **Pictures:** Added `Screentone` for halftone dots in chosen colors, `Frost` for glass tinted by the theme, and
+  `FlutedGlass` for ribbed glass
+- **Backdrop:** Added the Caustics layer, for rippling light on water
+- **Window effects:** Added Shoji, Aperture, Blinds, Tiles, Glitch and Melt, and `retraces()` for the effects that
+  play the same motion both ways
+- **Feedback:** Added Sakura to scatter cherry petals on a save and Trace to run light around a button's edge
+- **Shaders:** Added `shader_specs()`, every shader iro-ui draws with, for `App::prewarm_shaders` to compile in the
+  background
+- **Feedback:** Fixed misplaced feedback, hidden flashes and movement when the system asks for reduced motion
+- **Window effects:** Shatter and Fold wait less the first time they play
+
 - **Crates:** Added `iro-style` and `iro-ui` for Rust apps on Rune, with the clean and cobalt styles as features
 - **Components:** Added the everyday components, drawn from the web CSS:
   - controls: Button, IconButton, CopyButton, ButtonGroup, Switch, Checkbox, RadioGroup, Segmented, MultiSegmented,
@@ -51,7 +64,7 @@
 - **Design Lab:** Added the Rune Lab, under the web Lab's header and page list, with one column to start and up to four
   to compare, each set by the web's six pickers
 - **Design Lab:** Added its own minimize, maximize and close buttons
-- **Design Lab:** Added the Foundations pages: Tokens, Base, Motion, Effects and Icons
+- **Design Lab:** Added the Foundations pages: Tokens, Base, Motion and Icons
 - **Design Lab:** Added a page for every web component, under the web's sections: Charts, Data, Content, Chat,
   Developer and Media
 - **Design Lab:** Scrolling one column now scrolls the others to the same place, as on the web

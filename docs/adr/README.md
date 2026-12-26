@@ -54,6 +54,7 @@ What each part of `web/` holds and may import is in
 | [0022](0022-window-effects-play-on-a-picture.md) | Window effects close and open in pairs, played on a picture of the window | Accepted |
 | [0023](0023-a-look-changes-in-one-frame.md) | A look changes in one frame | Accepted |
 | [0024](0024-rune-crates-read-the-web-css.md) | Rune crates read the web CSS | Accepted |
+| [0025](0025-rune-shaders.md) | Native shaders in the Rune Lab | Accepted |
 
 ## Milestones
 
