@@ -159,15 +159,14 @@ impl Layer {
         LIQUID.iter().chain(self.own()).copied().collect()
     }
 
-    /// Its three colors, as the look names them; paper's first is the web's warm sheet.
-    fn colors(self, look: &Look) -> [Color; 3] {
-        let c = look.root();
-        let glow = |i: u8| ink(c, &format!("--iro-glow-{i}"));
-        match self {
-            Layer::Paper => [Color::srgb(0xfff0d1), glow(2), glow(3)],
-            Layer::Contours => [ink(c, "--iro-accent"), glow(2), glow(3)],
-            _ => [glow(1), glow(2), glow(3)],
-        }
+    /// Its three colors: the glows, but for paper's first, the web's warm sheet, and the contours', the accent.
+    fn colors(self, [first, second, third]: [Color; 3], accent: Color) -> [Color; 3] {
+        let first = match self {
+            Layer::Paper => Color::srgb(0xfff0d1),
+            Layer::Contours => accent,
+            _ => first,
+        };
+        [first, second, third]
     }
 
     fn wgsl(self) -> &'static str {
@@ -246,6 +245,7 @@ pub struct Backdrop {
     pointer: Option<Pointer>,
     glows: Option<f32>,
     grain: Option<f32>,
+    color: Option<Color>,
 }
 
 impl Backdrop {
@@ -263,6 +263,12 @@ impl Backdrop {
     /// With film grain this strong, 0 to 1, in place of the look's `--iro-grain` (clean's is 0).
     pub fn grain(mut self, amount: f32) -> Backdrop {
         self.grain = Some(amount.clamp(0.0, 1.0));
+        self
+    }
+
+    /// In this color and its neighbors, in place of the look's glow colors.
+    pub fn color(mut self, color: Color) -> Backdrop {
+        self.color = Some(color);
         self
     }
 
@@ -304,10 +310,15 @@ impl Backdrop {
             muted: ink(c, "--iro-fg-4"),
             dark: back.luminance() < 0.214,
             grain: self.grain.unwrap_or_else(|| c.number("--iro-grain").unwrap_or(0.0)),
-            glows: self.glows.unwrap_or_else(|| c.length("--iro-glow-strength", 1.0).unwrap_or(0.0)),
+            glows: self
+                .glows
+                .unwrap_or_else(|| c.length("--iro-glow-strength", 1.0).unwrap_or(0.0)),
             pointer: self.pointer.filter(|_| pace > 0.0),
         };
-        let glows = [1, 2, 3].map(|i| ink(c, &format!("--iro-glow-{i}")));
+        let glows = match self.color {
+            Some(color) => family(color),
+            None => [1, 2, 3].map(|i| ink(c, &format!("--iro-glow-{i}"))),
+        };
         let mut parts = vec![canvas.draw(base(), glows, 0.0, 1.0, &[])];
         if let Some(given) = &self.liquid {
             let values = settle(&LIQUID, given);
@@ -339,7 +350,7 @@ impl Backdrop {
             let rate = if still { 0.0 } else { values[0] * pace };
             parts.push(canvas.draw(
                 shader(layer.name(), layer.wgsl()),
-                layer.colors(look),
+                layer.colors(glows, self.color.unwrap_or_else(|| ink(c, "--iro-accent"))),
                 rate,
                 values[1],
                 &values[2..],
@@ -357,6 +368,15 @@ impl Backdrop {
             .a11y_hidden()
             .children(parts)
     }
+}
+
+/// A color and one to each side of it on the wheel, so what mixes three colors still has three.
+fn family(color: Color) -> [Color; 3] {
+    let [l, a, b, alpha] = color.to_oklab();
+    [0.0f32, 0.6, -0.6].map(|turn| {
+        let (sin, cos) = turn.sin_cos();
+        Color::from_oklab([l, a * cos - b * sin, a * sin + b * cos, alpha])
+    })
 }
 
 /// Each setting's value: what was given, held to its range, or its default.

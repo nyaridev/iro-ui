@@ -35,6 +35,7 @@ pub(super) fn drawn(p: &Played, look: &Look, _full: bool) -> Drawn {
     for (name, plain) in [("--iro-glow-2", "--iro-blue"), ("--iro-accent", "--iro-yellow")] {
         let color = ink(c, name);
         let color = if colorful(color) { color } else { ink(c, plain) };
+        let color = p.color.unwrap_or(color);
         own.extend([color.r, color.g, color.b]);
     }
     own.push(GLINTS);

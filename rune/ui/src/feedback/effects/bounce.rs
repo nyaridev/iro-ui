@@ -1,7 +1,7 @@
-//! Bounce: the element crouches, hops and lands with its weight, over a shadow on the ground it stands on, and each
-//! landing presses out a brief puff of light. Smooth motion makes one low hop, without the light.
+//! Bounce: the element crouches, hops and lands with its weight, over a shadow on the ground it stands on. Smooth
+//! motion makes one low hop.
 
-use rune::{Color, ShaderSpec};
+use rune::ShaderSpec;
 
 use super::{Drawn, Played};
 use crate::paint::ink;
@@ -21,27 +21,21 @@ pub(super) fn spec() -> ShaderSpec {
 }
 
 pub(super) fn drawn(p: &Played, look: &Look, full: bool) -> Drawn {
-    let (width, height) = p.size;
+    let height = p.size.1;
     let lift = (height * 0.12).clamp(8.0, 30.0);
     let squash = (height * 0.03).clamp(2.0, 7.0);
     let depth = (height * 0.05).clamp(4.0, 11.0);
-    // The shadow reaches this far over the ground when the element is highest, and the light stays within it.
+    // The shadow reaches this far over the ground when the element is highest.
     let far = 12.0 + 1.3 * lift;
-    let light = (width * 0.042).clamp(9.0, 26.0);
     let ms = if full { MS.0 } else { MS.1 };
     let hops = hops(full);
-    let mut own = vec![lift, squash, depth, far, TILT, hops.len() as f32, light];
+    let mut own = vec![lift, squash, depth, far, TILT, hops.len() as f32];
     own.extend(hops.iter().flat_map(|&(from, to, high)| [from / ms, to / ms, high]));
-    let accent = ink(look.root(), "--iro-accent");
     Drawn {
         spec: spec(),
         room: [far, lift + squash + 2.0, far, TILT * (depth + far)],
-        // A gray accent would make a puff of smoke.
-        tint: if colorful(accent) {
-            accent
-        } else {
-            ink(look.root(), "--iro-spark")
-        },
+        // Only its outline has a color, without `progress`.
+        tint: ink(look.root(), "--iro-accent"),
         own,
     }
 }
@@ -64,11 +58,6 @@ fn hops(full: bool) -> Vec<Hop> {
             (from, to, high)
         })
         .collect()
-}
-
-fn colorful(color: Color) -> bool {
-    let [_, a, b, _] = color.to_oklab();
-    a.hypot(b) > 0.04
 }
 
 #[cfg(test)]

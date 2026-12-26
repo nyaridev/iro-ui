@@ -1,7 +1,9 @@
 //! Feedback on an element for what just happened to it (`web/src/effects/feedback/`): a shake for no, a pulse for
 //! "look here", a flash for a change, a run of light for done, a bounce for something new, a wiggle for a hint, a
-//! heartbeat for a like, a tap for a press, and a burst or confetti for a reward. Rune adds cherry petals for a save
-//! and a trace of light around a control for confirmation.
+//! heartbeat for a like, a tap for a press, and a burst or confetti for a reward. Rune adds cherry petals for a save,
+//! a trace of light around a control for confirmation, an echo for a copy, a scan for a check, ice for a lock,
+//! lightning for a boost, a paper plane for something sent, strips of paper for something deleted, a padlock opening
+//! for something unlocked, and a climb of light for a new level.
 //! Each follows the look's motion mode. Smooth is smaller and shorter, reduced replaces movement with light and
 //! off shows nothing. A burst and confetti are decoration, so they fly in full motion only.
 //!
@@ -17,7 +19,7 @@
 mod effects;
 mod light;
 
-use rune::{Beat, Easing, El, ElementShader, Live, Sequence, Transition, el};
+use rune::{Beat, Color, Easing, El, ElementShader, Live, Sequence, Transition, el};
 
 use crate::paint::ink;
 use crate::window_effect::{Place, roomy, seated, uniforms};
@@ -53,13 +55,29 @@ pub enum Feedback {
     Confetti,
     /// Cherry petals lift from the top edge and drift away on the wind.
     Sakura,
-    /// A point of light runs once around the edge, and the outline it draws lights up whole.
+    /// "Verified": a comet of light runs once around the edge and melts into it, and the whole edge lights softly.
     Trace,
+    /// "Copied": sheets fan out from behind it and slide home again.
+    Echo,
+    /// "Checked": brackets close in on it, and a bar of light passes down it and picks out its outlines.
+    Scan,
+    /// "Locked": ice grows in from its edges, holds, and thaws.
+    Freeze,
+    /// "Boosted": lightning jumps around its edge and forks away from it.
+    Zap,
+    /// "Sent": it flicks off a paper plane, which swoops over it and climbs out past the top.
+    Whoosh,
+    /// "Deleted": a copy runs out of its bottom edge in strips, which drop and fade, while it goes gray and comes back.
+    Shred,
+    /// "Unlocked": a shackle rises out of its top edge, strains, and pops open.
+    Unlock,
+    /// "Level up": an arrowhead of light climbs it and lifts it, and chevrons pop out over the top.
+    LevelUp,
 }
 
 impl Feedback {
     /// Every effect, with Rune's additions after those shared with the web.
-    pub const ALL: [Feedback; 12] = [
+    pub const ALL: [Feedback; 20] = [
         Feedback::Shake,
         Feedback::Pulse,
         Feedback::Flash,
@@ -72,6 +90,14 @@ impl Feedback {
         Feedback::Confetti,
         Feedback::Sakura,
         Feedback::Trace,
+        Feedback::Echo,
+        Feedback::Scan,
+        Feedback::Freeze,
+        Feedback::Zap,
+        Feedback::Whoosh,
+        Feedback::Shred,
+        Feedback::Unlock,
+        Feedback::LevelUp,
     ];
 
     /// The effect's short name, matching the web where shared.
@@ -89,6 +115,14 @@ impl Feedback {
             Feedback::Confetti => "confetti",
             Feedback::Sakura => "sakura",
             Feedback::Trace => "trace",
+            Feedback::Echo => "echo",
+            Feedback::Scan => "scan",
+            Feedback::Freeze => "freeze",
+            Feedback::Zap => "zap",
+            Feedback::Whoosh => "whoosh",
+            Feedback::Shred => "shred",
+            Feedback::Unlock => "unlock",
+            Feedback::LevelUp => "level-up",
         }
     }
 
@@ -101,6 +135,7 @@ impl Feedback {
             size: (320.0, 200.0),
             radius: 0.0,
             progress: None,
+            color: None,
         }
     }
 
@@ -118,6 +153,9 @@ impl Feedback {
             (Feedback::Heartbeat, Mode::Reduced) => 900.0,
             (Feedback::Shake, Mode::Reduced) => 640.0,
             (Feedback::Wiggle | Feedback::Bounce | Feedback::Sakura | Feedback::Trace, Mode::Reduced) => 520.0,
+            (Feedback::Echo | Feedback::Scan | Feedback::Zap, Mode::Reduced) => 520.0,
+            (Feedback::Whoosh | Feedback::Shred, Mode::Reduced) => 520.0,
+            (Feedback::Freeze | Feedback::Unlock | Feedback::LevelUp, Mode::Reduced) => 700.0,
             (Feedback::Shake, _) => pick(full, effects::shake::MS.0, effects::shake::MS.1),
             (Feedback::Pulse, _) => pick(full, effects::pulse::MS.0, effects::pulse::MS.1),
             (Feedback::Flash, _) => pick(full, effects::flash::MS.0, effects::flash::MS.1),
@@ -128,6 +166,14 @@ impl Feedback {
             (Feedback::Tap, _) => pick(full, effects::tap::MS.0, effects::tap::MS.1),
             (Feedback::Sakura, _) => pick(full, effects::sakura::MS.0, effects::sakura::MS.1),
             (Feedback::Trace, _) => pick(full, effects::trace::MS.0, effects::trace::MS.1),
+            (Feedback::Echo, _) => pick(full, effects::echo::MS.0, effects::echo::MS.1),
+            (Feedback::Scan, _) => pick(full, effects::scan::MS.0, effects::scan::MS.1),
+            (Feedback::Freeze, _) => pick(full, effects::freeze::MS.0, effects::freeze::MS.1),
+            (Feedback::Zap, _) => pick(full, effects::zap::MS.0, effects::zap::MS.1),
+            (Feedback::Whoosh, _) => pick(full, effects::whoosh::MS.0, effects::whoosh::MS.1),
+            (Feedback::Shred, _) => pick(full, effects::shred::MS.0, effects::shred::MS.1),
+            (Feedback::Unlock, _) => pick(full, effects::unlock::MS.0, effects::unlock::MS.1),
+            (Feedback::LevelUp, _) => pick(full, effects::level_up::MS.0, effects::level_up::MS.1),
         };
         f64::from(ms / speed.clamp(0.25, 4.0) / 1000.0)
     }
@@ -146,6 +192,7 @@ pub struct Played {
     size: (f32, f32),
     radius: f32,
     progress: Option<Live<f32>>,
+    color: Option<Color>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -182,6 +229,12 @@ impl Played {
         self
     }
 
+    /// The color of its light, in place of the look's. Bounce and Tap have none.
+    pub fn color(mut self, color: Color) -> Played {
+        self.color = Some(color);
+        self
+    }
+
     /// `element` holding `children`, moving as the feedback moves it, with the light it throws.
     pub fn build(self, look: &Look, element: El, children: impl IntoIterator<Item = El>) -> El {
         let mode = mode(look);
@@ -208,33 +261,51 @@ impl Played {
                         opening: false,
                         seconds: time * self.speed,
                     };
-                    stage = Some((uniforms(look, d.spec, d.tint, progress, place, &d.own), d.room));
+                    stage = Some((
+                        uniforms(look, d.spec, d.tint, self.color, progress, place, &d.own),
+                        d.room,
+                    ));
                 }
-                None => p.around.push(self.outline(d.tint, 1, time)),
+                None => p.around.push(self.outline(self.color.unwrap_or(d.tint), 1, time)),
             }
         } else {
+            let ink = |c, name| self.color.unwrap_or_else(|| ink(c, name));
             match self.kind {
                 // Rune holds ordinary sequences at their first frame under system Reduce Motion. Use a single
                 // stationary outline so the action is still visible without moving the control or emitting particles.
                 kind if look.settings().env.reduced_motion => {
                     let color = match kind {
-                        Feedback::Shake => "--iro-danger",
+                        Feedback::Shake | Feedback::Shred => "--iro-danger",
                         Feedback::Success => "--iro-success",
                         Feedback::Heartbeat | Feedback::Sakura => "--iro-pink",
-                        Feedback::Flash => "--iro-yellow",
+                        Feedback::Flash | Feedback::Unlock => "--iro-yellow",
                         Feedback::Pulse => "--iro-spark",
-                        Feedback::Trace => "--iro-cyan",
+                        Feedback::Trace | Feedback::Scan => "--iro-cyan",
+                        Feedback::Echo | Feedback::Freeze | Feedback::Whoosh => "--iro-blue",
+                        Feedback::LevelUp => "--iro-orange",
+                        Feedback::Zap => "--iro-purple",
                         _ => "--iro-accent",
                     };
                     p.around.push(self.outline(ink(c, color), 1, time));
                 }
                 Feedback::Shake => p.around.push(self.outline(ink(c, "--iro-danger"), 2, time)),
-                Feedback::Trace => p.around.push(self.outline(ink(c, "--iro-cyan"), 1, time)),
+                Feedback::Trace | Feedback::Scan => p.around.push(self.outline(ink(c, "--iro-cyan"), 1, time)),
+                Feedback::Echo | Feedback::Whoosh => p.around.push(self.outline(ink(c, "--iro-blue"), 1, time)),
+                Feedback::Shred => p.around.push(self.outline(ink(c, "--iro-danger"), 1, time)),
+                Feedback::Zap => p.around.push(self.outline(ink(c, "--iro-purple"), 1, time)),
                 Feedback::Wiggle | Feedback::Bounce => p.around.push(self.outline(ink(c, "--iro-accent"), 1, time)),
-                Feedback::Pulse | Feedback::Success | Feedback::Sakura => {
+                Feedback::Pulse
+                | Feedback::Success
+                | Feedback::Sakura
+                | Feedback::Freeze
+                | Feedback::Unlock
+                | Feedback::LevelUp => {
                     let (color, blur) = match self.kind {
                         Feedback::Pulse => ("--iro-spark", 18.0),
                         Feedback::Sakura => ("--iro-pink", 12.0),
+                        Feedback::Freeze => ("--iro-blue", 14.0),
+                        Feedback::Unlock => ("--iro-yellow", 14.0),
+                        Feedback::LevelUp => ("--iro-orange", 16.0),
                         _ => ("--iro-success", 16.0),
                     };
                     self.glow(&mut p, ink(c, color), blur, 2.0, time);
@@ -297,11 +368,15 @@ fn held(
         .child(layer(0.0).children(under))
         .children(children)
         .child(layer(0.0).children(over));
-    let stage = match stage {
-        Some((shader, room)) => roomy(shader, room, inner),
-        None => seated(inner),
+    // Playing, it's over what's beside it, and under the page's sticky bars and menus.
+    let (stage, order) = match stage {
+        Some((shader, room)) => (roomy(shader, room, inner), 1),
+        None => (seated(inner), 0),
     };
-    el().child(layer(0.0).children(behind)).child(stage).children(around)
+    el().paint_order(order)
+        .child(layer(0.0).children(behind))
+        .child(stage)
+        .children(around)
 }
 
 /// A layer over the whole element, `out` points past its edge, that the pointer passes through.

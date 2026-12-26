@@ -4,12 +4,14 @@ use rune::{El, ElementShader};
 
 use crate::paint::shader;
 
-/// Fluted glass refracts a cover or background through vertical ribs. The picture keeps its alpha mask.
+/// Fluted glass refracts a cover or background through ribs, vertical unless they're turned. The picture keeps its alpha mask.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlutedGlass {
     width: f32,
     refraction: f32,
     dispersion: f32,
+    angle: f32,
+    shine: f32,
 }
 
 impl Default for FlutedGlass {
@@ -18,6 +20,8 @@ impl Default for FlutedGlass {
             width: 24.0,
             refraction: 0.62,
             dispersion: 0.34,
+            angle: 0.0,
+            shine: 1.0,
         }
     }
 }
@@ -45,6 +49,18 @@ impl FlutedGlass {
         self
     }
 
+    /// How far the ribs are turned from upright, in degrees.
+    pub fn angle(mut self, degrees: f32) -> Self {
+        self.angle = degrees;
+        self
+    }
+
+    /// How strongly the ribs catch the light, from 0 to 2.
+    pub fn shine(mut self, amount: f32) -> Self {
+        self.shine = amount.clamp(0.0, 2.0);
+        self
+    }
+
     /// Apply to a Rune image. Keep labels and controls above the glass.
     pub fn build(self, image: El) -> El {
         if self.refraction == 0.0 {
@@ -55,7 +71,9 @@ impl FlutedGlass {
             ElementShader::new(spec)
                 .uniform_f32(self.width)
                 .uniform_f32(self.refraction)
-                .uniform_f32(self.dispersion),
+                .uniform_f32(self.dispersion)
+                .uniform_f32(self.angle.to_radians())
+                .uniform_f32(self.shine),
         )
     }
 }
@@ -73,5 +91,6 @@ mod tests {
         let glass = FlutedGlass::new().width(0.0).refraction(-0.2).dispersion(1.3);
         assert_eq!((glass.width, glass.refraction, glass.dispersion), (8.0, 0.0, 1.0));
         assert_eq!(glass.width(90.0).width, 80.0);
+        assert_eq!(glass.shine(3.0).shine, 2.0);
     }
 }

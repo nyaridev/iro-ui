@@ -1,5 +1,4 @@
-//! Trace: one bright point runs a lap of the edge, drawing a line of light that shifts from cyan through purple to pink,
-//! and the closed line catches the light like a hologram seal.
+//! Trace: a comet of light runs one lap of the edge, its tail catches up, and the whole edge lights softly once.
 
 use rune::ShaderSpec;
 
@@ -8,23 +7,17 @@ use crate::paint::ink;
 use iro_style::Look;
 
 /// How long it plays in full and in smooth motion, in milliseconds.
-pub(in crate::feedback) const MS: (f32, f32) = (950.0, 720.0);
+pub(in crate::feedback) const MS: (f32, f32) = (1150.0, 850.0);
 
 pub(super) fn spec() -> ShaderSpec {
-    super::spec!("iro-feedback-trace", "trace.wgsl")
+    super::spec!("iro-feedback-trace", "edge.wgsl", "shine.wgsl", "trace.wgsl")
 }
 
 pub(super) fn drawn(_p: &Played, look: &Look, _full: bool) -> Drawn {
-    let c = look.root();
-    let own = ["--iro-cyan", "--iro-purple", "--iro-pink"]
-        .into_iter()
-        .map(|name| ink(c, name))
-        .flat_map(|color| [color.r, color.g, color.b])
-        .collect();
     Drawn {
         spec: spec(),
         room: [32.0; 4],
-        tint: ink(c, "--iro-cyan"),
-        own,
+        tint: ink(look.root(), "--iro-cyan"),
+        own: Vec::new(),
     }
 }

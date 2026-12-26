@@ -2,7 +2,10 @@
 @fragment
 fn fs_main(in: RuneShaderIn) -> @location(0) vec4<f32> {
     let source = rune_sample(in.uv);
-    let coverage = smoothstep(1.0 - rune_param(4u), 1.0, in.uv.y);
+    let top = 1.0 - rune_param(4u);
+    // A clean line still takes a pixel.
+    let band = max(rune_param(4u) * rune_param(7u), 1.0 / (u_rune.size.y * u_rune.scale));
+    let coverage = smoothstep(top, top + band, in.uv.y);
     if (coverage <= 0.0 || source.a == 0.0) { return source; }
     let radius = coverage * rune_param(5u);
     var blurred = source;

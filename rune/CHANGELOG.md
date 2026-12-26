@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- **Design Lab:** Added a Shaders view with a page for each backdrop, picture effect, window effect and feedback,
-  each with live settings and a Rust example to copy; the Effects page moved there
+- **Design Lab:** Added a Shaders view with four pages in the sidebar, Pictures, Backgrounds, Open and close and
+  Feedback, each with all its effects to scroll through, playing as you reach them and with live settings; the
+  Effects page moved there
+- **Design Lab:** Fixed pages opening part-way down when the last one was scrolled
+- **Design Lab:** Added the iro-ui icon to the program, and a menu of our own when the header is right-clicked
 - **Pictures:** Added `Screentone` for halftone dots in chosen colors, `Frost` for glass tinted by the theme, and
   `FlutedGlass` for ribbed glass
 - **Backdrop:** Added the Caustics layer, for sunlight on a pool floor, and `glows()` and `grain()` to set their
@@ -13,12 +16,25 @@
 - **Feedback:** Redrew all of it with shaders over the element itself: a press dips the surface and sends out a
   glassy ring, a new item hops and lands with its weight, a save closes a line of light around the edge, and a
   reward or a celebration flies from the outline. Every one needs `progress` now, or only an outline shows
-- **Feedback:** Added Sakura to carry cherry petals off a button on a save and Trace to run light around its edge
+- **Feedback:** Added Sakura to carry cherry petals off a button on a save and Trace to run a comet of light around
+  its edge
+- **Feedback:** Added Echo for a copy, Scan for a check, Freeze for a lock, Zap for a boost, Whoosh for something
+  sent, Shred for something deleted, Unlock for something unlocked and LevelUp for a new level
+- **Effects:** Added `color()` to Backdrop, Frost, window effects and feedback, to use a color of your own
+- **Pictures:** Added `angle()`, `softness()` and `ink()` to Screentone, `softness()` to Frost, and `angle()` and
+  `shine()` to FlutedGlass
 - **Shaders:** Added `shader_specs()`, every shader iro-ui draws with, for `App::prewarm_shaders` to compile in the
   background
+- **Effects:** Fixed playing window effects and feedback drawn over sticky bars and open menus
+- **Menus:** Fixed the first row, which stayed highlighted: a menu opened with the mouse starts with no row picked, and
+  one opened from the keyboard on its first
+- **Tabs and Segmented:** Fixed icons and labels that doubled and jumped when the pick changed; the highlight now
+  slides under them
 - **Feedback:** Fixed misplaced feedback, hidden flashes and movement when the system asks for reduced motion
 - **Feedback:** Fixed the speed of a burst and confetti, which stayed the same at any setting
 - **Window effects:** Fixed the first moments after a press, cut off unless the app called `tx.instant()`
+- **Window effects:** Fixed CRT, which burned the picture out to white blotches with a torn edge, and left a plain
+  blue shape behind on light looks
 - **Window effects:** Shatter and Fold wait less the first time they play
 
 - **Crates:** Added `iro-style` and `iro-ui` for Rust apps on Rune, with the clean and cobalt styles as features

@@ -361,6 +361,7 @@ pub struct Played {
     progress: Option<Live<f32>>,
     from: Option<[f32; 2]>,
     target: Option<[f32; 4]>,
+    color: Option<Color>,
 }
 
 impl Played {
@@ -375,6 +376,7 @@ impl Played {
             progress: None,
             from: None,
             target: None,
+            color: None,
         }
     }
 
@@ -414,6 +416,12 @@ impl Played {
         self
     }
 
+    /// The color of its light or ink, in place of the look's. The effects that only move the window have none.
+    pub fn color(mut self, color: Color) -> Played {
+        self.color = Some(color);
+        self
+    }
+
     /// `window`, as the effect draws it now.
     pub fn build(self, look: &Look, window: El) -> El {
         let m = mode(look);
@@ -445,6 +453,7 @@ impl Played {
             look,
             spec,
             own_color(self.effect, look, is_dark(look)),
+            self.color,
             &progress,
             Place {
                 room,
@@ -459,7 +468,8 @@ impl Played {
         if self.opening {
             s = s.pending(ShaderPending::Hidden);
         }
-        el().child(roomy(s, room, window).inert())
+        // Over what's beside it, and under the page's sticky bars and menus.
+        el().paint_order(1).child(roomy(s, room, window).inert())
     }
 }
 
@@ -477,23 +487,25 @@ pub(crate) struct Place {
 }
 
 /// `spec` with the uniforms `head.wgsl` reads, in its order: the look's colors, `tint` as the effect's own, its place
-/// and its `own` params, 28 at most.
+/// and its `own` params, 28 at most. `color` stands in for the tint and the look's bright colors when the app gives one.
 pub(crate) fn uniforms(
     look: &Look,
     spec: rune::ShaderSpec,
     tint: Color,
+    color: Option<Color>,
     progress: &Live<f32>,
     place: Place,
     own: &[f32],
 ) -> ElementShader {
     let c = look.root();
+    let bright = |name| color.unwrap_or_else(|| ink(c, name));
     let s = ElementShader::new(spec)
         .uniform_color(ink(c, "--iro-bg"))
         .uniform_color(ink(c, "--iro-fg"))
-        .uniform_color(ink(c, "--iro-accent"))
-        .uniform_color(ink(c, "--iro-spark"))
-        .uniform_color(ink(c, "--iro-glow-2"))
-        .uniform_color(tint)
+        .uniform_color(bright("--iro-accent"))
+        .uniform_color(bright("--iro-spark"))
+        .uniform_color(bright("--iro-glow-2"))
+        .uniform_color(color.unwrap_or(tint))
         .live_f32(progress)
         .uniform_vec4(place.room)
         .uniform_vec4([
@@ -520,7 +532,6 @@ pub(crate) fn roomy(shader: ElementShader, [left, top, right, bottom]: Room, hel
         .pb(bottom)
         .fill(Color::TRANSPARENT)
         .shader(shader)
-        .raise()
 }
 
 /// `held` in the two holders it has while an effect plays and while none does, so it keeps its place in the tree.

@@ -1,8 +1,8 @@
 // Heartbeat: the element beats twice, lub-dub, the second softer. Each beat starts at its middle and runs outward: it
 // swells there like something alive, more in the middle than at its edges, warmth follows and gathers along the rim,
 // then drains, and one soft wave leaves the edge. With the first beat a few hearts come up from behind the top edge,
-// small and round with light on their upper left, the near ones bigger and quicker, the far ones out of focus. They
-// turn as they sway, and each fades at its own height. Smooth motion beats gentler, with no hearts.
+// plain filled shapes in one color, the near ones bigger and quicker. They turn as they sway, and each fades at its own
+// height. Smooth motion beats gentler, with no hearts.
 //
 // Own params: 0 how many hearts, 1 how far they rise at most.
 
@@ -54,8 +54,6 @@ fn hearts(px: vec2<f32>, t: f32) -> vec4<f32> {
     let count = i32(own(0u));
     let spread = min(size.x * 0.74, 330.0);
     let fits = clamp(size.x / 260.0, 0.7, 1.0);
-    let deep = tinted() * vec3<f32>(0.7, 0.42, 0.62);
-    let bright = mix(tinted(), vec3<f32>(1.0, 0.72, 0.84), 0.5);
     var sum = vec4<f32>(0.0);
     for (var i = 0; i < count; i++) {
         // How near it is: 0 far, 1 near. Later ones are nearer and lie over the others.
@@ -84,21 +82,9 @@ fn hearts(px: vec2<f32>, t: f32) -> vec4<f32> {
         }
         let q = turned(d, tilt) * vec2<f32>(1.0, -1.0) + vec2<f32>(0.0, 0.55);
         let from_edge = heart(q);
-        // Out of focus when it's far, and the nearest one a little too.
-        let blur = mix(1.7, 0.0, eased(0.0, 0.45, near)) + 0.5 / ratio();
-        let there = 1.0 - smoothstep(-blur, blur, from_edge * tall * grown);
         let gone = 1.0 - eased(mix(0.45, 0.62, chance(i, 6)), 1.0, u);
-
-        // Round, and lit from the upper left; the far ones keep less of it.
-        let lean = d - vec2<f32>(-0.12, -0.14);
-        let facing = sat(0.52 - 0.9 * dot(lean, vec2<f32>(0.6, 0.8)));
-        let round_ = smoothstep(0.0, -0.2, from_edge);
-        var color = mix(deep, tinted(), smoothstep(0.0, 0.5, facing + 0.22 * round_));
-        color = mix(color, bright, 0.75 * smoothstep(0.45, 0.95, facing) * round_);
-        let shine = d - vec2<f32>(-0.27, -0.2);
-        color += vec3<f32>(0.75) * mix(0.35, 1.0, near) * exp(-dot(shine, shine) * 95.0);
-        let alpha = there * gone * mix(0.72, 1.0, near);
-        sum = over(vec4<f32>(min(color, vec3<f32>(1.0)) * alpha, alpha), sum);
+        let alpha = sat(0.5 - from_edge * tall * grown * ratio()) * gone;
+        sum = over(vec4<f32>(tinted() * alpha, alpha), sum);
     }
     return sum;
 }
@@ -144,7 +130,7 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     let pushed = 0.3 *(wave(t - LUB, out_) + SOFTER * wave(t - DUB, out_));
     var behind = vec4<f32>(tinted() * pushed, pushed) * mix(0.7, 1.0, f) * step(0.0, out_ + 1.0);
     if (own(0u) > 0.5 && px.y < 24.0) {
-        behind = over(hearts(px, t), behind);
+        behind = over(hearts(px, t) * behind_it(out_) * upper(px), behind);
     }
     return over(color, behind);
 }

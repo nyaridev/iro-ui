@@ -1,6 +1,7 @@
 //! The feedbacks a shader draws over the element itself, one file each: its `.rs` says how long it plays and how far
 //! past the element it reaches; its `.wgsl` gives `fn effect(px) -> vec4<f32>`, as a window
-//! effect does (`window_effect/head.wgsl` lists what it can read).
+//! effect does (`window_effect/head.wgsl` lists what it can read). `edge.wgsl` is for what follows the edge or stands
+//! behind it, `shine.wgsl` for light.
 
 use rune::{Color, ShaderSpec};
 
@@ -10,15 +11,23 @@ use iro_style::Look;
 pub(super) mod bounce;
 pub(super) mod burst;
 pub(super) mod confetti;
+pub(super) mod echo;
 pub(super) mod flash;
+pub(super) mod freeze;
 pub(super) mod heartbeat;
+pub(super) mod level_up;
 pub(super) mod pulse;
 pub(super) mod sakura;
+pub(super) mod scan;
 pub(super) mod shake;
+pub(super) mod shred;
 pub(super) mod success;
 pub(super) mod tap;
 pub(super) mod trace;
+pub(super) mod unlock;
+pub(super) mod whoosh;
 pub(super) mod wiggle;
+pub(super) mod zap;
 
 /// A feedback set to play on one element.
 pub(super) struct Drawn {
@@ -31,15 +40,15 @@ pub(super) struct Drawn {
     pub own: Vec<f32>,
 }
 
-/// `$file` as a whole shader: the noise, the window effects' head, the effect and what draws it.
+/// `$file`s as a whole shader: the noise, the window effects' head, the effect after what it shares, and what draws it.
 macro_rules! spec {
-    ($name:literal, $file:literal) => {
+    ($name:literal, $($file:literal),+) => {
         crate::paint::shader(
             $name,
             concat!(
                 include_str!("../../noise.wgsl"),
                 include_str!("../../window_effect/head.wgsl"),
-                include_str!($file),
+                $(include_str!($file),)+
                 include_str!("../../window_effect/main.wgsl")
             ),
         )
@@ -62,10 +71,18 @@ pub(super) fn drawn(p: &Played, look: &Look, full: bool) -> Drawn {
         Feedback::Burst => burst::drawn(p, look, full),
         Feedback::Confetti => confetti::drawn(p, look, full),
         Feedback::Sakura => sakura::drawn(p, look, full),
+        Feedback::Echo => echo::drawn(p, look, full),
+        Feedback::Scan => scan::drawn(p, look, full),
+        Feedback::Freeze => freeze::drawn(p, look, full),
+        Feedback::Zap => zap::drawn(p, look, full),
+        Feedback::Whoosh => whoosh::drawn(p, look, full),
+        Feedback::Shred => shred::drawn(p, look, full),
+        Feedback::Unlock => unlock::drawn(p, look, full),
+        Feedback::LevelUp => level_up::drawn(p, look, full),
     }
 }
 
-pub(super) fn specs() -> [ShaderSpec; 12] {
+pub(super) fn specs() -> [ShaderSpec; 20] {
     [
         success::spec(),
         pulse::spec(),
@@ -79,6 +96,14 @@ pub(super) fn specs() -> [ShaderSpec; 12] {
         burst::spec(),
         confetti::spec(),
         sakura::spec(),
+        echo::spec(),
+        scan::spec(),
+        freeze::spec(),
+        zap::spec(),
+        whoosh::spec(),
+        shred::spec(),
+        unlock::spec(),
+        level_up::spec(),
     ]
 }
 

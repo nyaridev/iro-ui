@@ -29,14 +29,17 @@ pub(super) fn drawn(p: &Played, look: &Look, _full: bool) -> Drawn {
     // How large everything is: the Lab's card is 1.
     let big = (far / 500.0).clamp(0.6, 1.3);
     let mut own = vec![far, fired[0] / far, fired[1] / far, big, STEPS, RIBBONS];
-    for name in [
-        "--iro-pink",
-        "--iro-yellow",
-        "--iro-cyan",
-        "--iro-purple",
-        "--iro-success",
+    for (name, shade) in [
+        ("--iro-pink", 0.0),
+        ("--iro-yellow", 0.14),
+        ("--iro-cyan", -0.1),
+        ("--iro-purple", 0.07),
+        ("--iro-success", -0.18),
     ] {
-        let color = lively(ink(c, name));
+        // Five shades of a color of the app's own, or five of the look's colors.
+        let color = p
+            .color
+            .map_or_else(|| lively(ink(c, name)), |color| lighter(color, shade));
         own.extend([color.r, color.g, color.b].map(|part| part.clamp(0.0, 1.0)));
     }
     let side = 0.4 * far + PAST;
@@ -52,6 +55,12 @@ pub(super) fn drawn(p: &Played, look: &Look, _full: bool) -> Drawn {
 fn fired((w, h): (f32, f32)) -> [f32; 2] {
     let up = 160.0 + h;
     [(0.32 * w).min(0.8 * up), up]
+}
+
+fn lighter(color: Color, by: f32) -> Color {
+    let mut lab = color.to_oklab();
+    lab[0] += by;
+    Color::from_oklab(lab)
 }
 
 /// The look's color, bright and full enough for paper: some of its colors are made for text.

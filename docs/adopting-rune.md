@@ -84,8 +84,8 @@ state.
 
 ## Shaders
 
-Open **Shaders** in the Rune Lab. Use **Show original** in one column to compare a picture with the result in
-another. The copy button below the preview copies the Rust call with your settings.
+Open **Shaders** in the Rune Lab, pick a page and scroll to the effect. Use **Show original** in one column to compare a picture with the result in
+another. Each setting there is a method of the effect.
 
 ```rust
 use iro_ui::{ScreenColors, Screentone};
@@ -104,7 +104,9 @@ filtered picture so they stay sharp.
 For every `WindowEffect` and `Feedback`, give each play a new positive round number. Advance a `rune::Live<f32>`
 from 0 to 1 over the effect's `seconds` and pass it to `.progress(&progress)`. When the duration is zero, apply
 the final state immediately. A feedback without `progress` shows only an outline that fades. Tell it the element's
-`size` and corner `radius`, and leave room around it: Burst, Confetti and Sakura fly well past its edge.
+`size` and corner `radius`, and leave room around it: Burst, Confetti and Sakura fly well past its edge, and Heartbeat,
+Echo, Whoosh, Shred, Unlock and LevelUp some way above or below it. Both take the look's colors unless you give them
+one with `.color(…)`.
 The [Lab previews](../rune/lab/src/pages/shaders/motion.rs)
 show both calls. The [playback code](../rune/lab/src/pages/shaders/playback.rs) handles timing and reversing a window
 midway.

@@ -93,7 +93,8 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
 
     // Rows slip sideways as the tube loses its hold on them.
     let slip = u.shaky * (3.5 * noise(vec2<f32>(at.y / 7.0, clock * 38.0)) + 9.0 * noise(vec2<f32>(at.y / 60.0, clock * 11.0 + 7.0)));
-    at.x += slip * full();
+    // Less as the picture flattens: squeezed onto a few rows, the same slip would tear its edge.
+    at.x += slip * full() * u.left.y;
     at += half_;
 
     // Red and blue land beside green, more so toward the edges.
@@ -120,17 +121,20 @@ fn effect(px: vec2<f32>) -> vec4<f32> {
     // Darker into the corners of the glass.
     rgb *= 1.0 - u.tube * 0.3 * sat(dot(n * n, n * n) * 0.5);
 
-    // The same light on fewer rows: it burns out toward the beam's color.
-    let light = bright(rgb);
-    rgb = mix(rgb, light * mix(vec3<f32>(1.0), beam, 0.35), vec3<f32>(0.55 * u.burn)) * (1.0 + 2.2 * u.burn);
-    rgb += u.burn * u.burn * mix(vec3<f32>(1.0), beam, 0.45) * mix(0.3, 0.55, dark()) * color.a;
+    // The same light on fewer rows: it burns out toward the beam's color. Everything brightens and nothing clips, so
+    // the picture is still one when it's nearly white.
+    rgb = 1.0 - pow(1.0 - min(rgb, vec3<f32>(1.0)), vec3<f32>(1.0 + 2.2 * u.burn));
+    rgb = mix(rgb, bright(rgb) * mix(vec3<f32>(1.0), beam, 0.35), vec3<f32>(0.55 * u.burn));
+    rgb += u.burn * u.burn * mix(vec3<f32>(1.0), beam, 0.45) * mix(0.12, 0.55, dark()) * color.a;
     color = vec4<f32>(min(rgb, vec3<f32>(color.a)), color.a) * u.shown_;
 
     // What was on the screen glows on in the phosphor, softer every moment.
     if (u.ghost > 0.0) {
         let was = picture_soft(bulged + half_, 1.0);
         let glass = 1.0 - smoothstep(-0.5, 0.5, edge_of(bulged + half_));
-        let still = u.ghost * glass * mix(0.2, 0.05 + 0.75 * bright(was.rgb), dark()) * rows;
+        // On a light look light can't show, so it's the picture's dark parts that stay, as a print in the beam's color.
+        let print = 0.05 + 0.75 * mix(was.a - bright(was.rgb), bright(was.rgb), dark());
+        let still = u.ghost * glass * print * rows;
         color = over(color, vec4<f32>(beam * still, still));
     }
 
