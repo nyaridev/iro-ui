@@ -485,9 +485,14 @@ fn item(s: &Lab, frame: &Look, page: Page, li: &Computed) -> El {
 /// changes on the web part's `opacity` transition; its height moves with the list. It cuts off what it holds, as the
 /// web's fold does, so its rows never shrink faster than it does.
 fn fold(el: El, at: &Computed) -> El {
-    let el = el
+    let mut el = el
         .clip_rounded(0.0)
         .opacity_motion(paint::anim(paint::transition(at, "opacity")));
+    // It moves and shuts on the web part's own curve (a row's `height`, a fold's `grid-template-rows`), which a spring
+    // of the same length lags behind.
+    if let Some(curve) = paint::transition(at, "height").or_else(|| paint::transition(at, "grid-template-rows")) {
+        el = el.frame_motion(paint::anim(Some(curve)));
+    }
     match at.is("visibility", "hidden") {
         true => el
             .h(0.0)
