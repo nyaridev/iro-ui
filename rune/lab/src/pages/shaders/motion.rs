@@ -181,16 +181,16 @@ fn happened(f: Feedback) -> &'static str {
 /// What each feedback page says it does.
 fn feedback_hint(f: Feedback) -> &'static str {
     match f {
-        Feedback::Shake => "For an error: the card shakes side to side, as a field does when its value is refused.",
-        Feedback::Pulse => "For attention: a ring of light pulses out from the card's edge.",
-        Feedback::Flash => "For a change: a wash of light crosses the card behind its content.",
-        Feedback::Success => "For a save: two comets run around the card's edge and meet at the bottom.",
-        Feedback::Bounce => "For something new: the card hops and lands on a pool of shadow.",
-        Feedback::Wiggle => "For a hint: the card wiggles to say look here.",
-        Feedback::Heartbeat => "For a like: two beats warm the card, and hearts drift up from it.",
-        Feedback::Tap => "For a press: ink spreads from the card's middle.",
-        Feedback::Burst => "For a reward: a bloom of sparks and stars bursts from the card.",
-        Feedback::Confetti => "For a celebration: confetti flies up from the card and flutters down.",
+        Feedback::Shake => "For an error: the card knocks side to side and flares red where it hits.",
+        Feedback::Pulse => "For attention: two waves of light leave the card's edge.",
+        Feedback::Flash => "For a change: a stroke of marker crosses the card, rests and dries.",
+        Feedback::Success => "For a save: two lights run down the card's edge, meet at the bottom and close it.",
+        Feedback::Bounce => "For something new: the card hops and lands with its weight, over its shadow.",
+        Feedback::Wiggle => "For a hint: the card tilts like a sign on a spring, and a glint crosses it.",
+        Feedback::Heartbeat => "For a like: the card beats twice, and hearts rise from it.",
+        Feedback::Tap => "For a press: the card dips and a glassy ring runs out from its middle.",
+        Feedback::Burst => "For a reward: the card lights up, and sparks and stars fly from its edge.",
+        Feedback::Confetti => "For a celebration: two poppers throw confetti over the card.",
         Feedback::Sakura | Feedback::Trace => "",
     }
 }

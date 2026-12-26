@@ -1,35 +1,11 @@
-//! The light feedback throws (`web/src/effects/feedback/light.ts` and each feedback's own): shadows around the edge
-//! that follow its corners, bands that cross it behind its content, the pool under a bounce, the tap's ink, the flash's
-//! stroke, the heartbeat's warmth, success's comets and a trace around a control.
+//! What feedback shows in reduced motion, where nothing moves: an outline, a glow around the edge, a wash, the
+//! heartbeat's warmth and the tap's ink. The outline also stands in for a shader that gets no `progress`.
 
-use rune::{
-    Beat, Color, Easing, El, ElementShader, Live, LoopSpec, Sequence, Shadow, ShadowBeat, ShadowSequence, Transition,
-    el,
-};
+use rune::{Beat, Color, Easing, El, LoopSpec, Sequence, Shadow, ShadowBeat, ShadowSequence};
 
-use super::{Parts, Played, kept, layer, rim, sampled, smooth, warmth};
-use crate::paint::shader;
-
-/// When success's comets meet, 0 to 1.
-pub(super) const MET: f32 = 0.4;
-
-/// Room around the edge for the glow of the comets and the trace.
-const GLOW_ROOM: f32 = 10.0;
+use super::{Parts, Played, kept, layer, sampled, warmth};
 
 impl Played {
-    /// A layer throwing `shadow`, its offset and strength played by `beats`; the blur and spread stay the shadow's own.
-    pub(super) fn lit(&self, radius: f32, shadow: Shadow, beats: Vec<ShadowBeat>) -> El {
-        let beats = beats
-            .into_iter()
-            .map(|b| ShadowBeat {
-                blur: shadow.blur,
-                spread: shadow.spread,
-                ..b
-            })
-            .collect();
-        self.shine(radius, shadow, beats)
-    }
-
     /// A layer throwing `shadow`, played by `beats` as they are.
     fn shine(&self, radius: f32, shadow: Shadow, beats: Vec<ShadowBeat>) -> El {
         let seq = ShadowSequence::new(kept_shadows(beats)).delay(f64::from(self.round % 2) * 1e-4);
@@ -39,49 +15,6 @@ impl Played {
             .box_shadow(shadow)
             .shadow_outside()
             .shadow_sequence(seq)
-    }
-
-    /// A thin line of light on the edge, strong as `at(t)` gives its first number, and two bands that have left it,
-    /// each `(how far out, how strong)`: the farther they are the softer, by `soft` of the way they've come.
-    pub(super) fn waves(
-        &self,
-        p: &mut Parts,
-        color: Color,
-        seconds: f32,
-        soft: f32,
-        at: impl Fn(f32) -> (f32, [(f32, f32); 2]),
-    ) {
-        let r = self.radius;
-        let rim_beats = shadow_beats(44, seconds, |t| (0.0, at(t).0));
-        if rim_beats.iter().any(|b| b.alpha > 0.0) {
-            p.behind.push(self.lit(r, rim(color), rim_beats));
-        }
-        for wave in 0..2 {
-            let beats: Vec<ShadowBeat> = (0..=44)
-                .map(|i| {
-                    let t = i as f32 / 44.0;
-                    let (out, alpha) = at(t).1[wave];
-                    ShadowBeat {
-                        at: f64::from(t * seconds),
-                        x: 0.0,
-                        y: 0.0,
-                        blur: 1.0 + out * soft,
-                        spread: out,
-                        alpha: alpha.clamp(0.0, 1.0),
-                        easing: Easing::LINEAR,
-                    }
-                })
-                .collect();
-            let shadow = Shadow {
-                x: 0.0,
-                y: 0.0,
-                blur: 1.0,
-                spread: 0.0,
-                color,
-                inset: false,
-            };
-            p.behind.push(self.shine(r, shadow, beats));
-        }
     }
 
     /// Under reduced motion, a glow fading in and out around the rim, `blur` points soft and spread `spread`: a tight
@@ -140,59 +73,9 @@ impl Played {
             .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))).essential(true))
     }
 
-    /// A band of light crossing the element behind its content, from `span.0` to `span.1` of `seconds`.
-    pub(super) fn sheen(&self, color: Color, alpha: f32, seconds: f32, span: (f32, f32)) -> El {
-        let w = self.size.0;
-        let beats = sampled(30, seconds, |t| {
-            Beat::new(0.0).translate((-1.0 + 2.0 * smooth(span.0, span.1, t)) * w, 0.0)
-        });
-        let band = layer(0.0)
-            .linear_gradient(
-                105f32.to_radians(),
-                [
-                    (0.25, color.alpha(0.0)),
-                    (0.5, color.alpha(alpha)),
-                    (0.75, color.alpha(0.0)),
-                ],
-            )
-            .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))));
-        self.cut().child(band)
-    }
-
     /// A layer behind the content, cut to the element's corners.
     fn cut(&self) -> El {
         layer(0.0).radius(self.radius).clip_rounded(self.radius)
-    }
-
-    /// The flash's stroke: three times as wide as the element (a long tail that thins out, the wash, and the wet
-    /// front), across quickly, a slow drift while it's read, and off.
-    pub(super) fn stroke(&self, color: Color, seconds: f32) -> El {
-        let w = self.size.0;
-        let beats = sampled(48, seconds, |t| {
-            let along = -70.0
-                + 45.0 * (1.0 - (1.0 - (t / 0.32).min(1.0)).powf(2.4))
-                + 4.0 * t
-                + 66.0 * smooth(0.42, 1.06, t).powf(1.3);
-            Beat::new(0.0)
-                .translate(along / 100.0 * 3.0 * w, 0.0)
-                .opacity(1.0 - smooth(0.62, 1.0, t))
-        });
-        let stroke = el()
-            .pin(Some(0.0), Some(0.0), None, Some(0.0))
-            .w(3.0 * w)
-            .linear_gradient(
-                100f32.to_radians(),
-                [
-                    (0.02, color.alpha(0.0)),
-                    (0.22, color.alpha(0.17)),
-                    (0.62, color.alpha(0.24)),
-                    (0.67, color.alpha(0.6)),
-                    (0.69, color.alpha(0.0)),
-                ],
-            )
-            .transition(Transition::none())
-            .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))));
-        self.cut().child(stroke)
     }
 
     /// The flash under reduced motion: a wash that lights up and fades, without sweeping.
@@ -225,124 +108,20 @@ impl Played {
             .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))))
     }
 
-    /// The pool of light on the ground, which stays put while the element hops over it.
-    pub(super) fn pool(&self, color: Color, height: f32, full: bool, seconds: f32) -> El {
-        let beats = sampled(48, seconds, |t| {
-            let (up, landed) = super::hop(t, full);
-            Beat::new(0.0)
-                .translate(0.0, height * up)
-                .scale(0.86 + 0.2 * up + 0.16 * landed)
-                .opacity((0.5 - 0.3 * up + 0.5 * landed) * smooth(0.0, 0.08, t) * (1.0 - smooth(0.8, 1.0, t)))
-        });
-        el().pin(
-            Some(self.size.0 * 0.04),
-            Some(self.size.1 + 2.0),
-            Some(self.size.0 * 0.04),
-            None,
-        )
-        .h(12.0)
-        .radial_gradient(
-            [0.5, 0.5],
-            [self.size.0 * 0.46, 6.0],
-            [(0.0, color), (1.0, color.alpha(0.0))],
-        )
-        .transition(Transition::none())
-        .inert()
-        .a11y_hidden()
-        .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))))
-    }
-
-    /// The tap's ink: a circle from the middle out past the corners, a bright front with a faint wash behind it.
-    pub(super) fn ink(&self, color: Color, seconds: f32, reduced: bool) -> El {
-        let (w, h) = self.size;
-        let radius = (w / 2.0).hypot(h / 2.0);
-        // A button's circle is strong; across a whole window the same ink would gray it out.
-        let strength = 0.4 + 0.6 * self.within(1.0, 60.0);
+    /// The tap under reduced motion: its ink lights up over the content and fades, without spreading.
+    pub(super) fn ink(&self, color: Color, seconds: f32) -> El {
+        // A button's ink is strong; across a whole window the same would gray it out.
+        let strength = 0.4 + 0.6 * (60.0 / self.size.0.max(self.size.1)).min(1.0);
         let s = f64::from(seconds);
-        let beats = if reduced {
-            vec![
-                Beat::new(0.0).opacity(0.0),
-                Beat::new(s * 0.5).opacity(0.16 * strength).easing(Easing::LINEAR),
-                Beat::new(s).opacity(0.0).easing(Easing::LINEAR),
-            ]
-        } else {
-            vec![
-                Beat::new(0.0).scale(0.05).opacity(0.75 * strength),
-                Beat::new(s * 0.6)
-                    .scale(0.95)
-                    .opacity(0.42 * strength)
-                    .easing(Easing::cubic(0.2, 0.55, 0.35, 1.0)),
-                Beat::new(s).scale(1.2).opacity(0.0).easing(Easing::EASE_OUT),
-            ]
-        };
-        let circle = el()
-            .pin(Some(w / 2.0 - radius), Some(h / 2.0 - radius), None, None)
-            .w(2.0 * radius)
-            .h(2.0 * radius)
-            .radius(radius)
-            .transition(Transition::none());
-        let circle = if reduced {
-            circle.fill(color)
-        } else {
-            circle.radial_gradient(
-                [0.5, 0.5],
-                radius,
-                [
-                    (0.0, color.alpha(0.26)),
-                    (0.55, color.alpha(0.14)),
-                    (0.84, color.alpha(0.3)),
-                    (0.95, color.alpha(0.85)),
-                    (1.0, color.alpha(0.0)),
-                ],
-            )
-        };
-        let circle = circle.looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))));
-        self.cut().child(circle)
+        let beats = vec![
+            Beat::new(0.0).opacity(0.0),
+            Beat::new(s * 0.5).opacity(0.16 * strength).easing(Easing::LINEAR),
+            Beat::new(s).opacity(0.0).easing(Easing::LINEAR),
+        ];
+        self.cut()
+            .fill(color)
+            .looping(LoopSpec::sequence(self.again(Sequence::new(kept(beats)))))
     }
-
-    /// Success's two comets: they leave the middle of the top edge, run down either side and meet at the bottom, with
-    /// a faint line staying behind them, drawn from `progress`.
-    pub(super) fn comets(&self, color: Color, progress: &Live<f32>) -> El {
-        let (w, h) = self.size;
-        let spec = comets();
-        let shader = ElementShader::new(spec)
-            .uniform_color(color)
-            .live_f32(progress)
-            .uniform_vec4([w, h, self.radius, GLOW_ROOM]);
-        layer(GLOW_ROOM).fill(Color::TRANSPARENT).shader(shader)
-    }
-
-    /// One circuit, measured on the layer itself so it follows the actual control through a resize.
-    pub(super) fn trace(&self, colors: [Color; 3], progress: &Live<f32>, full: bool) -> El {
-        let [cyan, purple, pink] = colors;
-        let trace = ElementShader::new(trace())
-            .uniform_color(cyan)
-            .uniform_color(purple)
-            .uniform_color(pink)
-            .live_f32(progress)
-            .uniform_vec2([self.radius, GLOW_ROOM])
-            .uniform_f32(if full { 1.0 } else { 0.0 });
-        layer(GLOW_ROOM).fill(Color::TRANSPARENT).shader(trace)
-    }
-}
-
-/// A shadow's offset and strength at `count + 1` moments of `seconds`.
-pub(super) fn shadow_beats(count: usize, seconds: f32, at: impl Fn(f32) -> (f32, f32)) -> Vec<ShadowBeat> {
-    (0..=count)
-        .map(|i| {
-            let t = i as f32 / count as f32;
-            let (x, alpha) = at(t);
-            ShadowBeat {
-                at: f64::from(t * seconds),
-                x,
-                y: 0.0,
-                blur: 0.0,
-                spread: 0.0,
-                alpha: alpha.clamp(0.0, 1.0),
-                easing: Easing::LINEAR,
-            }
-        })
-        .collect()
 }
 
 fn kept_shadows(beats: Vec<ShadowBeat>) -> &'static [ShadowBeat] {
@@ -357,12 +136,4 @@ fn kept_shadows(beats: Vec<ShadowBeat>) -> &'static [ShadowBeat] {
             .entry(id)
             .or_insert_with(|| Box::leak(beats.into_boxed_slice()))
     })
-}
-
-pub(super) fn comets() -> rune::ShaderSpec {
-    shader("iro-comets", include_str!("comets.wgsl"))
-}
-
-pub(super) fn trace() -> rune::ShaderSpec {
-    shader("iro-trace", include_str!("trace.wgsl"))
 }

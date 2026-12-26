@@ -101,10 +101,10 @@ This prints dots on cool colors below 78% brightness. The lower 58% of the pictu
 For glass, use `Frost::new().height(0.55).blur(28.0).tint(0.78).build(look, image)`. Keep controls above the
 filtered picture so they stay sharp.
 
-For `WindowEffect::Shoji` and `Feedback::Sakura`, give each play a new positive round number. Advance a
-`rune::Live<f32>` from 0 to 1 over the effect's `seconds` and pass it to `.progress(&progress)`. When the
-duration is zero, apply the final state immediately. Start a window effect from a press with `tx.instant()`: a
-press animates layout by default, and the room the effect plays in would grow over its first frames and cut it off.
+For every `WindowEffect` and `Feedback`, give each play a new positive round number. Advance a `rune::Live<f32>`
+from 0 to 1 over the effect's `seconds` and pass it to `.progress(&progress)`. When the duration is zero, apply
+the final state immediately. A feedback without `progress` shows only an outline that fades. Tell it the element's
+`size` and corner `radius`, and leave room around it: Burst, Confetti and Sakura fly well past its edge.
 The [Lab previews](../rune/lab/src/pages/shaders/motion.rs)
 show both calls. The [playback code](../rune/lab/src/pages/shaders/playback.rs) handles timing and reversing a window
 midway.

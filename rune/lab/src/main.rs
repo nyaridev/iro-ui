@@ -283,6 +283,16 @@ fn main() {
                 s.page = Page::Feedback(iro_ui::Feedback::Shake);
                 s.columns[0].motion = "reduced";
             }),
+            // A feedback in both styles, the last one dark, and in smooth motion.
+            ("feedback", |s| {
+                header::switch(s, "shaders");
+                s.page = Page::Feedback(iro_ui::Feedback::Shake);
+                let mut dark = frame::look(1, Style::ALL[Style::ALL.len() - 1]);
+                dark.theme = "dark".into();
+                let mut smooth = frame::look(2, Style::ALL[0]);
+                smooth.motion = "smooth";
+                s.columns.extend([dark, smooth]);
+            }),
             // A backdrop in a dark theme, where most layers glow instead of shade.
             ("backdrop-dark", |s| {
                 header::switch(s, "shaders");

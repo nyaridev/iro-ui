@@ -10,10 +10,14 @@
   strength in place of the look's
 - **Window effects:** Added Shoji, Aperture, Blinds, Tiles, Glitch and Melt, and `retraces()` for the effects that
   play the same motion both ways
-- **Feedback:** Added Sakura to scatter cherry petals on a save and Trace to run light around a button's edge
+- **Feedback:** Redrew all of it with shaders over the element itself: a press dips the surface and sends out a
+  glassy ring, a new item hops and lands with its weight, a save closes a line of light around the edge, and a
+  reward or a celebration flies from the outline. Every one needs `progress` now, or only an outline shows
+- **Feedback:** Added Sakura to carry cherry petals off a button on a save and Trace to run light around its edge
 - **Shaders:** Added `shader_specs()`, every shader iro-ui draws with, for `App::prewarm_shaders` to compile in the
   background
 - **Feedback:** Fixed misplaced feedback, hidden flashes and movement when the system asks for reduced motion
+- **Feedback:** Fixed the speed of a burst and confetti, which stayed the same at any setting
 - **Window effects:** Fixed the first moments after a press, cut off unless the app called `tx.instant()`
 - **Window effects:** Shatter and Fold wait less the first time they play
 
