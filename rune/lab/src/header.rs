@@ -1,14 +1,15 @@
 //! The Lab's header, as `web/lab/shell/Header.tsx` and `shell.css` draw it: the sidebar toggle and the brand at the
 //! left, the sun/moon that switches the frame between light and dark at the right. It's the window's title bar too:
 //! the system's is gone, the header moves the window, and the minimize, maximize and close buttons follow the
-//! sun/moon. Shaders takes the place of Templates in the web Lab's view tabs.
+//! sun/moon, and a right-click opens a menu of the same three. Shaders takes the place of Templates in the web Lab's
+//! view tabs.
 
 use std::rc::Rc;
 
 use iro_ui::paint::{font, ink};
-use iro_ui::rune::{El, Icon, TextEdit, TextStyle, Tx, icon, row, text};
+use iro_ui::rune::{El, Icon, TextStyle, Tx, icon, row, text};
 use iro_ui::style::Look;
-use iro_ui::{Computed, IconButton, Node, Tab, Tabs, TabsVariant, icons};
+use iro_ui::{Computed, ContextMenu, IconButton, MenuAction, MenuEntry, Node, Tab, Tabs, TabsVariant, icons};
 
 use crate::Lab;
 
@@ -73,18 +74,17 @@ pub fn words(c: &Rc<Computed>, s: impl Into<String>, size: &'static str, weight:
     text(s.into()).font(f).color(ink(c, color))
 }
 
-/// Keep the last page in each view. A filter from one list would hide matches in the other.
+/// Each view comes back to the page it was on.
 pub fn switch(s: &mut Lab, view: &str) {
     if s.page.shader() != (view == "shaders") {
         std::mem::swap(&mut s.page, &mut s.other_page);
-        s.nav_filter = TextEdit::new("");
-        s.nav_toggled = false;
+        s.shaders.rest();
     }
 }
 
 /// The bar across the top. `dark` is the frame's scheme now and `system` the system's, so a click back to it follows
 /// the system again (`scheme.ts`).
-pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, width: f32) -> El {
+pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, width: f32, layer: &mut Vec<El>) -> El {
     let c = frame.root();
     let nav = IconButton::new(
         &icons::SIDEBAR,
@@ -179,8 +179,7 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, 
         })
         .child(window(&CLOSE, "Close", "lab-close", |tx| tx.close_window()));
 
-    row()
-        .key("lab-top")
+    let bar = row()
         .w_full()
         .h(HEIGHT)
         .items_center()
@@ -192,5 +191,59 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, 
         .window_drag()
         .child(brand.flex_basis(0.0).grow(1.0).min_w(px(c, "--iro-control-md")))
         .child(tabs)
-        .child(end.flex_basis(0.0).grow(1.0).min_w(160.0).justify_end())
+        .child(end.flex_basis(0.0).grow(1.0).min_w(160.0).justify_end());
+    let resize = if maximized {
+        MenuAction::new("Restore").icon(&RESTORE)
+    } else {
+        MenuAction::new("Maximize").icon(&MAXIMIZE)
+    };
+    let entries = [
+        MenuEntry::Action(resize),
+        MenuEntry::Action(MenuAction::new("Minimize").icon(&MINIMIZE)),
+        MenuEntry::Separator,
+        MenuEntry::Action(MenuAction::new("Close").icon(&CLOSE).shortcut("Alt F4")),
+    ];
+    ContextMenu::new("lab-top", &entries, s.window_menu, bar)
+        .on_choose(
+            |s: &mut Lab, at| s.window_menu = at,
+            |s: &mut Lab, picked| {
+                s.window_act = Some(match picked {
+                    "Minimize" => |tx| tx.minimize(),
+                    "Close" => |tx| tx.close_window(),
+                    _ => |tx| tx.toggle_maximized(),
+                });
+            },
+        )
+        .build(frame, layer)
+        // The header moves the window; Tab goes past it to its buttons.
+        .focusable(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use iro_ui::rune::{Env, Runtime, TitlebarAction};
+
+    use super::*;
+
+    #[test]
+    fn a_right_click_opens_our_menu_and_a_press_still_moves_the_window() {
+        let mut rt = Runtime::new(Lab::default(), crate::view, (1200.0, 800.0), Env::new(false, 1.0));
+        rt.frame(0.0);
+        // Bare header, between the brand and the tabs.
+        let (x, y) = (400.0, 24.0);
+        rt.secondary_down(x, y);
+        rt.secondary_up(x, y);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.window_menu, Some((x, y)));
+        rt.click_by_role("menuitem", "Minimize");
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.window_act.is_some() && rt.state.window_menu.is_none());
+        rt.frame(1.0);
+        rt.take_titlebar_action();
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        // Some systems wait for the pointer to move first.
+        rt.pointer_move(x + 20.0, y);
+        assert!(matches!(rt.take_titlebar_action(), Some(TitlebarAction::Drag)));
+    }
 }

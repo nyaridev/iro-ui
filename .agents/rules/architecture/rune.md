@@ -39,10 +39,12 @@ Keep picture filters in `ui/src/shaders/`, window transitions in `ui/src/window_
 (ADR-0026), and at progress 0 and 1 it draws exactly `picture(px)`. Added light vanishes on white: give it pigment
 there. On a dark look add it (`lit()`), since a yellow blended toward slate turns khaki.
 
-Every backdrop, window effect, feedback and picture filter gets its own page in the Shaders view: register it in
-`lab/src/catalog.rs` and keep its page and art under `lab/src/pages/shaders/`. A new shader also goes in its module's
-`specs()`, so `iro_ui::shader_specs()` prewarms it. Check both styles, a reduced-motion run, the first play and a
-repeat play: `--scene feedback` shows clean, a dark cobalt and smooth motion side by side.
+Every backdrop, window effect, feedback and picture filter is on one of the Shaders pages: list it in `GROUPS`
+(`lab/src/pages/shaders/mod.rs`) and give every setting it takes a control, keyed with `Effect::key` since many
+share a page. A page builds only the effects near the screen, so a scene goes to one with `shaders::show`. A new
+shader also goes in its module's `specs()`, so `iro_ui::shader_specs()` prewarms it. Check both styles, a
+reduced-motion run, the first play and a repeat play: `--scene feedback` shows clean, a dark cobalt and smooth motion
+side by side.
 
 ## Commands
 

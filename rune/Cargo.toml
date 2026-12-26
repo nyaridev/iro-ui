@@ -10,12 +10,14 @@ repository = "https://github.com/nyaridev/iro-ui"
 rust-version = "1.99"
 
 # One Rune revision for every crate here: apps reach Rune through `iro_ui::rune`, so their pin always matches
-# (ADR-0024). Bump it with `rune pins sync --rev <sha>` or by hand, in all three lines at once.
+# (ADR-0024). Bump it with `rune pins sync --rev <sha>` or by hand, in all four lines at once.
 [workspace.dependencies]
 # `woff2`: the bundled fonts are the web package's WOFF2 files.
 rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", features = ["woff2"] }
 rune-headless = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
 # The Lab's page scrollbar: its scroll-linked thumb runs on live values, which Rune's core leaves to the kit.
 rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false }
+# The Lab's build script only: it writes the program's icon into the .exe.
+rune-update = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["win-resources"] }
 iro-style = { path = "style", default-features = false }
 iro-ui = { path = "ui", default-features = false }

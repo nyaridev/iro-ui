@@ -13,10 +13,11 @@ mod pages;
 mod sidebar;
 
 use iro_ui::headless::{ComboboxEvent, ComboboxState};
-use iro_ui::rune::{AppSpec, Cx, El, TextEdit, col, row};
+use iro_ui::rune::{AppSpec, Cx, El, TextEdit, Tx, col, row};
 use iro_ui::{Settings, Style};
 
 pub use catalog::Page;
+use pages::shaders::Effect;
 
 // ── State ─────────────────────────────────
 
@@ -45,6 +46,9 @@ pub struct Lab {
     shaders: pages::shaders::State,
     /// The frame's scheme, once the header's sun/moon picked one; none follows the system's.
     pub dark: Option<bool>,
+    /// Where the header's right-click menu is open, and what was picked in it, until `poll` does it.
+    window_menu: Option<(f32, f32)>,
+    window_act: Option<fn(&mut Tx)>,
     /// The sidebar: shown or hidden, its filter, and the sections closed in it.
     pub nav_open: bool,
     pub nav_filter: TextEdit,
@@ -130,9 +134,11 @@ impl Default for Lab {
         let columns = vec![frame::look(0, frame::STYLE)];
         Lab {
             page: Page::default(),
-            other_page: Page::Screentone,
+            other_page: Page::SHADERS[0],
             shaders: Default::default(),
             dark: None,
+            window_menu: None,
+            window_act: None,
             nav_open: true,
             nav_filter: TextEdit::new(""),
             nav_closed: Vec::new(),
@@ -238,7 +244,7 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         .min_h(0.0)
         .child(sidebar::sidebar(s, &frame))
         .child(row().grow(1.0).h_full().children(columns));
-    let top = header::header(s, &frame, dark, system, cx.is_maximized(), w);
+    let top = header::header(s, &frame, dark, system, cx.is_maximized(), w, &mut layer);
     iro_ui::root(&frame, col().w_full().h_full().child(top).child(body), layer)
 }
 
@@ -246,6 +252,9 @@ fn main() {
     // The header is the title bar, with its own window buttons: the system draws none, and keeps the resize edges,
     // snapping and the window menu.
     let bar = iro_ui::rune::Titlebar::new(header::HEIGHT).controls(false);
+    // The icon `build.rs` puts in the .exe, on the window and the taskbar too.
+    #[cfg(target_os = "windows")]
+    iro_ui::rune::set_app_icon_resource(1);
     iro_ui::rune::App::new(AppSpec::<Lab> {
         scenes: &[
             ("button", |s| s.page = Page::Button),
@@ -256,6 +265,7 @@ fn main() {
             ("nav-nothing", |s| s.nav_filter = TextEdit::new("zebra")),
             ("nav-closed", |s| s.nav_closed = vec!["Inputs"]),
             ("nav-hidden", |s| s.nav_open = false),
+            ("window-menu", |s| s.window_menu = Some((420.0, 24.0))),
             // Two columns, as the header's + adds them: clean, then cobalt.
             ("compare", |s| {
                 s.columns.push(frame::look(1, Style::ALL[Style::ALL.len() - 1]))
@@ -279,14 +289,12 @@ fn main() {
             ("shaders", |s| header::switch(s, "shaders")),
             // A feedback in reduced motion: a ring in place of a move.
             ("feedback-reduced", |s| {
-                header::switch(s, "shaders");
-                s.page = Page::Feedback(iro_ui::Feedback::Shake);
+                pages::shaders::show(s, Effect::Feedback(iro_ui::Feedback::Shake));
                 s.columns[0].motion = "reduced";
             }),
             // A feedback in both styles, the last one dark, and in smooth motion.
             ("feedback", |s| {
-                header::switch(s, "shaders");
-                s.page = Page::Feedback(iro_ui::Feedback::Shake);
+                pages::shaders::show(s, Effect::Feedback(iro_ui::Feedback::Shake));
                 let mut dark = frame::look(1, Style::ALL[Style::ALL.len() - 1]);
                 dark.theme = "dark".into();
                 let mut smooth = frame::look(2, Style::ALL[0]);
@@ -295,8 +303,7 @@ fn main() {
             }),
             // A backdrop in a dark theme, where most layers glow instead of shade.
             ("backdrop-dark", |s| {
-                header::switch(s, "shaders");
-                s.page = Page::Backdrop(pages::shaders::Backdrop::Layer(iro_ui::Layer::Aurora));
+                pages::shaders::show(s, Effect::Layer(iro_ui::Layer::Aurora));
                 s.dark = Some(true);
                 s.columns[0].theme = "dark".into();
             }),
@@ -691,8 +698,10 @@ fn main() {
         families: iro_ui::fonts::FAMILIES,
         // Copy checks and toasts end when their time is up.
         poll: Some(|s: &mut Lab, now, tx| {
+            if let Some(act) = s.window_act.take() {
+                act(tx);
+            }
             pages::inputs::poll(&mut s.inputs, now)
-                | s.shaders.copy.poll(now)
                 | s.floating.toasts.poll(now, tx)
                 | pages::shaders::playback::poll(s, now, tx)
                 | pages::charts::poll(&mut s.charts, now, tx)

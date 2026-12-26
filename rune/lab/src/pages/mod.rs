@@ -316,12 +316,9 @@ pub fn page(s: &Lab, column: usize, look: &Look, width: f32, layer: &mut Vec<El>
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
         Page::Icons => icons::page(s, column, look, layer),
-        Page::Backdrop(b) => shaders::backdrop(s, column, look, b),
-        Page::Screentone => shaders::screen(s, column, look),
-        Page::Frost => shaders::frost(s, column, look),
-        Page::FlutedGlass => shaders::fluted(s, column, look),
-        Page::Window(effect) => shaders::window(s, column, look, width, effect),
-        Page::Feedback(f) => shaders::feedback(s, column, look, width, f),
+        Page::Pictures | Page::Backgrounds | Page::OpenAndClose | Page::Feedback => {
+            shaders::page(s.page, column, look, width)
+        }
     }
 }
 

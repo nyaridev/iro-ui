@@ -431,6 +431,11 @@ pub fn chrome_bar(thumb: Color, grab: Color, size: f32, inset: f32) -> ScrollBar
 }
 
 /// Column `i`: the line of pickers in the Lab's look, then the page in the column's own. `room` is its width.
+/// The key of a column's scroller. Each page has one of its own, so it starts at its top.
+pub fn stage(s: &Lab, id: usize) -> String {
+    format!("c{id}-stage-{}", s.page.name())
+}
+
 pub fn column(s: &Lab, i: usize, c: &Column, frame: &iro_ui::Look, room: f32, layer: &mut Vec<El>) -> El {
     let mut settings = settings(c);
     if settings.motion.is_none() {
@@ -456,7 +461,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &iro_ui::Look, room: f32, la
         });
     }
     let stage = col()
-        .key(format!("c{id}-stage"))
+        .key(stage(s, id))
         .child(pickers)
         .child(
             // Each page is its own, so a new one takes the old one's place at once, as the web's does, instead of
@@ -482,7 +487,7 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &iro_ui::Look, room: f32, la
             let through = if at.max[1] > 0.0 { at.offset[1] / at.max[1] } else { 0.0 };
             for c in s.columns.iter().filter(|c| c.id != id) {
                 let max = s.stage_max.get(&c.id).copied().unwrap_or(0.0);
-                tx.scroll_to_instant(format!("c{}-stage", c.id), 0.0, through * max);
+                tx.scroll_to_instant(stage(s, c.id), 0.0, through * max);
             }
         })
         .grow(1.0);

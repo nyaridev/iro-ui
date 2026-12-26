@@ -43,7 +43,7 @@ The commands run from `web/`:
 | `rune/` | The Rust crates: `style/` (the web CSS as data, and its cascade), `ui/` (the components for Rune), `lab/` (the Rune Lab) |
 | `scripts/` | `sync-rune.ts`, which brings the web looks to `rune/`, and its parts in `sync/` |
 | `docs/` | `adopting-web.md`, `adopting-rune.md`; `adr/`, the decisions and the milestones |
-| `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`) |
+| `assets/brand/` | The README plaque (`banner-dark.svg`, `banner-light.svg`) and the app icon (`icon.svg`; `icon.ico` is the same drawing for the Rune Lab's `.exe`) |
 | `.claude/launch.json` | How the Claude desktop app starts the Lab. It's read only from there; rules and skills are in `.agents/` |
 
 The map of `web/` is `.agents/rules/architecture/web/modules.md`: what each part holds, what it may import and where new

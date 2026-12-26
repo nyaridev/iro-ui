@@ -1,30 +1,47 @@
-//! The motion demos play on real content: a window for each open/close effect, and a control for each feedback.
+//! The effects that play: a window for each open/close effect, and a card, a button or an icon for each feedback.
 
 use iro_ui::paint::{Looks, decorate, ink};
-use iro_ui::rune::{El, Tx, col, row};
-use iro_ui::{Button, Feedback, Look, Node, Slider, Variant, WindowEffect, icons};
+use iro_ui::rune::{El, Icon, Tx, col, row};
+use iro_ui::window_effect::{self, Played};
+use iro_ui::{
+    Button, Feedback, IconButton, IconVariant, Look, Node, Segmented, SegmentedOption, Slider, Switch, Variant,
+    WindowEffect, icons,
+};
 
-use super::{lab_row, lake, landscape, px, snippet, words};
+use super::playback::{Playback, Shown};
+use super::{Demo, Effect, Knob, colors, field, knob, lake, landscape, percent, points, px, times, words};
 use crate::Lab;
 
-use super::playback::{self, Shown};
+const SPEED: Knob = knob("speed", "Speed", 1.0, (0.25, 4.0), 0.05, times);
+const WIDTH: Knob = knob("width", "Width", 484.0, (120.0, 640.0), 1.0, points);
+/// Where the blow lands or the drop falls, across the window and down it.
+const ORIGIN: [Knob; 2] = [
+    knob("across", "Starts from the left", 50.0, (0.0, 100.0), 1.0, percent),
+    knob("down", "Starts from the top", 50.0, (0.0, 100.0), 1.0, percent),
+];
+/// Where the genie's lamp is: across the window, how far under it, and how wide it is.
+const TARGET: [Knob; 3] = [
+    knob("target", "Target from the left", 50.0, (0.0, 100.0), 1.0, percent),
+    knob("distance", "Target below", 40.0, (10.0, 120.0), 1.0, points),
+    knob("lamp", "Target width", 48.0, (12.0, 240.0), 1.0, points),
+];
 
-/// The open/close pages share one window, so it stays closed across them and opens with the next page's effect.
-const WINDOW: usize = 0;
-const FEEDBACK: usize = 1;
-const SAKURA: usize = 2;
-const TRACE: usize = 3;
+/// What feedback plays on.
+const TARGETS: [&str; 3] = ["Card", "Button", "Icon"];
+const CARD: usize = 0;
+const BUTTON: usize = 1;
 
-/// What each open/close page says it does.
-fn hint(effect: WindowEffect) -> &'static str {
+fn window_hint(effect: WindowEffect) -> &'static str {
     match effect {
         WindowEffect::Reveal => "The window opens from its center like a drop of liquid glass spreading out.",
         WindowEffect::BlackHole => "The window falls into a hole at its center, winding into a spiral as it goes.",
         WindowEffect::Crt => "The window switches off like an old tube screen, collapsing into a line, then a dot.",
         WindowEffect::Genie => "The window pours down into a target below it, like a genie into its lamp.",
         WindowEffect::Burn => "The window catches fire at its bottom edge and burns away upward.",
-        WindowEffect::Shatter => "The window breaks like a pane of glass struck at its center.",
-        WindowEffect::Ripple => "A drop falls on the window and rings of water carry it away.",
+        WindowEffect::Shatter => "The window breaks like a pane of glass. Click it to choose where it's struck.",
+        WindowEffect::Ripple => {
+            "A drop falls on the window and rings of water carry it away. Click it to choose where."
+        }
         WindowEffect::InkBleed => "Water lands on the window as on a print, and its colors run.",
         WindowEffect::Fold => "The window folds up like a letter, in an accordion.",
         WindowEffect::Disperse => "A gust takes the window apart into grains of its own colors.",
@@ -38,28 +55,109 @@ fn hint(effect: WindowEffect) -> &'static str {
     }
 }
 
-fn speed(s: &Lab, id: usize, look: &Look, track: usize) -> El {
-    let me = &s.shaders.playback[track][id];
-    Slider::new(format!("c{id}-shader-speed"), me.speed)
-        .disabled(me.started.is_some() || me.shown_started.is_some())
-        .label("Speed")
-        .range(0.25, 2.0)
-        .step(0.05)
-        .format(|v| format!("{v:.2}×"))
-        .on_change(move |s: &mut Lab, v| s.shaders.playback[track][id].speed = v)
-        .build(look)
-        .w(208.0)
-        .max_w_full()
+/// The open/close effects that throw light or ink, which can take a color.
+fn window_shines(effect: WindowEffect) -> bool {
+    matches!(
+        effect,
+        WindowEffect::Reveal
+            | WindowEffect::BlackHole
+            | WindowEffect::Crt
+            | WindowEffect::Ripple
+            | WindowEffect::InkBleed
+            | WindowEffect::Disperse
+            | WindowEffect::Aperture
+            | WindowEffect::Glitch
+    )
 }
 
-/// The picture card the effects play on, as wide as `width` leaves room for, without its content; then the content,
-/// for feedback to play under; its height and corner radius.
-fn card(look: &Look, id: usize, width: f32, track: usize) -> (El, Vec<El>, f32, f32) {
+pub fn name(f: Feedback) -> &'static str {
+    match f {
+        Feedback::Shake => "Shake",
+        Feedback::Pulse => "Pulse",
+        Feedback::Flash => "Flash",
+        Feedback::Success => "Success",
+        Feedback::Bounce => "Bounce",
+        Feedback::Wiggle => "Wiggle",
+        Feedback::Heartbeat => "Heartbeat",
+        Feedback::Tap => "Tap",
+        Feedback::Burst => "Burst",
+        Feedback::Confetti => "Confetti",
+        Feedback::Sakura => "Sakura",
+        Feedback::Trace => "Trace",
+        Feedback::Echo => "Echo",
+        Feedback::Scan => "Scan",
+        Feedback::Freeze => "Freeze",
+        Feedback::Zap => "Zap",
+        Feedback::Whoosh => "Whoosh",
+        Feedback::Shred => "Shred",
+        Feedback::Unlock => "Unlock",
+        Feedback::LevelUp => "Level up",
+    }
+}
+
+fn feedback_hint(f: Feedback) -> &'static str {
+    match f {
+        Feedback::Shake => "For an error: it knocks side to side and flares red where it hits.",
+        Feedback::Pulse => "For attention: two waves of light leave the edge.",
+        Feedback::Flash => "For a change: a stroke of marker crosses it, rests and dries.",
+        Feedback::Success => "For a save: two lights run down the edge, meet at the bottom and close it.",
+        Feedback::Bounce => "For something new: it hops and lands with its weight, over its shadow.",
+        Feedback::Wiggle => "For a hint: it tilts like a sign on a spring, and a glint crosses it.",
+        Feedback::Heartbeat => "For a like: it beats twice, and hearts rise from it.",
+        Feedback::Tap => "For a press: it dips and a glassy ring runs out from its middle.",
+        Feedback::Burst => "For a reward: it lights up, and sparks and stars fly from its edge.",
+        Feedback::Confetti => "For a celebration: two poppers throw confetti over it.",
+        Feedback::Sakura => "For a save: cherry petals drift off into the air.",
+        Feedback::Trace => "For a confirmation: a comet of light runs around the edge.",
+        Feedback::Echo => "For a copy: sheets fan out from behind it and slide home again.",
+        Feedback::Scan => "For a check: a bar of light passes down it and picks out its outlines.",
+        Feedback::Freeze => "For a lock: ice grows in from the edges, holds, and thaws.",
+        Feedback::Zap => "For a boost: lightning jumps around the edge.",
+        Feedback::Whoosh => "For something sent: it flicks off a paper plane.",
+        Feedback::Shred => "For something deleted: a copy runs out of its bottom edge in strips.",
+        Feedback::Unlock => "For something unlocked: it turns into a padlock and pops open.",
+        Feedback::LevelUp => "For a new level: light climbs it, and chevrons pop out on top.",
+    }
+}
+
+/// What a button that plays `f` says, and its icon: before, while it plays, and once it has.
+fn says(f: Feedback, me: &Playback) -> (&'static str, &'static Icon) {
+    let (before, after, icon) = match f {
+        Feedback::Shake => ("Submit", "Try again", &icons::ALERT_CIRCLE),
+        Feedback::Pulse => ("Remind me", "Remind me", &icons::BELL),
+        Feedback::Flash => ("Update", "Updated", &icons::REFRESH),
+        Feedback::Success => ("Save", "Saved", &icons::CHECK_CIRCLE),
+        Feedback::Bounce => ("Add", "Added", &icons::PLUS),
+        Feedback::Wiggle => ("Hint", "Hint", &icons::LIGHTBULB),
+        Feedback::Heartbeat => ("Like", "Liked", &icons::HEART),
+        Feedback::Tap => ("Press", "Press", &icons::TAP),
+        Feedback::Burst => ("Claim", "Claimed", &icons::GIFT),
+        Feedback::Confetti => ("Finish", "Finished", &icons::TROPHY),
+        Feedback::Sakura => ("Save", "Saved", &icons::HEART),
+        Feedback::Trace => ("Verify", "Verified", &icons::SPARKLES),
+        Feedback::Echo => ("Copy", "Copied", &icons::COPY),
+        Feedback::Scan => ("Check", "Checked", &icons::SCAN),
+        Feedback::Freeze => ("Lock", "Locked", &icons::LOCK),
+        Feedback::Zap => ("Boost", "Boosted", &icons::BOLT),
+        Feedback::Whoosh => ("Send", "Sent", &icons::SEND),
+        Feedback::Shred => ("Delete", "Deleted", &icons::TRASH),
+        Feedback::Unlock => ("Unlock", "Unlocked", &icons::UNLOCK),
+        Feedback::LevelUp => ("Level up", "Level up", &icons::STAR),
+    };
+    // A trace is the check itself, so it's done when the light is home.
+    if f == Feedback::Trace && me.started.is_some() {
+        return ("Verifying", icon);
+    }
+    (if me.done { after } else { before }, icon)
+}
+
+// ── Shared parts ──────────────────────────
+
+/// The picture card the effects play on, without its content; then the content, for feedback to play under. `width` is
+/// held to the room there is.
+fn card(look: &Look, id: usize, width: f32, radius: f32, effect: Effect) -> (El, Vec<El>) {
     let c = look.root();
-    let radius = px(c, "--iro-radius-lg");
     let window = Looks::of(c, Node::new(&["div", "lab-window"]));
-    // The effect's holder measures the card before clipping. Give it the available width up front.
-    let width = (width - 2.0 * px(c, "--iro-space-3")).min(484.0);
     let height = 320.0 - (484.0 - width) * (540.0 / 1200.0);
     let caption = col()
         .w_full()
@@ -72,40 +170,95 @@ fn card(look: &Look, id: usize, width: f32, track: usize) -> (El, Vec<El>, f32, 
             "400",
             "--iro-fg-2",
         ));
+    // The effect's holder measures the card before clipping, so it has its size up front.
     let frame = decorate(col(), &window)
-        .key(format!("c{id}-photo"))
+        .key(effect.key(id, "photo"))
         .w(width)
         .h(height)
         .fill(ink(c, "--iro-surface"))
         .gap(px(c, "--iro-space-3"))
         .clip_rounded(radius)
-        .on_layout(move |s: &mut Lab, rect| s.shaders.playback[track][id].rect = rect);
-    (frame, vec![landscape(look, lake()), caption], height, radius)
+        .on_layout(move |s: &mut Lab, rect| s.shaders.own_mut(effect, id).playback.rect = rect);
+    (frame, vec![landscape(look, lake()), caption])
 }
 
-/// The tinted stage a card plays on.
-fn stage(look: &Look, height: f32, shown: El) -> El {
+/// The tinted stage it all plays on, as high at any size. Scrolled to, it plays by itself for `turns` that take
+/// `seconds`.
+fn stage(look: &Look, id: usize, effect: Effect, turns: u8, seconds: [f64; 2], shown: El) -> El {
     let c = look.root();
     col()
         .w_full()
-        .h(height + 96.0)
+        .h(448.0)
         .items_center()
         .justify_center()
         .radius(px(c, "--iro-radius-lg"))
         .fill(ink(c, "--iro-field-hover"))
+        // What plays past its edge goes over the buttons under it.
+        .paint_order(1)
+        .on_visible(move |s: &mut Lab, on, tx| {
+            s.shaders.own_mut(effect, id).playback.see(on, turns, seconds, tx);
+        })
         .child(shown)
 }
 
-pub fn window(s: &Lab, id: usize, look: &Look, width: f32, effect: WindowEffect) -> El {
-    let (track, key, hint) = (WINDOW, "play", hint(effect));
+/// The corners, which start at the look's own.
+fn corners(look: &Look) -> Knob {
+    let own = px(look.root(), "--iro-radius-lg");
+    knob("corners", "Corners", own, (0.0, 64.0), 1.0, points)
+}
+
+/// Whether the look's motion leaves nothing to hold: reduced fades, and off has no time.
+fn still(look: &Look) -> bool {
+    let settings = look.settings();
+    match settings.motion.as_deref() {
+        Some(motion) => matches!(motion, "reduced" | "off"),
+        None => settings.env.reduced_motion,
+    }
+}
+
+/// The slider that holds an effect at any moment of it.
+fn moment(id: usize, look: &Look, effect: Effect, held: f32, hold: fn(&mut Playback, f32)) -> El {
+    Slider::new(effect.key(id, "moment"), held * 100.0)
+        .label("Hold at a moment")
+        .format(percent)
+        .disabled(still(look))
+        .on_change(move |s: &mut Lab, v| hold(&mut s.shaders.own_mut(effect, id).playback, v / 100.0))
+        .build(look)
+        .w_full()
+}
+
+/// The loop switch; turned on, it starts playing. A turn takes `seconds`.
+fn repeat(s: &Lab, id: usize, look: &Look, effect: Effect, seconds: [f64; 2]) -> El {
+    let on = s.shaders.value(effect, "loop", 0.0) == 1.0;
+    Switch::new(on)
+        .key(effect.key(id, "loop"))
+        .label("Loop")
+        .on_toggle(move |s: &mut Lab| {
+            s.shaders.set(effect, "loop", if on { 0.0 } else { 1.0 });
+            if !on {
+                s.shaders.own_mut(effect, id).playback.next(seconds);
+            }
+        })
+        .build(look)
+}
+
+// ── Open and close ────────────────────────
+
+pub fn window(s: &Lab, id: usize, look: &Look, room: f32, effect: WindowEffect) -> Demo {
     let c = look.root();
-    let me = &s.shaders.playback[track][id];
-    let (frame, content, height, radius) = card(look, id, width, track);
+    let own = Effect::Window(effect);
+    let me = &s.shaders.own(own, id).playback;
+    let corners = corners(look);
+    let radius = corners.value(s, own);
+    let speed = SPEED.value(s, own);
+    let width = WIDTH.value(s, own).min(room - 2.0 * px(c, "--iro-space-3"));
+    // At speed 1; the clock divides by the speed.
+    let seconds = [false, true].map(|opening| effect.seconds(look, opening, 1.0));
+    let (frame, content) = card(look, id, width, radius, own);
     let mut card = frame.children(content);
-    // Ripple and Shatter start where the card is clicked.
-    if matches!(effect, WindowEffect::Ripple | WindowEffect::Shatter) {
+    let struck = matches!(effect, WindowEffect::Ripple | WindowEffect::Shatter);
+    if struck {
         let (x, y) = me.at.clone();
-        let seconds = effect.seconds(look, false, me.speed);
         card = card
             .on_pointer_move_any(move |p, tx| {
                 x.set(p.x);
@@ -115,24 +268,49 @@ pub fn window(s: &Lab, id: usize, look: &Look, width: f32, effect: WindowEffect)
             .on_press({
                 let (x, y) = me.at.clone();
                 move |s: &mut Lab, tx: &mut Tx| {
-                    let e = &mut s.shaders.playback[track][id];
+                    let e = &mut s.shaders.own_mut(own, id).playback;
                     if e.shown == Shown::Open {
-                        playback::play_shown(e, effect, false, Some([x.get(), y.get()]), seconds, tx);
+                        e.play_window(effect, false, Some([x.get(), y.get()]), seconds, speed, tx);
                     }
                 }
             });
     }
-    let opening = matches!(me.shown, Shown::Closed | Shown::Closing(..));
-    let seconds = effect.seconds(look, opening, me.speed);
-    let toggle = Button::new(if opening { "Open" } else { "Close" })
+    let play = move |s: &mut Lab, tx: &mut Tx| {
+        let e = &mut s.shaders.own_mut(own, id).playback;
+        e.play_window(effect, e.opens(), None, seconds, speed, tx);
+    };
+    let toggle = Button::new(if me.opens() { "Open" } else { "Close" })
         .variant(Variant::Primary)
-        .key(format!("c{id}-{key}"))
-        .on_press(move |s: &mut Lab, tx: &mut Tx| {
-            playback::play_shown(&mut s.shaders.playback[track][id], effect, opening, None, seconds, tx);
-        })
+        .key(own.key(id, "play"))
+        .on_press(play)
         .build(look)
         .w(96.0);
-    let mut stage = stage(look, height, playback::show(look, me, card, radius));
+
+    let [_, _, w, h] = me.rect;
+    let playing = |p: Played, from: Option<[f32; 2]>| {
+        let [across, down] = ORIGIN.map(|k| k.value(s, own) / 100.0);
+        let [x, y] = from.unwrap_or([w * across, h * down]);
+        let [at, distance, wide] = TARGET.map(|k| k.value(s, own));
+        let p = p
+            .speed(speed)
+            .size(w, h)
+            .radius(radius)
+            .progress(&me.progress)
+            .from(x, y)
+            .target(w * at / 100.0 - wide / 2.0, h + distance, wide, 8.0);
+        match s.shaders.color(own, look) {
+            Some(color) if window_shines(effect) => p.color(color),
+            _ => p,
+        }
+    };
+    let shown = match me.shown {
+        Shown::Open => window_effect::shown(card),
+        Shown::Closed => window_effect::hidden(card),
+        Shown::Closing(from) => playing(effect.close(me.round), from).build(look, card),
+        Shown::Opening => playing(effect.open(me.round), None).build(look, card),
+    };
+    // It closes, then opens again.
+    let mut stage = stage(look, id, own, 2, seconds, shown);
     if me.shown == Shown::Closed {
         stage = stage.child(
             row()
@@ -142,220 +320,131 @@ pub fn window(s: &Lab, id: usize, look: &Look, width: f32, effect: WindowEffect)
                 .child(words(c, "Window closed", "var(--iro-text-sm)", "400", "--iro-fg-2")),
         );
     }
-    let way = if opening { "open" } else { "close" };
-    col()
-        .w_full()
-        .gap(px(c, "--iro-space-5"))
-        .child(words(c, hint, "var(--iro-text-sm)", "400", "--iro-fg-2").wrap())
-        .child(stage)
-        .child(lab_row([toggle, speed(s, id, look, track)]).justify_between())
-        .child(snippet(
-            s,
-            id,
-            look,
-            format!(
-                "WindowEffect::{effect:?}.{way}(round).speed({:.2}).size(w, h).progress(&progress).build(look, window)",
-                me.speed
-            ),
-        ))
-}
-
-/// What the button that plays each feedback says: what happened, as the web's Lab names it.
-fn happened(f: Feedback) -> &'static str {
-    match f {
-        Feedback::Shake => "Error",
-        Feedback::Pulse => "Attention",
-        Feedback::Flash => "Changed",
-        Feedback::Success => "Saved",
-        Feedback::Bounce => "New",
-        Feedback::Wiggle => "Hint",
-        Feedback::Heartbeat => "Liked",
-        Feedback::Tap => "Pressed",
-        Feedback::Burst => "Reward",
-        Feedback::Confetti => "Celebrate",
-        Feedback::Sakura => "Save",
-        Feedback::Trace => "Verify",
+    let mut knobs = vec![SPEED];
+    if struck {
+        knobs.extend(ORIGIN);
+    }
+    if effect == WindowEffect::Genie {
+        knobs.extend(TARGET);
+    }
+    knobs.extend([WIDTH, corners]);
+    let mut settings = vec![moment(id, look, own, me.held, Playback::hold_window)];
+    settings.extend(knobs.iter().map(|k| k.slider(s, id, look, own)));
+    if window_shines(effect) {
+        settings.push(colors(s, id, look, own));
+    }
+    Demo {
+        hint: window_hint(effect),
+        stage,
+        actions: vec![toggle, repeat(s, id, look, own, seconds)],
+        settings,
     }
 }
 
-/// What each feedback page says it does.
-fn feedback_hint(f: Feedback) -> &'static str {
-    match f {
-        Feedback::Shake => "For an error: the card knocks side to side and flares red where it hits.",
-        Feedback::Pulse => "For attention: two waves of light leave the card's edge.",
-        Feedback::Flash => "For a change: a stroke of marker crosses the card, rests and dries.",
-        Feedback::Success => "For a save: two lights run down the card's edge, meet at the bottom and close it.",
-        Feedback::Bounce => "For something new: the card hops and lands with its weight, over its shadow.",
-        Feedback::Wiggle => "For a hint: the card tilts like a sign on a spring, and a glint crosses it.",
-        Feedback::Heartbeat => "For a like: the card beats twice, and hearts rise from it.",
-        Feedback::Tap => "For a press: the card dips and a glassy ring runs out from its middle.",
-        Feedback::Burst => "For a reward: the card lights up, and sparks and stars fly from its edge.",
-        Feedback::Confetti => "For a celebration: two poppers throw confetti over the card.",
-        Feedback::Sakura | Feedback::Trace => "",
-    }
-}
+// ── Feedback ──────────────────────────────
 
-/// A feedback played on the picture card, by a button named for what happened.
-pub fn feedback(s: &Lab, id: usize, look: &Look, width: f32, f: Feedback) -> El {
-    match f {
-        Feedback::Sakura => return sakura(s, id, look),
-        Feedback::Trace => return trace(s, id, look),
-        _ => {}
-    }
-    let track = FEEDBACK;
-    let c = look.root();
-    let me = &s.shaders.playback[track][id];
-    let (frame, content, height, radius) = card(look, id, width, track);
-    let round = if me.played == Some(f) { me.round } else { 0 };
-    let [_, _, w, h] = me.rect;
-    let shown = f
-        .play(round)
-        .speed(me.speed)
-        .size(w, h)
-        .radius(radius)
-        .progress(&me.progress)
-        .build(look, frame, content);
-    let seconds = f.seconds(look, me.speed);
-    let button = Button::new(happened(f))
-        .variant(Variant::Primary)
-        .key(format!("c{id}-play"))
-        .on_press(move |s: &mut Lab, tx: &mut Tx| {
-            playback::play_feedback(&mut s.shaders.playback[track][id], f, seconds, tx)
-        })
-        .build(look);
-    col()
-        .w_full()
-        .gap(px(c, "--iro-space-5"))
-        .child(words(c, feedback_hint(f), "var(--iro-text-sm)", "400", "--iro-fg-2").wrap())
-        // Clipped, so confetti and sparks stay off the page's text. The window's stage stays open: Melt and Genie play
-        // below it.
-        .child(stage(look, height, shown).clip_rounded(px(c, "--iro-radius-lg")))
-        .child(lab_row([button, speed(s, id, look, track)]).justify_between())
-        .child(snippet(
-            s,
-            id,
-            look,
-            format!(
-                "Feedback::{f:?}.play(round).speed({:.2}).size(w, h).progress(&progress).build(look, card, content)",
-                me.speed
-            ),
-        ))
-}
-
-pub fn sakura(s: &Lab, id: usize, look: &Look) -> El {
-    let track = SAKURA;
-    let c = look.root();
-    let me = &s.shaders.playback[track][id];
-    let saved = s.shaders.saved[id];
-    let seconds = Feedback::Sakura.seconds(look, me.speed);
-    let button = Button::new(if saved { "Saved" } else { "Save" })
-        .icon(if saved { &icons::CHECK_CIRCLE } else { &icons::HEART })
-        .variant(Variant::Primary)
-        .key(format!("c{id}-save"))
-        .on_press(move |s: &mut Lab, tx: &mut Tx| {
-            s.shaders.saved[id] = !saved;
-            let me = &mut s.shaders.playback[track][id];
-            if !saved {
-                playback::play_feedback(me, Feedback::Sakura, seconds, tx);
-            } else {
-                me.played = None;
-                me.started = None;
-            }
-        })
-        .build(look)
-        .w(112.0)
-        .on_layout(move |s: &mut Lab, rect| s.shaders.playback[track][id].rect = rect);
-    let [_, _, w, h] = me.rect;
-    let round = if me.played.is_some() { me.round } else { 0 };
-    let button = Feedback::Sakura
-        .play(round)
-        .speed(me.speed)
-        .size(w, h)
-        .radius(button_radius(look, h))
-        .progress(&me.progress)
-        .build(look, button, []);
-    let picture = landscape(look, lake()).child(
-        row()
-            .pin(Some(0.0), None, Some(0.0), Some(0.0))
-            .h_frac(0.50)
-            .items_center()
-            .justify_center()
-            .child(button),
-    );
-    col()
-        .w_full()
-        .gap(px(c, "--iro-space-5"))
-        .child(
-            words(
-                c,
-                "Save the picture to send cherry petals into the air.",
-                "var(--iro-text-sm)",
-                "400",
-                "--iro-fg-2",
-            )
-            .wrap(),
-        )
-        .child(picture)
-        .child(lab_row([speed(s, id, look, track)]).justify_between())
-        .child(snippet(
-            s,
-            id,
-            look,
-            format!(
-                "Feedback::Sakura.play(round).speed({:.2}).size(w, h).progress(&progress).build(look, button, [])",
-                me.speed
-            ),
-        ))
-}
-
-fn button_radius(look: &Look, h: f32) -> f32 {
-    let button = look.root().child(
-        Node::new(&["button", "iro-button"])
+/// The corner radius of a control drawn with these classes, `h` high.
+fn control_radius(look: &Look, class: &'static str, h: f32) -> f32 {
+    let control = look.root().child(
+        Node::new(&["button", class])
             .attr("data-variant", Some("primary"))
             .attr("data-size", Some("md")),
     );
-    button
+    control
         .length("border-top-left-radius", h)
         .unwrap_or_default()
         .min(h * 0.5)
 }
 
-pub fn trace(s: &Lab, id: usize, look: &Look) -> El {
+pub fn feedback(s: &Lab, id: usize, look: &Look, room: f32, f: Feedback) -> Demo {
     let c = look.root();
-    let me = &s.shaders.playback[TRACE][id];
-    let seconds = Feedback::Trace.seconds(look, me.speed);
-    let active = me.played.is_some();
-    let button = Button::new(if active { "Verified" } else { "Verify" })
-        .icon(if active { &icons::CHECK_CIRCLE } else { &icons::SPARKLES })
-        .variant(Variant::Primary)
-        .key(format!("c{id}-trace"))
-        .on_press(move |s: &mut Lab, tx: &mut Tx| {
-            playback::play_feedback(&mut s.shaders.playback[TRACE][id], Feedback::Trace, seconds, tx);
-        })
-        .build(look)
-        .w(148.0)
-        .on_layout(move |s: &mut Lab, rect| s.shaders.playback[TRACE][id].rect = rect);
+    let own = Effect::Feedback(f);
+    let me = &s.shaders.own(own, id).playback;
+    let speed = SPEED.value(s, own);
+    let seconds = f.seconds(look, 1.0);
+    let play = move |s: &mut Lab, tx: &mut Tx| s.shaders.own_mut(own, id).playback.play(seconds, speed, tx);
+    // Petals and the comet were drawn for a button; the rest start on the card.
+    let usual = if matches!(f, Feedback::Sakura | Feedback::Trace) {
+        BUTTON
+    } else {
+        CARD
+    };
+    let on = s.shaders.value(own, "on", usual as f32) as usize;
+    let corners = corners(look);
     let [_, _, w, h] = me.rect;
-    let radius = button_radius(look, h);
-    let round = if active { me.round } else { 0 };
-    let shown = Feedback::Trace
-        .play(round)
-        .speed(me.speed)
+    let (word, icon) = says(f, me);
+    let measured = move |e: El| e.on_layout(move |s: &mut Lab, rect| s.shaders.own_mut(own, id).playback.rect = rect);
+    let (frame, content, radius) = match on {
+        CARD => {
+            let radius = corners.value(s, own);
+            let width = WIDTH.value(s, own).min(room - 2.0 * px(c, "--iro-space-3"));
+            let (frame, content) = card(look, id, width, radius, own);
+            (frame, content, radius)
+        }
+        BUTTON => {
+            let button = Button::new(word)
+                .icon(icon)
+                .variant(Variant::Primary)
+                .key(own.key(id, "target"))
+                .on_press(play)
+                .build(look)
+                .min_w(148.0);
+            (measured(button), Vec::new(), control_radius(look, "iro-button", h))
+        }
+        _ => {
+            let button = IconButton::new(icon, word)
+                .variant(IconVariant::Primary)
+                .key(own.key(id, "target"))
+                .on_press(play)
+                .build(look);
+            (measured(button), Vec::new(), control_radius(look, "iro-icon-button", h))
+        }
+    };
+    let mut played = f
+        .play(if me.playing { me.round } else { 0 })
+        .speed(speed)
         .size(w, h)
         .radius(radius)
-        .progress(&me.progress)
-        .build(look, button, []);
-    let stage = col()
-        .w_full()
-        .h(312.0)
-        .items_center()
-        .justify_center()
-        .radius(px(c, "--iro-radius-lg"))
-        .fill(ink(c, "--iro-field-hover"))
-        .child(shown);
-    col().w_full().gap(px(c,"--iro-space-5"))
-        .child(words(c, "Press Verify to send a thread of light around the button.", "var(--iro-text-sm)", "400", "--iro-fg-2").wrap())
-        .child(stage)
-        .child(speed(s,id,look,TRACE))
-        .child(snippet(s,id,look,format!("Feedback::Trace.play(round).speed({:.2}).size(w, h).radius({radius:.1}).progress(&progress).build(look, button, [])",me.speed)))
+        .progress(&me.progress);
+    if let Some(color) = s.shaders.color(own, look) {
+        played = played.color(color);
+    }
+    // Clipped, so confetti and sparks stay off the page's text. The window's stage stays open: Melt and Genie play
+    // below it.
+    let stage = stage(look, id, own, 1, [seconds; 2], played.build(look, frame, content))
+        .clip_rounded(px(c, "--iro-radius-lg"));
+    let button = Button::new("Play")
+        .variant(Variant::Primary)
+        .key(own.key(id, "play"))
+        .on_press(play)
+        .build(look)
+        .w(96.0);
+
+    let options = TARGETS.map(|name| SegmentedOption::new(name, name));
+    let targets = Segmented::new(own.key(id, "on"), &options, TARGETS[on])
+        .label("What it plays on")
+        .full(true)
+        .on_pick(move |s: &mut Lab, v| {
+            let i = TARGETS.iter().position(|name| *name == v).unwrap_or(CARD);
+            s.shaders.set(own, "on", i as f32);
+            s.shaders.own_mut(own, id).playback.rest();
+        })
+        .build(look);
+    let mut settings = vec![
+        field(look, "Plays on", targets),
+        moment(id, look, own, me.held, Playback::hold),
+        SPEED.slider(s, id, look, own),
+    ];
+    if on == CARD {
+        settings.extend([WIDTH, corners].map(|k| k.slider(s, id, look, own)));
+    }
+    if !matches!(f, Feedback::Bounce | Feedback::Tap) {
+        settings.push(colors(s, id, look, own));
+    }
+    Demo {
+        hint: feedback_hint(f),
+        stage,
+        actions: vec![button, repeat(s, id, look, own, [seconds; 2])],
+        settings,
+    }
 }

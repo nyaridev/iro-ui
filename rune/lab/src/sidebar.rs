@@ -206,14 +206,11 @@ const GROUPS: &[(&str, &[&str])] = &[
 /// The Lab's own pages, before the components', in the order the web lists them (`App.tsx`'s `LAB_PAGES`).
 const FOUNDATIONS: &[Page] = &[Page::Tokens, Page::Base, Page::Motion, Page::Icons];
 
-/// The Lab's pages by section: the foundations, then the components' sections each sorted by name, without the empty
+/// The pages of the view that shows `page`, by section. The Shaders have one; the components' start with the foundations, then the components' sections each sorted by name, without the empty
 /// sections (`groups.ts`'s `sectionsOf`).
-fn sections(shaders: bool) -> Vec<(&'static str, Vec<Page>)> {
-    if shaders {
-        return Page::SHADERS
-            .iter()
-            .map(|(name, pages)| (*name, pages.to_vec()))
-            .collect();
+fn sections(page: Page) -> Vec<(&'static str, Vec<Page>)> {
+    if page.shader() {
+        return vec![("Shaders", Page::SHADERS.to_vec())];
     }
     let mut pages: Vec<Page> = Page::COMPONENTS
         .into_iter()
@@ -233,10 +230,18 @@ fn sections(shaders: bool) -> Vec<(&'static str, Vec<Page>)> {
     out
 }
 
+/// What the filter looks for. The Shaders' few pages have no filter.
+fn query(s: &Lab) -> String {
+    if s.page.shader() {
+        return String::new();
+    }
+    s.nav_filter.text.trim().to_lowercase()
+}
+
 /// Each section's pages the filter keeps: all of a section whose name it finds, else the pages it finds by name.
-fn found(query: &str, shaders: bool) -> Vec<(&'static str, Vec<Page>, Vec<Page>)> {
+fn found(s: &Lab, query: &str) -> Vec<(&'static str, Vec<Page>, Vec<Page>)> {
     let says = |t: &str| t.to_lowercase().contains(query);
-    sections(shaders)
+    sections(s.page)
         .into_iter()
         .map(|(name, items)| {
             let kept = if says(name) {
@@ -251,11 +256,8 @@ fn found(query: &str, shaders: bool) -> Vec<(&'static str, Vec<Page>, Vec<Page>)
 
 /// What Enter opens: a page of that name before one whose section has it.
 fn first(s: &Lab) -> Option<Page> {
-    let query = s.nav_filter.text.trim().to_lowercase();
-    let all: Vec<Page> = found(&query, s.page.shader())
-        .into_iter()
-        .flat_map(|(_, _, kept)| kept)
-        .collect();
+    let query = query(s);
+    let all: Vec<Page> = found(s, &query).into_iter().flat_map(|(_, _, kept)| kept).collect();
     all.iter()
         .copied()
         .find(|p| p.name().to_lowercase().contains(&query))
@@ -264,11 +266,11 @@ fn first(s: &Lab) -> Option<Page> {
 
 /// Shows a page, and opens its section so its row shows once the filter is cleared.
 fn pick(s: &mut Lab, page: Page) {
-    if let Some((home, _)) = sections(page.shader())
-        .into_iter()
-        .find(|(_, items)| items.contains(&page))
-    {
+    if let Some((home, _)) = sections(page).into_iter().find(|(_, items)| items.contains(&page)) {
         s.nav_closed.retain(|n| *n != home);
+    }
+    if s.page != page {
+        s.shaders.rest();
     }
     s.page = page;
 }
@@ -281,7 +283,7 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
     let c = frame.root();
     let (sm, gap) = (px(c, "--iro-control-sm"), px(c, "--iro-space-1"));
     let (inset, radius) = (px(c, "--iro-space-3"), px(c, "--iro-radius-md"));
-    let query = s.nav_filter.text.trim().to_lowercase();
+    let query = query(s);
     let filtering = !query.is_empty();
 
     let search = TextField::new("lab-nav-filter", &s.nav_filter)
@@ -321,7 +323,7 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
     let mut list = col().w_full();
     let mut any = false;
     // Every section and row stays in the list, and folds away when the filter leaves it out.
-    for (name, items, kept) in found(&query, s.page.shader()) {
+    for (name, items, kept) in found(s, &query) {
         let gone = kept.is_empty();
         any |= !gone;
         let group = at.child(Node::new(&["section", "lab-nav-group", "lab-nav-fold"]).flag("data-gone", gone));
@@ -433,6 +435,11 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         _ => Spring::NONE,
     };
     let side = px(c, "--iro-space-2");
+    let top = if s.page.shader() {
+        col().h(side)
+    } else {
+        row().w_full().padding(side).child(search.grow(1.0))
+    };
     col()
         .key("lab-nav")
         .w(WIDTH)
@@ -441,18 +448,14 @@ pub fn sidebar(s: &Lab, frame: &Look) -> El {
         .border_sides([0.0, 1.0, 0.0, 0.0], ink(c, "--iro-line"))
         // The line takes its room, as the web's border-box does.
         .pr(1.0)
-        .child(row().w_full().padding(side).child(search.grow(1.0)))
+        .child(top)
         .child(
             // The bar's room is the wrapper's own padding, so the pointer over the bar is over the wrapper, which
             // tells the thumb it's under the pointer.
             list_bar(c)
                 .fill_viewport(
                     col()
-                        .key(if s.page.shader() {
-                            "lab-shaders-list"
-                        } else {
-                            "lab-nav-list"
-                        })
+                        .key("lab-nav-list")
                         .w_full()
                         .grow(1.0)
                         .min_h(0.0)
@@ -544,24 +547,26 @@ fn fold(el: El, at: &Computed) -> El {
 mod tests {
     use super::*;
     use crate::header::switch;
-    use iro_ui::Feedback;
 
     #[test]
-    fn each_view_keeps_its_page_and_searches_its_own_list() {
+    fn each_view_lists_its_own_pages_and_keeps_the_one_it_was_on() {
         let mut lab = Lab::default();
         pick(&mut lab, Page::Motion);
-        lab.nav_filter = TextEdit::new("motion");
+        lab.nav_filter = TextEdit::new("button");
         switch(&mut lab, "shaders");
-        assert!(lab.nav_filter.text.is_empty());
-        assert_eq!(lab.page, Page::Screentone);
-        lab.nav_filter = TextEdit::new("feedback");
-        assert_eq!(first(&lab), Some(Page::Feedback(Feedback::Shake)));
-        pick(&mut lab, Page::Feedback(Feedback::Sakura));
+        let kept: Vec<Page> = found(&lab, &query(&lab))
+            .into_iter()
+            .flat_map(|(_, _, kept)| kept)
+            .collect();
+        assert_eq!(
+            kept,
+            Page::SHADERS,
+            "what the components' filter says leaves them alone"
+        );
+        pick(&mut lab, Page::Feedback);
         switch(&mut lab, "components");
         assert_eq!(lab.page, Page::Motion);
-        lab.nav_filter = TextEdit::new("sakura");
-        assert_eq!(first(&lab), None);
         switch(&mut lab, "shaders");
-        assert_eq!(lab.page, Page::Feedback(Feedback::Sakura));
+        assert_eq!(lab.page, Page::Feedback);
     }
 }

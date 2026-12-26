@@ -9,6 +9,6 @@ if errorlevel 1 (
   call node ..\scripts\sync-rune.ts || exit /b 1
   cargo run --release -p iro-lab
 ) else (
-  watchexec --restart --watch ..\web\src --watch style\src --watch ui\src --watch lab\src --exts rs,css,ts ^
+  watchexec --restart --watch ..\web\src --watch style\src --watch ui\src --watch lab\src --exts rs,wgsl,css,ts ^
     --ignore "**/generated/**" --ignore "**/ui/src/icons.rs" -- "node ../scripts/sync-rune.ts && cargo run --release -p iro-lab"
 )

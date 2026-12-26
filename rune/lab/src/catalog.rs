@@ -1,9 +1,5 @@
 //! Pages in the Components and Shaders views.
 
-use iro_ui::{Feedback, Layer, WindowEffect};
-
-use crate::pages::shaders::Backdrop;
-
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
     #[default]
@@ -164,16 +160,11 @@ pub enum Page {
     Base,
     Motion,
     Icons,
-    // The Shaders view.
-    /// One backdrop: the glows, the liquid or a layer, with its settings.
-    Backdrop(Backdrop),
-    Screentone,
-    Frost,
-    FlutedGlass,
-    /// One open/close effect, on a window that closes and opens with it.
-    Window(WindowEffect),
-    /// One feedback, on what fits it.
-    Feedback(Feedback),
+    // The Shaders view's pages, one for each kind of effect.
+    Pictures,
+    Backgrounds,
+    OpenAndClose,
+    Feedback,
 }
 
 impl Page {
@@ -336,68 +327,10 @@ impl Page {
         Page::Icons,
     ];
 
-    pub const SHADERS: &[(&str, &[Page])] = &[
-        ("Pictures", &[Page::Screentone, Page::Frost, Page::FlutedGlass]),
-        (
-            "Backgrounds",
-            &[
-                Page::Backdrop(Backdrop::Glows),
-                Page::Backdrop(Backdrop::Liquid),
-                Page::Backdrop(Backdrop::Layer(Layer::Aurora)),
-                Page::Backdrop(Backdrop::Layer(Layer::Mesh)),
-                Page::Backdrop(Backdrop::Layer(Layer::Spotlight)),
-                Page::Backdrop(Backdrop::Layer(Layer::Grid)),
-                Page::Backdrop(Backdrop::Layer(Layer::Paper)),
-                Page::Backdrop(Backdrop::Layer(Layer::Dust)),
-                Page::Backdrop(Backdrop::Layer(Layer::Rain)),
-                Page::Backdrop(Backdrop::Layer(Layer::Contours)),
-                Page::Backdrop(Backdrop::Layer(Layer::Ink)),
-                Page::Backdrop(Backdrop::Layer(Layer::Caustics)),
-            ],
-        ),
-        (
-            "Open and close",
-            &[
-                Page::Window(WindowEffect::Reveal),
-                Page::Window(WindowEffect::BlackHole),
-                Page::Window(WindowEffect::Crt),
-                Page::Window(WindowEffect::Genie),
-                Page::Window(WindowEffect::Burn),
-                Page::Window(WindowEffect::Shatter),
-                Page::Window(WindowEffect::Ripple),
-                Page::Window(WindowEffect::InkBleed),
-                Page::Window(WindowEffect::Fold),
-                Page::Window(WindowEffect::Disperse),
-                Page::Window(WindowEffect::Peel),
-                Page::Window(WindowEffect::Shoji),
-                Page::Window(WindowEffect::Aperture),
-                Page::Window(WindowEffect::Blinds),
-                Page::Window(WindowEffect::Tiles),
-                Page::Window(WindowEffect::Glitch),
-                Page::Window(WindowEffect::Melt),
-            ],
-        ),
-        (
-            "Feedback",
-            &[
-                Page::Feedback(Feedback::Shake),
-                Page::Feedback(Feedback::Pulse),
-                Page::Feedback(Feedback::Flash),
-                Page::Feedback(Feedback::Success),
-                Page::Feedback(Feedback::Bounce),
-                Page::Feedback(Feedback::Wiggle),
-                Page::Feedback(Feedback::Heartbeat),
-                Page::Feedback(Feedback::Tap),
-                Page::Feedback(Feedback::Burst),
-                Page::Feedback(Feedback::Confetti),
-                Page::Feedback(Feedback::Sakura),
-                Page::Feedback(Feedback::Trace),
-            ],
-        ),
-    ];
+    pub const SHADERS: [Page; 4] = [Page::Pictures, Page::Backgrounds, Page::OpenAndClose, Page::Feedback];
 
     pub fn shader(self) -> bool {
-        Self::SHADERS.iter().any(|(_, pages)| pages.contains(&self))
+        Page::SHADERS.contains(&self)
     }
 
     pub fn name(self) -> &'static str {
@@ -551,25 +484,10 @@ impl Page {
             Page::Base => "Base",
             Page::Motion => "Motion",
             Page::Icons => "Icons",
-            Page::Backdrop(b) => crate::pages::shaders::backdrop_name(b),
-            Page::Screentone => "Screentone",
-            Page::Frost => "Frost",
-            Page::FlutedGlass => "Fluted glass",
-            Page::Window(effect) => effect.label(),
-            Page::Feedback(f) => match f {
-                Feedback::Shake => "Shake",
-                Feedback::Pulse => "Pulse",
-                Feedback::Flash => "Flash",
-                Feedback::Success => "Success",
-                Feedback::Bounce => "Bounce",
-                Feedback::Wiggle => "Wiggle",
-                Feedback::Heartbeat => "Heartbeat",
-                Feedback::Tap => "Tap",
-                Feedback::Burst => "Burst",
-                Feedback::Confetti => "Confetti",
-                Feedback::Sakura => "Sakura",
-                Feedback::Trace => "Trace",
-            },
+            Page::Pictures => "Pictures",
+            Page::Backgrounds => "Backgrounds",
+            Page::OpenAndClose => "Open and close",
+            Page::Feedback => "Feedback",
         }
     }
 }
