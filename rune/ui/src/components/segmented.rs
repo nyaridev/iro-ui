@@ -9,7 +9,7 @@ use rune_headless::{RadioGroup, RadioItem};
 
 use super::glyph;
 use crate::Within;
-use crate::paint::{Looks, decorate, font, ink};
+use crate::paint::{Looks, anim, decorate, font, ink, transition};
 
 /// One option: a label, an icon, or both.
 #[derive(Clone, Debug)]
@@ -130,7 +130,8 @@ impl<'a> Segmented<'a> {
         if self.full {
             container = container.w_full();
         }
-        let thumb = group.part(Node::new(&["span", "iro-segmented-thumb"]));
+        // Timed as the web's front edge: the back one trails it there, which a flight can't.
+        let thumb = group.part(Node::new(&["span", "iro-segmented-thumb"]).attr("data-toward", Some("end")));
         let mut g = RadioGroup::new(self.key.clone())
             .items_container(container)
             .disabled(self.disabled)
@@ -152,15 +153,22 @@ impl<'a> Segmented<'a> {
             if self.full {
                 visual = visual.grow(1.0);
             }
+            // Every option has the thumb's place, picked or not, so its icon and label keep theirs as the pick changes.
+            let mut place = el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).inert();
             if checked {
-                // The thumb fills the picked option, under its content, and flies to the next pick.
+                // The thumb fills the picked option, under its content, and flies to the next pick. The option is
+                // drawn before the others, so the thumb passes under their labels on its way.
+                visual = visual.paint_order(-1);
                 let t = decorate(el(), &thumb)
                     .absolute(0.0, 0.0)
                     .w_frac(1.0)
                     .h_frac(1.0)
-                    .matched(format!("{}-thumb", self.key));
-                visual = visual.child(t);
+                    .matched(format!("{}-thumb", self.key))
+                    .matched_motion(anim(transition(&thumb.rest, "right")))
+                    .matched_in_place();
+                place = place.child(t);
             }
+            visual = visual.child(place);
             if let Some(i) = o.icon {
                 visual = visual.child(glyph(&option, &["svg", "iro-icon"], i, 16.0));
             }

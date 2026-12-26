@@ -229,8 +229,16 @@ impl<'a> Tabs<'a> {
             if let Some(hover) = hover_layer(&l) {
                 visual = visual.child(hover);
             }
-            if active && !folder {
-                visual = visual.child(mark(&indicator, &l.rest, self.variant, &self.key));
+            if !folder {
+                // Every tab has the place, picked or not: without it the icon and the label would each move one along
+                // as the pick changes, and turn into each other on the way.
+                let mut place = el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).inert();
+                if active {
+                    // Drawn before the other tabs, so the mark passes under their labels on its way.
+                    visual = visual.paint_order(-1);
+                    place = place.child(mark(&indicator, &l.rest, self.variant, &self.key));
+                }
+                visual = visual.child(place);
             }
             visual = content(visual, &l, tab);
             if let Some(p) = &tab.problem {
@@ -403,5 +411,6 @@ fn mark(indicator: &Looks, tab: &Rc<Computed>, variant: TabsVariant, key: &str) 
     };
     e.matched(format!("{key}-indicator"))
         .matched_motion(anim(transition(&indicator.rest, "left")))
+        .matched_in_place()
         .a11y_hidden()
 }

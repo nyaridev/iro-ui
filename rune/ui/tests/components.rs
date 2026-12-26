@@ -163,6 +163,24 @@ fn segments_pick_and_sliders_step() {
     }
 }
 
+/// Every option has a place for the thumb. Without it the icon and the label change places as the pick moves, and Rune
+/// fades and slides each into the other.
+#[test]
+fn a_new_pick_leaves_the_segments_parts_in_place() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i);
+        let parts = |rt: &Runtime<App>| {
+            let mut n = 0;
+            rt.visit_layout(|_| n += 1);
+            n
+        };
+        let before = parts(&rt);
+        rt.click_by_role("radio", "List");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(parts(&rt), before, "{style:?}: nothing leaves while the thumb moves");
+    }
+}
+
 fn runtime(style: usize) -> Runtime<App> {
     STYLE.set(style);
     let env = Env {
