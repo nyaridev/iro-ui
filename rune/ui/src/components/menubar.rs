@@ -5,10 +5,10 @@ use std::rc::Rc;
 
 use iro_style::Node;
 use rune::{Align, El, Key, KeyEvent, Side, Tx, row, text};
-use rune_headless::{FloatingPlacement, Placement};
+use rune_headless::{FloatingPlacement, Placement, content_key};
 
 use super::MenuEntry;
-use super::menu::list_popup;
+use super::menu::{list_popup, opened};
 use crate::Within;
 use crate::paint::{Looks, decorate, font, ink};
 
@@ -42,15 +42,29 @@ struct Wiring<S> {
 
 trait Wire {
     /// Opens and closes menu `index` from its trigger, its rows, Esc and a press outside.
-    fn menu(&self, m: rune_headless::Menu, trigger: El, index: usize, shown: bool) -> (rune_headless::Menu, El);
+    fn menu(
+        &self,
+        m: rune_headless::Menu,
+        trigger: El,
+        index: usize,
+        shown: bool,
+        key: &str,
+    ) -> (rune_headless::Menu, El);
     /// ← → on the open menu `index` of `count` move to the menu beside it.
     fn arrows(&self, popup: El, index: usize, count: usize) -> El;
     /// While another menu is open, pointing at or pressing `cover` (over menu `index`'s trigger) opens that one.
-    fn cover(&self, cover: El, index: usize) -> El;
+    fn cover(&self, cover: El, index: usize, key: &str) -> El;
 }
 
 impl<S: 'static> Wire for Wiring<S> {
-    fn menu(&self, m: rune_headless::Menu, trigger: El, index: usize, shown: bool) -> (rune_headless::Menu, El) {
+    fn menu(
+        &self,
+        m: rune_headless::Menu,
+        trigger: El,
+        index: usize,
+        shown: bool,
+        key: &str,
+    ) -> (rune_headless::Menu, El) {
         let (close, pick, choose, press) = (
             self.set.clone(),
             self.set.clone(),
@@ -63,7 +77,13 @@ impl<S: 'static> Wire for Wiring<S> {
                 pick(s, None);
                 choose(s, index, id);
             });
-        let trigger = trigger.on_press(move |s: &mut S| press(s, if shown { None } else { Some(index) }));
+        let popup = content_key(key);
+        let trigger = trigger.on_press(move |s: &mut S, tx: &mut Tx| {
+            press(s, if shown { None } else { Some(index) });
+            if !shown {
+                opened(tx, &popup);
+            }
+        });
         (m, trigger)
     }
 
@@ -80,12 +100,19 @@ impl<S: 'static> Wire for Wiring<S> {
         })
     }
 
-    fn cover(&self, cover: El, index: usize) -> El {
+    fn cover(&self, cover: El, index: usize, key: &str) -> El {
         let (hover, press) = (self.set.clone(), self.set.clone());
+        let (over, down) = (content_key(key), content_key(key));
         cover
             // On a move, not on entering: a cover that turns up under a resting pointer (after ← →) takes nothing.
-            .on_pointer_move(move |s: &mut S, _| hover(s, Some(index)))
-            .on_press(move |s: &mut S| press(s, Some(index)))
+            .on_pointer_move_local(move |s: &mut S, _, tx| {
+                hover(s, Some(index));
+                opened(tx, &over);
+            })
+            .on_press(move |s: &mut S, tx: &mut Tx| {
+                press(s, Some(index));
+                opened(tx, &down);
+            })
     }
 }
 
@@ -144,7 +171,7 @@ impl<'a> Menubar<'a> {
                 .floating(FloatingPlacement::new(Placement::BottomStart).gap(OFFSET));
             let mut trigger = trigger(&bar, &menu.label, shown).key(format!("{}-{i}", self.key));
             if let Some(w) = &self.wire {
-                (m, trigger) = w.menu(m, trigger, i, shown);
+                (m, trigger) = w.menu(m, trigger, i, shown, &self.menu_key(i));
             }
             let before = layer.len();
             menus.push(m.trigger(trigger).build_anchored(layer));
@@ -185,7 +212,7 @@ impl<'a> Menubar<'a> {
                     .anchored_flip(false)
                     .anchored_shift(false)
                     .a11y_hidden();
-                w.cover(cover, j).focusable(false).modal_exempt(true)
+                w.cover(cover, j, &self.menu_key(j)).focusable(false).modal_exempt(true)
             })
             .collect()
     }

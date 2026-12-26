@@ -6,7 +6,7 @@ use iro_style::Node;
 use rune::{El, Tx};
 use rune_headless::{Dismiss, FloatingPlacement, Placement, scrim_key};
 
-use super::menu::{MenuEntry, popup};
+use super::menu::{MenuEntry, opened, popup};
 use crate::{Within, headless};
 
 /// Where Base UI puts the menu from the pointer: a little right of it, and its top a little above it (its
@@ -56,7 +56,11 @@ impl<'a> ContextMenu<'a> {
         let key = self.key.clone();
         self.wire = Some(Box::new(move |area, menu, layer| {
             let at = open.clone();
-            let area = area.on_secondary_press(move |s: &mut S, p, _: &mut Tx| at(s, Some((p.x, p.y))));
+            let popup = format!("{key}-menu");
+            let area = area.on_secondary_press(move |s: &mut S, p, tx: &mut Tx| {
+                at(s, Some((p.x, p.y)));
+                opened(tx, &popup);
+            });
             let list = menu.map(|m| {
                 let (pick, close) = (open.clone(), open);
                 let list = m

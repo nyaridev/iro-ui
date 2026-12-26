@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Icon, Tx, col, el, row, text};
-use rune_headless::{FloatingPlacement, ListboxItemState, MenuItem, Placement};
+use rune::{El, Icon, Key, KeyHandler, Tx, col, el, row, text};
+use rune_headless::{FloatingPlacement, ListboxItemState, MenuItem, Placement, content_key};
 
 use super::{Kbd, Wire, glyph};
 use crate::paint::{Looks, decorate, font, ink};
@@ -107,7 +107,7 @@ impl<'a> Menu<'a> {
         toggle: impl Fn(&mut S, bool) + Clone + 'static,
         choose: impl Fn(&mut S, &str) + 'static,
     ) -> Menu<'a> {
-        let open = self.open;
+        let (open, popup) = (self.open, content_key(&self.key));
         self.wire = Some(Box::new(move |m, trigger| {
             let (t1, t2) = (toggle.clone(), toggle.clone());
             let m = m
@@ -116,7 +116,13 @@ impl<'a> Menu<'a> {
                     t2(s, false);
                     choose(s, id);
                 });
-            (m, trigger.chain_on_press(move |s: &mut S, _: &mut Tx| toggle(s, !open)))
+            let press = move |s: &mut S, tx: &mut Tx| {
+                toggle(s, !open);
+                if !open {
+                    opened(tx, &popup);
+                }
+            };
+            (m, trigger.chain_on_press(press))
         }));
         self
     }
@@ -133,6 +139,15 @@ impl<'a> Menu<'a> {
             (m, trigger) = wire(m, trigger);
         }
         m.trigger(trigger).build_anchored(layer)
+    }
+}
+
+/// Call it as the menu whose list is keyed `popup` opens. Rune starts a menu on its first row, which is right from the
+/// keyboard. From the mouse no row is picked yet: the list itself takes the keys, so ↓ goes to the first row and Enter
+/// does nothing before that.
+pub(crate) fn opened(tx: &mut Tx, popup: &str) {
+    if !tx.by_keys() {
+        tx.focus(popup, false);
     }
 }
 
@@ -168,7 +183,15 @@ pub(crate) fn list_popup(
             .style("max-width", format!("{w}px"));
     }
     let l = Looks::of(positioner, popup);
-    let surface = decorate(col(), &l);
+    // While the list itself has focus (`opened`) no row is picked, where Rune's Enter would take the first.
+    let own = [format!("{key}-menu"), content_key(&key)];
+    let surface = decorate(col(), &l)
+        .focusable(true)
+        .no_focus_ring()
+        .on_key_preview_handler(KeyHandler::any(move |k, tx| {
+            let act = k.key == Key::Enter || matches!(&k.key, Key::Text(t) if t == " ");
+            act && tx.focused().is_some_and(|f| own.iter().any(|o| o == f))
+        }));
     // Icons show only when every action has one, so labels line up.
     let with_icons = entries
         .iter()
@@ -231,7 +254,8 @@ fn row_of(list: &Rc<Computed>, entries: &[MenuEntry], st: &ListboxItemState<'_>,
                     .flag("data-disabled", a.disabled)
                     .state(Ps::Disabled, a.disabled)
             };
-            let l = Looks::of(list, node(st.active));
+            // Not `st.active`, which is the first row even while none has focus: the row with focus lights itself.
+            let l = Looks::of(list, node(false));
             let lit = list.child(node(true));
             let mut e = decorate(row(), &l);
             let fill = ink(&lit, "background-color");

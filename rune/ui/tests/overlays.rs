@@ -103,6 +103,28 @@ fn the_menu_opens_and_acts() {
     }
 }
 
+/// As a desktop's menus do: the mouse opens one with no row picked, the keyboard on the first.
+#[test]
+fn a_menu_opened_with_the_mouse_starts_on_no_row() {
+    for (i, style) in Style::ALL.iter().enumerate() {
+        let mut rt = runtime(i, App::default());
+        rt.click("menu-button");
+        rt.frame(1.0 / 60.0);
+        press(&mut rt, Key::Enter);
+        assert!(rt.state.menu, "{style:?}: Enter picks nothing yet");
+        press(&mut rt, Key::Down);
+        press(&mut rt, Key::Enter);
+        let first = rt.state.chosen.clone();
+        assert_eq!(first, "Duplicate", "{style:?}: the first arrow goes to the first row");
+        // The trigger has focus again: Enter opens it from the keyboard.
+        rt.state.chosen.clear();
+        press(&mut rt, Key::Enter);
+        assert!(rt.state.menu, "{style:?}: Enter opens it");
+        press(&mut rt, Key::Enter);
+        assert_eq!(rt.state.chosen, first, "{style:?}: on its first row");
+    }
+}
+
 #[test]
 fn dialogs_close_and_alerts_answer() {
     for (i, style) in Style::ALL.iter().enumerate() {
