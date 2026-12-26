@@ -56,6 +56,7 @@
   Developer and Media
 - **Design Lab:** Scrolling one column now scrolls the others to the same place, as on the web
 - **Design Lab:** Added the page's scrollbar at the right, drawn as the web's, with the pickers staying on top as the page scrolls
+- **Design Lab:** Added the page list's scrollbar, shown while the pointer is over the list, as on the web
 - **Text inputs:** Fixed selected text, now behind the style's selection color as on the web instead of the system's
   gray, in TextField, TextArea, NumberField, ScrubField, InlineInput, TagInput, Autocomplete, Select, MultiSelect,
   PromptInput, CommandPalette and WebPreview
