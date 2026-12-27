@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 (2026-12-27)
+
+### 🟡 Changed
+
+- **PinOffIcon:** The pin is crossed out with one line instead of a small cross
+
 ## 1.1.1 (2026-12-27)
 
 The React package is the same as 1.1.0: this version speeds up the Rust crates.

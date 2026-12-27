@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 (2026-12-27)
+
+- **`PIN_OFF` icon:** Crossed the pin out with one line instead of a small cross
+
 ## 1.1.1 (2026-12-27)
 
 - **Speed:** Made redraws and window resizing several times faster: a component's CSS is read once instead of on every

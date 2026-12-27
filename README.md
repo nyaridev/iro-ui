@@ -32,7 +32,7 @@ Tailwind.
 ## Quick start
 
 ```bash
-pnpm add "github:nyaridev/iro-ui#v1.1.1&path:/web"
+pnpm add "github:nyaridev/iro-ui#v1.1.2&path:/web"
 ```
 
 ```tsx
@@ -59,7 +59,7 @@ The same components draw in Rust apps on [Rune](https://github.com/anomalyco/run
 looks like its web twin. Name the styles the app offers:
 
 ```toml
-iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.1", features = ["clean", "cobalt"] }
+iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.2", features = ["clean", "cobalt"] }
 ```
 
 Every component below is there, with the icons and the effects, and more effects drawn as native shaders. Starting an
