@@ -230,9 +230,15 @@ impl<'a> WebPreview<'a> {
         }
         let field = decorate(row(), &a).items_center().child(input);
         bar = bar.child(
-            super::field_ring::focus_within(&b.rest, node, &a, field)
-                .grow(1.0)
-                .min_w(0.0),
+            super::field_ring::focus_within(
+                super::field_ring::FieldId::new(&self.key, self.state),
+                &b.rest,
+                node,
+                &a,
+                field,
+            )
+            .grow(1.0)
+            .min_w(0.0),
         );
         let current = self.state.current();
         if self.page.is_none() && (current.starts_with("https://") || current.starts_with("http://")) {

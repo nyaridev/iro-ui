@@ -1,5 +1,4 @@
-/* resize-grip in clean: out of sight until the pointer is over its box, then a faint thin bar or corner that darkens and
-   stretches as it's reached. Touch, high contrast and the keyboard always see it. */
+/* resize-grip in clean: a thin round bar, or a corner that follows the box's own, that stretches while it's held. */
 
 /* ── Layout ────────────────────────────── */
 [data-iro-style="clean"] .iro-resize-grip {
@@ -7,9 +6,7 @@
 }
 
 [data-iro-style="clean"] .iro-resize-grip-mark {
-  background: var(--iro-line-strong);
   border-radius: 999px;
-  opacity: 0;
 }
 
 /* ── Variants ──────────────────────────── */
@@ -25,8 +22,6 @@
 [data-iro-style="clean"] .iro-resize-grip[data-axis="both"] .iro-resize-grip-mark {
   width: 9px;
   height: 9px;
-  background: transparent;
-  border-color: var(--iro-line-strong);
   border-radius: 0 0 var(--iro-radius-md) 0;
 }
 
@@ -35,33 +30,12 @@
 }
 
 /* ── States ────────────────────────────── */
-[data-iro-style="clean"] :hover > .iro-resize-grip > .iro-resize-grip-mark,
-[data-iro-style="clean"] .iro-resize-grip:is(:active, :focus-visible) > .iro-resize-grip-mark,
-[data-iro-style="clean"][data-iro-contrast="more"] .iro-resize-grip-mark {
-  opacity: 1;
-}
-
-[data-iro-style="clean"] .iro-resize-grip:is(:hover, :active) .iro-resize-grip-mark {
-  background: var(--iro-fg-4);
-}
-
-[data-iro-style="clean"] .iro-resize-grip[data-axis="both"]:is(:hover, :active) .iro-resize-grip-mark {
-  background: transparent;
-  border-color: var(--iro-fg-4);
-}
-
-[data-iro-style="clean"] .iro-resize-grip[data-axis="y"]:is(:hover, :active) .iro-resize-grip-mark {
+[data-iro-style="clean"] .iro-resize-grip[data-axis="y"]:active .iro-resize-grip-mark {
   transform: scaleX(calc(1 + 0.25 * var(--iro-travel)));
 }
 
-[data-iro-style="clean"] .iro-resize-grip[data-axis="x"]:is(:hover, :active) .iro-resize-grip-mark {
+[data-iro-style="clean"] .iro-resize-grip[data-axis="x"]:active .iro-resize-grip-mark {
   transform: scaleY(calc(1 + 0.25 * var(--iro-travel)));
-}
-
-@media (pointer: coarse) {
-  [data-iro-style="clean"] .iro-resize-grip-mark {
-    opacity: 1;
-  }
 }
 
 /* ── Motion ────────────────────────────── */
@@ -71,8 +45,4 @@
     background-color var(--iro-dur) var(--iro-ease),
     border-color var(--iro-dur) var(--iro-ease),
     transform var(--iro-dur-slow) var(--iro-ease-pop);
-}
-
-[data-iro-style="clean"] .iro-resize-grip:is(:hover, :active) .iro-resize-grip-mark {
-  transition-duration: var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-fast), var(--iro-dur-slow);
 }

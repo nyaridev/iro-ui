@@ -284,6 +284,12 @@ impl<'a> TextField<'a> {
             root = root.child(decorate(row(), &s).child(glyph(&s, &["svg", "iro-icon", "iro-glyph"], i, 16.0)));
         }
         // `:focus-within`, while the input inside has focus.
-        super::field_ring::focus_within(within.computed(), field, &l, root)
+        super::field_ring::focus_within(
+            super::field_ring::FieldId::new(&self.key, self.edit),
+            within.computed(),
+            field,
+            &l,
+            root,
+        )
     }
 }

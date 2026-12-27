@@ -12,7 +12,7 @@ use iro_style::{Computed, Node, Ps};
 use rune::{El, IntoPressHandler, ScrollSpec, TextEdit, Tx, col, row, text_input};
 
 use super::attachment::Attachment;
-use super::field_ring::focus_within;
+use super::field_ring::{FieldId, focus_within};
 use super::icon_button::{IconButton, IconVariant};
 use crate::Within;
 use crate::icons;
@@ -226,6 +226,6 @@ impl<'a> PromptInput<'a> {
                 .child(decorate(row(), &tools).min_w(0.0).children(made))
                 .child(button.build(&bar.rest)),
         );
-        focus_within(within.computed(), node, &l, form)
+        focus_within(FieldId::new(&self.key, self.edit), within.computed(), node, &l, form)
     }
 }

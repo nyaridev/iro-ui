@@ -6,8 +6,8 @@ import type { ResizeAxis } from "./ResizeGrip";
 import { ResizeGrip } from "./ResizeGrip";
 
 const TEXT: Record<ResizeAxis, string> = {
-  y: "Height only: the grip sits bottom center.",
-  x: "Width only: the grip sits on the right edge.",
+  y: "Height only: the grip is the bottom edge.",
+  x: "Width only: the grip is the right edge.",
   both: "Both ways: the grip sits in the corner.",
 };
 

@@ -177,7 +177,13 @@ impl<'a> SyntaxEditor<'a> {
                     .build(&l.rest),
             );
         }
-        super::field_ring::focus_rings(&l.rest, &focused, boxed).w_full()
+        super::field_ring::focus_rings(
+            super::field_ring::FieldId::new(&self.key, self.edit),
+            &l.rest,
+            &focused,
+            boxed,
+        )
+        .w_full()
     }
 }
 

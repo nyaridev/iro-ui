@@ -190,6 +190,7 @@ pub use tool_call::{ToolCall, ToolStatus};
 // developer: exports
 pub use commit::{Commit, CommitFile, FileStatus};
 pub use environment_variables::{EnvVariable, EnvVarsState, EnvironmentVariables};
+pub use field_ring::focus_box;
 pub use file_tree::{FileNode, FileTree};
 pub use schema_view::{SchemaField, SchemaView};
 pub use stack_trace::{StackFrame, StackTrace, parse_stack};
@@ -292,7 +293,7 @@ pub use progress_ring::ProgressRing;
 pub use property_list::{Property, PropertyList};
 pub use radio_group::{Orientation, RadioGroup, RadioOption};
 pub use range_calendar::RangeCalendar;
-pub use resize_grip::{Resize, ResizeAxis, ResizeGrip, ResizeSide};
+pub use resize_grip::{Resize, ResizeAxis, ResizeGrip, ResizeSide, resize_handle};
 pub use scroll_area::{ScrollArea, ScrollDirection};
 pub use scrub_field::{ScrubField, ScrubState};
 pub use section_title::SectionTitle;

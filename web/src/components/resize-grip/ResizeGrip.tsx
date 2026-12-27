@@ -1,6 +1,7 @@
 // ResizeGrip: a handle that resizes the box it sits in, in place of the browser's resize corner (which can't be moved,
-// styled or double-clicked). Where it sits says which way: bottom center for height, right edge for width, the corner
-// for both; `side="start"` puts it on the top or left instead, for a box that grows that way (a sheet on the right).
+// styled or double-clicked). Where it sits says which way: the bottom edge for height, the right edge for width, the
+// corner for both; `side="start"` puts it on the top or left instead, for a box that grows that way (a sheet on the
+// right). It shows once the pointer is on that edge.
 // Drag it, use the arrow keys (Shift: bigger steps), or double-click (Enter) to fit the box to its content.
 // Its parent needs `position: relative`.
 

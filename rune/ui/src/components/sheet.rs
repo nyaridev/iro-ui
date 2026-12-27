@@ -8,7 +8,7 @@ use std::rc::Rc;
 use iro_style::{Computed, Node};
 use rune::{El, Key, KeyEvent, Phase, ScrollSpec, Tx, col, el, row, text};
 
-use super::{IconButton, IconSize, Part, Wire};
+use super::{IconButton, IconSize, Part, ResizeAxis, ResizeSide, Wire, resize_handle};
 use crate::paint::{Looks, decorate, font, ink};
 use crate::{Within, headless, icons};
 
@@ -208,29 +208,14 @@ impl<'a> Sheet<'a> {
         };
         panel = panel.child(body);
         if let Some(wire) = self.grip {
-            let g = l.part(
-                Node::new(&["div", "iro-resize-grip"])
-                    .attr("data-axis", Some("x"))
-                    .attr("data-side", Some(if side == "right" { "start" } else { "end" })),
-            );
-            let mark = decorate(el(), &g.part(Node::new(&["span", "iro-resize-grip-mark"])));
-            let edge = if side == "right" {
-                (Some(0.0), None)
+            let side = if side == "right" {
+                ResizeSide::Start
             } else {
-                (None, Some(0.0))
+                ResizeSide::End
             };
-            // shortcut: ResizeGrip's look drawn here, in its rest look (clean's mark shows only on hover on the web),
-            // as the Sheet wires the drag into its own width; use ResizeGrip once it can hand back an unwired grip.
-            let grip = decorate(el(), &g)
+            let grip = resize_handle(&l.rest, ResizeAxis::X, side)
                 .key(format!("{}-grip", self.key))
-                .pin(Some(0.0), edge.1, None, edge.0)
-                .h_full()
-                .items_center()
-                .justify_center()
-                .focusable(true)
-                .role("separator")
-                .label("Panel width. Double-click or Enter goes back to the default size")
-                .child(mark);
+                .label("Panel width. Double-click or Enter goes back to the default size");
             panel = panel.child(wire(grip, now, least));
         }
         // The panel sits inside the window by the style's `top`, `bottom` and side offsets.

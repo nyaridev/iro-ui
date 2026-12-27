@@ -1,16 +1,16 @@
-//! ResizeGrip: a handle that resizes the box it sits in. Where it sits says which way: bottom center for height, the
+//! ResizeGrip: a handle that resizes the box it sits in. Where it sits says which way: the bottom edge for height, the
 //! right edge for width, the corner for both; `side(ResizeSide::Start)` puts it on the top or left, for a box that
-//! grows that way. Drag it, use the arrow keys (Shift: bigger steps), or double-click (Enter) to fit the box to its
+//! grows that way. It shows once the pointer is on that edge. Drag it, use the arrow keys (Shift: bigger steps), or double-click (Enter) to fit the box to its
 //! content. The app holds the box's size; the grip says what it should become. Mirrors
 //! `web/src/components/resize-grip/ResizeGrip.tsx`.
 
 use std::rc::Rc;
 
-use iro_style::Node;
-use rune::{Drag, El, Key, KeyEvent, Orientation, Phase, Tx, col, el, row};
+use iro_style::{Computed, Node};
+use rune::{Drag, El, Key, KeyEvent, Orientation, Phase, Tx, el, row};
 
 use crate::Within;
-use crate::paint::{Looks, decorate};
+use crate::paint::{Looks, anim, decorate, ink, transition};
 
 const STEP: f32 = 16.0;
 const LARGE_STEP: f32 = 64.0;
@@ -108,52 +108,13 @@ impl ResizeGrip {
     }
 
     pub fn build(self, within: &impl Within) -> El {
-        let axis = match self.axis {
-            ResizeAxis::X => "x",
-            ResizeAxis::Y => "y",
-            ResizeAxis::Both => "both",
-        };
-        let side = match self.side {
-            ResizeSide::Start => "start",
-            ResizeSide::End => "end",
-        };
-        let l = Looks::of(
-            within.computed(),
-            Node::new(&["div", "iro-resize-grip"])
-                .attr("data-axis", Some(axis))
-                .attr("data-side", Some(side)),
-        );
-        let m = l.part(Node::new(&["span", "iro-resize-grip-mark"]));
-        let mut mark = decorate(el(), &m);
-        if let Some(rest) = m.rest.number("opacity").filter(|o| *o < 1.0) {
-            let shown = m.hover.number("opacity").unwrap_or(1.0);
-            mark = mark.opacity(1.0).group_opacity(rest, shown);
-        }
-        // shortcut: clean shows the mark while the pointer is anywhere over its box and stretches it under the pointer;
-        // here it shows over the grip and keeps its length. Upgrade once Rune can light a part from an outer group.
-        let start = self.side == ResizeSide::Start;
-        let mut grip = decorate(row(), &l).child(mark).items_center().justify_center();
-        if self.axis == ResizeAxis::Both {
-            // The corner's mark sits in its corner (`place-self: end` or `start`).
-            grip = if start {
-                grip.items_start().justify_start()
-            } else {
-                grip.items_end().justify_end()
-            };
-        }
+        let mut grip = resize_handle(within, self.axis, self.side);
         let reset = if self.fit.is_some() {
             "fits the content"
         } else {
             "goes back to the default size"
         };
         grip = grip
-            .focusable(true)
-            .role("separator")
-            .orientation(if self.axis == ResizeAxis::X {
-                Orientation::Vertical
-            } else {
-                Orientation::Horizontal
-            })
             .label(format!("{}. Double-click or Enter {reset}", self.label))
             .help(format!("Drag to resize; a double-click {reset}"));
         if let Some(w) = self.wire {
@@ -161,7 +122,7 @@ impl ResizeGrip {
                 Some((content, own)) => [0, 1].map(|i| (content[i] > own[i]).then(|| content[i].min(self.max_fit[i]))),
                 None => [None, None],
             };
-            let grow = if start { -1.0 } else { 1.0 };
+            let grow = if self.side == ResizeSide::Start { -1.0 } else { 1.0 };
             let spec = Spec {
                 target: self.target,
                 axis: self.axis,
@@ -170,20 +131,65 @@ impl ResizeGrip {
             };
             grip = w(grip, spec);
         }
-        // Out of flow on its box's edge, centered along it: a strip pinned to that edge holds it.
-        let (first, last) = if start { (Some(0.0), None) } else { (None, Some(0.0)) };
-        match self.axis {
-            ResizeAxis::Y => row()
-                .pin(Some(0.0), first, Some(0.0), last)
-                .justify_center()
-                .child(grip),
-            ResizeAxis::X => col()
-                .pin(first, Some(0.0), last, Some(0.0))
-                .justify_center()
-                .child(grip),
-            ResizeAxis::Both => grip.pin(first, first, last, last),
-        }
+        grip
     }
+}
+
+/// The handle alone, for a box that resizes in a way of its own: give it a label, `on_drag` and `on_key`, and make it
+/// the last child of the box.
+pub fn resize_handle(within: &impl Within, axis: ResizeAxis, side: ResizeSide) -> El {
+    let start = side == ResizeSide::Start;
+    let l = Looks::of(
+        within.computed(),
+        Node::new(&["div", "iro-resize-grip"])
+            .attr("data-axis", Some(["x", "y", "both"][axis as usize]))
+            .attr("data-side", Some(if start { "start" } else { "end" })),
+    );
+    let m = l.part(Node::new(&["span", "iro-resize-grip-mark"]));
+    let faded = |c: &Computed, prop: &str| anim(transition(c, prop));
+    let shown = m.rest.number("opacity").unwrap_or(1.0);
+    let mut mark = decorate(el(), &m)
+        .opacity(1.0)
+        .group_opacity(shown, m.hover.number("opacity").unwrap_or(1.0))
+        .group_motion(faded(&m.hover, "opacity"), faded(&m.rest, "opacity"))
+        .group_press()
+        .press_motion(faded(&m.active, "background-color"), faded(&m.rest, "background-color"));
+    mark = match axis {
+        ResizeAxis::Both => mark.press_border(ink(&m.active, "border-bottom-color")),
+        _ => mark.press_fill(ink(&m.active, "background-color")),
+    };
+    if let Some((x, y)) = m.active.get("transform").and_then(|t| stretched(&t)) {
+        mark = mark.group_press_scale_xy(x, y);
+    }
+    let grip = decorate(row(), &l)
+        .hover_group()
+        .press_group()
+        .items_center()
+        .justify_center()
+        .focusable(true)
+        .role("separator")
+        .orientation(if axis == ResizeAxis::X {
+            Orientation::Vertical
+        } else {
+            Orientation::Horizontal
+        })
+        .child(mark);
+    let (first, last) = if start { (Some(0.0), None) } else { (None, Some(0.0)) };
+    // Out of flow, along its box's whole edge or in its corner.
+    match axis {
+        ResizeAxis::Y => grip.pin(Some(0.0), first, Some(0.0), last),
+        ResizeAxis::X => grip.pin(first, Some(0.0), last, Some(0.0)),
+        // The corner's mark sits in its corner (`place-self: end` or `start`).
+        ResizeAxis::Both if start => grip.items_start().justify_start().pin(first, first, last, last),
+        ResizeAxis::Both => grip.items_end().justify_end().pin(first, first, last, last),
+    }
+}
+
+/// `scaleX(…)` or `scaleY(…)`, as both ways.
+fn stretched(transform: &str) -> Option<(f32, f32)> {
+    let (axis, rest) = transform.trim().strip_prefix("scale")?.split_at_checked(1)?;
+    let by = iro_style::value::number(rest.strip_prefix('(')?.strip_suffix(')')?)?;
+    Some(if axis == "X" { (by, 1.0) } else { (1.0, by) })
 }
 
 /// The size after a drag or key moved the edge by `[dx, dy]`, measured against the box as it stands.

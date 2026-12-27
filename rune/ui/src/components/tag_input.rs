@@ -240,7 +240,13 @@ impl<'a> TagInput<'a> {
         }
         root = root.child(field_el);
 
-        field_ring::focus_within(within.computed(), field, &l, root)
+        field_ring::focus_within(
+            field_ring::FieldId::new(&self.key, self.edit),
+            within.computed(),
+            field,
+            &l,
+            root,
+        )
     }
 
     /// One tag, drawn as the web's small Chip with a ×; the × comes back to be wired.

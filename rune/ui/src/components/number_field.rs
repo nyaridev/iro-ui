@@ -352,7 +352,8 @@ impl<'a> NumberField<'a> {
         let corner = group.rest.length("border-top-left-radius", 0.0).unwrap_or(0.0);
         let border = group.rest.length("border-top-width", 0.0).unwrap_or(0.0);
         g = g.clip_rounded(corner - border);
-        let boxed = field_focus(root.rest.clone(), group_node, g);
+        let id = super::field_ring::FieldId::new(&self.key, self.state);
+        let boxed = field_focus(id, root.rest.clone(), group_node, g);
 
         if self.format == Format::Exp {
             // shortcut: the box keeps its own width beside the note even when the field is stretched wider (Rune's
@@ -384,10 +385,10 @@ impl<'a> NumberField<'a> {
 
 /// A field's `:focus-within` look, as TextField draws it: the focused edge laid over the border, inside the box on
 /// its corners, then the focus ring around it, while the input inside has focus.
-fn field_focus(parent: Rc<Computed>, node: Node, el: El) -> El {
+fn field_focus(id: super::field_ring::FieldId, parent: Rc<Computed>, node: Node, el: El) -> El {
     let rest = parent.child(node.clone());
     let focused = parent.child(node.state(Ps::FocusWithin, true));
-    super::field_ring::focus_rings(&rest, &focused, el)
+    super::field_ring::focus_rings(id, &rest, &focused, el)
 }
 
 // ── Formats ───────────────────────────────

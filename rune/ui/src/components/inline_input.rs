@@ -105,7 +105,7 @@ impl<'a> InlineInput<'a> {
         }
         let l = Looks::of(within.computed(), node.clone());
         let mut input = text_input(self.edit, font(&l.rest))
-            .key(self.key)
+            .key(self.key.clone())
             .single_line()
             .min_w(0.0)
             .color(ink(&l.rest, "color"))
@@ -128,7 +128,12 @@ impl<'a> InlineInput<'a> {
         // The box is the input's own; it shows focus as an edge laid over its border, then the style's ring.
         let boxed = decorate(row(), &l).items_center().no_focus_ring().child(input);
         let focused = within.computed().child(node.state(Ps::Focus, true));
-        let mut out = super::field_ring::focus_rings(&l.rest, &focused, boxed);
+        let mut out = super::field_ring::focus_rings(
+            super::field_ring::FieldId::new(&self.key, self.edit),
+            &l.rest,
+            &focused,
+            boxed,
+        );
         if self.full || self.bar {
             out = out.w_full();
         }

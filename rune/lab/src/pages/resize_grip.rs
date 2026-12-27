@@ -11,8 +11,8 @@ use super::lab_row;
 use crate::Lab;
 
 const TEXT: [&str; 3] = [
-    "Height only: the grip sits bottom center.",
-    "Width only: the grip sits on the right edge.",
+    "Height only: the grip is the bottom edge.",
+    "Width only: the grip is the right edge.",
     "Both ways: the grip sits in the corner.",
 ];
 const AXES: [ResizeAxis; 3] = [ResizeAxis::Y, ResizeAxis::X, ResizeAxis::Both];

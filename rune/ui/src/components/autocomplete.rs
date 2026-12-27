@@ -341,7 +341,13 @@ impl<'a> Autocomplete<'a> {
         }
         let list = list.children(rows);
         root = root.child(field_el.expanded(open));
-        let trigger = field_ring::focus_within(within.computed(), field, &l, root);
+        let trigger = field_ring::focus_within(
+            field_ring::FieldId::new(&self.key, self.state),
+            within.computed(),
+            field,
+            &l,
+            root,
+        );
         pop.trigger(trigger).content(list).build(layer)
     }
 }

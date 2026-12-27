@@ -317,6 +317,12 @@ impl<'a> TimeField<'a> {
                     .child(headless_field.build()),
             )
             .child(clock);
-        field_ring::focus_within(within.computed(), field, &l, root)
+        field_ring::focus_within(
+            field_ring::FieldId::new(&self.key, self.state),
+            within.computed(),
+            field,
+            &l,
+            root,
+        )
     }
 }
