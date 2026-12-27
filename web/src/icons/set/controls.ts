@@ -64,9 +64,10 @@ export const FilterOffIcon = /* @__PURE__ */ icon("filter-off", {
   bold: cross(19.25, 17.5),
 });
 export const PinOffIcon = /* @__PURE__ */ icon("pin-off", {
-  // A cross, not the strike: a strike leaves only crumbs of the pin.
-  body: p("M6 3h5v5.25l3.4 3.9a1 1 0 0 1-.75 1.65H3.35a1 1 0 0 1-.75-1.65L6 8.25z"),
-  bold: `${p("M4.5 3h8M8.5 13.8V20.5")}${cross(19.25, 18.75)}`,
+  // The lower half runs into the strike: with a gap on both sides only crumbs of the pin are left.
+  body: `${p("M14.5 3.5v5.25l2.9 3.33")}${p("M9.5 9.5l-3.4 3.15a1 1 0 0 0 .75 1.65h7.45")}`,
+  pieces: `${p("M10 3.5h4.5v4.6z")}${p("M9.5 9.5l-3.4 3.15a1 1 0 0 0 .75 1.65h7.45z")}`,
+  bold: `${p("M9 3.5h7M12 14.3V21")}${STRIKE}`,
 });
 export const SlidersVerticalIcon = /* @__PURE__ */ icon("sliders-vertical", {
   body: `${c(6, 16, 2.25)}${c(12, 8, 2.25)}${c(18, 14, 2.25)}`,
