@@ -5,7 +5,7 @@
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Icon, col, row, text};
+use rune::{El, Icon, ScrollSpec, col, row, text};
 
 use super::glyph;
 use crate::icons;
@@ -35,6 +35,7 @@ pub(crate) struct Surface {
 
 /// The popup in `within` (the field's values), at least `width` wide (`--anchor-width`). `names` are the popup's
 /// classes; when they hold `iro-popup-list` the popup is the list itself (SingleSelect), else the list is inside it.
+/// Past the style's height, or the window's edge, it scrolls.
 pub(crate) fn surface(within: &Rc<Computed>, names: &[&'static str], width: f32, multiple: bool) -> Surface {
     let positioner = within.child(Node::new(&["div", "iro-positioner"]).style("--anchor-width", format!("{width}px")));
     let popup = Looks::of(&positioner, Node::new(names).flag("data-multiple", multiple));
@@ -57,7 +58,11 @@ pub(crate) fn surface(within: &Rc<Computed>, names: &[&'static str], width: f32,
         .pt(px("padding-top"))
         .pr(px("padding-right"))
         .pb(px("padding-bottom"))
-        .pl(px("padding-left"));
+        .pl(px("padding-left"))
+        .max_h(rows.length("--iro-popup-max-height", 0.0).unwrap_or(f32::MAX))
+        .min_h(0.0)
+        .shrink()
+        .scroll(ScrollSpec::default());
     Surface { popup, rows, el }
 }
 

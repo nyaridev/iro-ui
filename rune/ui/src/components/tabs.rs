@@ -4,12 +4,14 @@
 //!
 //! The web measures where the indicator goes; here the picked tab holds it, and Rune flies it from the last one
 //! (`matched`). A tab's checkbox and menu chevron sit in a layer over the list, as on the web, since the tablist may
-//! hold only tabs.
+//! hold only tabs. A row too wide for its place scrolls sideways: the mouse wheel or a drag moves it, the side it
+//! goes on past fades out, and the picked tab glides into view.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps};
-use rune::{El, Icon, col, el, row};
+use rune::{El, Icon, Tx, col, el, row};
 use rune_headless::TabItem;
 
 use super::badge::{BadgeTone, badge};
@@ -17,6 +19,9 @@ use super::chip::words;
 use super::{Checkbox, Menu, MenuEntry, Part, glyph};
 use crate::paint::{Looks, anim, decorate, ink, transition};
 use crate::{Within, headless, icons};
+
+/// How far a row's fade reaches into the side it goes on past.
+const FADE: f32 = 32.0;
 
 /// How the tabs look.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -159,7 +164,13 @@ impl<'a> Tabs<'a> {
 
     /// A press or an arrow key picks a tab: `f` gets its value.
     pub fn on_pick<S: 'static>(mut self, f: impl Fn(&mut S, &str) + 'static) -> Tabs<'a> {
-        self.pick = Some(Box::new(move |t| t.on_select(move |s: &mut S, _, id: &str| f(s, id))));
+        let key = self.key.clone();
+        self.pick = Some(Box::new(move |t| {
+            t.on_select_tx(move |s: &mut S, _, id: &str, tx: &mut Tx| {
+                f(s, id);
+                center(tx, &key, id);
+            })
+        }));
         self
     }
 
@@ -225,7 +236,7 @@ impl<'a> Tabs<'a> {
         for (i, tab) in self.tabs.iter().enumerate() {
             let active = picked == Some(i);
             let l = Looks::of(&list.rest, tab_node(tab, active, i, n));
-            let mut visual = decorate(row(), &l).key(format!("{}-{}", self.key, tab.value));
+            let mut visual = decorate(row(), &l).key(tab_key(&self.key, &tab.value));
             if let Some(hover) = hover_layer(&l) {
                 visual = visual.child(hover);
             }
@@ -253,9 +264,25 @@ impl<'a> Tabs<'a> {
         if let Some(p) = self.pick.take() {
             t = p(t);
         }
-        let mut bar_el = decorate(col(), &bar).child(t.build_tablist());
+        // The extras lie over the list and scroll with it.
+        let mut lists = col().w_full().child(t.build_tablist());
         if self.tabs.iter().any(|t| t.checked.is_some() || !t.menu.is_empty()) {
-            bar_el = bar_el.child(self.extras(&bar, &list, picked, layer));
+            lists = lists.child(self.extras(&bar, &list, picked, layer));
+        }
+        let mut bar_el = decorate(row(), &bar).child(lists);
+        if self.variant != TabsVariant::Chip {
+            let (scroller, tab) = (scroller_key(&self.key), tab_key(&self.key, self.value));
+            bar_el = bar_el
+                .key(scroller.clone())
+                .scroll_x()
+                .scroll_x_wheel(true)
+                .scroll_mouse_drag(true)
+                .scroll_edge_fade(FADE)
+                .scroll_margin(FADE)
+                .on_mount_any(move |tx| {
+                    tx.live_only();
+                    tx.scroll_into_view_in(scroller.clone(), tab.clone());
+                });
         }
         // The picked folder tab covers the panel's top line under it.
         let mut e = decorate(col(), &root).child(bar_el.paint_order(1));
@@ -281,9 +308,8 @@ impl<'a> Tabs<'a> {
                 .style("border-left-color", "transparent")
                 .style("box-shadow", "none"),
         );
-        let top = bar.rest.length("padding-top", 0.0).unwrap_or(0.0);
         list_box(&extras, self.variant)
-            .pin(Some(0.0), Some(top), Some(0.0), None)
+            .pin(Some(0.0), Some(0.0), Some(0.0), None)
             .children(self.tabs.iter().enumerate().map(|(i, tab)| {
                 let active = picked == Some(i);
                 let l = Looks::of(&list.rest, tab_node(tab, active, i, n));
@@ -336,6 +362,34 @@ impl<'a> Tabs<'a> {
             .justify_center()
             .child(m.build(&wrap.rest, layer))
     }
+}
+
+fn tab_key(key: &str, value: &str) -> String {
+    format!("{key}-{value}")
+}
+
+fn scroller_key(key: &str) -> String {
+    format!("{key}-scroller")
+}
+
+/// Glides the row of the tabs keyed `key` until tab `value` stands in its middle, or as near as the row goes. Rune's own
+/// `scroll_center_in` only glides down a list.
+fn center(tx: &mut Tx, key: &str, value: &str) {
+    let scroller = scroller_key(key);
+    let (tab, view) = (Rc::new(Cell::new(None)), Rc::new(Cell::new(None)));
+    let (to_tab, to_view) = (tab.clone(), view.clone());
+    tx.read_layout_erased(tab_key(key, value), move |_, rect, _| to_tab.set(rect));
+    tx.read_layout_erased(scroller.clone(), move |_, rect, _| to_view.set(rect));
+    tx.read_scroll_offset_erased(scroller.clone(), move |_, at, tx| {
+        if let (Some([x, _, w, _]), Some([left, _, room, _]), Some(at)) = (tab.get(), view.get(), at) {
+            tx.scroll_to(scroller, centered(x - left + at.offset[0], w, room, at.max[0]), 0.0);
+        }
+    });
+}
+
+/// How far a row `room` wide scrolls, `max` at most, to have a tab `w` wide that starts at `x` in its middle.
+fn centered(x: f32, w: f32, room: f32, max: f32) -> f32 {
+    (x + w / 2.0 - room / 2.0).clamp(0.0, max.max(0.0))
 }
 
 /// A tab as the cascade sees it.
@@ -413,4 +467,21 @@ fn mark(indicator: &Looks, tab: &Rc<Computed>, variant: TabsVariant, key: &str) 
         .matched_motion(anim(transition(&indicator.rest, "left")))
         .matched_in_place()
         .a11y_hidden()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::centered;
+
+    #[test]
+    fn a_tab_is_centered_as_far_as_the_row_scrolls() {
+        assert_eq!(centered(200.0, 100.0, 300.0, 500.0), 100.0);
+        assert_eq!(
+            centered(0.0, 100.0, 300.0, 500.0),
+            0.0,
+            "the first one stays at the start"
+        );
+        assert_eq!(centered(700.0, 100.0, 300.0, 500.0), 500.0, "the last one at the end");
+        assert_eq!(centered(200.0, 100.0, 300.0, 0.0), 0.0, "a row that fits stays put");
+    }
 }
