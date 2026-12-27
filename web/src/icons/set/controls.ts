@@ -33,7 +33,10 @@ export const SlidersIcon = /* @__PURE__ */ icon("sliders", {
 export const FilterIcon = /* @__PURE__ */ icon("filter", {
   body: p("M4.6 4.5h14.8a1 1 0 0 1 .77 1.64l-5.92 7.06v5.05l-4.5 2.25v-7.3L3.83 6.14A1 1 0 0 1 4.6 4.5z"),
 });
-export const SearchIcon = /* @__PURE__ */ icon("search", { body: LENS, bold: HANDLE });
+export const SearchIcon = /* @__PURE__ */ icon("search", {
+  // A clear glass, filled or not: a solid one with nothing in it is a ball on a stick.
+  bold: `${LENS}${HANDLE}`,
+});
 export const ZoomInIcon = /* @__PURE__ */ icon("zoom-in", { body: LENS, cut: plus(10.5, 10.5), bold: HANDLE });
 export const ZoomOutIcon = /* @__PURE__ */ icon("zoom-out", { body: LENS, cut: minus(10.5, 10.5), bold: HANDLE });
 export const PowerIcon = /* @__PURE__ */ icon("power", { bold: p("M12 3v8.5M6.55 6a8.5 8.5 0 1 0 10.9 0") });
