@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 (2026-12-27)
+
+### 🟡 Changed
+
+- **ResizeGrip and Sheet:** The handle runs along the whole edge and shows only while the pointer is on it; it fades in, brightens while held and keeps clear of the content
+
 ## 1.1.2 (2026-12-27)
 
 ### 🟡 Changed

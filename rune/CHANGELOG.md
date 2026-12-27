@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.3 (2026-12-27)
+
+- **ResizeGrip and Sheet:** Made the handle run along the whole edge and show only while the pointer is on it; it fades
+  in, brightens while held and keeps clear of the content
+- **Text fields:** Made the edge of a clicked field fade in and out instead of switching
+- **Badge, ProgressBar and other parts that are only shown:** Fixed an outline of their own inside a button reached with
+  Tab
+- **Custom components:** Added `resize_handle`, the handle alone for a box that resizes its own way, and `focus_box`, the
+  fading edge for a box of the app's own around a field
+
 ## 1.1.2 (2026-12-27)
 
 - **`PIN_OFF` icon:** Crossed the pin out with one line instead of a small cross

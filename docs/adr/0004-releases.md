@@ -27,7 +27,7 @@ goes, while it's still one library finding its shape.
   how apps update.
 - **Deprecate before removing:** a renamed prop or export keeps the old name as an alias for at least one minor (with
   a development-only console warning); a renamed token keeps `--iro-old: var(--iro-new)`.
-- **Apps install a tag:** `pnpm add "github:nyaridev/iro-ui#v1.1.2&path:/web"`, and update by changing it. `main`
+- **Apps install a tag:** `pnpm add "github:nyaridev/iro-ui#v1.1.3&path:/web"`, and update by changing it. `main`
   between releases isn't a supported install.
 - **Tags carry the build.** `dist/` is tracked in git and rebuilt only when releasing: a release commit holds the
   source and its build, and the tag points at it. There is no `prepare` script. Style CSS (`iro-ui/styles/*`,
