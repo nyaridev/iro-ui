@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4 (2026-12-27)
+
+### 🟡 Changed
+
+- **clean:** A focused field shows its edge alone, without the soft ring around it
+- **SearchIcon:** The glass is clear in the filled drawing too
+
 ## 1.1.3 (2026-12-27)
 
 ### 🟡 Changed

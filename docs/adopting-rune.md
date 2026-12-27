@@ -13,7 +13,7 @@ Add the crate from a release tag, with the styles the app offers:
 
 ```toml
 [dependencies]
-iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.3", features = ["clean"] }
+iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.4", features = ["clean"] }
 ```
 
 `features = ["cobalt"]` offers cobalt alone, `["clean", "cobalt"]` both. One of them must be on. Rune needs Rust 1.99

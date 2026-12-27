@@ -180,10 +180,7 @@ var u = (e) => `<path d="${e}"/>`, d = (e, t, n) => `<circle cx="${e}" cy="${t}"
 }), li = /* @__PURE__ */ c("sliders", {
 	body: `${d(16, 6, 2.25)}${d(8, 12, 2.25)}${d(14, 18, 2.25)}`,
 	bold: u("M3.5 6h10.25M18.25 6h2.25M3.5 12h2.25M10.25 12h10.25M3.5 18h8.25M16.25 18h4.25")
-}), ui = /* @__PURE__ */ c("filter", { body: u("M4.6 4.5h14.8a1 1 0 0 1 .77 1.64l-5.92 7.06v5.05l-4.5 2.25v-7.3L3.83 6.14A1 1 0 0 1 4.6 4.5z") }), di = /* @__PURE__ */ c("search", {
-	body: j,
-	bold: M
-}), fi = /* @__PURE__ */ c("zoom-in", {
+}), ui = /* @__PURE__ */ c("filter", { body: u("M4.6 4.5h14.8a1 1 0 0 1 .77 1.64l-5.92 7.06v5.05l-4.5 2.25v-7.3L3.83 6.14A1 1 0 0 1 4.6 4.5z") }), di = /* @__PURE__ */ c("search", { bold: `${j}${M}` }), fi = /* @__PURE__ */ c("zoom-in", {
 	body: j,
 	cut: C(10.5, 10.5),
 	bold: M

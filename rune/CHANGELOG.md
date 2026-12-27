@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.4 (2026-12-27)
+
+- **Tabs:** Made a row too wide for its place scroll sideways by wheel or drag, fade out on the side it goes on past and
+  glide to the picked tab
+- **Select, MultiSelect, SingleSelect, NativeSelect and Autocomplete:** Fixed long lists running past the window; they
+  scroll now
+- **clean:** Removed the soft ring around a focused field; its edge shows alone
+- **`SEARCH` icon:** Made the glass clear in the filled drawing too
+
 ## 1.1.3 (2026-12-27)
 
 - **ResizeGrip and Sheet:** Made the handle run along the whole edge and show only while the pointer is on it; it fades

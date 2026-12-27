@@ -9,7 +9,7 @@ iro-ui is installed from a release tag, never from a path on disk. The library l
 (ADR-0001), so the install names it:
 
 ```bash
-pnpm add "github:nyaridev/iro-ui#v1.1.3&path:/web"
+pnpm add "github:nyaridev/iro-ui#v1.1.4&path:/web"
 ```
 
 The tag holds the built package, so nothing builds on install and the app needs no extra pnpm settings. Install tags
