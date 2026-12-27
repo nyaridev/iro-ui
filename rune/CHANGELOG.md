@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 (2026-12-27)
 
 - **Speed:** Made redraws and window resizing several times faster: a component's CSS is read once instead of on every
   frame

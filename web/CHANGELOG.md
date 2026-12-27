@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-27)
+
+The React package is the same as 1.1.0: this version speeds up the Rust crates.
+
 ## 1.1.0 (2026-12-26)
 
 ### 🟡 Changed
