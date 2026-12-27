@@ -89,7 +89,7 @@ impl Trend {
         if self.context.is_some() {
             node = node.has(context.clone());
         }
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let arrow = if up {
             &icons::ARROW_UP
         } else if down {

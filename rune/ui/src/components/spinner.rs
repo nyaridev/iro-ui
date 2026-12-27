@@ -20,7 +20,7 @@ const PERIOD: f64 = 0.8;
 
 /// A spinner inside `parent`, in its text color. `label` names it for screen readers (`role="status"`).
 pub(crate) fn spinner(parent: &Rc<Computed>, label: Option<&str>) -> El {
-    let l = Looks::of(parent, Node::new(&["span", "iro-spinner"]));
+    let l = Looks::shown(parent, Node::new(&["span", "iro-spinner"]));
     let size = l.rest.length("width", 0.0).unwrap_or(16.0);
     let moves = l.rest.number("--iro-move").unwrap_or(1.0) > 0.0;
     let arc = icon(&ARC, size).color(ink(&l.rest, "color")).looping(if moves {

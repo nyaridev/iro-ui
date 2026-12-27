@@ -46,7 +46,7 @@ impl ProgressRing {
     // new value; animate the sweep once Rune can tween a shape's length.
     pub fn build(self, within: &impl Within) -> El {
         let done = self.value.clamp(0.0, 1.0);
-        let l = Looks::of(within.computed(), Node::new(&["span", "iro-progress-ring"]));
+        let l = Looks::shown(within.computed(), Node::new(&["span", "iro-progress-ring"]));
         let ring = |names| l.rest.child(Node::new(&["svg"])).child(Node::new(names));
         let (track, fill) = (
             ring(&["circle", "iro-progress-ring-track"]),

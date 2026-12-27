@@ -75,7 +75,7 @@ impl ProgressBar {
             .attr("data-tone", Some(tone))
             .attr("data-size", Some(if self.small { "sm" } else { "md" }))
             .flag("data-segments", self.segments.is_some());
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let t = l.part(Node::new(&["div", "iro-progress-track"]));
         let mut track = decorate(row(), &t);
         match self.segments {

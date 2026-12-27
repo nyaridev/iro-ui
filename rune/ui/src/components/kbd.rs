@@ -28,7 +28,7 @@ impl Kbd {
     }
 
     pub fn build(self, within: &impl Within) -> El {
-        let l = Looks::of(
+        let l = Looks::shown(
             within.computed(),
             Node::new(&["kbd", "iro-kbd"]).flag("data-on-fill", self.on_fill),
         );

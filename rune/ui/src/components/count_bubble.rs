@@ -51,7 +51,7 @@ impl CountBubble {
         let node = Node::new(&["span", "iro-count-bubble"])
             .attr("data-tone", Some(if self.accent { "accent" } else { "danger" }))
             .flag("data-corner", self.corner);
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let shown = if self.count > self.max {
             format!("{}+", self.max)
         } else {

@@ -76,7 +76,7 @@ pub(crate) fn badge(parent: &Rc<Computed>, label: &str, tone: BadgeTone, icon: O
     if icon.is_some() {
         node = node.has(svg);
     }
-    let l = Looks::of(parent, node);
+    let l = Looks::shown(parent, node);
     let mut e = decorate(row(), &l);
     // A style's mark before the word (clean's status dot).
     let before = Looks::of(&l.rest, l.rest.node().pseudo("before"));

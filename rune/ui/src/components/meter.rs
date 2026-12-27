@@ -77,7 +77,7 @@ impl Meter {
         if let Some(w) = self.width {
             node = node.style("--meter-width", format!("{w}px"));
         }
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let label = l.part(Node::new(&["span", "iro-meter-label"]));
         let t = l.part(Node::new(&["div", "iro-meter-track"]));
         let f = t.part(Node::new(&["div", "iro-meter-fill"]));

@@ -93,6 +93,16 @@ impl Looks {
         Looks::new(rest, &others, false)
     }
 
+    /// Something only shown, which never takes focus (a badge, a progress bar): inside a focused button it would draw
+    /// the button's outline around itself as well.
+    pub fn shown(parent: &Rc<Computed>, node: Node) -> Looks {
+        let looks = Looks::of(parent, node);
+        Looks {
+            focus: looks.rest.clone(),
+            ..looks
+        }
+    }
+
     /// A part inside it, in the same states: what its parent's hover or press changes in it.
     pub fn part(&self, node: Node) -> Looks {
         let rest = self.rest.child(node.clone());

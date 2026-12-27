@@ -120,7 +120,7 @@ pub(crate) fn avatar(parent: &Rc<Computed>, a: Avatar) -> El {
     if let Some((i, n)) = a.nth {
         node = node.nth(i, n);
     }
-    let l = Looks::of(parent, node);
+    let l = Looks::shown(parent, node);
     let i = l.part(Node::new(&["span", "iro-avatar-initials"]));
     let words = text(initials(&a.name)).font(font(&i.rest)).color(ink(&i.rest, "color"));
     let face = decorate(el(), &i)

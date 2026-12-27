@@ -124,7 +124,7 @@ impl StatusDot {
         let node = Node::new(&["span", "iro-status-dot"])
             .attr("data-tone", Some(self.tone.name()))
             .attr("data-pulse", self.pulse.map(Pulse::name));
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let mut e = decorate(el(), &l);
         if let Some(p) = self.pulse {
             for late in [false, true] {

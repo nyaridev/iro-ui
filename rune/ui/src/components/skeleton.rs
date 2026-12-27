@@ -56,7 +56,7 @@ impl Skeleton {
         let node = Node::new(&["span", "iro-skeleton"])
             .attr("data-iro-animate", Some("pulse"))
             .attr("data-shape", Some(if self.circle { "circle" } else { "block" }));
-        let l = Looks::of(within.computed(), node);
+        let l = Looks::shown(within.computed(), node);
         let mut e = decorate(el(), &l);
         e = match self.width {
             Some(Ok(w)) => e.w(w),
