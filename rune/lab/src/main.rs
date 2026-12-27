@@ -56,6 +56,9 @@ pub struct Lab {
     /// Whether the list last moved for a section opening or closing, which the web times slower than filtering.
     pub nav_toggled: bool,
     pub columns: Vec<Column>,
+    /// The window's size as last laid out, and whether the view on screen follows it to the point (`window_size`).
+    window: Option<(f32, f32)>,
+    follows_window: std::cell::Cell<bool>,
     /// How far each column's page can scroll, by column id, so a scroll in one moves the others as far through.
     pub stage_max: std::collections::HashMap<usize, f32>,
     /// How tall the last column's line of pickers is, for the dark top of the scrollbar's room beside it.
@@ -145,6 +148,8 @@ impl Default for Lab {
             nav_toggled: false,
             pickers: (0..MAX_COLUMNS).map(|_| Default::default()).collect(),
             columns,
+            window: None,
+            follows_window: Default::default(),
             stage_max: Default::default(),
             head_h: 0.0,
             pressed: true,
@@ -227,11 +232,15 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
     );
     // One tooltip look per window: the frame's.
     cx.help_look(iro_ui::help_look(&*frame));
-    let (w, h) = cx.window_size();
+    let (w, h) = window_size(s, cx);
     iro_ui::set_viewport(w, h);
     // Each column's width, as the web's grid shares the room: at least 18rem, the window scrolling sideways past that.
     let nav = if s.nav_open { sidebar::WIDTH } else { 0.0 };
-    let room = ((w - nav - frame::gutter(frame.root())) / s.columns.len() as f32).max(18.0 * 16.0);
+    let around = nav + frame::gutter(frame.root());
+    let count = s.columns.len() as f32;
+    let room = ((w - around) / count).max(18.0 * 16.0);
+    let [narrow, wide] = frame::BREAKS.map(|room| around + count * room);
+    let breaks = [header::BREAK, narrow, wide];
     let columns: Vec<El> = s
         .columns
         .iter()
@@ -245,7 +254,29 @@ fn view(s: &Lab, cx: &mut Cx<Lab>) -> El {
         .child(sidebar::sidebar(s, &frame))
         .child(row().grow(1.0).h_full().children(columns));
     let top = header::header(s, &frame, dark, system, cx.is_maximized(), w, &mut layer);
-    iro_ui::root(&frame, col().w_full().h_full().child(top).child(body), layer)
+    let root = iro_ui::root(&frame, col().w_full().h_full().child(top).child(body), layer);
+    // The Shaders pages size their stages by the column, and a popup can be as wide as the window.
+    let follows = s.page.shader() || iro_ui::sized_by_viewport();
+    s.follows_window.set(follows);
+    if follows {
+        cx.window_size();
+    }
+    root.on_layout_tx(move |s: &mut Lab, [_, _, w, h], tx| {
+        let was = s.window.replace((w, h)).map_or(w, |(w, _)| w);
+        if !breaks.iter().any(|b| (was < *b) != (w < *b)) {
+            tx.live_only();
+        }
+    })
+}
+
+/// The window's size. Reading it from `cx` runs the whole view again on every step of a resize, so a view that only
+/// changes at a few widths takes the last one laid out: Rune then lays out what's there, and the view runs when a
+/// width in `breaks` is passed.
+fn window_size(s: &Lab, cx: &Cx<Lab>) -> (f32, f32) {
+    match s.window {
+        Some(size) if !s.follows_window.get() => size,
+        _ => cx.window_size(),
+    }
 }
 
 fn main() {
@@ -716,6 +747,9 @@ fn main() {
         ..AppSpec::new("iro-ui Lab", (1440.0, 960.0), Lab::default, view)
     })
     .titlebar(bar)
+    // The picture keeps step with the window's edge while it's dragged; without this the two reach the screen apart
+    // and what's inside shakes. `RUNE_RESIZE_SYNC=0` turns it off, to compare.
+    .resize_sync(iro_ui::rune::ResizeSync::On)
     // The effects compile in the background once the first frame is up, so none stalls the window on its first play.
     .prewarm_shaders(iro_ui::shader_specs())
     .run();

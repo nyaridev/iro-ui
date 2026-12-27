@@ -118,6 +118,14 @@ impl Dim {
         (self.px == 0.0 && self.pct == 0.0 && self.em == 0.0 && self.sec == 0.0 && self.deg == 0.0).then_some(self.num)
     }
 
+    /// A plain number, or a percentage as a fraction.
+    pub fn number(self) -> Option<f32> {
+        if self.pct != 0.0 && self.num == 0.0 && self.px == 0.0 {
+            return Some(self.pct / 100.0);
+        }
+        self.plain()
+    }
+
     /// In points, with `em` and `%` resolved against `font` and `basis`; a bare number counts as points.
     pub fn px(self, font: f32, basis: f32) -> f32 {
         self.px + self.num + self.em * font + self.pct / 100.0 * basis
@@ -260,16 +268,45 @@ thread_local! {
     /// The window's size in points, for `vw` and `vh`: lengths resolve when they're read, so a resize needs no new
     /// look.
     static VIEWPORT: std::cell::Cell<(f32, f32)> = const { std::cell::Cell::new((1280.0, 800.0)) };
+    /// Whether a `vw` or `vh` was read since `by_window` last looked.
+    static READ: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Sets the window's size, for `vw` and `vh` (`100vw - 32px`); call it as the view starts.
 pub fn set_viewport(width: f32, height: f32) {
     VIEWPORT.set((width, height));
+    READ.set(false);
+}
+
+/// Whether anything built since `set_viewport` is measured by the window (`vw`, `vh`): only then does a resize need
+/// the view again.
+pub fn sized_by_viewport() -> bool {
+    READ.get()
+}
+
+/// Runs `read`, with the window's size if anything in it was measured by that (`vw`, `vh`): a value kept from it
+/// holds only while the window has that size.
+pub(crate) fn by_window<T>(read: impl FnOnce() -> T) -> (T, Option<(f32, f32)>) {
+    let before = READ.replace(false);
+    let value = read();
+    let used = READ.get();
+    READ.set(before || used);
+    (value, used.then(|| VIEWPORT.get()))
+}
+
+/// Whether a value `by_window` gave with this size still holds. One that depends on the window counts as read again.
+pub(crate) fn holds(size: Option<(f32, f32)>) -> bool {
+    let Some(size) = size else { return true };
+    READ.set(true);
+    size == VIEWPORT.get()
 }
 
 fn unit_dim(n: f32, unit: &str) -> Option<Dim> {
     let d = Dim::default();
     let (vw, vh) = VIEWPORT.get();
+    if unit.ends_with("vw") || unit.ends_with("vh") {
+        READ.set(true);
+    }
     Some(match unit {
         "" => Dim { num: n, ..d },
         "px" => Dim { px: n, ..d },
@@ -338,11 +375,7 @@ pub fn length(s: &str, font: f32, basis: f32) -> Option<f32> {
 
 /// A plain number (`0.97`, `calc(1 * 0.5)`), or a percentage as a fraction when `pct` allows it.
 pub fn number(s: &str) -> Option<f32> {
-    let d = dim(s)?;
-    if d.pct != 0.0 && d.num == 0.0 && d.px == 0.0 {
-        return Some(d.pct / 100.0);
-    }
-    d.plain()
+    dim(s)?.number()
 }
 
 /// A time in seconds.

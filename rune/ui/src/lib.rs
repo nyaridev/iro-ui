@@ -27,7 +27,7 @@ pub use animate::{Animate, shine};
 pub use backdrop::{Backdrop, Layer};
 pub use components::*;
 pub use feedback::Feedback;
-pub use iro_style::value::set_viewport;
+pub use iro_style::value::{set_viewport, sized_by_viewport};
 pub use iro_style::{self as style, Computed, Look, Node, Ps, Settings, Style};
 pub use rune;
 pub use rune_headless as headless;

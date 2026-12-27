@@ -16,20 +16,18 @@ use crate::Within;
 use crate::icons;
 use crate::paint::{Looks, decorate, font, ink};
 
-/// Whether files are being dragged over the app, and the size clean's texture was drawn for.
+/// Whether files are being dragged over the app.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WindowDropState {
     pub dragging: bool,
-    size: Option<(f32, f32)>,
 }
 
 type Lens<S> = Rc<dyn for<'b> Fn(&'b mut S) -> &'b mut WindowDropState>;
 type Take<S> = Rc<dyn Fn(&mut S, Vec<PathBuf>)>;
 
-/// The app's handlers on the body (drags and drops) and on clean's texture (its size).
+/// The app's handlers on the body: drags and drops.
 struct Wire<'a> {
     body: Box<dyn Fn(El) -> El + 'a>,
-    dots: Box<dyn Fn(El) -> El + 'a>,
 }
 
 /// A drop overlay over the whole window; build it once, around the app's body.
@@ -91,7 +89,7 @@ impl<'a> WindowDrop<'a> {
     ) -> WindowDrop<'a> {
         let lens: Lens<S> = Rc::new(state);
         let take: Take<S> = Rc::new(take);
-        let (l1, l2, l3) = (lens.clone(), lens.clone(), lens);
+        let (l1, l2) = (lens.clone(), lens);
         self.wire = Some(Wire {
             body: Box::new(move |body| {
                 let (l1, l2, take) = (l1.clone(), l2.clone(), take.clone());
@@ -102,16 +100,6 @@ impl<'a> WindowDrop<'a> {
                             take(s, files.to_vec());
                         }
                     })
-            }),
-            dots: Box::new(move |dots| {
-                let lens = l3.clone();
-                dots.on_layout(move |s: &mut S, r: [f32; 4]| {
-                    let size = Some((r[2], r[3]));
-                    let st = lens(s);
-                    if st.size != size {
-                        st.size = size;
-                    }
-                })
             }),
         });
         self
@@ -141,14 +129,7 @@ impl<'a> WindowDrop<'a> {
         overlay = overlay.child(inset(decorate(el(), &frame), &frame.rest));
         let after = l.part(node.pseudo("after"));
         if after.rest.get("content").is_some_and(|c| &*c != "none") {
-            let mut dots = inset(decorate(el(), &after), &after.rest);
-            if let Some((w, h)) = self.state.size {
-                dots = dots.pixels(&texture(&after.rest, w, h, true));
-            }
-            if let Some(w) = &self.wire {
-                dots = (w.dots)(dots);
-            }
-            overlay = overlay.child(dots);
+            overlay = overlay.child(inset(decorate(el(), &after), &after.rest).shader(texture(&after.rest, true)));
         }
         let card = l.part(Node::new(&["div", "iro-window-drop-card"]));
         let tile = card.part(Node::new(&["span", "iro-window-drop-icon"]));

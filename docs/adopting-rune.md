@@ -59,6 +59,18 @@ Popups (a Select's list, a Menu, a Popover, a Dialog) open in the `layer` the ro
 every component that opens one. A Dialog has no place in the page: its `build` only adds it to the layer while it's
 open. The app keeps whether each one is open, and its handlers set it.
 
+### Smooth window resizing
+
+- Turn on Rune's synced resizing, so what's inside keeps step with the edge being dragged on Windows:
+  `App::new(spec).resize_sync(iro_ui::rune::ResizeSync::On)`. `RUNE_RESIZE_SYNC=0` turns it off, to compare.
+- A view that reads `cx.window_size()` runs again on every step of the drag; without it Rune only lays out what's
+  there. For a layout that changes at a few widths, read `cx.layout_with("page", |[_, _, w, _]| w < 800.0)`, which runs
+  the view only when the answer changes.
+- Some popups are measured by the window (`100vw - 32px`). Call `iro_ui::set_viewport(w, h)` as the view starts, and
+  read `cx.window_size()` only while `iro_ui::sized_by_viewport()` is true at its end, as the
+  [Lab's view](../rune/lab/src/main.rs) does.
+- An `on_layout_tx` handler that changes nothing the view draws ends with `tx.live_only()`.
+
 ## Components
 
 The [Rune changelog](../rune/CHANGELOG.md) lists the controls, layouts, charts, chat, media and effects.

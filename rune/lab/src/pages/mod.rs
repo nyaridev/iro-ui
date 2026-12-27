@@ -315,7 +315,7 @@ pub fn page(s: &Lab, column: usize, look: &Look, width: f32, layer: &mut Vec<El>
         Page::Tokens => tokens::page(s, column, look),
         Page::Base => base::page(s, column, look),
         Page::Motion => motion::page(s, column, look),
-        Page::Icons => icons::page(s, column, look, layer),
+        Page::Icons => icons::page(s, column, look, width, layer),
         Page::Pictures | Page::Backgrounds | Page::OpenAndClose | Page::Feedback => {
             shaders::page(s.page, column, look, width)
         }

@@ -82,6 +82,9 @@ pub fn switch(s: &mut Lab, view: &str) {
     }
 }
 
+/// The window's width from which the bar names the Lab.
+pub const BREAK: f32 = 800.0;
+
 /// The bar across the top. `dark` is the frame's scheme now and `system` the system's, so a click back to it follows
 /// the system again (`scheme.ts`).
 pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, width: f32, layer: &mut Vec<El>) -> El {
@@ -131,7 +134,7 @@ pub fn header(s: &Lab, frame: &Look, dark: bool, system: bool, maximized: bool, 
         ],
     );
     let mut brand = row().gap(px(c, "--iro-space-3")).items_center().child(nav);
-    if width >= 800.0 {
+    if width >= BREAK {
         brand = brand.child(mark).child(title).child(
             text(env!("CARGO_PKG_VERSION"))
                 .font(version)

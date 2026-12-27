@@ -9,9 +9,7 @@ use std::rc::Rc;
 use iro_style::{Computed, Node};
 use rune::{El, PointerEvent, Shape, col, el, row, text};
 
-use super::chart::{
-    self, ActiveWire, Anchor, Format, Hit, KeyKind, ReadoutRow, Table, dot, gridline, line_path, stroke,
-};
+use super::chart::{self, ActiveWire, Anchor, Format, Hit, KeyKind, ReadoutRow, Table, dot, gridline, trace};
 use crate::Within;
 use crate::paint::{Looks, decorate, font, ink};
 pub use curve::format_significant;
@@ -202,20 +200,13 @@ impl CurveChart {
                 ));
             }
             let g = chart::series(&p.rest, &color);
-            let path = |values: &[f64]| {
-                let pts: Vec<[f32; 2]> = values.iter().zip(&xs).map(|(v, at)| [x(*at), y(*v)]).collect();
-                line_path(&pts, false)
-            };
+            let points =
+                |values: &[f64]| -> Vec<[f32; 2]> { values.iter().zip(&xs).map(|(v, at)| [x(*at), y(*v)]).collect() };
             if show_raw {
                 let faint_line = g.child(Node::new(&["path", "iro-chart-line", "iro-curve-chart-raw"]));
-                s = stroke(s, &faint_line, &path(&raw), None);
+                s = trace(s, &faint_line, &points(&raw));
             }
-            s = stroke(
-                s,
-                &g.child(Node::new(&["path", "iro-chart-line"])),
-                &path(&smoothed),
-                None,
-            );
+            s = trace(s, &g.child(Node::new(&["path", "iro-chart-line"])), &points(&smoothed));
             if let Some(a) = active {
                 let marks = svg.child(Node::new(&["g"]).style("color", color.clone()));
                 let hair = marks.child(Node::new(&["line", "iro-chart-crosshair"]));

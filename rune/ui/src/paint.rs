@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use iro_style::value::{Ease, call, shadows, split, transition_longhands, transitions};
+use iro_style::value::{Dim, Ease, Transition, call, shadows, split, transition_longhands, transitions};
 use iro_style::{Computed, Node, Ps, Rgba};
 use rune::{Anim, Color, Cursor, Curve, Easing, El, Family, Shadow, Spring, TextStyle};
 
@@ -33,6 +33,16 @@ pub fn color(c: Rgba) -> Color {
 
 /// A property's color, transparent when unset.
 pub fn ink(c: &Computed, prop: &str) -> Color {
+    match prop {
+        "color" => c.kept(|c| Ink(read_ink(c, prop))).0,
+        _ => read_ink(c, prop),
+    }
+}
+
+/// The text color, kept: nearly every element asks for it, in each state.
+struct Ink(Color);
+
+fn read_ink(c: &Computed, prop: &str) -> Color {
     c.color(prop).map_or(Color::TRANSPARENT, color)
 }
 
@@ -50,37 +60,63 @@ pub struct Looks {
     pub group: bool,
 }
 
+/// An element's other states, kept with it at rest, so a view that runs again finds all four with one lookup.
+struct Others {
+    /// Under the pointer and pressed; `None` where they're the element at rest (a disabled one).
+    over: Option<(Rc<Computed>, Rc<Computed>)>,
+    focus: Rc<Computed>,
+}
+
 impl Looks {
-    pub fn of(parent: &Rc<Computed>, node: Node) -> Looks {
-        let disabled = node.states.has(Ps::Disabled);
-        let rest = parent.child(node.clone());
-        let (hover, active) = if disabled {
-            (rest.clone(), rest.clone())
-        } else {
-            let hover = node.clone().state(Ps::Hover, true);
-            (parent.child(hover.clone()), parent.child(hover.state(Ps::Active, true)))
-        };
-        let focus = parent.child(node.state(Ps::Focus, true).state(Ps::FocusVisible, true));
+    fn new(rest: Rc<Computed>, others: &Others, group: bool) -> Looks {
+        let (hover, active) = others.over.clone().unwrap_or_else(|| (rest.clone(), rest.clone()));
         Looks {
             rest,
             hover,
             active,
-            focus,
-            group: false,
+            focus: others.focus.clone(),
+            group,
         }
+    }
+
+    pub fn of(parent: &Rc<Computed>, node: Node) -> Looks {
+        let rest = parent.child(node);
+        let others = rest.kept(|c| {
+            let node = c.node();
+            let hover = node.clone().state(Ps::Hover, true);
+            Others {
+                over: (!node.states.has(Ps::Disabled))
+                    .then(|| (parent.child(hover.clone()), parent.child(hover.state(Ps::Active, true)))),
+                focus: parent.child(node.clone().state(Ps::Focus, true).state(Ps::FocusVisible, true)),
+            }
+        });
+        Looks::new(rest, &others, false)
     }
 
     /// A part inside it, in the same states: what its parent's hover or press changes in it.
     pub fn part(&self, node: Node) -> Looks {
-        Looks {
-            rest: self.rest.child(node.clone()),
-            hover: self.hover.child(node.clone()),
-            active: self.active.child(node.clone()),
-            focus: self.focus.child(node),
-            group: true,
+        let rest = self.rest.child(node.clone());
+        let read = || {
+            let (hover, active) = (self.hover.child(node.clone()), self.active.child(node.clone()));
+            Others {
+                over: (!Rc::ptr_eq(&hover, &rest) || !Rc::ptr_eq(&active, &rest)).then_some((hover, active)),
+                focus: self.focus.child(node.clone()),
+            }
+        };
+        let kept = rest.kept(|_| PartOthers(read()));
+        // The same part can sit under other states of its parent (a row picked by the keyboard): then it's read anew.
+        let under = |c: &Rc<Computed>, parent: &Rc<Computed>| c.parent().is_some_and(|p| Rc::ptr_eq(p, parent));
+        let (hover, active) = kept.0.over.as_ref().map_or((&rest, &rest), |(h, a)| (h, a));
+        if under(hover, &self.hover) && under(active, &self.active) && under(&kept.0.focus, &self.focus) {
+            return Looks::new(rest, &kept.0, true);
         }
+        let others = read();
+        Looks::new(rest, &others, true)
     }
 }
+
+/// A part's other states, which are its parent's.
+struct PartOthers(Others);
 
 // ── Box ───────────────────────────────────
 
@@ -113,16 +149,9 @@ fn border_color(c: &Computed) -> Color {
     ink(c, &format!("border-{side}-color"))
 }
 
-/// The corner radii; a percentage is of the box's width (`50%` on a square is a circle).
-fn radii(c: &Computed, width: f32) -> [f32; 4] {
-    ["top-left", "top-right", "bottom-right", "bottom-left"]
-        .map(|k| c.length(&format!("border-{k}-radius"), width).unwrap_or(0.0))
-}
-
 /// A size property in points, `None` for `auto` and what isn't a length; a percentage in `frac`.
 fn size(c: &Computed, prop: &str) -> Option<Result<f32, f32>> {
-    let v = c.get(prop)?;
-    let d = iro_style::value::dim(&v)?;
+    let d = c.dim(prop)?;
     if d.pct != 0.0 && d.px == 0.0 && d.num == 0.0 && d.em == 0.0 {
         return Some(Err(d.pct / 100.0));
     }
@@ -149,22 +178,116 @@ fn brightness(c: &Computed) -> Option<f32> {
     })
 }
 
+/// What an element's CSS says about its box, read from its text once and kept with it (`Computed::kept`).
+struct Values {
+    border: [f32; 4],
+    border_color: Color,
+    dashed: bool,
+    pad: [f32; 4],
+    margin: [Option<Result<f32, f32>>; 4],
+    border_box: bool,
+    height: Option<Result<f32, f32>>,
+    width: Option<Result<f32, f32>>,
+    min_height: Option<Result<f32, f32>>,
+    min_width: Option<Result<f32, f32>>,
+    max_width: Option<Result<f32, f32>>,
+    /// The corners in their units: a percentage is of the box's width (`50%` on a square is a circle).
+    radii: [Dim; 4],
+    font_size: f32,
+    fill: Color,
+    brightness: Option<f32>,
+    scale: Option<f32>,
+    opacity: Option<f32>,
+    /// In the order Rune paints them, the last on top.
+    shadows: Vec<Shadow>,
+    /// Width, offset and color.
+    outline: Option<(f32, f32, Color)>,
+    cursor: Option<Cursor>,
+    align: Option<Rc<str>>,
+    justify: Option<Rc<str>>,
+    /// A grid box of one cell (`display: grid; place-items: center`), which lays out as a centered row.
+    cell: bool,
+    /// Between rows, then columns.
+    gaps: (f32, f32),
+    grow: Option<f32>,
+    /// How the fill and the transform change into this state, and how long the fill takes.
+    fill_motion: Anim,
+    fill_time: Option<f32>,
+    transform_motion: Anim,
+}
+
+fn values(c: &Computed) -> Rc<Values> {
+    c.kept(|c| {
+        let fill = transition(c, "background-color");
+        let outlined = c.get("outline-style").is_some_and(|s| &*s != "none");
+        let outline = px(c, "outline-width");
+        Values {
+            border: border_widths(c),
+            border_color: border_color(c),
+            dashed: c.is("border-top-style", "dashed"),
+            pad: SIDES.map(|s| px(c, &format!("padding-{s}"))),
+            margin: SIDES.map(|s| size(c, &format!("margin-{s}"))),
+            border_box: c.is("box-sizing", "border-box"),
+            height: size(c, "height"),
+            width: size(c, "width"),
+            min_height: size(c, "min-height"),
+            min_width: size(c, "min-width"),
+            max_width: size(c, "max-width"),
+            radii: ["top-left", "top-right", "bottom-right", "bottom-left"]
+                .map(|k| c.dim(&format!("border-{k}-radius")).unwrap_or_default()),
+            font_size: c.font_size(),
+            fill: ink(c, "background-color"),
+            brightness: brightness(c),
+            scale: scale(c),
+            opacity: c.number("opacity"),
+            // CSS paints its first shadow on top, Rune its last: a ring's gap (`0 0 0 2px bg, 0 0 0 4px color`) needs
+            // that order.
+            shadows: c
+                .get("box-shadow")
+                .and_then(|v| shadows(&v, c.current()))
+                .unwrap_or_default()
+                .into_iter()
+                .rev()
+                .map(shadow)
+                .collect(),
+            outline: (outlined && outline > 0.0).then(|| (outline, px(c, "outline-offset"), ink(c, "outline-color"))),
+            cursor: match c.get("cursor").as_deref() {
+                Some("pointer") => Some(Cursor::Pointer),
+                Some("not-allowed") => Some(Cursor::NotAllowed),
+                Some("text") => Some(Cursor::Text),
+                Some("col-resize") => Some(Cursor::ResizeColumn),
+                Some("ew-resize") => Some(Cursor::ResizeEw),
+                Some("ns-resize") => Some(Cursor::ResizeNs),
+                Some("nwse-resize") => Some(Cursor::ResizeNwse),
+                _ => None,
+            },
+            align: c.get("align-items"),
+            justify: c.get("justify-content"),
+            cell: c.get("display").is_some_and(|d| d.ends_with("grid")) && c.is("justify-items", "center"),
+            gaps: (px(c, "row-gap"), px(c, "column-gap")),
+            grow: c.number("flex-grow"),
+            fill_time: fill.as_ref().map(|(d, _)| *d),
+            fill_motion: anim(fill),
+            transform_motion: anim(transition(c, "transform")),
+        }
+    })
+}
+
 /// Paints the box: everything a component's CSS says about its root that a Rune element takes.
 pub fn decorate(mut el: El, l: &Looks) -> El {
     let c = &*l.rest;
-    let [bt, br, bb, bl] = border_widths(c);
-    let pad = SIDES.map(|s| px(c, &format!("padding-{s}")));
-    let border_box = c.is("box-sizing", "border-box");
+    let (v, hv, av) = (values(c), values(&l.hover), values(&l.active));
+    let ([bt, br, bb, bl], pad) = (v.border, v.pad);
     // Rune's sizes are the border box; CSS's default is the content box.
-    let extra_h = if border_box { 0.0 } else { pad[0] + pad[2] + bt + bb };
-    let extra_w = if border_box { 0.0 } else { pad[1] + pad[3] + bl + br };
-    match size(c, "height") {
+    let extra_h = if v.border_box { 0.0 } else { pad[0] + pad[2] + bt + bb };
+    let extra_w = if v.border_box { 0.0 } else { pad[1] + pad[3] + bl + br };
+    match v.height {
         Some(Ok(h)) => el = el.h(h + extra_h),
         Some(Err(f)) => el = el.h_frac(f),
         None => {}
     }
     let mut outer_w = 0.0;
-    match size(c, "width") {
+    match v.width {
         Some(Ok(w)) => {
             outer_w = w + extra_w;
             el = el.w(outer_w)
@@ -173,34 +296,33 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
         None => {}
     }
     // Margins in points; `auto` and percentages are left to the layout.
-    for (side, set) in [
-        ("top", El::mt as fn(El, f32) -> El),
-        ("right", El::mr),
-        ("bottom", El::mb),
-        ("left", El::ml),
-    ] {
-        if let Some(Ok(m)) = size(c, &format!("margin-{side}"))
+    for (margin, set) in v
+        .margin
+        .iter()
+        .zip([El::mt as fn(El, f32) -> El, El::mr, El::mb, El::ml])
+    {
+        if let Some(Ok(m)) = *margin
             && m != 0.0
         {
             el = set(el, m);
         }
     }
-    if let Some(Ok(h)) = size(c, "min-height") {
+    if let Some(Ok(h)) = v.min_height {
         el = el.min_h(h + extra_h);
     }
-    if let Some(Ok(w)) = size(c, "min-width") {
+    if let Some(Ok(w)) = v.min_width {
         el = el.min_w(w + extra_w);
     }
-    if let Some(Ok(w)) = size(c, "max-width") {
+    if let Some(Ok(w)) = v.max_width {
         el = el.max_w(w + extra_w);
     }
     el = el.pt(pad[0]).pr(pad[1]).pb(pad[2]).pl(pad[3]);
 
     if [bt, br, bb, bl].iter().any(|w| *w > 0.0) {
-        let col = border_color(c);
+        let col = v.border_color;
         // shortcut: dashes and gaps three widths long, near a browser's but not its exact pattern; match it when an
         // edge must line up dash for dash.
-        if c.get("border-top-style").is_some_and(|s| &*s == "dashed") {
+        if v.dashed {
             el = el.border_dash(3.0 * bt, 3.0 * bt);
         }
         el = if bt == br && br == bb && bb == bl {
@@ -209,7 +331,7 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
             el.border_sides([bt, br, bb, bl], col)
         };
         el = el.border_layout();
-        let (hover, press) = (border_color(&l.hover), border_color(&l.active));
+        let (hover, press) = (hv.border_color, av.border_color);
         if hover != col {
             el = if l.group {
                 el.group_border(hover)
@@ -221,18 +343,18 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
             el = el.press_border(press);
         }
     }
-    let r = radii(c, outer_w);
+    let r = v.radii.map(|r| r.px(v.font_size, outer_w));
     el = if r.iter().all(|v| *v == r[0]) {
         el.radius(r[0])
     } else {
         el.corners(r)
     };
 
-    let fill = ink(c, "background-color");
+    let fill = v.fill;
     if fill.a > 0.0 {
         el = el.fill(fill);
     }
-    let (hover, press) = (ink(&l.hover, "background-color"), ink(&l.active, "background-color"));
+    let (hover, press) = (hv.fill, av.fill);
     // A filled element keeps its hover fill even where it matches: a row picked under the pointer (its fill now the
     // hover's) then eases from the hover it showed, as the browser's color does, instead of losing the hover at once
     // and fading up from its old fill.
@@ -248,46 +370,32 @@ pub fn decorate(mut el: El, l: &Looks) -> El {
     if press != hover {
         el = el.press_fill(press);
     }
-    if let Some(b) = brightness(&l.hover).filter(|b| (*b - 1.0).abs() > 1e-3) {
+    if let Some(b) = hv.brightness.filter(|b| (*b - 1.0).abs() > 1e-3) {
         el = el.hover_brightness(b);
     }
-    if let Some(b) = brightness(&l.active).filter(|b| (*b - 1.0).abs() > 1e-3) {
+    if let Some(b) = av.brightness.filter(|b| (*b - 1.0).abs() > 1e-3) {
         el = el.press_brightness(b);
     }
-    if let Some(s) = scale(&l.active).filter(|s| (*s - 1.0).abs() > 1e-3) {
+    if let Some(s) = av.scale.filter(|s| (*s - 1.0).abs() > 1e-3) {
         el = el.press_scale(s);
     }
     // Growing under the pointer (a slider's thumb).
     if !l.group
-        && let Some(s) = scale(&l.hover).filter(|s| (*s - 1.0).abs() > 1e-3)
+        && let Some(s) = hv.scale.filter(|s| (*s - 1.0).abs() > 1e-3)
     {
         el = el.hover_scale(s);
     }
-    if let Some(o) = c.number("opacity").filter(|o| *o < 1.0) {
+    if let Some(o) = v.opacity.filter(|o| *o < 1.0) {
         el = el.opacity(o);
     }
-    // CSS paints its first shadow on top, Rune its last: a ring's gap (`0 0 0 2px bg, 0 0 0 4px color`) needs that order.
-    for s in c
-        .get("box-shadow")
-        .and_then(|v| shadows(&v, c.current()))
-        .unwrap_or_default()
-        .into_iter()
-        .rev()
-    {
-        el = el.box_shadow(shadow(s));
+    for s in &v.shadows {
+        el = el.box_shadow(*s);
     }
     el = focus_ring(el, &l.focus);
-    el = match c.get("cursor").as_deref() {
-        Some("pointer") => el.cursor(Cursor::Pointer),
-        Some("not-allowed") => el.cursor(Cursor::NotAllowed),
-        Some("text") => el.cursor(Cursor::Text),
-        Some("col-resize") => el.cursor(Cursor::ResizeColumn),
-        Some("ew-resize") => el.cursor(Cursor::ResizeEw),
-        Some("ns-resize") => el.cursor(Cursor::ResizeNs),
-        Some("nwse-resize") => el.cursor(Cursor::ResizeNwse),
-        _ => el,
-    };
-    el = layout(el, c);
+    if let Some(cursor) = v.cursor {
+        el = el.cursor(cursor);
+    }
+    el = layout(el, &v);
     motion(el, l)
 }
 
@@ -319,12 +427,10 @@ fn shadow(s: iro_style::value::Shadow) -> Shadow {
 
 /// The keyboard focus ring: the outline `:focus-visible` gives, or none.
 fn focus_ring(el: El, focus: &Computed) -> El {
-    let style = focus.get("outline-style");
-    let width = px(focus, "outline-width");
-    if style.as_deref().is_none_or(|s| s == "none") || width <= 0.0 {
-        return el.no_focus_ring();
+    match values(focus).outline {
+        Some((width, offset, color)) => el.focus_ring(width, offset, color),
+        None => el.no_focus_ring(),
     }
-    el.focus_ring(width, px(focus, "outline-offset"), ink(focus, "outline-color"))
 }
 
 /// The ring of a part that takes focus itself (a row's button, a scroll viewport): its own `:focus-visible`, which a
@@ -337,30 +443,28 @@ pub(crate) fn own_focus_ring(el: El, parent: &Rc<Computed>, node: Node) -> El {
 }
 
 /// Flex alignment and gaps.
-fn layout(mut el: El, c: &Computed) -> El {
-    el = match c.get("align-items").as_deref() {
+fn layout(mut el: El, v: &Values) -> El {
+    el = match v.align.as_deref() {
         Some("center") => el.items_center(),
         Some("flex-start" | "start") => el.items_start(),
         Some("flex-end" | "end") => el.items_end(),
         Some("baseline") => el.items_baseline(),
         _ => el,
     };
-    el = match c.get("justify-content").as_deref() {
+    el = match v.justify.as_deref() {
         Some("center") => el.justify_center(),
         Some("space-between") => el.justify_between(),
         Some("flex-end" | "end") => el.justify_end(),
         _ => el,
     };
-    // A grid box of one cell (`display: grid; place-items: center`) lays out as a centered row.
-    let grid = c.get("display").is_some_and(|d| d.ends_with("grid"));
-    if grid && c.is("justify-items", "center") {
+    if v.cell {
         el = el.justify_center();
     }
-    let (row, column) = (px(c, "row-gap"), px(c, "column-gap"));
+    let (row, column) = v.gaps;
     if row > 0.0 || column > 0.0 {
         el = el.gaps(row, column);
     }
-    if let Some(g) = c.number("flex-grow").filter(|g| *g > 0.0) {
+    if let Some(g) = v.grow.filter(|g| *g > 0.0) {
         el = el.grow(g);
     }
     el
@@ -408,16 +512,21 @@ pub(crate) fn shader(name: &'static str, wgsl: &'static str) -> rune::ShaderSpec
 /// The transition a property changes on, as `(duration, easing)`; none when it takes no time (as under reduced
 /// motion), so a spring is never built without one.
 pub fn transition(c: &Computed, prop: &str) -> Option<(f32, Ease)> {
-    let duration = c.get("transition-duration");
-    let list = match c.get("transition") {
-        Some(t) => transitions(&t, duration.as_deref()),
-        None => transition_longhands(
-            &c.get("transition-property")?,
-            duration.as_deref(),
-            c.get("transition-timing-function").as_deref(),
-            c.get("transition-delay").as_deref(),
-        ),
-    };
+    struct List(Vec<Transition>);
+    let list = c.kept(|c| {
+        let duration = c.get("transition-duration");
+        List(match (c.get("transition"), c.get("transition-property")) {
+            (Some(t), _) => transitions(&t, duration.as_deref()),
+            (None, Some(property)) => transition_longhands(
+                &property,
+                duration.as_deref(),
+                c.get("transition-timing-function").as_deref(),
+                c.get("transition-delay").as_deref(),
+            ),
+            (None, None) => Vec::new(),
+        })
+    });
+    let list = &list.0;
     let t = list
         .iter()
         .find(|t| t.property == prop)
@@ -439,17 +548,13 @@ pub fn anim(t: Option<(f32, Ease)>) -> Anim {
 /// Hover and press fade on the box's own transitions: in on the state's, out on the rest's (CSS takes the
 /// transition of the state it's going to).
 fn motion(el: El, l: &Looks) -> El {
-    let prop = "background-color";
-    let rest = transition(&l.rest, prop);
-    let el = el.hover_motion(anim(transition(&l.hover, prop)), anim(rest.clone()));
-    let el = el.press_motion(
-        anim(transition(&l.active, "transform")),
-        anim(transition(&l.hover, "transform")),
-    );
+    let (rest, hover, active) = (values(&l.rest), values(&l.hover), values(&l.active));
+    let el = el.hover_motion(hover.fill_motion, rest.fill_motion);
+    let el = el.press_motion(active.transform_motion, hover.transform_motion);
     // Changes that rebuild the view (checked, picked) glide on a spring as long as the CSS transition.
-    match rest {
-        Some((d, _)) => el.motion(Spring::new(d, 0.0)),
-        _ => el,
+    match rest.fill_time {
+        Some(d) => el.motion(Spring::new(d, 0.0)),
+        None => el,
     }
 }
 
@@ -457,6 +562,11 @@ fn motion(el: El, l: &Looks) -> El {
 
 /// The text style an element's font properties give.
 pub fn font(c: &Computed) -> TextStyle {
+    struct Font(TextStyle);
+    c.kept(|c| Font(read_font(c))).0
+}
+
+fn read_font(c: &Computed) -> TextStyle {
     let size = c.font_size();
     let weight = match c.get("font-weight").as_deref() {
         Some("bold") => 700.0,

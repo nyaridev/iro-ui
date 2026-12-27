@@ -46,11 +46,10 @@ impl MinCrop {
     }
 }
 
-/// What a drag shows before it's committed, and the room the box was laid out in. The app keeps one per box.
+/// What a drag shows before it's committed. The app keeps one per box.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CropBoxState {
     draft: Option<CropRect>,
-    room: Option<[f32; 2]>,
 }
 
 type Lens<S> = Rc<dyn for<'b> Fn(&'b mut S) -> &'b mut CropBoxState>;
@@ -232,11 +231,8 @@ impl<'a> CropBox<'a> {
         let pad = if ro { 0.0 } else { 12.0 };
         let padding =
             ["top", "right", "bottom", "left"].map(|s| l.rest.length(&format!("padding-{s}"), 0.0).unwrap_or(0.0));
-        // The scale it's shown at, once the room is known.
-        let scale = self
-            .state
-            .room
-            .map_or(0.0, |[w, h]| fit(self.size, pad, padding, w, h).0);
+        // The scale it's shown at, in the room this same frame gives it.
+        let scale = rune::memo::layout_size(&self.key).map_or(0.0, |[w, h]| fit(self.size, pad, padding, w, h).0);
         let frac = |r: CropRect| [r.x / sw, r.y / sh, 1.0 - (r.x + r.w) / sw, 1.0 - (r.y + r.h) / sh];
         let [fl, ft, fr, fb] = frac(shown);
         // Keys and a new ratio glide the box (clean); a drag follows the pointer exactly.
@@ -434,15 +430,7 @@ fn size_chip(rect: &Looks, scale: f32, size: [f32; 2], shown: CropRect, under: b
 fn wire<S: 'static>(e: El, spec: Spec, lens: Lens<S>, f: OnChange<S>) -> El {
     let spec = Rc::new(spec);
     let (drag_lens, drag_f, drag_spec) = (lens.clone(), f.clone(), spec.clone());
-    let measure = lens.clone();
-    e.on_layout(move |s: &mut S, r: [f32; 4]| {
-        let st = measure(s);
-        let room = Some([r[2], r[3]]);
-        if st.room != room {
-            st.room = room;
-        }
-    })
-    .on_drag(move |s: &mut S, d: &mut Drag, tx: &mut Tx| {
+    e.on_drag(move |s: &mut S, d: &mut Drag, tx: &mut Tx| {
         let spec = &drag_spec;
         let (scale, origin) = spec.fit(d.w, d.h);
         if scale <= 0.0 {

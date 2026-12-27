@@ -6,13 +6,12 @@
 mod paths;
 mod scale;
 
-use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use iro_style::{Computed, Node};
 use rune::{El, Key, KeyEvent, LineCap, Path, PointerEvent, Shape, ShapeGradient, StrokeStyle, Tx, col, el, row, text};
 
+use paths::Trace;
 pub(crate) use paths::{Point, area_path, line_path, runs};
 pub(crate) use scale::{cell_of, gutter_for, label_every, series_color, text_width, value_axis};
 pub use scale::{compact, format_plain, percent};
@@ -141,29 +140,18 @@ impl ChartAxis {
 
 // ── Width ─────────────────────────────────
 
-thread_local! {
-    static WIDTHS: RefCell<HashMap<String, f32>> = RefCell::default();
-}
-
-/// The width a chart's plot was last laid out at, by its key; 0 until it's measured, as the web's `useWidth`.
+/// The width the element `measured` under `key` is laid out at: a new one builds the view again before the frame is
+/// drawn, so a chart is never a step behind a window being resized. 0 outside a view.
 pub(crate) fn width_of(key: &str) -> f32 {
-    WIDTHS.with(|m| m.borrow().get(key).copied().unwrap_or(0.0))
+    rune::memo::layout_with(&measured_key(key), |[_, _, w, _]| w).unwrap_or(0.0)
 }
 
-/// Measures `e` under `key`: a new width runs the view again, so the chart draws to it.
-// shortcut: the widths are kept by key for the program's life, as the web keeps them in each chart; an app that
-// makes charts under ever new keys would want them dropped when a chart goes.
 pub(crate) fn measured(e: El, key: &str) -> El {
-    let key = key.to_string();
-    e.on_layout_any(move |[_, _, w, _], tx: &mut Tx| {
-        let changed = WIDTHS.with(|m| {
-            let old = m.borrow_mut().insert(key.clone(), w);
-            old.is_none_or(|o| (o - w).abs() > 0.5)
-        });
-        if !changed {
-            tx.live_only();
-        }
-    })
+    e.key(measured_key(key))
+}
+
+fn measured_key(key: &str) -> String {
+    format!("{key}-measured")
 }
 
 // ── Showing a point ───────────────────────
@@ -303,13 +291,26 @@ pub(crate) fn fill_of(c: &Computed) -> rune::Color {
 /// A `iro-chart-line` drawn on `shape`: its width and opacity from the style, round ends and joins, `dash` apart.
 pub(crate) fn stroke(shape: Shape, line: &Computed, path: &Path, dash: Option<[f32; 2]>) -> Shape {
     let width = line.number("stroke-width").unwrap_or(2.0);
-    let mut color = ink(line, "stroke");
-    color.a *= line.number("stroke-opacity").unwrap_or(1.0);
     let mut style = StrokeStyle::new();
     if let Some(d) = dash {
         style = style.with_dash_array(d).with_cap(LineCap::Butt);
     }
-    shape.stroke_path_styled(path, width, &style, color)
+    shape.stroke_path_styled(path, width, &style, stroke_ink(line))
+}
+
+/// A straight `iro-chart-line` through the points, however many there are.
+pub(crate) fn trace(shape: Shape, line: &Computed, points: &[Point]) -> Shape {
+    let width = line.number("stroke-width").unwrap_or(2.0);
+    match paths::trace(points, width) {
+        Trace::Line(points) => stroke(shape, line, &line_path(&points, false), None),
+        Trace::Band(area) => shape.fill_path(&area, stroke_ink(line)),
+    }
+}
+
+fn stroke_ink(line: &Computed) -> rune::Color {
+    let mut color = ink(line, "stroke");
+    color.a *= line.number("stroke-opacity").unwrap_or(1.0);
+    color
 }
 
 /// An `iro-chart-area` under a line down to `baseline`. Where the style fades it (`mask-image`), it's strongest at

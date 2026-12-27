@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Speed:** Made redraws and window resizing several times faster: a component's CSS is read once instead of on every
+  frame
+- **Charts and Carousel:** Fixed the content trailing the window's edge by a frame while it's resized
+- **CurveChart:** Made curves of thousands of steps draw many times faster
+- **DropZone and WindowDrop:** Made the dots cost next to nothing at any size
+- **Memory:** Fixed looks that grew for as long as an app kept changing its styles
+- **Rune Lab:** Made the content keep step with the window's edge as it's dragged, and the Icons page build only what's
+  on screen
+- **Custom components:** Added `Computed::kept`, a value worked out once per element, and `Computed::dim`, a length with
+  its units
+- **Window size:** Added `sized_by_viewport`, whether anything drawn is measured by the window
+
 ## 1.1.0 (2026-12-26)
 
 The first release of the crates: every web component, icon and effect for Rust apps on Rune, in clean and cobalt.

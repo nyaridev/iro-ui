@@ -4,24 +4,23 @@
 //! shortcut: clean's dots don't drift while files wait over it and its icon doesn't lift; upgrade with a moving
 //! texture offset in Rune.
 
-use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use iro_style::{Computed, Node, Ps, Rgba};
-use rune::{El, FileDialogOptions, Pixels, Tx, col, el, text};
+use rune::{El, ElementShader, FileDialogOptions, Tx, col, el, text};
 
 use super::glyph;
 use crate::icons;
-use crate::paint::{Looks, decorate, font, ink};
+use crate::paint::{Looks, color, decorate, font, ink};
+use crate::shaders::dot_field;
 use crate::{Within, headless};
 use rune::Icon;
 
-/// Whether files are over the zone, and the size its texture was drawn for.
+/// Whether files are over the zone.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DropState {
     pub over: bool,
-    size: Option<(f32, f32)>,
 }
 
 type Lens<S> = Rc<dyn for<'b> Fn(&'b mut S) -> &'b mut DropState>;
@@ -42,9 +41,8 @@ pub struct DropZone<'a> {
     wire: Option<Wire<'a>>,
 }
 
-/// The app's handlers on the texture (its size), the button (a press picks) and the zone (drops).
+/// The app's handlers on the button (a press picks) and the zone (drops).
 struct Wire<'a> {
-    dots: Box<dyn Fn(El) -> El + 'a>,
     press: Box<dyn Fn(headless::Button) -> headless::Button + 'a>,
     drop: Box<dyn Fn(El) -> El + 'a>,
 }
@@ -117,18 +115,8 @@ impl<'a> DropZone<'a> {
         let lens: Lens<S> = Rc::new(state);
         let take: Take<S> = Rc::new(take);
         let (multiple, accept) = (self.multiple, self.accept.clone());
-        let (l1, l2, l3, t1) = (lens.clone(), lens.clone(), lens, take.clone());
+        let (l2, l3, t1) = (lens.clone(), lens, take.clone());
         self.wire = Some(Wire {
-            dots: Box::new(move |dots| {
-                let lens = l1.clone();
-                dots.on_layout(move |s: &mut S, r: [f32; 4]| {
-                    let size = Some((r[2], r[3]));
-                    let st = lens(s);
-                    if st.size != size {
-                        st.size = size;
-                    }
-                })
-            }),
             press: Box::new(move |b| {
                 let (take, accept) = (t1.clone(), accept.clone());
                 b.on_press(move |_: &mut S, tx: &mut Tx| pick(tx, multiple, accept.as_ref(), take.clone()))
@@ -170,14 +158,11 @@ impl<'a> DropZone<'a> {
         // clean's dot texture is the zone's `::before`, under its words.
         let before = l.part(node.pseudo("before"));
         if before.rest.get("content").is_some_and(|c| &*c != "none") {
-            let mut dots = decorate(el(), &before).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0));
-            if let Some((w, h)) = self.state.size {
-                dots = dots.pixels(&texture(&before.rest, w, h, over));
-            }
-            if let Some(w) = &self.wire {
-                dots = (w.dots)(dots);
-            }
-            zone = zone.child(dots);
+            zone = zone.child(
+                decorate(el(), &before)
+                    .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+                    .shader(texture(&before.rest, over)),
+            );
         }
         zone = zone.child(
             decorate(rune::row(), &tile)
@@ -237,9 +222,9 @@ fn pick<S: 'static>(tx: &mut Tx, multiple: bool, accept: Option<&(String, Vec<St
     }
 }
 
-/// clean's dot texture for a box `w`×`h`, in the color it has now (blue with files over it), faded out toward
-/// the middle as its `mask-image` fades it.
-pub(crate) fn texture(c: &Computed, w: f32, h: f32, over: bool) -> Pixels {
+/// clean's dot texture, in the color it has now (blue with files over it), faded out toward the middle as its
+/// `mask-image` fades it.
+pub(crate) fn texture(c: &Computed, over: bool) -> ElementShader {
     let ink = if over {
         c.color("--clean-dot").map(|d| Rgba { a: d.a * 0.7, ..d })
     } else {
@@ -266,71 +251,5 @@ pub(crate) fn texture(c: &Computed, w: f32, h: f32, over: bool) -> Pixels {
         })
         .map_or(0.48, |p| p / 100.0);
     let step = c.length("--clean-dots-step", 0.0).unwrap_or(12.0);
-    dots(w, h, ink, clear, step)
-}
-
-thread_local! {
-    static DOTS: RefCell<Vec<([u32; 8], Pixels)>> = const { RefCell::new(Vec::new()) };
-}
-
-/// One dot of 1px every `step` points, centered across and from the top, faded in from `clear` of the way out
-/// along an ellipse through the corners. Drawn at twice the size, and kept for the next frame.
-fn dots(w: f32, h: f32, ink: Rgba, clear: f32, step: f32) -> Pixels {
-    let key = [w, h, ink.r, ink.g, ink.b, ink.a, clear, step].map(f32::to_bits);
-    if let Some(p) = DOTS.with_borrow(|d| d.iter().find(|(k, _)| *k == key).map(|(_, p)| p.clone())) {
-        return p;
-    }
-    const SCALE: f32 = 2.0;
-    let (pw, ph) = ((w * SCALE).ceil().max(1.0) as u32, (h * SCALE).ceil().max(1.0) as u32);
-    let mut rgba = vec![0u8; (pw * ph * 4) as usize];
-    let rgb = [ink.r, ink.g, ink.b].map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8);
-    let half = step / 2.0;
-    for py in 0..ph {
-        let y = (py as f32 + 0.5) / SCALE;
-        let fy = y.rem_euclid(step) - half;
-        for px in 0..pw {
-            let x = (px as f32 + 0.5) / SCALE;
-            let fx = (x - w / 2.0 + half).rem_euclid(step) - half;
-            let dot = ((1.3 - fx.hypot(fy)) / 0.3).clamp(0.0, 1.0);
-            if dot == 0.0 {
-                continue;
-            }
-            let r = ((x - w / 2.0) / (w / 2.0)).hypot((y - h / 2.0) / (h / 2.0)) / std::f32::consts::SQRT_2;
-            let fade = ((r - clear) / (1.0 - clear)).clamp(0.0, 1.0);
-            let i = ((py * pw + px) * 4) as usize;
-            rgba[i..i + 3].copy_from_slice(&rgb);
-            rgba[i + 3] = (ink.a * dot * fade * 255.0).round() as u8;
-        }
-    }
-    let p = Pixels::from_rgba(pw, ph, rgba);
-    DOTS.with_borrow_mut(|d| {
-        if d.len() >= 32 {
-            d.remove(0);
-        }
-        d.push((key, p.clone()));
-    });
-    p
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dots_fade_in_toward_the_edge() {
-        let ink = Rgba {
-            r: 0.0,
-            g: 0.0,
-            b: 0.0,
-            a: 1.0,
-        };
-        let (w, h) = (120.0, 48.0);
-        let p = dots(w, h, ink, 0.5, 12.0);
-        let (pw, _, rgba) = p.to_rgba().unwrap();
-        let alpha = |x: f32, y: f32| rgba[((((y * 2.0) as u32) * pw + (x * 2.0) as u32) * 4 + 3) as usize];
-        // The dots are 12 points apart: across from the middle, down from 6.
-        assert_eq!(alpha(60.0, 30.0), 0, "the middle is clear");
-        assert!(alpha(12.0, 42.0) > 100, "near a corner the dots show");
-        assert_eq!(alpha(6.0, 42.0), 0, "between dots it's clear");
-    }
+    dot_field(color(ink), step, clear)
 }

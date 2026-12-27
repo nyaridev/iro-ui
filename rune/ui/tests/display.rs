@@ -590,6 +590,15 @@ fn a_carousel_fills_its_row_and_pages_from_its_arrows_dots_and_keys() {
             track[2],
             rt.state.slides
         );
+        rt.set_viewport((300.0, 300.0), 1.0);
+        rt.frame(1.0 / 60.0);
+        let (track, first) = (rect(&rt, "news-track"), rect(&rt, "news-slide-0"));
+        assert!(
+            track[2] <= 300.0 && (first[2] - track[2]).abs() < 0.5,
+            "{style:?}: and still does in the frame the window is resized in ({} of {})",
+            first[2],
+            track[2]
+        );
         rt.click_by_role("button", "Next slide");
         rt.frame(1.0);
         assert_eq!(rt.state.slides.index, 1, "{style:?}: the arrow moves on one");

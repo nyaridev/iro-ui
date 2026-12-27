@@ -46,6 +46,24 @@ shader also goes in its module's `specs()`, so `iro_ui::shader_specs()` prewarms
 reduced-motion run, the first play and a repeat play: `--scene feedback` shows clean, a dark cobalt and smooth motion
 side by side.
 
+## Speed
+
+A window being dragged draws inside the resize itself, so a slow frame holds the edge back. Aim for 6 ms a step (a
+164 Hz screen) in the optimized build.
+
+- **Parse CSS once per element:** read what a component needs from its CSS inside `Computed::kept`, as `paint.rs` does,
+  never with `get` and a parser on each view.
+- **A size comes from `rune::memo::layout_with`** (`chart::width_of`, the carousel): it settles in the frame that
+  changed it. A size kept from `on_layout` draws one frame late, and the content shakes during a drag.
+- **`on_layout_tx` handlers end with `tx.live_only()`** unless the view draws what changed. A view reads
+  `cx.window_size()` only while `sized_by_viewport()` says so (`lab/src/main.rs`).
+- **Patterns and fills go in a shader,** not a picture drawn at the element's size. A line of thousands of points goes
+  through `chart::trace`: a stroke's outline costs far more than its points.
+- **Hundreds of parts scroll in `virtual_rows`** (the Icons page).
+- Measure with a scripted drag, no window: `--script` with
+  `[{"t": 0.3, "type": "resize", "dw": -700, "dh": -250, "dur": 0.5}]` and `--trace <file>.jsonl`. The picture after it
+  must match one opened at that size.
+
 ## Commands
 
 From `rune/`: `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cargo fmt`. Snapshots render

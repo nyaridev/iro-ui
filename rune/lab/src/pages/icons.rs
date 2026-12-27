@@ -7,7 +7,7 @@
 
 use iro_ui::headless::ComboboxState;
 use iro_ui::paint::{Looks, decorate};
-use iro_ui::rune::{El, Span, TextEdit, Tx, col, el, row};
+use iro_ui::rune::{El, GrowthSpec, Icon, Span, TextEdit, Tx, col, el, row};
 use iro_ui::style::Look;
 use iro_ui::{
     Drawing, Glyph, Node, Segmented, SegmentedOption, SegmentedSize, Select, SelectOption, Size, TextField, icons,
@@ -108,7 +108,7 @@ fn space(look: &Look, token: &str) -> f32 {
     look.root().length(token, 0.0).unwrap_or(0.0)
 }
 
-pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
+pub fn page(s: &Lab, column: usize, look: &Look, width: f32, layer: &mut Vec<El>) -> El {
     let me = &s.icons[column];
     let query = me.filter.text.trim().to_lowercase();
     let categories = shown(&me.category, &query);
@@ -185,6 +185,56 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
                 .build(look, layer),
         );
 
+    let mut page = super::opens_with_margin(col().w_full())
+        .child(lead(look, total, &me.copied))
+        .child(tools);
+    if categories.is_empty() {
+        return page.child(super::display::note(
+            look,
+            &format!("No icon matches \"{}\".", me.filter.text),
+        ));
+    }
+    // Only the categories on screen and the next ones are built: every icon at once is thousands of elements to lay
+    // out and paint on each step of a resize. The rest hold about the height they will have.
+    let gap = space(look, "--iro-space-2");
+    let wide = 88f32.max(drawings.len() as f32 * (size + 16.0) + 16.0);
+    let per_line = ((width + gap) / (wide + gap)).floor().max(1.0);
+    let heights: Vec<f32> = categories
+        .iter()
+        .map(|(_, list)| 43.0 + (list.len() as f32 / per_line).ceil() * (size + 50.75 + gap))
+        .collect();
+    let look = iro_ui::look(look.style(), look.settings());
+    let names: Vec<&'static str> = categories.iter().map(|(name, _)| *name).collect();
+    page = page.child(
+        col()
+            .key(format!("c{column}-icons"))
+            .w_full()
+            .growth(GrowthSpec::default())
+            .virtual_rows(
+                categories.len(),
+                heights[0],
+                move |_: &Lab, i| names[i].into(),
+                move |_: &Lab, i| {
+                    let (name, list) = &categories[i];
+                    section(&look, column, name, list, i == 0, &drawings, size)
+                },
+            )
+            .virtual_row_estimates(move |_: &Lab, i| heights[i])
+            .virtual_overscan(0.5, 0.25),
+    );
+    page
+}
+
+/// One category: its name with how many it has, then a tile for each.
+fn section(
+    look: &Look,
+    column: usize,
+    category: &'static str,
+    list: &[&'static Icon],
+    first: bool,
+    drawings: &[Option<Drawing>],
+    size: f32,
+) -> El {
     // The tile, its art and its name, as `icons.css` draws them, worked out once for every tile.
     let tile = Looks::of(look.root(), Node::new(&["button", "lab-icon-tile"]));
     let name = tile.rest.child(Node::new(&["span", "lab-icon-name"]));
@@ -193,63 +243,51 @@ pub fn page(s: &Lab, column: usize, look: &Look, layer: &mut Vec<El>) -> El {
     let heading = super::display::h3_node(look);
     let count = heading.child(Node::new(&["span", "lab-icons-count"]));
 
-    let mut page = super::opens_with_margin(col().w_full())
-        .child(lead(look, total, &me.copied))
-        .child(tools);
-    for (n, (category, list)) in categories.iter().enumerate() {
-        // The first `h3`'s 24 above collapses with the tools' margin below on the web: it adds only what it has over.
-        let above = if n == 0 {
-            24.0 - space(look, "--iro-space-4")
-        } else {
-            24.0
-        };
-        let title = row()
-            .items_baseline()
-            .mt(above.max(0.0))
-            .mb(8.0)
-            .child(super::display::h3(look, category).my(0.0))
-            .child(words(&count, &list.len().to_string()).ml(count.length("margin-left", 0.0).unwrap_or(4.0)));
-        let tiles = list.iter().map(|&i| {
-            let picked = rust_name(i.name);
-            let art = row().gap(art_gap).h(size).children(drawings.iter().map(|d| {
-                let g = Glyph::new(i).size(size);
-                match d {
-                    Some(d) => g.variant(*d),
-                    None => g,
-                }
-                .build(&tile.rest)
-            }));
-            decorate(col(), &tile)
-                .key(format!("c{column}-icon-{}", i.name))
-                .focusable(true)
-                .items_center()
-                .gap(space(look, "--iro-space-2"))
-                .min_w(0.0)
-                .label(i.name)
-                .on_press(move |s: &mut Lab, tx: &mut Tx| {
-                    let copied = picked.clone();
-                    tx.copy_then(picked.clone(), move |s: &mut Lab, done, _| {
-                        if done.is_ok() {
-                            s.icons[column].copied = copied.clone();
-                        }
-                    });
-                    let _ = s;
-                })
-                .child(art)
-                .child(words(&name, i.name).max_w_full().truncate())
-        });
-        page = page.child(title).child(
-            el().w_full()
-                .auto_fill_columns(wide)
-                .gap(space(look, "--iro-space-2"))
-                .children(tiles),
-        );
-    }
-    if categories.is_empty() {
-        page = page.child(super::display::note(
-            look,
-            &format!("No icon matches \"{}\".", me.filter.text),
-        ));
-    }
-    page
+    // The first `h3`'s 24 above collapses with the tools' margin below on the web: it adds only what it has over.
+    let above = if first {
+        24.0 - space(look, "--iro-space-4")
+    } else {
+        24.0
+    };
+    let title = row()
+        .items_baseline()
+        .mt(above.max(0.0))
+        .mb(8.0)
+        .child(super::display::h3(look, category).my(0.0))
+        .child(words(&count, &list.len().to_string()).ml(count.length("margin-left", 0.0).unwrap_or(4.0)));
+    let tiles = list.iter().map(|&i| {
+        let picked = rust_name(i.name);
+        let art = row().gap(art_gap).h(size).children(drawings.iter().map(|d| {
+            let g = Glyph::new(i).size(size);
+            match d {
+                Some(d) => g.variant(*d),
+                None => g,
+            }
+            .build(&tile.rest)
+        }));
+        decorate(col(), &tile)
+            .key(format!("c{column}-icon-{}", i.name))
+            .focusable(true)
+            .items_center()
+            .gap(space(look, "--iro-space-2"))
+            .min_w(0.0)
+            .label(i.name)
+            .on_press(move |s: &mut Lab, tx: &mut Tx| {
+                let copied = picked.clone();
+                tx.copy_then(picked.clone(), move |s: &mut Lab, done, _| {
+                    if done.is_ok() {
+                        s.icons[column].copied = copied.clone();
+                    }
+                });
+                let _ = s;
+            })
+            .child(art)
+            .child(words(&name, i.name).max_w_full().truncate())
+    });
+    col().w_full().child(title).child(
+        el().w_full()
+            .auto_fill_columns(wide)
+            .gap(space(look, "--iro-space-2"))
+            .children(tiles),
+    )
 }

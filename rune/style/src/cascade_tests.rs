@@ -193,3 +193,41 @@ fn an_apps_own_sheet_and_font_lay_over_the_style() {
     assert_ne!(button(&plain).length("padding-left", 0.0), Some(99.0));
     assert_eq!(own.root().get("--iro-font-ui").as_deref(), Some("Inter, sans-serif"));
 }
+
+#[cfg(feature = "clean")]
+#[test]
+fn kept_values_follow_the_window_they_are_measured_by() {
+    struct Width(f32);
+    let l = look(Style::Clean, None, None);
+    let half = l
+        .root()
+        .child(Node::new(&["div"]).style("width", "50vw").style("font-size", "10vh"));
+    let inside = half.child(Node::new(&["span"]).style("width", "2em"));
+    let fixed = l.root().child(Node::new(&["div"]).style("width", "40px"));
+    let width = |c: &std::rc::Rc<crate::Computed>| c.kept(|c| Width(c.length("width", 0.0).unwrap_or(0.0))).0;
+    crate::value::set_viewport(1000.0, 200.0);
+    assert_eq!((width(&half), width(&inside), width(&fixed)), (500.0, 40.0, 40.0));
+    crate::value::set_viewport(600.0, 100.0);
+    assert_eq!((width(&half), width(&inside), width(&fixed)), (300.0, 20.0, 40.0));
+    // What nothing in it is measured by the window for is read once.
+    let again = || fixed.kept(|_| -> Width { panic!("read again") }).0;
+    crate::value::set_viewport(1280.0, 800.0);
+    assert_eq!(again(), 40.0);
+}
+
+#[cfg(feature = "clean")]
+#[test]
+fn a_slot_taken_again_holds_only_what_is_built_in_it_now() {
+    let l = look(Style::Clean, None, None);
+    let group = l.root().child(Node::new(&["div", "iro-button-group"]));
+    let button = |variant: &str| Node::new(&["button", "iro-button"]).attr("data-variant", Some(variant));
+    let first = group.slot(0, 2, None).child(button("primary"));
+    let slot = group.slot(0, 2, None);
+    slot.child(button("ghost"));
+    assert_eq!(slot.built(), vec![button("ghost").nth(0, 2)]);
+    // The same element as last time, so what was worked out for it is still there.
+    assert!(std::rc::Rc::ptr_eq(
+        &first,
+        &group.slot(0, 2, None).child(button("primary"))
+    ));
+}

@@ -255,17 +255,19 @@ fn pickers(c: &Column, edge: &str) -> [Picker; 6] {
     ]
 }
 
+/// The column widths where its line of pickers changes: names beside values from the first, one line from the second.
+pub const BREAKS: [f32; 2] = [30.0 * 16.0, 52.0 * 16.0];
+
 /// The line above column `i` (slot `c.id`), drawn in the Lab's look. `room` is the column's width: all six pickers
 /// fit in one line from 52rem, three to a line from 30rem, names above values below that (`columns.css`).
 fn head(s: &Lab, i: usize, c: &Column, frame: &Rc<Computed>, room: f32, layer: &mut Vec<El>) -> El {
-    let rem = 16.0;
     let space = |n: &str| frame.length(n, 0.0).unwrap_or(0.0);
     let bar = frame.child(Node::new(&["div", "lab-column-head"]));
     let list = bar.child(Node::new(&["div", "lab-pickers"]));
     let id = c.id;
     let mut cells: Vec<El> = Vec::new();
-    let narrow = room < 30.0 * rem;
-    let per_line = if room >= 52.0 * rem { 6 } else { 3 };
+    let narrow = room < BREAKS[0];
+    let per_line = if room >= BREAKS[1] { 6 } else { 3 };
     for (k, p) in pickers(c, &hex(&bar, "--iro-edge")).into_iter().enumerate() {
         let usual = p.usual.is_some_and(|u| u == p.value);
         let picker = list.child(Node::new(&["div", "lab-picker"]).flag("data-usual", usual).nth(k, 6));
@@ -454,10 +456,11 @@ pub fn column(s: &Lab, i: usize, c: &Column, frame: &iro_ui::Look, room: f32, la
     // them too. The last column's tell the scrollbar's room how far down their dark reaches.
     let mut pickers = head(s, i, c, frame, room, layer).sticky_top(0.0);
     if last {
-        pickers = pickers.on_layout(|s: &mut Lab, r| {
-            if s.head_h != r[3] {
-                s.head_h = r[3];
+        pickers = pickers.on_layout_tx(|s: &mut Lab, [_, _, _, h], tx| {
+            if s.head_h == h {
+                tx.live_only();
             }
+            s.head_h = h;
         });
     }
     let stage = col()

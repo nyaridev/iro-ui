@@ -1,13 +1,60 @@
 //! The cascade: which rules reach an element, which declaration wins each property (layers, `!important`,
 //! specificity, order), what it inherits, and its `var()`s resolved where they're declared, as a browser does.
 
-use std::cell::RefCell;
+use std::any::{Any, TypeId};
+use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 use std::rc::Rc;
 
 use crate::color::{Rgba, color};
 use crate::sheet::{A, C, Co, K, Layer, Ps, Rule, S};
-use crate::value::length;
+use crate::value::{Dim, by_window, dim, holds};
+
+// ── Lookups ───────────────────────────────
+
+/// A quick hash for the cascade's own short keys. A view looks its elements up on every run, and none of the keys come
+/// from outside the app, so the standard map's guard against crafted ones isn't needed.
+#[derive(Clone, Copy, Default)]
+struct Quick(u64);
+
+impl Hasher for Quick {
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0u8; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.write_u64(u64::from_le_bytes(word));
+        }
+        self.write_u64(bytes.len() as u64);
+    }
+
+    fn write_u64(&mut self, n: u64) {
+        self.0 = (self.0.rotate_left(5) ^ n).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+
+    fn write_u8(&mut self, n: u8) {
+        self.write_u64(n.into());
+    }
+
+    fn write_u16(&mut self, n: u16) {
+        self.write_u64(n.into());
+    }
+
+    fn write_usize(&mut self, n: usize) {
+        self.write_u64(n as u64);
+    }
+
+    fn finish(&self) -> u64 {
+        // The map reads the top bits and the bottom ones; the multiply leaves the bottom ones weak.
+        self.0.rotate_left(26)
+    }
+}
+
+type Map<K, V> = HashMap<K, V, BuildHasherDefault<Quick>>;
+
+/// The most children an element keeps. One whose inline style follows a value (a slider's fill) is a new child for each
+/// value, so without a bound they pile up for as long as the app runs.
+const KEPT: usize = 2048;
 
 // ── Elements ──────────────────────────────
 
@@ -241,14 +288,14 @@ struct Entry {
 
 /// A style's rules, filed by a class or tag their element needs, so an element looks only at rules that may fit.
 pub(crate) struct Index {
-    by_name: HashMap<&'static str, Vec<Entry>>,
+    by_name: Map<&'static str, Vec<Entry>>,
     any: Vec<Entry>,
 }
 
 impl Index {
     pub(crate) fn new(files: &'static [(Layer, &'static [Rule])], more: &'static [(Layer, &'static [Rule])]) -> Index {
         let mut index = Index {
-            by_name: HashMap::new(),
+            by_name: Map::default(),
             any: Vec::new(),
         };
         let mut order = 0;
@@ -297,6 +344,23 @@ const INHERITED: &[&str] = &[
     "pointer-events",
 ];
 
+/// A property's value on one element, and what it reads as, worked out once.
+struct Value {
+    text: Option<Rc<str>>,
+    dim: OnceCell<Option<Dim>>,
+    color: OnceCell<Option<Rgba>>,
+}
+
+/// Something worked out from an element's values (`Computed::kept`), with the window size it holds for.
+struct Kept {
+    kind: TypeId,
+    window: Window,
+    value: Rc<dyn Any>,
+}
+
+/// The window a value was read at, when it depends on it.
+type Window = Option<(f32, f32)>;
+
 /// One element's values: the winning declarations, resolved on demand and kept.
 pub struct Computed {
     node: Node,
@@ -304,11 +368,29 @@ pub struct Computed {
     index: &'static Index,
     env: Env,
     /// The winning sheet value of each property, and whether it's `!important`.
-    declared: HashMap<&'static str, (&'static str, bool)>,
-    resolved: RefCell<HashMap<String, Option<Rc<str>>>>,
-    children: RefCell<HashMap<Node, Rc<Computed>>>,
+    declared: Rc<Map<&'static str, (&'static str, bool)>>,
+    resolved: RefCell<Map<Box<str>, Rc<Value>>>,
+    font: RefCell<Option<(f32, Window)>>,
+    kept: RefCell<Vec<Kept>>,
+    children: RefCell<Map<Node, Rc<Computed>>>,
+    slots: RefCell<Map<Place, Rc<Computed>>>,
     /// Where the child to come sits among its siblings, and the one before it (`Computed::slot`).
-    place: Option<((u16, u16), Option<Node>)>,
+    place: Option<Place>,
+    /// What a slot was asked for since it was last taken (`Computed::built`).
+    asked: RefCell<Vec<Node>>,
+}
+
+/// A slot's place among its siblings, and the node before it.
+type Place = ((u16, u16), Option<Node>);
+
+/// Keeps one more in a map of at most `KEPT`. Past that it starts over: what's still in use comes back with its next
+/// lookup.
+fn keep<K: Eq + std::hash::Hash>(map: &RefCell<Map<K, Rc<Computed>>>, key: K, value: Rc<Computed>) {
+    let mut map = map.borrow_mut();
+    if map.len() >= KEPT {
+        map.clear();
+    }
+    map.insert(key, value);
 }
 
 impl Computed {
@@ -350,7 +432,7 @@ impl Computed {
             }
         }
         decls.sort_by_key(|(k, ..)| *k);
-        let declared = decls.into_iter().map(|(k, p, v)| (p, (v, k.0))).collect();
+        let declared = Rc::new(decls.into_iter().map(|(k, p, v)| (p, (v, k.0))).collect());
         Computed {
             node,
             parent,
@@ -358,40 +440,44 @@ impl Computed {
             env,
             declared,
             resolved: RefCell::default(),
+            font: RefCell::default(),
+            kept: RefCell::default(),
             children: RefCell::default(),
+            slots: RefCell::default(),
             place: None,
+            asked: RefCell::default(),
         }
     }
 
     /// This element again, as the parent of its child at `index` of `count`, after `prev`: what a component builds
     /// in it gets `:first-child`, `:nth-child()` and `a + b`, though the component doesn't know where it sits.
     pub fn slot(self: &Rc<Self>, index: usize, count: usize, prev: Option<Node>) -> Rc<Computed> {
-        Rc::new(Computed {
+        let place = ((index as u16, count as u16), prev);
+        if let Some(slot) = self.slots.borrow().get(&place) {
+            slot.asked.borrow_mut().clear();
+            return slot.clone();
+        }
+        let slot = Rc::new(Computed {
             node: self.node.clone(),
             parent: self.parent.clone(),
             index: self.index,
             env: self.env,
             declared: self.declared.clone(),
             resolved: RefCell::default(),
+            font: RefCell::default(),
+            kept: RefCell::default(),
             children: RefCell::default(),
-            place: Some(((index as u16, count as u16), prev)),
-        })
+            slots: RefCell::default(),
+            place: Some(place.clone()),
+            asked: RefCell::default(),
+        });
+        keep(&self.slots, place, slot.clone());
+        slot
     }
 
-    /// The nodes built in this element so far, without their states: what a slot's component put in it.
+    /// The nodes built in this slot since it was taken, without their states: what its component put in it.
     pub fn built(&self) -> Vec<Node> {
-        let mut out: Vec<Node> = Vec::new();
-        for n in self.children.borrow().keys() {
-            let bare = Node {
-                states: States::default(),
-                prev: None,
-                ..n.clone()
-            };
-            if !out.contains(&bare) {
-                out.push(bare);
-            }
-        }
-        out
+        self.asked.borrow().clone()
     }
 
     /// A child element's values.
@@ -404,12 +490,48 @@ impl Computed {
             },
             _ => node,
         };
+        if self.place.is_some() {
+            let bare = Node {
+                states: States::default(),
+                prev: None,
+                ..node.clone()
+            };
+            let mut asked = self.asked.borrow_mut();
+            if !asked.contains(&bare) {
+                asked.push(bare);
+            }
+        }
         if let Some(c) = self.children.borrow().get(&node) {
             return c.clone();
         }
         let c = Rc::new(Computed::new(self.index, self.env, node.clone(), Some(self.clone())));
-        self.children.borrow_mut().insert(node, c.clone());
+        keep(&self.children, node, c.clone());
         c
+    }
+
+    /// What `read` works out from this element's values, kept with them: one of each type. Reading CSS text costs far
+    /// more than using what it says, and a view asks again on every run. It's read again when the window's size changed
+    /// and a value in it is measured by that (`vw`, `vh`).
+    pub fn kept<T: 'static>(&self, read: impl FnOnce(&Computed) -> T) -> Rc<T> {
+        let kind = TypeId::of::<T>();
+        let found = self
+            .kept
+            .borrow()
+            .iter()
+            .find(|k| k.kind == kind && holds(k.window))
+            .and_then(|k| k.value.clone().downcast::<T>().ok());
+        if let Some(value) = found {
+            return value;
+        }
+        let (value, window) = by_window(|| Rc::new(read(self)));
+        let mut kept = self.kept.borrow_mut();
+        kept.retain(|k| k.kind != kind);
+        kept.push(Kept {
+            kind,
+            window,
+            value: value.clone(),
+        });
+        value
     }
 
     pub fn node(&self) -> &Node {
@@ -423,11 +545,19 @@ impl Computed {
     /// A property's value with its `var()`s resolved; custom properties (`--iro-bg`) too. `None` when nothing sets
     /// it, or its `var()` points nowhere.
     pub fn get(&self, prop: &str) -> Option<Rc<str>> {
+        self.value(prop).text.clone()
+    }
+
+    fn value(&self, prop: &str) -> Rc<Value> {
         if let Some(v) = self.resolved.borrow().get(prop) {
             return v.clone();
         }
-        let v = self.compute(prop, 0);
-        self.resolved.borrow_mut().insert(prop.to_string(), v.clone());
+        let v = Rc::new(Value {
+            text: self.compute(prop, 0),
+            dim: OnceCell::new(),
+            color: OnceCell::new(),
+        });
+        self.resolved.borrow_mut().insert(prop.into(), v.clone());
         v
     }
 
@@ -520,44 +650,66 @@ impl Computed {
 
     /// The text color, which `currentColor` means.
     pub fn current(&self) -> Rgba {
-        self.get("color")
-            .and_then(|v| {
-                color(
-                    &v,
-                    self.parent
-                        .as_ref()
-                        .map_or(Rgba::new(0.0, 0.0, 0.0, 1.0), |p| p.current()),
-                )
-            })
-            .unwrap_or(Rgba::new(0.0, 0.0, 0.0, 1.0))
+        const BLACK: Rgba = Rgba::new(0.0, 0.0, 0.0, 1.0);
+        let value = self.value("color");
+        let read = || {
+            let inherited = self.parent.as_ref().map_or(BLACK, |p| p.current());
+            color(value.text.as_deref()?, inherited)
+        };
+        value.color.get_or_init(read).unwrap_or(BLACK)
     }
 
     pub fn color(&self, prop: &str) -> Option<Rgba> {
         if prop == "color" {
             return self.get("color").map(|_| self.current());
         }
-        color(&self.get(prop)?, self.current())
+        let value = self.value(prop);
+        let text = value.text.as_deref()?;
+        *value.color.get_or_init(|| color(text, self.current()))
     }
 
     /// The font size in points; `em` and `%` follow the parent's.
     pub fn font_size(&self) -> f32 {
+        if let Some((size, window)) = *self.font.borrow()
+            && holds(window)
+        {
+            return size;
+        }
+        let (size, window) = by_window(|| self.read_font_size());
+        *self.font.borrow_mut() = Some((size, window));
+        size
+    }
+
+    fn read_font_size(&self) -> f32 {
         let parent = self.parent.as_ref().map_or(16.0, |p| p.font_size());
         match self.raw("font-size").is_some() {
-            true => self
-                .get("font-size")
-                .and_then(|v| length(&v, parent, parent))
-                .unwrap_or(parent),
+            true => self.dim("font-size").map_or(parent, |d| d.px(parent, parent)),
             false => parent,
         }
     }
 
+    /// A length as its units: `None` for `auto`, keywords or what doesn't parse.
+    pub fn dim(&self, prop: &str) -> Option<Dim> {
+        let value = self.value(prop);
+        let text = value.text.as_deref()?;
+        if let Some(d) = value.dim.get() {
+            return *d;
+        }
+        let (d, window) = by_window(|| dim(text));
+        // One measured by the window is read each time, so it's never a size behind.
+        if window.is_none() {
+            let _ = value.dim.set(d);
+        }
+        d
+    }
+
     /// A length in points, with `%` of `basis`.
     pub fn length(&self, prop: &str, basis: f32) -> Option<f32> {
-        length(&self.get(prop)?, self.font_size(), basis)
+        Some(self.dim(prop)?.px(self.font_size(), basis))
     }
 
     pub fn number(&self, prop: &str) -> Option<f32> {
-        crate::value::number(&self.get(prop)?)
+        self.dim(prop)?.number()
     }
 
     /// Whether a property's value is this keyword.

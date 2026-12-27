@@ -196,9 +196,20 @@ impl Screentone {
     }
 }
 
-/// Every shader the picture effects draw with, for [`crate::shader_specs`].
-pub(crate) fn specs() -> [rune::ShaderSpec; 3] {
-    [frost(), screentone(), fluted::spec()]
+/// Every shader the picture effects and the dots draw with, for [`crate::shader_specs`].
+pub(crate) fn specs() -> [rune::ShaderSpec; 4] {
+    [frost(), screentone(), fluted::spec(), dots()]
+}
+
+/// Clean's dots over the element's whole box, `step` points apart, faded in from `clear` of the way to its corners.
+pub(crate) fn dot_field(ink: Color, step: f32, clear: f32) -> ElementShader {
+    ElementShader::new(dots())
+        .uniform_color(ink)
+        .uniform_vec2([step, clear])
+}
+
+fn dots() -> rune::ShaderSpec {
+    shader("iro-dots", include_str!("dots.wgsl"))
 }
 
 fn frost() -> rune::ShaderSpec {

@@ -11,17 +11,15 @@ use super::{IconButton, IconSize, IconVariant};
 use crate::paint::{Looks, decorate, own_focus_ring, transition};
 use crate::{Within, headless, icons};
 
-/// What a carousel keeps between frames, held by the app: the first slide in view, and how wide its row is, which
-/// sizes the slides.
+/// What a carousel keeps between frames, held by the app: the first slide in view.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CarouselState {
     pub index: usize,
-    width: f32,
 }
 
 type Go = Rc<dyn Fn(usize) -> TxHandler>;
 
-/// The handlers, once the style's gap is known: the arrows' and dots' press, and the row's own.
+/// The handlers, once a slide's step is known: the arrows' and dots' press, and the row's own.
 struct Wired {
     go: Go,
     track: Box<dyn FnOnce(El) -> El>,
@@ -34,7 +32,6 @@ type Wire = Box<dyn FnOnce(f32) -> Wired>;
 pub struct Carousel {
     key: String,
     index: usize,
-    width: f32,
     count: usize,
     label: String,
     per_view: usize,
@@ -50,7 +47,6 @@ impl Carousel {
         Carousel {
             key: key.into(),
             index: state.index,
-            width: state.width,
             count,
             label: String::new(),
             per_view: 1,
@@ -94,15 +90,13 @@ impl Carousel {
         let lens = Rc::new(lens);
         let (track, prefix) = (self.track_key(), self.slide_prefix());
         let (index, last) = (self.index, self.last());
-        let per_view = self.per_view as f32;
-        self.wire = Some(Box::new(move |gap: f32| {
+        self.wire = Some(Box::new(move |step: f32| {
             // Picks the slide at once and scrolls the row to it: a slide and a gap per step.
             let to_slide = lens.clone();
             let move_to = Rc::new(move |s: &mut S, tx: &mut Tx, to: usize| {
                 let state = to_slide(s);
                 let to = to.min(last);
                 state.index = to;
-                let step = (state.width + gap) / per_view;
                 tx.scroll_to_x(track.clone(), to as f32 * step);
             });
             let pressed = move_to.clone();
@@ -110,17 +104,9 @@ impl Carousel {
                 let pressed = pressed.clone();
                 TxHandler::new(move |s: &mut S, tx: &mut Tx| pressed(s, tx, to))
             });
-            let (sized, snapped) = (lens.clone(), lens);
+            let snapped = lens;
             let track = Box::new(move |e: El| {
-                // The slides take their width at once, rather than growing to it.
-                e.on_layout_tx(move |s: &mut S, [_, _, w, _], tx: &mut Tx| {
-                    let state = sized(s);
-                    if state.width != w {
-                        state.width = w;
-                        tx.instant();
-                    }
-                })
-                .on_scroll_snap(move |s: &mut S, key: Option<&str>| {
+                e.on_scroll_snap(move |s: &mut S, key: Option<&str>| {
                     if let Some(i) = key.and_then(|k| k.strip_prefix(&prefix)).and_then(|i| i.parse().ok()) {
                         snapped(s).index = usize::min(i, last);
                     }
@@ -165,9 +151,10 @@ impl Carousel {
         let c = &l.rest;
         let track = l.part(Node::new(&["div", "iro-carousel-track"]));
         let gap = track.rest.length("column-gap", 0.0).unwrap_or(0.0);
-        let wired = self.wire.take().map(|w| w(gap));
-        // (100% − (n − 1) gap) / n, once the row has been laid out and its width is known.
-        let width = (self.width - (n - 1.0) * gap) / n;
+        // (100% − (n − 1) gap) / n of the row, laid out in this same frame.
+        let across = rune::memo::layout_with(&self.track_key(), |[_, _, w, _]| w).unwrap_or(0.0);
+        let width = (across - (n - 1.0) * gap) / n;
+        let wired = self.wire.take().map(|w| w(width + gap));
         let mut strip = row()
             .key(self.track_key())
             .scroll_x()

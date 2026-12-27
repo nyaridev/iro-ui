@@ -593,8 +593,10 @@ fn pan<S: 'static>(b: El, h: &Hooks<S>, key: String, border: f32) -> El {
     let (layout_key, wheel_key) = (key.clone(), key);
     let inner = move |w: f32, h: f32| [w - 2.0 * border, h - 2.0 * border];
     b.pointer_buttons([PointerButton::Secondary, PointerButton::Middle])
-        .on_layout(move |s: &mut S, [_, _, w, h]: [f32; 4]| {
+        .on_layout_tx(move |s: &mut S, [_, _, w, h]: [f32; 4], tx: &mut Tx| {
             layout_lens(s).rooms.insert(layout_key.clone(), [w, h]);
+            // Only the pointer reads it, and that runs the view itself.
+            tx.live_only();
         })
         .on_drag(move |s: &mut S, d: &mut Drag, tx: &mut Tx| {
             let st = lens(s);
