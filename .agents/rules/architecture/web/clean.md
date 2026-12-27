@@ -12,8 +12,8 @@ text, one near-black pill button, fine line icons, a soft gray behind what's pic
    with `letter-spacing: -0.015em`. Never capitals or wide tracking.
 3. **One graphite thing per view:** the primary button, a checked box, a filled track. Everything else is gray.
 4. **Color only says something.** `--clean-dot` marks what's new, live or unread; `--iro-focus` rings what has the
-   keyboard, and a focused field's edge and glow take the accent; status colors tell a status, on its icon or a small
-   mark. Never color a surface, a heading or a large area.
+   keyboard, and a focused field's edge takes the accent, with no ring around it; status colors tell a status, on its
+   icon or a small mark. Never color a surface, a heading or a large area.
 5. **Corners nest.** An inner corner is the outer one less the padding between them:
    `calc(var(--iro-radius-lg) - var(--iro-space-1))`. Text buttons, badges, chips and tracks are pills, a
    button's corner growing no further than `--clean-pill` (a tall one is a rounded box); rows and fields 8 px; menus and

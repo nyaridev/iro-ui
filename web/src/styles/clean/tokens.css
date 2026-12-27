@@ -121,7 +121,7 @@
   --iro-edge-hover: color-mix(in oklab, var(--iro-fg) 24%, var(--iro-bg));
   --iro-toggle-edge: color-mix(in oklab, var(--iro-fg) 26%, var(--iro-bg));
   --iro-field-focus-edge: var(--iro-accent);
-  --iro-field-focus-ring: 0 0 0 3px color-mix(in oklab, var(--iro-field-focus-edge) 18%, transparent);
+  --iro-field-focus-ring: 0 0 #0000;
   --iro-select-focus-ring: var(--iro-field-focus-ring);
   --iro-switch-edge-hover: color-mix(in oklab, var(--iro-fg) 40%, var(--iro-bg));
   --iro-field-invalid-edge: color-mix(in oklab, var(--iro-danger) 60%, var(--iro-bg));
